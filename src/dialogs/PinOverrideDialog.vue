@@ -23,7 +23,7 @@ const emit = defineEmits<{
 	resolve: [choice: 'repin' | 'unpin' | 'cancel']
 }>()
 
-const choose = (choice: 'repin' | 'unpin' | 'cancel'): void => {
+function choose (choice: 'repin' | 'unpin' | 'cancel'): void {
 	emit('update:open', false)
 	emit('resolve', choice)
 }

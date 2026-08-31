@@ -26,7 +26,7 @@ const emit = defineEmits<{
 	resolve: [accept: boolean]
 }>()
 
-const choose = (accept: boolean): void => {
+function choose (accept: boolean): void {
 	emit('update:open', false)
 	emit('resolve', accept)
 }

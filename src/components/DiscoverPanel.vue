@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { t } from '@nextcloud/l10n'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
-import { ocsGet } from '../ocs'
+import { ocsGet } from '../ocs.ts'
 
 type DiscoverySourceBinding = {
 	kind?: string
@@ -55,17 +55,17 @@ export type PrefillBindPayload = {
 	assetPattern: string
 }
 
-const DISCOVER = '/ocs/v2.php/apps/versioniq/api/discover'
-
-const MIN_QUERY_LENGTH = 2
-const MAX_QUERY_LENGTH = 100
-const DEBOUNCE_MS = 400
-
 const emit = defineEmits<{
 	(e: 'openApp', appId: string): void
 	(e: 'prefillBind', payload: PrefillBindPayload): void
 	(e: 'openTrusted'): void
 }>()
+
+const DISCOVER = '/ocs/v2.php/apps/versioniq/api/discover'
+
+const MIN_QUERY_LENGTH = 2
+const MAX_QUERY_LENGTH = 100
+const DEBOUNCE_MS = 400
 
 const query = ref('')
 const sourceFilter = ref<string[]>([])
@@ -104,13 +104,13 @@ const validationHint = computed(() => {
 
 const providerLabel = (providerId: string): string => providers.value.find((provider) => provider.id === providerId)?.label ?? providerId
 
-const dismissProviderError = (providerId: string): void => {
+function dismissProviderError (providerId: string): void {
 	dismissedProviderIds.value = new Set([...dismissedProviderIds.value, providerId])
 }
 
 const bestInstallableCandidate = (hit: DiscoveryHit): DiscoveryCandidate | null => hit.sourceCandidates.find((candidate) => candidate.installable) ?? null
 
-const notInstallableReason = (hit: DiscoveryHit): string => {
+function notInstallableReason (hit: DiscoveryHit): string {
 	return hit.sourceCandidates[0]?.installableReason
 		?? t('versioniq', 'No installable source was found for this app.')
 }
@@ -121,7 +121,7 @@ const notInstallableReason = (hit: DiscoveryHit): string => {
  *
  * @spec openspec/specs/app-discovery/spec.md
  */
-const resetToIdle = (): void => {
+function resetToIdle (): void {
 	if (debounceTimer) {
 		clearTimeout(debounceTimer)
 		debounceTimer = null
@@ -143,7 +143,7 @@ const resetToIdle = (): void => {
  * @param trimmedQuery
  * @spec openspec/specs/app-discovery/spec.md
  */
-const runSearch = async (trimmedQuery: string): Promise<void> => {
+async function runSearch (trimmedQuery: string): Promise<void> {
 	abortController?.abort()
 	const controller = new AbortController()
 	abortController = controller
@@ -188,7 +188,7 @@ const runSearch = async (trimmedQuery: string): Promise<void> => {
 	}
 }
 
-const scheduleSearch = (): void => {
+function scheduleSearch (): void {
 	if (debounceTimer) {
 		clearTimeout(debounceTimer)
 		debounceTimer = null
@@ -227,11 +227,11 @@ onBeforeUnmount(() => {
 	abortController?.abort()
 })
 
-const handleOpen = (appId: string): void => {
+function handleOpen (appId: string): void {
 	emit('openApp', appId)
 }
 
-const handleInstall = (hit: DiscoveryHit): void => {
+function handleInstall (hit: DiscoveryHit): void {
 	const candidate = bestInstallableCandidate(hit)
 	if (!candidate) {
 		return
@@ -246,7 +246,7 @@ const handleInstall = (hit: DiscoveryHit): void => {
 	})
 }
 
-const handleOpenTrusted = (): void => {
+function handleOpenTrusted (): void {
 	emit('openTrusted')
 }
 </script>
@@ -270,7 +270,7 @@ const handleOpenTrusted = (): void => {
 
 			<NcSelect
 				v-model="sourceFilter"
-				:input-label="t('versioniq', 'Sources')"
+				:inputLabel="t('versioniq', 'Sources')"
 				:options="providerOptions"
 				:reduce="(option) => option.id"
 				label="label"
@@ -348,20 +348,20 @@ const handleOpenTrusted = (): void => {
 
 					<div :class="$style.hitActions">
 						<NcButton v-if="hit.installedVersion"
-							type="primary"
+							variant="primary"
 							data-testid="discover-open-app"
 							@click="handleOpen(hit.appId)">
 							{{ t('versioniq', 'Open version picker') }}
 						</NcButton>
 						<NcButton v-else-if="bestInstallableCandidate(hit)"
-							type="primary"
+							variant="primary"
 							data-testid="discover-install"
 							@click="handleInstall(hit)">
 							{{ t('versioniq', 'Install…') }}
 						</NcButton>
 						<div v-else :class="$style.notInstallable" data-testid="discover-not-installable">
 							<p>{{ notInstallableReason(hit) }}</p>
-							<NcButton type="tertiary" data-testid="discover-open-trusted" @click="handleOpenTrusted">
+							<NcButton variant="tertiary" data-testid="discover-open-trusted" @click="handleOpenTrusted">
 								{{ t('versioniq', 'Go to Trusted sources') }}
 							</NcButton>
 						</div>

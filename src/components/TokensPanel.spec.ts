@@ -1,10 +1,10 @@
+import { flushPromises, shallowMount } from '@vue/test-utils'
 // SPDX-License-Identifier: EUPL-1.2
 // Covers "Expiry state in the PAT API and UI" ("Badges reflect state"):
 // @spec openspec/specs/pat-management/spec.md
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { shallowMount, flushPromises } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TokensPanel from './TokensPanel.vue'
-import { ocsGet } from '../ocs'
+import { ocsGet } from '../ocs.ts'
 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app: string, text: string, vars: Record<string, unknown> = {}) =>
@@ -35,7 +35,7 @@ type MockPat = {
 	daysRemaining: number | null
 }
 
-const renderWithPat = async (pat: MockPat) => {
+async function renderWithPat (pat: MockPat) {
 	mockedOcsGet.mockResolvedValue({ payload: { pats: [pat] } })
 	const wrapper = shallowMount(TokensPanel)
 	await flushPromises()
@@ -49,7 +49,11 @@ describe('TokensPanel expiry badges', () => {
 
 	it('shows no expiry badge for an ok token', async () => {
 		const wrapper = await renderWithPat({
-			id: 1, label: 'ok-token', targetPattern: 'ConductionNL/*', expiryState: 'ok', daysRemaining: 40,
+			id: 1, 
+label: 'ok-token', 
+targetPattern: 'ConductionNL/*', 
+expiryState: 'ok', 
+daysRemaining: 40,
 		})
 
 		expect(wrapper.find('[data-testid="expiry-badge"]').exists()).toBe(false)
@@ -57,7 +61,11 @@ describe('TokensPanel expiry badges', () => {
 
 	it('shows a warning badge with days remaining for an expiring token', async () => {
 		const wrapper = await renderWithPat({
-			id: 2, label: 'expiring-token', targetPattern: 'ConductionNL/*', expiryState: 'expiring', daysRemaining: 5,
+			id: 2, 
+label: 'expiring-token', 
+targetPattern: 'ConductionNL/*', 
+expiryState: 'expiring', 
+daysRemaining: 5,
 		})
 
 		const badge = wrapper.find('[data-testid="expiry-badge"]')
@@ -68,7 +76,11 @@ describe('TokensPanel expiry badges', () => {
 
 	it('shows an error badge for an expired token', async () => {
 		const wrapper = await renderWithPat({
-			id: 3, label: 'expired-token', targetPattern: 'ConductionNL/*', expiryState: 'expired', daysRemaining: -2,
+			id: 3, 
+label: 'expired-token', 
+targetPattern: 'ConductionNL/*', 
+expiryState: 'expired', 
+daysRemaining: -2,
 		})
 
 		const badge = wrapper.find('[data-testid="expiry-badge"]')
@@ -78,7 +90,11 @@ describe('TokensPanel expiry badges', () => {
 
 	it('shows a neutral badge for a token with unknown expiry', async () => {
 		const wrapper = await renderWithPat({
-			id: 4, label: 'unknown-token', targetPattern: 'ConductionNL/*', expiryState: 'unknown', daysRemaining: null,
+			id: 4, 
+label: 'unknown-token', 
+targetPattern: 'ConductionNL/*', 
+expiryState: 'unknown', 
+daysRemaining: null,
 		})
 
 		const badge = wrapper.find('[data-testid="expiry-badge"]')

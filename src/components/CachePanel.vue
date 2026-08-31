@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
 import { t } from '@nextcloud/l10n'
+import { computed, onMounted, ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
-import { ocsGet, ocsWrite } from '../ocs'
+import { ocsGet, ocsWrite } from '../ocs.ts'
 
 type CacheApp = { appId: string, versions: string[], sizeBytes: number }
 type CacheSummary = { apps: CacheApp[], totalSizeBytes: number, keep: number }
@@ -18,7 +18,7 @@ const error = ref('')
 
 const hasEntries = computed(() => summary.value.apps.length > 0)
 
-const formatSize = (bytes: number): string => {
+function formatSize (bytes: number): string {
 	if (bytes <= 0) {
 		return '0 B'
 	}
@@ -32,7 +32,7 @@ const formatSize = (bytes: number): string => {
 	return `${value.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`
 }
 
-const loadSummary = async (): Promise<void> => {
+async function loadSummary (): Promise<void> {
 	loading.value = true
 	error.value = ''
 	try {
@@ -49,7 +49,7 @@ const loadSummary = async (): Promise<void> => {
 	}
 }
 
-const clearCache = async (appId?: string): Promise<void> => {
+async function clearCache (appId?: string): Promise<void> {
 	error.value = ''
 	clearing.value = appId ?? '*'
 	try {
@@ -100,7 +100,7 @@ onMounted(loadSummary)
 							{{ t('versioniq', '{count} cached — {size}', { count: app.versions.length, size: formatSize(app.sizeBytes) }) }}
 						</span>
 					</div>
-					<NcButton type="tertiary" :disabled="clearing !== null" @click="clearCache(app.appId)">
+					<NcButton variant="tertiary" :disabled="clearing !== null" @click="clearCache(app.appId)">
 						{{ clearing === app.appId ? t('versioniq', 'Clearing…') : t('versioniq', 'Clear') }}
 					</NcButton>
 				</li>
@@ -110,7 +110,7 @@ onMounted(loadSummary)
 			</ul>
 
 			<NcButton data-testid="cache-clear-all"
-				type="secondary"
+				variant="secondary"
 				:disabled="!hasEntries || clearing !== null"
 				@click="clearCache()">
 				{{ clearing === '*' ? t('versioniq', 'Clearing…') : t('versioniq', 'Clear entire cache') }}
