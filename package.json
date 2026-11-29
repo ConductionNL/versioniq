@@ -6,14 +6,15 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite --mode development build",
-    "lint": "eslint src tests scripts && node scripts/check-l10n-keys.cjs",
+    "lint": "eslint src tests scripts && node scripts/check-l10n-keys.cjs && node scripts/backend-l10n-keys.cjs --check",
     "stylelint": "stylelint \"src/**/*.{vue,scss,css}\"",
     "watch": "vite --mode development build --watch",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "l10n:build": "node scripts/build-l10n-js.cjs",
-    "check:l10n-js": "node scripts/build-l10n-js.cjs --check"
+    "check:l10n-js": "node scripts/build-l10n-js.cjs --check",
+    "check:backend-l10n": "node scripts/backend-l10n-keys.cjs --check"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"
