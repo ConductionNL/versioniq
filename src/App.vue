@@ -24,45 +24,29 @@ import type {AdminKnownIssue, InstanceOutcomesRead, VersionOutcomes} from './uti
 import { CnAdminSettingsShell } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { n, t } from '@nextcloud/l10n'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import AdvisoriesPanel from './components/AdvisoriesPanel.vue'
-import AlertsPanel from './components/AlertsPanel.vue'
 import AppAboutCard from './components/AppAboutCard.vue'
 import AppSourceBadges from './components/AppSourceBadges.vue'
 import AutoUpdateOverview from './components/AutoUpdateOverview.vue'
 import AutoUpdateSchedule from './components/AutoUpdateSchedule.vue'
-import CachePanel from './components/CachePanel.vue'
 import ChangelogRangePanel from './components/ChangelogRangePanel.vue'
 import ChannelSelector from './components/ChannelSelector.vue'
-import DiscoverPanel from './components/DiscoverPanel.vue'
 import HistoryPanel from './components/HistoryPanel.vue'
 import InstallProgress from './components/InstallProgress.vue'
 import InstallResultNotices from './components/InstallResultNotices.vue'
-import InstanceSettingsPanel from './components/InstanceSettingsPanel.vue'
-import InstancesPanel from './components/InstancesPanel.vue'
-import IntegrationsPanel from './components/IntegrationsPanel.vue'
 import LifecycleBadge from './components/LifecycleBadge.vue'
 import MigrationPreviewPanel from './components/MigrationPreviewPanel.vue'
-import PatchPolicyPanel from './components/PatchPolicyPanel.vue'
 import PinDriftBanner from './components/PinDriftBanner.vue'
 import PolicySelector from './components/PolicySelector.vue'
 import ProposedUpdatesPanel from './components/ProposedUpdatesPanel.vue'
 import PublisherMark from './components/PublisherMark.vue'
-import ReadinessPanel from './components/ReadinessPanel.vue'
 import ReleaseDate from './components/ReleaseDate.vue'
-import RollbackPanel from './components/RollbackPanel.vue'
 import SafetyBadges from './components/SafetyBadges.vue'
-import SbomExportMenu from './components/SbomExportMenu.vue'
-import SecurityReportPanel from './components/SecurityReportPanel.vue'
 import ServerCompatBadge from './components/ServerCompatBadge.vue'
 import SourceOverrideField from './components/SourceOverrideField.vue'
-import SourcesPanel from './components/SourcesPanel.vue'
-import SuccessorsPanel from './components/SuccessorsPanel.vue'
-import TokensPanel from './components/TokensPanel.vue'
-import TrustedSourcesPanel from './components/TrustedSourcesPanel.vue'
 import UpdateBadgeSkip from './components/UpdateBadgeSkip.vue'
 import UpdateGroupsPanel from './components/UpdateGroupsPanel.vue'
 import VersionChangelog from './components/VersionChangelog.vue'
@@ -102,6 +86,25 @@ import { sweepStateOf } from './utils/sweepOutcome.ts'
 import { batchOutcome, quickUpdateTarget, runUpdateBatch, updateAllCandidates } from './utils/updateBatch.ts'
 import { compareVersions, parseVersionCore } from './utils/versionCompare.ts'
 import { breakingBetween, breakingSentence, unreadableInstancesText } from './utils/versionFacts.ts'
+
+// The panels of every tab but Apps: the shell mounts only the open tab
+// (lazyTabs), so each loads with its tab, not with the page (admin-settings-tabs 2.3).
+const AdvisoriesPanel = defineAsyncComponent(() => import('./components/AdvisoriesPanel.vue'))
+const AlertsPanel = defineAsyncComponent(() => import('./components/AlertsPanel.vue'))
+const ReadinessPanel = defineAsyncComponent(() => import('./components/ReadinessPanel.vue'))
+const RollbackPanel = defineAsyncComponent(() => import('./components/RollbackPanel.vue'))
+const SbomExportMenu = defineAsyncComponent(() => import('./components/SbomExportMenu.vue'))
+const SecurityReportPanel = defineAsyncComponent(() => import('./components/SecurityReportPanel.vue'))
+const SourcesPanel = defineAsyncComponent(() => import('./components/SourcesPanel.vue'))
+const TokensPanel = defineAsyncComponent(() => import('./components/TokensPanel.vue'))
+const TrustedSourcesPanel = defineAsyncComponent(() => import('./components/TrustedSourcesPanel.vue'))
+const DiscoverPanel = defineAsyncComponent(() => import('./components/DiscoverPanel.vue'))
+const CachePanel = defineAsyncComponent(() => import('./components/CachePanel.vue'))
+const InstancesPanel = defineAsyncComponent(() => import('./components/InstancesPanel.vue'))
+const InstanceSettingsPanel = defineAsyncComponent(() => import('./components/InstanceSettingsPanel.vue'))
+const PatchPolicyPanel = defineAsyncComponent(() => import('./components/PatchPolicyPanel.vue'))
+const SuccessorsPanel = defineAsyncComponent(() => import('./components/SuccessorsPanel.vue'))
+const IntegrationsPanel = defineAsyncComponent(() => import('./components/IntegrationsPanel.vue'))
 
 type AppOption = {
 	id: string

@@ -37,6 +37,9 @@ const stubs = Object.fromEntries([
 	'ReleaseDate', 'ServerCompatBadge', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
 	'VersionChangelog', 'DowngradeConfirmDialog', 'EnableAppDialog', 'PinDialog', 'PinOverrideDialog', 'ShaMismatchDialog',
 ].map((name) => [name, true]))
+// The Sources panel loads with its tab (an async component), so its automatic
+// stub knows none of its props; this one declares what the page hands it.
+stubs.SourcesPanel = { name: 'SourcesPanel', props: ['apps', 'prefill'], emits: ['bound'], template: '<div />' }
 
 /**
  * Mounts the page with a fetch that records every call and answers the
