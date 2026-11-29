@@ -22,6 +22,7 @@ use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -98,7 +99,10 @@ final class SbomArchiveTest extends TestCase {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->method('findLatestSuccessfulInstall')->willReturn($latest);
 
-		return new SbomArchive($factory, $config, $exporter, $mapper, $log ?? $this->createMock(LoggerInterface::class));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(SbomExporter::class)->willReturn($exporter);
+
+		return new SbomArchive($factory, $config, $container, $mapper, $log ?? $this->createMock(LoggerInterface::class));
 	}
 
 	private static function entry(int $id): AuditEntry {
