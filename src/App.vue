@@ -3597,7 +3597,6 @@ watch(dryRunEnabled, () => {
 				appName="Versioniq"
 				look="board"
 				:title="t('versioniq', 'Versioniq')"
-				:description="t('versioniq', 'Install an earlier or newer version of an installed app.')"
 				:tabs="tabs"
 				tabsVariant="underline"
 				tabInFragment

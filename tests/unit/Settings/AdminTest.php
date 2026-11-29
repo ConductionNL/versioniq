@@ -23,6 +23,9 @@ final class AdminTest extends TestCase {
 		$appManager->method('isEnabledForUser')->willReturnCallback(
 			static fn (string $appId): bool => $appId === 'integriq' && $integriqEnabled,
 		);
+		$appManager->method('getAppVersion')->willReturnCallback(
+			static fn (string $appId): string => $appId === 'versioniq' ? '1.6.16' : '',
+		);
 
 		$notesTranslator = $this->createMock(NotesTranslator::class);
 		$notesTranslator->method('isAvailable')->willReturn($translationAvailable);
@@ -57,11 +60,37 @@ final class AdminTest extends TestCase {
 	 */
 	public function testTheFormTellsThePageWhetherIntegriqIsInstalled(): void {
 		foreach ([true, false] as $enabled) {
-			$initialState = $this->createMock(IInitialState::class);
-			$initialState->expects($this->once())->method('provideInitialState')->with('integriq-installed', $enabled);
-
-			$this->admin($enabled, $initialState)->getForm();
+			self::assertSame($enabled, $this->providedState($enabled)['integriq-installed']);
 		}
+	}
+
+	/**
+	 * The admin settings shell draws the version card on the first tab from
+	 * this key; without it the card says "Unknown" (admin-settings-tabs).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
+	 */
+	public function testTheFormTellsTheShellTheInstalledVersion(): void {
+		self::assertSame(['integriq-installed' => false, 'version' => '1.6.16'], $this->providedState(false));
+	}
+
+	/**
+	 * The plain initial state the form provides, by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function providedState(bool $integriqEnabled): array {
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideInitialState')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			},
+		);
+
+		$this->admin($integriqEnabled, $initialState)->getForm();
+
+		return $provided;
 	}
 
 	/**
