@@ -152,6 +152,9 @@ type AppVersion = {
 }
 
 const isLoading = ref(true)
+// Whether the policies answer arrived: the Automatic updates controls wait for it,
+// so an edit made before it is not overwritten by the loaded settings.
+const policiesLoaded = ref(false)
 const apps = ref<AppOption[]>([])
 // The app the replace dialog is open for; its successor offer comes from the
 // pending-updates snapshot (inventory-lifecycle-signals, design D4).
@@ -1197,6 +1200,8 @@ async function loadPolicies (): Promise<void> {
 	} catch {
 		// Non-fatal: the app list stays usable without policy badges.
 		policies.value = {}
+	} finally {
+		policiesLoaded.value = true
 	}
 }
 
@@ -4420,7 +4425,8 @@ watch(dryRunEnabled, () => {
 				</div>
 				<template #tab-autoupdates>
 					<!-- Board VqAutomatischeUpdates: the automatic updates are a tab of their own. -->
-					<div id="autoupdates-panel" :class="$style.autoUpdateSettings" data-testid="auto-update-settings">
+					<NcLoadingIcon v-if="!policiesLoaded" :size="32" data-testid="auto-update-loading" />
+					<div v-else id="autoupdates-panel" :class="$style.autoUpdateSettings" data-testid="auto-update-settings">
 						<h3>{{ t('versioniq', 'Automatic updates') }}</h3>
 						<p :class="$style.hint">
 							{{ t('versioniq', 'When enabled, Versioniq installs qualifying newer versions per app policy during the nightly window, honoring pins and reporting every outcome.') }}

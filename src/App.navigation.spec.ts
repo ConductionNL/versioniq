@@ -171,6 +171,23 @@ describe('App admin settings shell', () => {
 		expect(wrapper.findComponent({ name: 'UpdateGroupsPanel' }).exists()).toBe(true)
 	})
 
+	// An edit made before the settings arrive would be overwritten by them, so the controls wait.
+	it('shows the automatic update controls only once their settings have loaded', async () => {
+		let answer: (value: unknown) => void = () => {}
+		const pending = new Promise((resolve) => { answer = resolve })
+		const { wrapper, vm } = await mountPage({ '/api/policies': () => pending as never })
+
+		await openTab(vm, 'autoupdates')
+		expect(wrapper.find('[data-testid="auto-update-loading"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="auto-update-settings"]').exists()).toBe(false)
+
+		answer({ data: { policies: [], autoUpdateEnabled: true } })
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="auto-update-loading"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="auto-update-kill-switch"]').exists()).toBe(true)
+	})
+
 	// Board VqInstellingen draws Meldingen, Artefactcache and Serverupgrade as cards of Instellingen.
 	it('holds the alerts, the artifact cache and the upgrade readiness on the Settings tab', async () => {
 		const { wrapper, vm } = await mountPage()
