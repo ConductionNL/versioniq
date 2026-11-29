@@ -48,7 +48,9 @@ export type TabName =
 export async function openSettings(page: Page): Promise<void> {
 	await page.goto(SETTINGS_URL, { waitUntil: "domcontentloaded" });
 	await expect(
-		page.getByRole("heading", { name: "Versioniq", level: 1 }),
+		page
+			.getByTestId("cn-admin-settings-header")
+			.getByRole("heading", { name: "Versioniq", level: 1 }),
 	).toBeVisible();
 	await expect(settingsTabs(page)).toBeVisible();
 }

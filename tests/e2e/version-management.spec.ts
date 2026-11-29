@@ -251,7 +251,9 @@ test.describe("version management", () => {
 		}) => {
 			await openSettings(page);
 			await expect(
-				page.getByRole("heading", { name: "Versioniq", level: 2 }),
+				page
+			.getByTestId("cn-admin-settings-header")
+			.getByRole("heading", { name: "Versioniq", level: 1 }),
 			).toBeVisible();
 			// No top-level app-navigation entry.
 			const nav = page.locator("#app-menu, [data-app-id=versioniq]");
