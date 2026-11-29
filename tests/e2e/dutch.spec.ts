@@ -8,6 +8,7 @@ import {
 	occ,
 	resetFixtureApp,
 	SETTINGS_URL,
+	settingsTabs,
 } from "./helpers.ts";
 
 /**
@@ -35,7 +36,7 @@ test.describe("the Apps tab in Dutch", () => {
 		page,
 	}, testInfo) => {
 		await page.goto(SETTINGS_URL, { waitUntil: "domcontentloaded" });
-		const tabs = page.getByRole("tablist", { name: "Versioniq-secties" });
+		const tabs = settingsTabs(page);
 		await expect(tabs).toBeVisible();
 		await tabs.getByRole("tab", { name: "Apps", exact: true }).click();
 

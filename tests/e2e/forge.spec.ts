@@ -14,6 +14,7 @@ import {
 	occ,
 	openSettings,
 	resetFixtureApp,
+	settingsTabs,
 	versionsLoaded,
 } from "./helpers.ts";
 
@@ -295,8 +296,7 @@ test.describe("installing past the declared maximum", () => {
 		).toContain(FIXTURE_APP);
 
 		await openSettings(page);
-		await page
-			.getByRole("tablist", { name: "Versioniq sections" })
+		await settingsTabs(page)
 			.getByRole("tab", { name: "Apps", exact: true })
 			.click();
 		const card = page

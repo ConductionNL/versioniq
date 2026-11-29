@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// Pins how the page moves between its tabs: clicks, the WAI-ARIA arrow keys,
+// Pins how the page moves between its tabs: the admin settings shell's strip,
 // a settings link in the location hash, and the Discover and Sources panels
 // handing the admin over to another tab.
 // @spec openspec/specs/app-discovery/spec.md
@@ -70,7 +70,22 @@ async function mountPage (routes: Record<string, Route> = {}, options: { attach?
 }
 
 
-const TAB_IDS = ['apps', 'advisories', 'history', 'sources', 'tokens', 'trusted', 'discover', 'cache', 'instances', 'settings']
+// The shell's tabs, in the order of board VqInstellingen's strip; Integrations
+// only with integriq, which the initial state here does not say.
+const TAB_IDS = ['apps', 'advisories', 'alerts', 'readiness', 'history', 'sources', 'tokens', 'trusted', 'discover', 'cache', 'instances', 'settings']
+
+/**
+ * Opens a tab the way the page itself does (through the fragment) and waits
+ * for the shell to follow the hash change.
+ *
+ * @param vm the mounted page
+ * @param id the tab's id
+ */
+async function openTab (vm: Record<string, any>, id: string): Promise<void> {
+	vm.openTab(id)
+	await new Promise((resolve) => setTimeout(resolve, 0))
+	await flushPromises()
+}
 
 enableAutoUnmount(afterEach)
 
@@ -85,70 +100,72 @@ afterEach(() => {
 	document.body.innerHTML = ''
 })
 
-describe('App tabs', () => {
-	it('labels one tab per section and selects the clicked one', async () => {
-		const { wrapper, vm } = await mountPage()
-		const tabs = wrapper.findAll('[role="tablist"] [role="tab"]')
+// admin-settings-tabs: the page is one CnAdminSettingsShell; the strip, the
+// keys and the fragment are the shell's, the page follows them.
+// @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
+describe('App admin settings shell', () => {
+	it('hands the shell its tabs in the board order, with the fleet page props', async () => {
+		const { wrapper } = await mountPage()
+		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
 
-		expect(tabs.map((tab) => tab.text())).toEqual(['Apps', 'Advisories', 'Alerts', 'Upgrade readiness', 'History', 'Sources', 'Tokens', 'Trusted sources', 'Discover', 'Artifact cache', 'Instances', 'Settings'])
-		await tabs[5].trigger('click')
+		expect(shell.props('tabs').map((tab: { id: string }) => tab.id)).toEqual(TAB_IDS)
+		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'Alerts', 'Upgrade readiness', 'History', 'Sources', 'Tokens', 'Trusted sources', 'Discover', 'Artifact cache', 'Instances', 'Settings'])
+		expect([shell.props('look'), shell.props('tabsVariant'), shell.props('tabInFragment'), shell.props('lazyTabs'), shell.props('showReimport'), shell.props('appId')])
+			.toEqual(['board', 'underline', true, true, false, 'versioniq'])
+	})
+
+	it('follows a click in the strip, and the fragment names the tab', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await wrapper.find('[role="tab"][data-tab="sources"]').trigger('click')
+		await flushPromises()
 
 		expect(vm.currentTab).toBe('sources')
-		expect(wrapper.find('#sources-tab').attributes('aria-selected')).toBe('true')
-		expect(wrapper.find('#apps-tab').attributes('aria-selected')).toBe('false')
+		expect(window.location.hash).toBe('#sources')
 	})
 
-	it('moves with the arrow keys, wrapping at both ends, and focuses the new tab', async () => {
-		const { wrapper, vm } = await mountPage({}, { attach: true })
-		const tablist = wrapper.find('[role="tablist"]')
-
-		await tablist.trigger('keydown', { key: 'ArrowLeft' })
-		await flushPromises()
-		expect(vm.currentTab).toBe('settings')
-		expect(document.activeElement?.id).toBe('settings-tab')
-
-		await tablist.trigger('keydown', { key: 'ArrowRight' })
-		await flushPromises()
-		expect(vm.currentTab).toBe('apps')
-		expect(document.activeElement?.id).toBe('apps-tab')
-
-		await tablist.trigger('keydown', { key: 'ArrowRight' })
-		await flushPromises()
-		expect(vm.currentTab).toBe('advisories')
-	})
-
-	it('jumps to the last and first tab with End and Home', async () => {
+	it('opens on the tab the fragment names', async () => {
+		window.history.replaceState(null, '', '#tokens')
 		const { wrapper, vm } = await mountPage()
-		const tablist = wrapper.find('[role="tablist"]')
 
-		await tablist.trigger('keydown', { key: 'End' })
-		await flushPromises()
-		expect(vm.currentTab).toBe(TAB_IDS[TAB_IDS.length - 1])
-
-		await tablist.trigger('keydown', { key: 'Home' })
-		await flushPromises()
-		expect(vm.currentTab).toBe('apps')
+		expect(vm.currentTab).toBe('tokens')
+		expect(wrapper.findComponent({ name: 'TokensPanel' }).exists()).toBe(true)
 	})
 
-	it('ignores other keys without cancelling them', async () => {
+	it('mounts only the open tab, the Apps tab holding the default slot', async () => {
 		const { wrapper, vm } = await mountPage()
-		const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })
 
-		wrapper.find('[role="tablist"]').element.dispatchEvent(event)
+		expect(wrapper.find('#apps-panel').exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'SourcesPanel' }).exists()).toBe(false)
+
+		await openTab(vm, 'sources')
+
+		expect(wrapper.find('#apps-panel').exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'SourcesPanel' }).exists()).toBe(true)
+	})
+
+	// @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
+	it('opens a tab of its own through the fragment, so Back returns to the tab before', async () => {
+		const { wrapper, vm } = await mountPage()
+		const before = window.history.length
+
+		await openTab(vm, 'cache')
+
+		expect(window.location.hash).toBe('#cache')
+		expect(window.history.length).toBe(before + 1)
+		expect(wrapper.find('[role="tab"][data-tab="cache"]').attributes('aria-selected')).toBe('true')
+		expect(wrapper.findComponent({ name: 'CachePanel' }).exists()).toBe(true)
+	})
+
+	it('ignores a tab it does not have and the tab already open', async () => {
+		const { vm } = await mountPage()
+
+		vm.openTab('integrations')
+		vm.openTab('apps')
 		await flushPromises()
 
 		expect(vm.currentTab).toBe('apps')
-		expect(event.defaultPrevented).toBe(false)
-	})
-
-	it('cancels the arrow key it handles', async () => {
-		const { wrapper } = await mountPage()
-		const event = new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true })
-
-		wrapper.find('[role="tablist"]').element.dispatchEvent(event)
-		await flushPromises()
-
-		expect(event.defaultPrevented).toBe(true)
+		expect(window.location.hash).toBe('')
 	})
 })
 
@@ -168,9 +185,12 @@ describe('App location hash', () => {
 
 		window.history.replaceState(null, '', '#section-sources')
 		window.dispatchEvent(new HashChangeEvent('hashchange'))
+		await new Promise((resolve) => setTimeout(resolve, 0))
 		await flushPromises()
 
 		expect(vm.currentTab).toBe('sources')
+		// The section link's entry is replaced by the tab's own fragment.
+		expect(window.location.hash).toBe('#sources')
 	})
 
 	it('stays put for an unknown anchor and for the Integrations anchor without integriq', async () => {
@@ -200,22 +220,26 @@ describe('App location hash', () => {
 describe('App panel hand-overs', () => {
 	it('opens an installed Discover hit in the Apps tab with its versions loaded', async () => {
 		const { wrapper, vm, calls } = await mountPage({ '/api/app/deck/versions': { data: { versions: [{ version: '1.2.0' }], installedVersion: '1.0.0', sourceId: 'appstore' } } })
-		vm.currentTab = 'discover'
+		await openTab(vm, 'discover')
 		calls.length = 0
 
 		wrapper.findComponent({ name: 'DiscoverPanel' }).vm.$emit('openApp', 'deck')
 		await flushPromises()
 
 		expect([vm.currentTab, vm.appFilter, vm.selectedApp]).toEqual(['apps', 'deck', 'deck'])
-		expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual(['GET /api/app/deck/versions', 'GET /api/app/deck/skips', 'GET /api/app/deck/outcomes/instances'])
+		// The Apps tab mounts afresh (lazy tabs), so its proposals panel reads its list again.
+		expect(calls.map((call) => `${call.method} ${call.path}`).filter((call) => call !== 'GET /api/auto-update/proposals'))
+			.toEqual(['GET /api/app/deck/versions', 'GET /api/app/deck/skips', 'GET /api/app/deck/outcomes/instances'])
 		expect([vm.installedVersion, vm.availableSource]).toEqual(['1.0.0', 'appstore'])
 	})
 
 	it('hands an installable Discover candidate to the Sources bind form', async () => {
 		const { wrapper, vm } = await mountPage()
+		await openTab(vm, 'discover')
 		const payload = { appId: 'deck', sourceType: 'github', identifier: 'nextcloud/deck' }
 
 		wrapper.findComponent({ name: 'DiscoverPanel' }).vm.$emit('prefillBind', payload)
+		await new Promise((resolve) => setTimeout(resolve, 0))
 		await flushPromises()
 
 		expect(vm.currentTab).toBe('sources')
@@ -224,6 +248,7 @@ describe('App panel hand-overs', () => {
 
 	it('sends a non-installable Discover hit to the Trusted sources tab', async () => {
 		const { wrapper, vm } = await mountPage()
+		await openTab(vm, 'discover')
 
 		wrapper.findComponent({ name: 'DiscoverPanel' }).vm.$emit('openTrusted')
 		await flushPromises()
@@ -233,6 +258,7 @@ describe('App panel hand-overs', () => {
 
 	it('reloads the versions when the selected app is bound, keeping the install result', async () => {
 		const { wrapper, vm, calls } = await mountPage({ '/api/app/deck/versions': { data: { versions: [{ version: '2.0.0' }], installedVersion: '1.0.0', sourceId: 'github' } } })
+		await openTab(vm, 'sources')
 		vm.selectedApp = 'deck'
 		vm.lastInstallResult = { appId: 'deck', toVersion: '1.0.0', message: 'Done.' }
 		vm.hasInstallResult = true
@@ -248,6 +274,7 @@ describe('App panel hand-overs', () => {
 
 	it('leaves the versions alone when another app is bound', async () => {
 		const { wrapper, vm, calls } = await mountPage()
+		await openTab(vm, 'sources')
 		vm.selectedApp = 'deck'
 		calls.length = 0
 
@@ -264,8 +291,7 @@ describe('App promotion rollback', () => {
 	// @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	it('opens the Apps tab and starts the install of the earlier version', async () => {
 		const { wrapper, vm, calls } = await mountPage()
-		vm.currentTab = 'instances'
-		await flushPromises()
+		await openTab(vm, 'instances')
 		calls.length = 0
 
 		wrapper.findComponent({ name: 'InstancesPanel' }).vm.$emit('rollback', { appId: 'openregister', version: '2.3.0' })

@@ -9,5 +9,7 @@ export default defineConfig({
 		environment: 'jsdom',
 		include: ['src/**/*.spec.ts', 'tests/scripts/**/*.spec.ts'],
 		css: false,
+		// The admin settings shell's stand-in for every spec (see the file).
+		setupFiles: ['tests/vitest/adminSettingsShellStub.ts'],
 	},
 })

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { expect, request as playwrightRequest, test } from "@playwright/test";
 import { NC_ADMIN_USER } from "../../playwright.config";
-import { execInInstance, occ, openSettings, openTab } from "./helpers.ts";
+import { execInInstance, occ, openSettings, openTab, SETTINGS_URL, settingsTabs } from "./helpers.ts";
 
 const FEED_URL = "/index.php/apps/versioniq/feed/releases.rss";
 const RELEASE_LOG_KEY = "release_alerts.log";
@@ -37,23 +37,30 @@ async function createAppPassword(user: string): Promise<string> {
  * @spec openspec/specs/version-management/spec.md
  */
 test.describe("admin settings shell", () => {
+	// @e2e admin-settings-tabs::the-page-opens-on-apps-with-the-version-card
 	test("renders every capability tab in the settings section", async ({
 		page,
 	}) => {
 		await openSettings(page);
+		// The first tab holds the shell's version card above the app list, and
+		// no other tab's panel is mounted (admin-settings-tabs, lazy tabs).
+		await expect(page.locator(".cn-version-info").first()).toBeVisible();
+		await expect(page.locator("#apps-panel")).toBeVisible();
+		await expect(page.locator("#sources-panel")).toHaveCount(0);
 
-		const tablist = page.getByRole("tablist", {
-			name: "Versioniq sections",
-		});
+		const tablist = settingsTabs(page);
 		for (const name of [
 			"Apps",
 			"Advisories",
+			"Alerts",
+			"Upgrade readiness",
 			"History",
 			"Sources",
 			"Tokens",
 			"Trusted sources",
 			"Discover",
 			"Artifact cache",
+			"Instances",
 			"Settings",
 		]) {
 			await expect(
@@ -70,9 +77,7 @@ test.describe("admin settings shell", () => {
 		page,
 	}) => {
 		await openSettings(page);
-		const tablist = page.getByRole("tablist", {
-			name: "Versioniq sections",
-		});
+		const tablist = settingsTabs(page);
 
 		await tablist.getByRole("tab", { name: "Apps", exact: true }).focus();
 		await page.keyboard.press("ArrowRight");
@@ -82,6 +87,31 @@ test.describe("admin settings shell", () => {
 		await expect(
 			page.getByRole("tabpanel", { name: "Advisories" }),
 		).toBeVisible();
+		// The open tab is the address fragment (admin-settings-tabs).
+		await expect(page).toHaveURL(/#advisories$/);
+	});
+
+	// @e2e admin-settings-tabs::a-link-to-the-sources-tab
+	test("a link to a tab opens that tab", async ({ page }) => {
+		await page.goto(`${SETTINGS_URL}#sources`, { waitUntil: "domcontentloaded" });
+		await expect(
+			settingsTabs(page).getByRole("tab", { name: "Sources", exact: true }),
+		).toHaveAttribute("aria-selected", "true");
+		await expect(page.locator("#sources-panel")).toBeVisible();
+	});
+
+	// @e2e admin-settings-tabs::back-returns-to-the-tab-before
+	test("Back returns to the tab before", async ({ page }) => {
+		await openSettings(page);
+		await openTab(page, "Discover");
+		await openTab(page, "Sources");
+		await expect(page).toHaveURL(/#sources$/);
+
+		await page.goBack();
+		await expect(
+			settingsTabs(page).getByRole("tab", { name: "Discover", exact: true }),
+		).toHaveAttribute("aria-selected", "true");
+		await expect(page.locator("#discover-panel")).toBeVisible();
 	});
 
 	test("every control exposes an accessible name (WCAG 4.1.2)", async ({
@@ -90,12 +120,10 @@ test.describe("admin settings shell", () => {
 		await openSettings(page);
 
 		// Buttons inside our settings section must never be nameless.
-		const section = page
-			.locator("#versioniq-panel, [role=tabpanel]")
-			.first();
+		const section = page.locator("#apps-panel");
 		await expect(section).toBeVisible();
 		const buttons = await page
-			.getByRole("tabpanel")
+			.locator("#versioniq-main")
 			.getByRole("button")
 			.all();
 		for (const button of buttons) {

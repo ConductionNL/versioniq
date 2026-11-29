@@ -1,7 +1,7 @@
 import type { APIRequestContext } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
-import { openSettings, openTab, SETTINGS_URL } from "./helpers.ts";
+import { openSettings, openTab, SETTINGS_URL, settingsTabs } from "./helpers.ts";
 
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -109,12 +109,14 @@ test.describe("Integrations over the connection registry", () => {
 		);
 
 		await page.goto(`${SETTINGS_URL}#section-sources`, { waitUntil: "domcontentloaded" });
-		const tablist = page.getByRole("tablist", { name: "Versioniq sections" });
+		const tablist = settingsTabs(page);
 		await expect(tablist.getByRole("tab", { name: "Sources", exact: true })).toHaveAttribute(
 			"aria-selected",
 			"true",
 		);
 		await expect(page.locator("#section-sources")).toBeVisible();
+		// The section link's entry becomes the tab's own fragment.
+		await expect(page).toHaveURL(/#sources$/);
 
 		// A hash change on the open page moves the tab too.
 		await page.evaluate(() => {

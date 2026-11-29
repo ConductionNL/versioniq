@@ -43,6 +43,12 @@ class Admin implements ISettings {
 	public const STATE_NOTES_TRANSLATION = 'notes-translation-available';
 
 	/**
+	 * The initial-state key the admin settings shell reads for the version
+	 * card on the page's first tab (admin-settings-tabs).
+	 */
+	public const STATE_VERSION = 'version';
+
+	/**
 	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
 	 */
 	public function __construct(
@@ -56,11 +62,16 @@ class Admin implements ISettings {
 	 * @spec openspec/specs/version-management/spec.md
 	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
 	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
 	 */
 	public function getForm(): TemplateResponse {
 		$this->initialState->provideInitialState(
 			self::STATE_INTEGRIQ_INSTALLED,
 			$this->appManager->isEnabledForUser('integriq'),
+		);
+		$this->initialState->provideInitialState(
+			self::STATE_VERSION,
+			$this->appManager->getAppVersion(Application::APP_ID),
 		);
 		$this->initialState->provideLazyInitialState(
 			self::STATE_NOTES_TRANSLATION,

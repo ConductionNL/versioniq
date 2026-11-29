@@ -21,6 +21,7 @@ import type { SweepStatus } from './utils/sweepOutcome.ts'
 import type {BatchCandidate, BatchRow} from './utils/updateBatch.ts';
 import type {AdminKnownIssue, InstanceOutcomesRead, VersionOutcomes} from './utils/versionFacts.ts';
 
+import { CnAdminSettingsShell } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { n, t } from '@nextcloud/l10n'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -367,24 +368,32 @@ const integriqInstalled = loadState<boolean>('versioniq', 'integriq-installed', 
 // Admin-settings tabs: the existing apps→versions→install view plus the
 // source / token / trusted-source management panels, and the Discover tab
 // (multi-source search over the previously-unreachable discovery backend).
-// Integrations comes last, and only with integriq.
-const tabs = [
-	{ id: 'apps' },
-	{ id: 'advisories' },
-	{ id: 'alerts' },
-	{ id: 'readiness' },
-	{ id: 'history' },
-	{ id: 'sources' },
-	{ id: 'tokens' },
-	{ id: 'trusted' },
-	{ id: 'discover' },
-	{ id: 'cache' },
-	{ id: 'instances' },
-	{ id: 'settings' },
-	...(integriqInstalled ? [{ id: 'integrations' }] : []),
+// Integrations comes last, and only with integriq. The ids are the address
+// fragment (`#sources`), so a link to a tab stays a plain fragment; keep them.
+// The order is board VqInstellingen's strip (Apps first, Settings last), with
+// the tabs the board folds elsewhere kept in their place.
+const tabIds = [
+	'apps',
+	'advisories',
+	'alerts',
+	'readiness',
+	'history',
+	'sources',
+	'tokens',
+	'trusted',
+	'discover',
+	'cache',
+	'instances',
+	'settings',
+	...(integriqInstalled ? ['integrations'] : []),
 ]
-const currentTab = ref('apps')
-const tablistEl = ref<HTMLElement | null>(null)
+
+/**
+ * The open tab's id. The admin settings shell owns the strip and the
+ * fragment; the page follows it through `tab-change` and opens a tab itself
+ * through the fragment (`openTab`).
+ */
+const currentTab = ref(tabIds.includes(window.location.hash.replace(/^#/, '')) ? window.location.hash.replace(/^#/, '') : 'apps')
 
 // Literal strings (not interpolated) so they remain extractable for translation.
 /**
@@ -410,6 +419,68 @@ function tabLabel (id: string): string {
 }
 
 /**
+ * The shell's tab list, `[{ id, label }]`.
+ *
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
+ */
+const tabs = computed(() => tabIds.map((id) => ({ id, label: tabLabel(id) })))
+
+// The anchor a `#section-...` link asked for, scrolled to once its tab is open.
+let pendingAnchor = ''
+
+/**
+ * Opens a tab from the page itself (a Discover hit, a settings link, a
+ * promotion's rollback). The shell follows the fragment, so the tab opens
+ * through it and Back returns to the tab before. `replace` swaps the current
+ * history entry instead, for a `#section-...` link that is itself the entry.
+ *
+ * @param id The tab's id.
+ * @param replace Replace the history entry instead of adding one.
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
+ */
+function openTab (id: string, replace = false): void {
+	if (!tabIds.includes(id) || currentTab.value === id) {
+		return
+	}
+	currentTab.value = id
+	if (replace) {
+		window.location.replace(`#${id}`)
+	} else {
+		window.location.hash = id
+	}
+}
+
+/**
+ * Scrolls a pending `#section-...` anchor into view once its panel is in the page.
+ */
+function scrollToPendingAnchor (): void {
+	if (pendingAnchor === '') {
+		return
+	}
+	const anchor = pendingAnchor
+	void nextTick(() => {
+		const element = document.getElementById(anchor)
+		if (element !== null) {
+			pendingAnchor = ''
+			element.scrollIntoView()
+		}
+	})
+}
+
+/**
+ * The shell opened a tab (a click in the strip, the arrow keys, Back or a
+ * link to `#<id>`); a pending section anchor is scrolled to once the tab's
+ * panel has mounted.
+ *
+ * @param id The tab's id.
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
+ */
+function onTabChange (id: string): void {
+	currentTab.value = id
+	scrollToPendingAnchor()
+}
+
+/**
  * Selects the tab that holds the anchor in the location hash, then scrolls to
  * it. The Integrations rows link to `#section-sources` and
  * `#section-advisories`, and a hidden tab's anchor scrolls nowhere.
@@ -418,13 +489,15 @@ function tabLabel (id: string): string {
  */
 function openSectionFromHash (): void {
 	const target = tabForHash(window.location.hash)
-	if (target === null || !tabs.some((tab) => tab.id === target.tab)) {
+	if (target === null || !tabIds.includes(target.tab)) {
 		return
 	}
-	currentTab.value = target.tab
-	void nextTick(() => {
-		document.getElementById(target.anchor)?.scrollIntoView()
-	})
+	pendingAnchor = target.anchor
+	if (currentTab.value === target.tab) {
+		scrollToPendingAnchor()
+		return
+	}
+	openTab(target.tab, true)
 }
 
 // Prefill applied to the Sources bind form when a Discover hit's install
@@ -440,7 +513,7 @@ const sourcesPrefill = ref<PrefillBindPayload | null>(null)
  * @spec openspec/specs/app-discovery/spec.md
  */
 async function onDiscoverOpenApp (appId: string): Promise<void> {
-	currentTab.value = 'apps'
+	openTab('apps')
 	appFilter.value = appId
 	await onPickApp(appId)
 }
@@ -455,7 +528,7 @@ async function onDiscoverOpenApp (appId: string): Promise<void> {
  */
 function onDiscoverPrefillBind (payload: PrefillBindPayload): void {
 	sourcesPrefill.value = payload
-	currentTab.value = 'sources'
+	openTab('sources')
 }
 
 /**
@@ -465,41 +538,12 @@ function onDiscoverPrefillBind (payload: PrefillBindPayload): void {
  * @spec openspec/specs/app-discovery/spec.md
  */
 function onDiscoverOpenTrusted (): void {
-	currentTab.value = 'trusted'
+	openTab('trusted')
 }
 
 // Per-app detail view within the "Apps" tab: the version picker (default) or
 // that app's audit history; see "Per-app history tab".
 const appDetailTab = ref<'versions' | 'history'>('versions')
-
-// WAI-ARIA tablist keyboard support: Left/Right (and Home/End) move between
-// tabs and move focus to the newly selected tab, per the tabs pattern.
-/**
- *
- * @param event
- */
-async function onTabKeydown (event: KeyboardEvent): Promise<void> {
-	const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End']
-	if (!keys.includes(event.key)) {
-		return
-	}
-	event.preventDefault()
-	const index = tabs.findIndex((tab) => tab.id === currentTab.value)
-	let next = index
-	if (event.key === 'ArrowRight') {
-		next = (index + 1) % tabs.length
-	} else if (event.key === 'ArrowLeft') {
-		next = (index - 1 + tabs.length) % tabs.length
-	} else if (event.key === 'Home') {
-		next = 0
-	} else if (event.key === 'End') {
-		next = tabs.length - 1
-	}
-	currentTab.value = tabs[next].id
-	await nextTick()
-	const buttons = tablistEl.value?.querySelectorAll<HTMLElement>('[role="tab"]')
-	buttons?.[next]?.focus()
-}
 
 type VersionRangeInfo = {
 	major: number
@@ -3151,7 +3195,7 @@ async function rollbackToLastKnownGood (appId: string, version: string): Promise
  * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
  */
 async function rollbackFromPromotion (target: { appId: string, version: string }): Promise<void> {
-	currentTab.value = 'apps'
+	openTab('apps')
 	await rollbackToLastKnownGood(target.appId, target.version)
 }
 
@@ -3541,41 +3585,38 @@ watch(dryRunEnabled, () => {
 				:actualSha="shaMismatchActualSha"
 				@update:open="isShaMismatchDialogOpen = $event"
 				@resolve="onShaMismatchResolve" />
-			<h2>{{ t('versioniq', 'Versioniq') }}</h2>
-			<div :class="$style.well">
-				<div ref="tablistEl"
-					:class="$style.tabs"
-					role="tablist"
-					:aria-label="t('versioniq', 'Versioniq sections')"
-					@keydown="onTabKeydown">
-					<NcButton v-for="tab in tabs"
-						:id="`${tab.id}-tab`"
-						:key="tab.id"
-						role="tab"
-						:aria-selected="currentTab === tab.id ? 'true' : 'false'"
-						:aria-controls="`${tab.id}-panel`"
-						:tabindex="currentTab === tab.id ? 0 : -1"
-						:variant="currentTab === tab.id ? 'primary' : 'tertiary'"
-						@click="currentTab = tab.id">
-						{{ tabLabel(tab.id) }}
-					</NcButton>
-				</div>
-				<p v-show="currentTab === 'apps' && complianceLine"
+			<!--
+				The fleet admin page (hydra ADR-004 Settings): one admin settings
+				shell with a tab strip, board VqInstellingen. The tab is the address
+				fragment (`#sources`), and only the open tab's panel is mounted.
+				The Apps tab is first, as the board draws it, so it holds the version
+				card and the default slot; every other tab is its own `tab-<id>` slot.
+			-->
+			<CnAdminSettingsShell
+				appId="versioniq"
+				appName="Versioniq"
+				look="board"
+				:title="t('versioniq', 'Versioniq')"
+				:tabs="tabs"
+				tabsVariant="underline"
+				tabInFragment
+				lazyTabs
+				:showReimport="false"
+				@tabChange="onTabChange">
+				<p v-show="complianceLine"
 					:class="[$style.advisoryFreshness, $style.complianceLine]"
 					data-testid="advisory-compliance">
 					{{ complianceLine }}
 				</p>
-				<p v-show="currentTab === 'apps'"
-					:class="$style.advisoryFreshness"
+				<p :class="$style.advisoryFreshness"
 					data-testid="advisory-freshness">
 					{{ advisoryFreshnessLabel }}
 				</p>
-				<p v-show="currentTab === 'apps'"
-					:class="$style.advisoryFreshness"
+				<p :class="$style.advisoryFreshness"
 					data-testid="updates-freshness">
 					{{ updatesFreshnessLabel }}
 				</p>
-				<p v-show="currentTab === 'apps' && updateAllList.length > 0">
+				<p v-show="updateAllList.length > 0">
 					<button
 						type="button"
 						:class="$style.appCardButton"
@@ -3585,10 +3626,7 @@ watch(dryRunEnabled, () => {
 						{{ t('versioniq', 'Update all ({count})', { count: updateAllList.length }) }}
 					</button>
 				</p>
-				<div v-show="currentTab === 'apps'"
-					id="apps-panel"
-					role="tabpanel"
-					aria-labelledby="apps-tab"
+				<div id="apps-panel"
 					:class="$style.layout">
 					<main :class="$style.mainContent">
 						<div :class="$style.settingsPanel">
@@ -4464,14 +4502,11 @@ watch(dryRunEnabled, () => {
 						</div>
 					</main>
 				</div>
-				<ReadinessPanel v-if="currentTab === 'readiness'"
-					id="readiness-panel"
-					role="tabpanel"
-					aria-labelledby="readiness-tab" />
-				<AdvisoriesPanel v-if="currentTab === 'advisories'"
-					id="advisories-panel"
-					role="tabpanel"
-					aria-labelledby="advisories-tab"
+				<template #tab-readiness>
+					<ReadinessPanel id="readiness-panel" />
+				</template>
+				<template #tab-advisories>
+					<AdvisoriesPanel id="advisories-panel"
 					:advisories="advisories"
 					:compliance="advisoryCompliance"
 					:triage="advisoryTriage"
@@ -4480,70 +4515,61 @@ watch(dryRunEnabled, () => {
 					:libraries="libraryChecks"
 					:librariesFreshnessLabel="librariesFreshnessLabel"
 					@update:triage="(triage: AdvisoryTriageMap) => (advisoryTriage = triage)" />
-				<AlertsPanel v-if="currentTab === 'alerts'"
-					id="alerts-panel"
-					role="tabpanel"
-					aria-labelledby="alerts-tab" />
-				<div v-if="currentTab === 'history'"
-					id="history-panel"
-					role="tabpanel"
-					aria-labelledby="history-tab">
-					<RollbackPanel />
-					<SbomExportMenu />
-					<HistoryPanel />
-					<!-- audit-security-reports D6: the remediation report under the history. -->
-					<SecurityReportPanel />
-				</div>
-				<SourcesPanel v-show="currentTab === 'sources'"
-					id="sources-panel"
-					role="tabpanel"
-					aria-labelledby="sources-tab"
-					:apps="apps"
-					:prefill="sourcesPrefill"
-					@bound="onPanelBound" />
-				<TokensPanel v-show="currentTab === 'tokens'"
-					id="tokens-panel"
-					role="tabpanel"
-					aria-labelledby="tokens-tab" />
-				<TrustedSourcesPanel v-show="currentTab === 'trusted'"
-					id="trusted-panel"
-					role="tabpanel"
-					aria-labelledby="trusted-tab" />
-				<DiscoverPanel v-show="currentTab === 'discover'"
-					id="discover-panel"
-					role="tabpanel"
-					aria-labelledby="discover-tab"
-					@openApp="onDiscoverOpenApp"
-					@prefillBind="onDiscoverPrefillBind"
-					@openTrusted="onDiscoverOpenTrusted" />
-				<CachePanel v-show="currentTab === 'cache'"
-					id="cache-panel"
-					role="tabpanel"
-					aria-labelledby="cache-tab" />
-				<InstancesPanel v-if="currentTab === 'instances'"
-					id="instances-panel"
-					role="tabpanel"
-					aria-labelledby="instances-tab"
-					@rollback="rollbackFromPromotion" />
-				<div v-if="currentTab === 'settings'"
-					id="settings-panel"
-					role="tabpanel"
-					aria-labelledby="settings-tab">
-					<div :class="$style.defaultChannel" data-testid="default-channel">
-						<ChannelSelector
-							:channel="channelState.default"
-							:disabled="isSavingChannel"
-							@change="onDefaultChannelChange" />
+				</template>
+				<template #tab-alerts>
+					<AlertsPanel id="alerts-panel" />
+				</template>
+				<template #tab-history>
+					<div id="history-panel">
+						<RollbackPanel />
+						<SbomExportMenu />
+						<HistoryPanel />
+						<!-- audit-security-reports D6: the remediation report under the history. -->
+						<SecurityReportPanel />
 					</div>
-					<InstanceSettingsPanel />
-					<PatchPolicyPanel />
-					<SuccessorsPanel />
-				</div>
-				<IntegrationsPanel v-if="integriqInstalled && currentTab === 'integrations'"
-					id="integrations-panel"
-					role="tabpanel"
-					aria-labelledby="integrations-tab" />
-			</div>
+				</template>
+				<template #tab-sources>
+					<SourcesPanel id="sources-panel"
+						:apps="apps"
+						:prefill="sourcesPrefill"
+						@bound="onPanelBound" />
+				</template>
+				<template #tab-tokens>
+					<TokensPanel id="tokens-panel" />
+				</template>
+				<template #tab-trusted>
+					<TrustedSourcesPanel id="trusted-panel" />
+				</template>
+				<template #tab-discover>
+					<DiscoverPanel id="discover-panel"
+						@openApp="onDiscoverOpenApp"
+						@prefillBind="onDiscoverPrefillBind"
+						@openTrusted="onDiscoverOpenTrusted" />
+				</template>
+				<template #tab-cache>
+					<CachePanel id="cache-panel" />
+				</template>
+				<template #tab-instances>
+					<InstancesPanel id="instances-panel"
+						@rollback="rollbackFromPromotion" />
+				</template>
+				<template #tab-settings>
+					<div id="settings-panel">
+						<div :class="$style.defaultChannel" data-testid="default-channel">
+							<ChannelSelector
+								:channel="channelState.default"
+								:disabled="isSavingChannel"
+								@change="onDefaultChannelChange" />
+						</div>
+						<InstanceSettingsPanel />
+						<PatchPolicyPanel />
+						<SuccessorsPanel />
+					</div>
+				</template>
+				<template #tab-integrations>
+					<IntegrationsPanel id="integrations-panel" />
+				</template>
+			</CnAdminSettingsShell>
 		</div>
 	</div>
 </template>
@@ -4583,14 +4609,6 @@ watch(dryRunEnabled, () => {
 	margin: 0;
 }
 
-.well {
-	border: 1px solid var(--color-border);
-	border-radius: 8px;
-	background: var(--color-main-background);
-	padding: 16px;
-	margin-top: 8px;
-}
-
 /* Separates the advisory settings from the auto-update block above, which is
    a different subject sharing the same panel. */
 .advisorySettingsHeading {
@@ -4608,15 +4626,6 @@ watch(dryRunEnabled, () => {
 	margin: 0 0 12px;
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
-}
-
-.tabs {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
-	margin-bottom: 16px;
-	border-bottom: 1px solid var(--color-border);
-	padding-bottom: 12px;
 }
 
 .layout {

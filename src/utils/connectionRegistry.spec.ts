@@ -133,13 +133,14 @@ describe('the rows and the links', () => {
 		// The bare connection anchor still opens the Apps tab, and the prefix alone names no app.
 		expect(tabForHash('#section-advisories')).toEqual({ tab: 'apps', anchor: 'section-advisories' })
 		expect(tabForHash('#section-advisories-')).toBeNull()
-		expect(read('src', 'App.vue')).toMatch(/\{ id: 'advisories' \}/)
+		expect(read('src', 'App.vue')).toMatch(/^\t'advisories',$/m)
 	})
 
 	it('maps each anchor to a tab App.vue declares', () => {
 		const app = read('src', 'App.vue')
 		for (const tab of Object.values(SECTION_TABS)) {
-			expect(app, tab).toMatch(new RegExp(`\\{ id: '${tab}' \\}`))
+			// One line of App.vue's `tabIds`, the shell's tab list (admin-settings-tabs).
+			expect(app, tab).toMatch(new RegExp(`^\\t(\\.\\.\\.\\(integriqInstalled \\? \\[)?'${tab}'(\\] : \\[\\]\\))?,$`, 'm'))
 		}
 	})
 })

@@ -12,10 +12,11 @@ const execFileAsync = promisify(execFile);
 
 export const SETTINGS_URL = "/index.php/settings/admin/versioniq";
 
-/** Tab labels as rendered in the Versioniq settings tablist. */
+/** Tab labels as rendered in the admin settings shell's tab strip. */
 export type TabName =
 	| "Apps"
 	| "Advisories"
+	| "Alerts"
 	| "Upgrade readiness"
 	| "History"
 	| "Sources"
@@ -47,20 +48,48 @@ export type TabName =
 export async function openSettings(page: Page): Promise<void> {
 	await page.goto(SETTINGS_URL, { waitUntil: "domcontentloaded" });
 	await expect(
-		page.getByRole("heading", { name: "Versioniq", level: 2 }),
+		page
+			.getByTestId("cn-admin-settings-header")
+			.getByRole("heading", { name: "Versioniq", level: 1 }),
 	).toBeVisible();
-	await expect(
-		page.getByRole("tablist", { name: "Versioniq sections" }),
-	).toBeVisible();
+	await expect(settingsTabs(page)).toBeVisible();
 }
 
-/** Switches to a top-level tab and returns its panel locator. */
+/**
+ * The admin settings shell's tab strip; its name is the page title
+ * (admin-settings-tabs).
+ */
+export function settingsTabs(page: Page) {
+	return page.getByRole("tablist", { name: "Versioniq", exact: true });
+}
+
+/** Each tab's panel element, by label. The ids are App.vue's `<id>-panel`. */
+const PANEL_IDS: Record<TabName, string> = {
+	Apps: "#apps-panel",
+	Advisories: "#advisories-panel",
+	Alerts: "#alerts-panel",
+	"Upgrade readiness": "#readiness-panel",
+	History: "#history-panel",
+	Sources: "#sources-panel",
+	Tokens: "#tokens-panel",
+	"Trusted sources": "#trusted-panel",
+	Discover: "#discover-panel",
+	"Artifact cache": "#cache-panel",
+	Instances: "#instances-panel",
+	Settings: "#settings-panel",
+	Integrations: "#integrations-panel",
+};
+
+/**
+ * Switches to a top-level tab and returns its panel locator. The Apps tab is
+ * the shell's first tab: its content sits under the version card, outside the
+ * strip's own (empty) panel, so the panel is found by its id.
+ */
 export async function openTab(page: Page, tab: TabName) {
-	await page
-		.getByRole("tablist", { name: "Versioniq sections" })
+	await settingsTabs(page)
 		.getByRole("tab", { name: tab, exact: true })
 		.click();
-	const panel = page.getByRole("tabpanel", { name: tab });
+	const panel = page.locator(PANEL_IDS[tab]);
 	await expect(panel).toBeVisible();
 	return panel;
 }
