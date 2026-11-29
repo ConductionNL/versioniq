@@ -54,5 +54,11 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     Left for 2.2: the tab counts, the place of Trusted sources, Instances and Integrations (not on the board's strip),
     Settings as two columns of cards, and the board's own layout of the Automatic updates tab (summary tiles, two
     columns).
+  - Fourth step (29 Nov 2026): the tab counts the board draws where the page holds the data: Apps (installed apps),
+    Advisories (apps with an open advisory), Automatic updates (apps with a planned update); none for zero or while
+    loading (`tabCount()`; vitest `App.navigation.spec.ts`). Live: "Apps 52". Sources and Tokens are not counted: their
+    lists load inside their own lazy tabs, and counting them would add two requests to every page open (speed rule).
+    Left for 2.2: the place of Trusted sources, Instances and Integrations (not on the board's strip), Settings as two
+    columns of cards, and the board's own layout of the Automatic updates tab (summary tiles, two columns).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.

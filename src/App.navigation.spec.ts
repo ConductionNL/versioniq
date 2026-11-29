@@ -115,6 +115,39 @@ describe('App admin settings shell', () => {
 			.toEqual(['board', 'underline', true, true, false, 'versioniq'])
 	})
 
+	// Board VqInstellingen draws a count behind Apps, Beveiligingsadviezen and Automatische updates; none for zero.
+	it('counts the installed apps, the apps with an open advisory and the planned updates on their tabs', async () => {
+		const { wrapper, vm } = await mountPage()
+		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
+		const counts = () => Object.fromEntries(shell.props('tabs').map((tab: { id: string, count: number | null }) => [tab.id, tab.count]))
+
+		expect(counts()).toMatchObject({ apps: null, advisories: null, autoupdates: null, history: null })
+
+		vm.apps = [{ id: 'deck', label: 'Deck' }, { id: 'mail', label: 'Mail' }, { id: 'forms', label: 'Forms' }]
+		vm.advisories = {
+			deck: { appId: 'deck', state: 'advisory-available' },
+			mail: { appId: 'mail', state: 'pinned-to-vulnerable' },
+			forms: { appId: 'forms', state: 'none' },
+		}
+		vm.policies = {
+			deck: { appId: 'deck', level: 'all', plan: { state: 'planned' } },
+			mail: { appId: 'mail', level: 'all', plan: { state: 'pinned' } },
+			forms: { appId: 'forms', level: 'none', plan: null },
+		}
+		await flushPromises()
+
+		expect(counts()).toMatchObject({ apps: 3, advisories: 2, autoupdates: 1, history: null, sources: null })
+	})
+
+	it('shows no counts while the page is still loading', async () => {
+		const { wrapper, vm } = await mountPage()
+		vm.isLoading = true
+		vm.apps = [{ id: 'deck', label: 'Deck' }]
+		await flushPromises()
+
+		expect(wrapper.findComponent({ name: 'CnAdminSettingsShell' }).props('tabs')[0].count).toBeNull()
+	})
+
 	it('follows a click in the strip, and the fragment names the tab', async () => {
 		const { wrapper, vm } = await mountPage()
 
