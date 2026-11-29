@@ -52,20 +52,21 @@ test.describe("admin settings shell", () => {
 		for (const name of [
 			"Apps",
 			"Advisories",
-			"Alerts",
-			"Upgrade readiness",
 			"History",
 			"Sources",
 			"Tokens",
 			"Trusted sources",
 			"Discover",
-			"Artifact cache",
 			"Instances",
 			"Settings",
 		]) {
 			await expect(
 				tablist.getByRole("tab", { name, exact: true }),
 			).toBeVisible();
+		}
+		// Board VqInstellingen draws these as cards of Settings, not as tabs.
+		for (const name of ["Alerts", "Upgrade readiness", "Artifact cache"]) {
+			await expect(tablist.getByRole("tab", { name, exact: true })).toHaveCount(0);
 		}
 		// Apps is the default landing tab.
 		await expect(

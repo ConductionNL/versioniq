@@ -81,13 +81,19 @@ const PANEL_IDS: Record<TabName, string> = {
 };
 
 /**
+ * The panels board VqInstellingen draws as cards of the Settings tab: opening
+ * one opens Settings and returns that card's panel.
+ */
+const FOLDED_INTO_SETTINGS: readonly TabName[] = ["Alerts", "Upgrade readiness", "Artifact cache"];
+
+/**
  * Switches to a top-level tab and returns its panel locator. The Apps tab is
  * the shell's first tab: its content sits under the version card, outside the
  * strip's own (empty) panel, so the panel is found by its id.
  */
 export async function openTab(page: Page, tab: TabName) {
 	await settingsTabs(page)
-		.getByRole("tab", { name: tab, exact: true })
+		.getByRole("tab", { name: FOLDED_INTO_SETTINGS.includes(tab) ? "Settings" : tab, exact: true })
 		.click();
 	const panel = page.locator(PANEL_IDS[tab]);
 	await expect(panel).toBeVisible();

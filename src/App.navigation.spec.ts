@@ -71,8 +71,9 @@ async function mountPage (routes: Record<string, Route> = {}, options: { attach?
 
 
 // The shell's tabs, in the order of board VqInstellingen's strip; Integrations
-// only with integriq, which the initial state here does not say.
-const TAB_IDS = ['apps', 'advisories', 'alerts', 'readiness', 'history', 'sources', 'tokens', 'trusted', 'discover', 'cache', 'instances', 'settings']
+// only with integriq, which the initial state here does not say. Alerts,
+// Upgrade readiness and Artifact cache are cards of the Settings tab.
+const TAB_IDS = ['apps', 'advisories', 'history', 'sources', 'tokens', 'trusted', 'discover', 'instances', 'settings']
 
 /**
  * Opens a tab the way the page itself does (through the fragment) and waits
@@ -109,7 +110,7 @@ describe('App admin settings shell', () => {
 		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
 
 		expect(shell.props('tabs').map((tab: { id: string }) => tab.id)).toEqual(TAB_IDS)
-		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'Alerts', 'Upgrade readiness', 'History', 'Sources', 'Tokens', 'Trusted sources', 'Discover', 'Artifact cache', 'Instances', 'Settings'])
+		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'History', 'Sources', 'Tokens', 'Trusted sources', 'Discover', 'Instances', 'Settings'])
 		expect([shell.props('look'), shell.props('tabsVariant'), shell.props('tabInFragment'), shell.props('lazyTabs'), shell.props('showReimport'), shell.props('appId')])
 			.toEqual(['board', 'underline', true, true, false, 'versioniq'])
 	})
@@ -149,12 +150,22 @@ describe('App admin settings shell', () => {
 		const { wrapper, vm } = await mountPage()
 		const before = window.history.length
 
-		await openTab(vm, 'cache')
+		await openTab(vm, 'instances')
 
-		expect(window.location.hash).toBe('#cache')
+		expect(window.location.hash).toBe('#instances')
 		expect(window.history.length).toBe(before + 1)
-		expect(wrapper.find('[role="tab"][data-tab="cache"]').attributes('aria-selected')).toBe('true')
-		expect(wrapper.findComponent({ name: 'CachePanel' }).exists()).toBe(true)
+		expect(wrapper.find('[role="tab"][data-tab="instances"]').attributes('aria-selected')).toBe('true')
+		expect(wrapper.findComponent({ name: 'InstancesPanel' }).exists()).toBe(true)
+	})
+
+	// Board VqInstellingen draws Meldingen, Artefactcache and Serverupgrade as cards of Instellingen.
+	it('holds the alerts, the artifact cache and the upgrade readiness on the Settings tab', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'settings')
+
+		const panels = wrapper.findAll('#settings-panel > [id$="-panel"]').map((panel) => panel.attributes('id'))
+		expect(panels).toEqual(['alerts-panel', 'cache-panel', 'readiness-panel'])
 	})
 
 	it('ignores a tab it does not have and the tab already open', async () => {
@@ -170,6 +181,20 @@ describe('App admin settings shell', () => {
 })
 
 describe('App location hash', () => {
+	it.each([['alerts', 'alerts-panel'], ['readiness', 'readiness-panel'], ['cache', 'cache-panel']])(
+		'opens Settings at the card for an old #%s link',
+		async (fragment, panel) => {
+			window.history.replaceState(null, '', `#${fragment}`)
+			const { vm } = await mountPage({}, { attach: true })
+			await new Promise((resolve) => setTimeout(resolve, 0))
+			await flushPromises()
+
+			expect(vm.currentTab).toBe('settings')
+			expect(window.location.hash).toBe('#settings')
+			expect((vi.mocked(Element.prototype.scrollIntoView).mock.instances.at(-1) as unknown as HTMLElement).id).toBe(panel)
+		},
+	)
+
 	it('opens the tab of a settings link on mount and scrolls to its anchor', async () => {
 		window.history.replaceState(null, '', '#section-advisories')
 		const { vm } = await mountPage({}, { attach: true })
