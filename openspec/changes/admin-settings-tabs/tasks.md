@@ -37,5 +37,12 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     (Adressen, Beveiligingsadviezen, Controles voor updates, Historie, Meldingen left; Artefactcache, Export en
     monitoring, Serverupgrade right); the page's panels are plain sections without cards. The board draws folder tabs
     where the fleet rule (29 Nov, ADR-004) says underline; the underline is kept.
+  - Second step (29 Nov 2026): Alerts, Upgrade readiness and Artifact cache are no longer tabs; their panels are cards of
+    Settings, in the board's order (Meldingen, Artefactcache, Serverupgrade), and an old `#alerts`, `#readiness` or
+    `#cache` link opens Settings at that card (`FOLDED_TABS` in `src/App.vue`; vitest `App.navigation.spec.ts`). The
+    e2e helper opens Settings for those three names. Live on the sandbox: `shell.spec.ts`, `panels.spec.ts`,
+    `readiness.spec.ts` 14 passed; 4 failed on the sandbox only (they `docker exec` into the CI container `av-e2e`).
+    Left for 2.2: Automatische updates as its own tab (a section of Apps today), the tab counts, the place of Trusted
+    sources, Instances and Integrations (not on the board's strip), and Settings as two columns of cards.
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.

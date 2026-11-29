@@ -371,18 +371,17 @@ const integriqInstalled = loadState<boolean>('versioniq', 'integriq-installed', 
 // Integrations comes last, and only with integriq. The ids are the address
 // fragment (`#sources`), so a link to a tab stays a plain fragment; keep them.
 // The order is board VqInstellingen's strip (Apps first, Settings last), with
-// the tabs the board folds elsewhere kept in their place.
+// the tabs the board does not draw yet kept in their place. Alerts, Upgrade
+// readiness and Artifact cache are cards of the board's Settings tab, so they
+// are panels there; FOLDED_TABS keeps their old fragments working.
 const tabIds = [
 	'apps',
 	'advisories',
-	'alerts',
-	'readiness',
 	'history',
 	'sources',
 	'tokens',
 	'trusted',
 	'discover',
-	'cache',
 	'instances',
 	'settings',
 	...(integriqInstalled ? ['integrations'] : []),
@@ -395,6 +394,19 @@ const tabIds = [
  */
 const currentTab = ref(tabIds.includes(window.location.hash.replace(/^#/, '')) ? window.location.hash.replace(/^#/, '') : 'apps')
 
+/**
+ * The former tabs board VqInstellingen draws as cards of the Settings tab, by
+ * their old fragment, with the id of their panel there. A link to `#alerts`,
+ * `#readiness` or `#cache` opens Settings at that panel.
+ *
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+const FOLDED_TABS: Readonly<Record<string, string>> = Object.freeze({
+	alerts: 'alerts-panel',
+	readiness: 'readiness-panel',
+	cache: 'cache-panel',
+})
+
 // Literal strings (not interpolated) so they remain extractable for translation.
 /**
  *
@@ -404,14 +416,11 @@ function tabLabel (id: string): string {
   return {
 	apps: t('versioniq', 'Apps'),
 	advisories: t('versioniq', 'Advisories'),
-	alerts: t('versioniq', 'Alerts'),
-	readiness: t('versioniq', 'Upgrade readiness'),
 	history: t('versioniq', 'History'),
 	sources: t('versioniq', 'Sources'),
 	tokens: t('versioniq', 'Tokens'),
 	trusted: t('versioniq', 'Trusted sources'),
 	discover: t('versioniq', 'Discover'),
-	cache: t('versioniq', 'Artifact cache'),
 	instances: t('versioniq', 'Instances'),
 	settings: t('versioniq', 'Settings'),
 	integrations: t('versioniq', 'Integrations'),
@@ -488,7 +497,10 @@ function onTabChange (id: string): void {
  * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
  */
 function openSectionFromHash (): void {
-	const target = tabForHash(window.location.hash)
+	const fragment = window.location.hash.replace(/^#/, '')
+	const target = Object.hasOwn(FOLDED_TABS, fragment)
+		? { tab: 'settings', anchor: FOLDED_TABS[fragment] }
+		: tabForHash(window.location.hash)
 	if (target === null || !tabIds.includes(target.tab)) {
 		return
 	}
@@ -4502,9 +4514,6 @@ watch(dryRunEnabled, () => {
 						</div>
 					</main>
 				</div>
-				<template #tab-readiness>
-					<ReadinessPanel id="readiness-panel" />
-				</template>
 				<template #tab-advisories>
 					<AdvisoriesPanel id="advisories-panel"
 					:advisories="advisories"
@@ -4515,9 +4524,6 @@ watch(dryRunEnabled, () => {
 					:libraries="libraryChecks"
 					:librariesFreshnessLabel="librariesFreshnessLabel"
 					@update:triage="(triage: AdvisoryTriageMap) => (advisoryTriage = triage)" />
-				</template>
-				<template #tab-alerts>
-					<AlertsPanel id="alerts-panel" />
 				</template>
 				<template #tab-history>
 					<div id="history-panel">
@@ -4546,9 +4552,6 @@ watch(dryRunEnabled, () => {
 						@prefillBind="onDiscoverPrefillBind"
 						@openTrusted="onDiscoverOpenTrusted" />
 				</template>
-				<template #tab-cache>
-					<CachePanel id="cache-panel" />
-				</template>
 				<template #tab-instances>
 					<InstancesPanel id="instances-panel"
 						@rollback="rollbackFromPromotion" />
@@ -4564,6 +4567,10 @@ watch(dryRunEnabled, () => {
 						<InstanceSettingsPanel />
 						<PatchPolicyPanel />
 						<SuccessorsPanel />
+						<!-- Board VqInstellingen: Meldingen, Artefactcache and Serverupgrade are cards of this tab. -->
+						<AlertsPanel id="alerts-panel" />
+						<CachePanel id="cache-panel" />
+						<ReadinessPanel id="readiness-panel" />
 					</div>
 				</template>
 				<template #tab-integrations>
