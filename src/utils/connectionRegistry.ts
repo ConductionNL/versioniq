@@ -57,7 +57,8 @@ export const SECTION_TABS: Readonly<Record<string, string>> = Object.freeze({
 	'section-advisories': 'apps',
 	// The Bundled libraries block, which the app-card badge links to.
 	'section-bundled-libraries': 'advisories',
-	'section-integrations': 'integrations',
+	// Integrations is a card of the Sources tab (board VqBronnen).
+	'section-integrations': 'sources',
 })
 
 export type ConnectionRow = {

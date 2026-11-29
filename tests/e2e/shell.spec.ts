@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { expect, request as playwrightRequest, test } from "@playwright/test";
 import { NC_ADMIN_USER } from "../../playwright.config";
-import { execInInstance, occ, openSettings, openTab, SETTINGS_URL, settingsTabs } from "./helpers.ts";
+import { execInInstance, occ, openSettings, openTab, SETTINGS_URL, settingsTabs, tabName } from "./helpers.ts";
 
 const FEED_URL = "/index.php/apps/versioniq/feed/releases.rss";
 const RELEASE_LOG_KEY = "release_alerts.log";
@@ -56,22 +56,21 @@ test.describe("admin settings shell", () => {
 			"History",
 			"Sources",
 			"Tokens",
-			"Trusted sources",
 			"Discover",
 			"Instances",
 			"Settings",
 		]) {
 			await expect(
-				tablist.getByRole("tab", { name, exact: true }),
+				tablist.getByRole("tab", { name: tabName(name) }),
 			).toBeVisible();
 		}
-		// Board VqInstellingen draws these as cards of Settings, not as tabs.
-		for (const name of ["Alerts", "Upgrade readiness", "Artifact cache"]) {
-			await expect(tablist.getByRole("tab", { name, exact: true })).toHaveCount(0);
+		// Boards VqInstellingen and VqBronnen draw these as cards of Settings and Sources, not as tabs.
+		for (const name of ["Alerts", "Upgrade readiness", "Artifact cache", "Trusted sources", "Integrations"]) {
+			await expect(tablist.getByRole("tab", { name: tabName(name) })).toHaveCount(0);
 		}
 		// Apps is the default landing tab.
 		await expect(
-			tablist.getByRole("tab", { name: "Apps", exact: true }),
+			tablist.getByRole("tab", { name: tabName("Apps") }),
 		).toHaveAttribute("aria-selected", "true");
 	});
 
@@ -81,10 +80,10 @@ test.describe("admin settings shell", () => {
 		await openSettings(page);
 		const tablist = settingsTabs(page);
 
-		await tablist.getByRole("tab", { name: "Apps", exact: true }).focus();
+		await tablist.getByRole("tab", { name: tabName("Apps") }).focus();
 		await page.keyboard.press("ArrowRight");
 		await expect(
-			tablist.getByRole("tab", { name: "Advisories", exact: true }),
+			tablist.getByRole("tab", { name: tabName("Advisories") }),
 		).toHaveAttribute("aria-selected", "true");
 		await expect(
 			page.getByRole("tabpanel", { name: "Advisories" }),
@@ -97,7 +96,7 @@ test.describe("admin settings shell", () => {
 	test("a link to a tab opens that tab", async ({ page }) => {
 		await page.goto(`${SETTINGS_URL}#sources`, { waitUntil: "domcontentloaded" });
 		await expect(
-			settingsTabs(page).getByRole("tab", { name: "Sources", exact: true }),
+			settingsTabs(page).getByRole("tab", { name: tabName("Sources") }),
 		).toHaveAttribute("aria-selected", "true");
 		await expect(page.locator("#sources-panel")).toBeVisible();
 	});
@@ -111,7 +110,7 @@ test.describe("admin settings shell", () => {
 
 		await page.goBack();
 		await expect(
-			settingsTabs(page).getByRole("tab", { name: "Discover", exact: true }),
+			settingsTabs(page).getByRole("tab", { name: tabName("Discover") }),
 		).toHaveAttribute("aria-selected", "true");
 		await expect(page.locator("#discover-panel")).toBeVisible();
 	});

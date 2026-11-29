@@ -60,5 +60,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     lists load inside their own lazy tabs, and counting them would add two requests to every page open (speed rule).
     Left for 2.2: the place of Trusted sources, Instances and Integrations (not on the board's strip), Settings as two
     columns of cards, and the board's own layout of the Automatic updates tab (summary tiles, two columns).
+  - Fifth step (29 Nov 2026): board VqBronnen draws Vertrouwde bronnen and Verbindingen (integriq's connections) as
+    cards of Bronnen, so Trusted sources and Integrations are panels of Sources; an old `#trusted` or `#integrations`
+    link and `#section-integrations` open Sources at that card (Integrations only with integriq), and a Discover hit
+    for trusted sources opens it there (`FOLDED_TABS` now names each card's tab; vitest `App.navigation.spec.ts`,
+    `connectionRegistry.spec.ts`). The e2e lookups take a tab's name with its count (`tabName()`: "Apps 52" since the
+    counts). Live: shell, panels, integrations, dutch, auto-update, proposed-updates, readiness, version-management:
+    every failure is the same on development (integrations lists `osv` beside the four expected rows; update groups
+    208) or sandbox-only (forge fixture :9099, CI container `av-e2e`). The strip is now Apps, Advisories, Automatic
+    updates, History, Sources, Tokens, Discover, Instances, Settings: the board's eight plus Instances, which no
+    board places yet.
+    Left for 2.2: Instances (no board), Settings as two columns of cards, the board's own layouts of the Automatic
+    updates and Sources tabs (summary tiles, two columns).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
