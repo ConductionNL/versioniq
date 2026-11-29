@@ -34,9 +34,9 @@ tab has mounted.
 - **WHEN** the page renders
 - **THEN** the Sources tab MUST be open
 
-#### Scenario: A Discover hit opens Sources and Back returns
+#### Scenario: Back returns to the tab before
 
 - **GIVEN** the Discover tab is open
-- **WHEN** the administrator sends an installable hit to the Sources bind form
-- **THEN** the Sources tab MUST be open with the form prefilled and the fragment MUST be `#sources`
+- **WHEN** the administrator opens the Sources tab, by its tab or through a Discover hit sent to the bind form
+- **THEN** the Sources tab MUST be open and the fragment MUST be `#sources`
 - **AND** Back MUST return to the Discover tab

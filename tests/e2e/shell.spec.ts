@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { expect, request as playwrightRequest, test } from "@playwright/test";
 import { NC_ADMIN_USER } from "../../playwright.config";
-import { execInInstance, occ, openSettings, openTab, settingsTabs } from "./helpers.ts";
+import { execInInstance, occ, openSettings, openTab, SETTINGS_URL, settingsTabs } from "./helpers.ts";
 
 const FEED_URL = "/index.php/apps/versioniq/feed/releases.rss";
 const RELEASE_LOG_KEY = "release_alerts.log";
@@ -37,10 +37,16 @@ async function createAppPassword(user: string): Promise<string> {
  * @spec openspec/specs/version-management/spec.md
  */
 test.describe("admin settings shell", () => {
+	// @e2e openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#the-page-opens-on-apps-with-the-version-card
 	test("renders every capability tab in the settings section", async ({
 		page,
 	}) => {
 		await openSettings(page);
+		// The first tab holds the shell's version card above the app list, and
+		// no other tab's panel is mounted (admin-settings-tabs, lazy tabs).
+		await expect(page.locator(".cn-version-info").first()).toBeVisible();
+		await expect(page.locator("#apps-panel")).toBeVisible();
+		await expect(page.locator("#sources-panel")).toHaveCount(0);
 
 		const tablist = settingsTabs(page);
 		for (const name of [
@@ -83,6 +89,29 @@ test.describe("admin settings shell", () => {
 		).toBeVisible();
 		// The open tab is the address fragment (admin-settings-tabs).
 		await expect(page).toHaveURL(/#advisories$/);
+	});
+
+	// @e2e openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#a-link-to-the-sources-tab
+	test("a link to a tab opens that tab", async ({ page }) => {
+		await page.goto(`${SETTINGS_URL}#sources`, { waitUntil: "domcontentloaded" });
+		await expect(
+			settingsTabs(page).getByRole("tab", { name: "Sources", exact: true }),
+		).toHaveAttribute("aria-selected", "true");
+		await expect(page.locator("#sources-panel")).toBeVisible();
+	});
+
+	// @e2e openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#back-returns-to-the-tab-before
+	test("Back returns to the tab before", async ({ page }) => {
+		await openSettings(page);
+		await openTab(page, "Discover");
+		await openTab(page, "Sources");
+		await expect(page).toHaveURL(/#sources$/);
+
+		await page.goBack();
+		await expect(
+			settingsTabs(page).getByRole("tab", { name: "Discover", exact: true }),
+		).toHaveAttribute("aria-selected", "true");
+		await expect(page.locator("#discover-panel")).toBeVisible();
 	});
 
 	test("every control exposes an accessible name (WCAG 4.1.2)", async ({
