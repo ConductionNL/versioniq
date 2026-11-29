@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { expect, request as playwrightRequest, test } from "@playwright/test";
 import { NC_ADMIN_USER } from "../../playwright.config";
-import { execInInstance, occ, openSettings, openTab } from "./helpers.ts";
+import { execInInstance, occ, openSettings, openTab, settingsTabs } from "./helpers.ts";
 
 const FEED_URL = "/index.php/apps/versioniq/feed/releases.rss";
 const RELEASE_LOG_KEY = "release_alerts.log";
@@ -42,18 +42,19 @@ test.describe("admin settings shell", () => {
 	}) => {
 		await openSettings(page);
 
-		const tablist = page.getByRole("tablist", {
-			name: "Versioniq sections",
-		});
+		const tablist = settingsTabs(page);
 		for (const name of [
 			"Apps",
 			"Advisories",
+			"Alerts",
+			"Upgrade readiness",
 			"History",
 			"Sources",
 			"Tokens",
 			"Trusted sources",
 			"Discover",
 			"Artifact cache",
+			"Instances",
 			"Settings",
 		]) {
 			await expect(
@@ -70,9 +71,7 @@ test.describe("admin settings shell", () => {
 		page,
 	}) => {
 		await openSettings(page);
-		const tablist = page.getByRole("tablist", {
-			name: "Versioniq sections",
-		});
+		const tablist = settingsTabs(page);
 
 		await tablist.getByRole("tab", { name: "Apps", exact: true }).focus();
 		await page.keyboard.press("ArrowRight");
@@ -82,6 +81,8 @@ test.describe("admin settings shell", () => {
 		await expect(
 			page.getByRole("tabpanel", { name: "Advisories" }),
 		).toBeVisible();
+		// The open tab is the address fragment (admin-settings-tabs).
+		await expect(page).toHaveURL(/#advisories$/);
 	});
 
 	test("every control exposes an accessible name (WCAG 4.1.2)", async ({
@@ -90,12 +91,10 @@ test.describe("admin settings shell", () => {
 		await openSettings(page);
 
 		// Buttons inside our settings section must never be nameless.
-		const section = page
-			.locator("#versioniq-panel, [role=tabpanel]")
-			.first();
+		const section = page.locator("#apps-panel");
 		await expect(section).toBeVisible();
 		const buttons = await page
-			.getByRole("tabpanel")
+			.locator("#versioniq-main")
 			.getByRole("button")
 			.all();
 		for (const button of buttons) {

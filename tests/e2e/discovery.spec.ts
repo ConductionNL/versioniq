@@ -101,9 +101,7 @@ test.describe("app discovery", () => {
 		await hit.getByTestId("discover-open-app").click();
 
 		// We should land on the Apps tab with that app selected.
-		await expect(
-			page.getByRole("tabpanel", { name: "Apps" }),
-		).toBeVisible();
+		await expect(page.locator("#apps-panel")).toBeVisible();
 		await expect(page.getByText("Selected app")).toBeVisible();
 	});
 
