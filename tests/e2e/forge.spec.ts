@@ -15,8 +15,8 @@ import {
 	openSettings,
 	resetFixtureApp,
 	settingsTabs,
-	versionsLoaded,
 	tabName,
+	versionsLoaded,
 } from "./helpers.ts";
 
 /**
