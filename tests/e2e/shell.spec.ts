@@ -37,7 +37,7 @@ async function createAppPassword(user: string): Promise<string> {
  * @spec openspec/specs/version-management/spec.md
  */
 test.describe("admin settings shell", () => {
-	// @e2e openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#the-page-opens-on-apps-with-the-version-card
+	// @e2e admin-settings-tabs::the-page-opens-on-apps-with-the-version-card
 	test("renders every capability tab in the settings section", async ({
 		page,
 	}) => {
@@ -91,7 +91,7 @@ test.describe("admin settings shell", () => {
 		await expect(page).toHaveURL(/#advisories$/);
 	});
 
-	// @e2e openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#a-link-to-the-sources-tab
+	// @e2e admin-settings-tabs::a-link-to-the-sources-tab
 	test("a link to a tab opens that tab", async ({ page }) => {
 		await page.goto(`${SETTINGS_URL}#sources`, { waitUntil: "domcontentloaded" });
 		await expect(
@@ -100,7 +100,7 @@ test.describe("admin settings shell", () => {
 		await expect(page.locator("#sources-panel")).toBeVisible();
 	});
 
-	// @e2e openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#back-returns-to-the-tab-before
+	// @e2e admin-settings-tabs::back-returns-to-the-tab-before
 	test("Back returns to the tab before", async ({ page }) => {
 		await openSettings(page);
 		await openTab(page, "Discover");
