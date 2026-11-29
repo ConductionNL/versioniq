@@ -18,6 +18,7 @@ use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -36,13 +37,32 @@ class SbomArchive {
 
 	private ?IAppData $appData = null;
 
+	/**
+	 * The exporter is taken from the container when an SBOM is written, not
+	 * here: SbomExporter needs InventoryBuilder, which needs InstallerService,
+	 * which holds this archive, so asking for it in the constructor is a
+	 * dependency cycle and every page or command that builds InstallerService
+	 * (the admin page among them) answers 500.
+	 *
+	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 */
 	public function __construct(
 		private IAppDataFactory $appDataFactory,
 		private IAppConfig $appConfig,
-		private SbomExporter $exporter,
+		private ContainerInterface $container,
 		private AuditEntryMapper $auditEntries,
 		private LoggerInterface $logger,
 	) {
+	}
+
+	/**
+	 * The SBOM exporter, resolved on first use (see the constructor).
+	 *
+	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 */
+	private function exporter(): SbomExporter {
+		/** @var SbomExporter */
+		return $this->container->get(SbomExporter::class);
 	}
 
 	/**
@@ -60,7 +80,7 @@ class SbomArchive {
 			}
 
 			$folder = $this->folder(create: true);
-			$folder->newFile($entry->getId() . self::SUFFIX, $this->exporter->export(SbomWriter::FORMAT_CYCLONEDX));
+			$folder->newFile($entry->getId() . self::SUFFIX, $this->exporter()->export(SbomWriter::FORMAT_CYCLONEDX));
 			$this->prune($folder);
 		} catch (\Throwable $error) {
 			$this->logger->warning('SbomArchive: the SBOM of an install was not written (install unaffected)', [
