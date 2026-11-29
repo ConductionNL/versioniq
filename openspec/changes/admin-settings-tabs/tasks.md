@@ -23,5 +23,19 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
   - The live run found the admin page answering 500 on development from a dependency cycle
     (InstallerService -> SbomArchive -> SbomExporter -> InventoryBuilder -> InstallerService), fixed in #884.
 - [ ] 2.2 Pixel pass against VqInstellingen.
+  - 29 Nov 2026, first pass (sandbox Nextcloud 34.0.6 on MariaDB, php -S, versioniq development 0a63be4d, 1440 px,
+    nl; board `preview/screens/boards/VqInstellingen.html`): the tab strip drew as filled pill buttons and the version
+    card had no frame, because the Vite entry never loaded the library stylesheet (no `cn-tabs--underline` rule in
+    the bundle). Fixed: `src/main.ts` imports `@conduction/nextcloud-vue/dist/nextcloud-vue.css`; vitest
+    `src/main.stylesheet.spec.ts`. Live after the fix: an underline strip with the open tab underlined, the version
+    card framed first on Apps.
+  - Still different from the board, so 2.2 stays open: the board draws eight tabs (Apps 42, Beveiligingsadviezen 3,
+    Automatische updates 4, Historie, Bronnen 6, Tokens 3, Ontdekken, Instellingen) with counts; the page has thirteen
+    without counts (Adviezen, Geschiedenis named differently; Meldingen, Klaar voor upgrade and Artefactcache are
+    sections of the board's Instellingen tab; Vertrouwde bronnen, Omgevingen and Koppelingen are not on the board's
+    strip; Automatische updates is a section of Apps here). The board's Instellingen tab is two columns of cards
+    (Adressen, Beveiligingsadviezen, Controles voor updates, Historie, Meldingen left; Artefactcache, Export en
+    monitoring, Serverupgrade right); the page's panels are plain sections without cards. The board draws folder tabs
+    where the fleet rule (29 Nov, ADR-004) says underline; the underline is kept.
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
