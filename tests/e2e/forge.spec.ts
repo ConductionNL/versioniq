@@ -16,6 +16,7 @@ import {
 	resetFixtureApp,
 	settingsTabs,
 	versionsLoaded,
+	tabName,
 } from "./helpers.ts";
 
 /**
@@ -297,7 +298,7 @@ test.describe("installing past the declared maximum", () => {
 
 		await openSettings(page);
 		await settingsTabs(page)
-			.getByRole("tab", { name: "Apps", exact: true })
+			.getByRole("tab", { name: tabName("Apps") })
 			.click();
 		const card = page
 			.locator("article")

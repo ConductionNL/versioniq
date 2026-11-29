@@ -73,7 +73,7 @@ async function mountPage (routes: Record<string, Route> = {}, options: { attach?
 // The shell's tabs, in the order of board VqInstellingen's strip; Integrations
 // only with integriq, which the initial state here does not say. Alerts,
 // Upgrade readiness and Artifact cache are cards of the Settings tab.
-const TAB_IDS = ['apps', 'advisories', 'autoupdates', 'history', 'sources', 'tokens', 'trusted', 'discover', 'instances', 'settings']
+const TAB_IDS = ['apps', 'advisories', 'autoupdates', 'history', 'sources', 'tokens', 'discover', 'instances', 'settings']
 
 /**
  * Opens a tab the way the page itself does (through the fragment) and waits
@@ -110,7 +110,7 @@ describe('App admin settings shell', () => {
 		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
 
 		expect(shell.props('tabs').map((tab: { id: string }) => tab.id)).toEqual(TAB_IDS)
-		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'Automatic updates', 'History', 'Sources', 'Tokens', 'Trusted sources', 'Discover', 'Instances', 'Settings'])
+		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'Automatic updates', 'History', 'Sources', 'Tokens', 'Discover', 'Instances', 'Settings'])
 		expect([shell.props('look'), shell.props('tabsVariant'), shell.props('tabInFragment'), shell.props('lazyTabs'), shell.props('showReimport'), shell.props('appId')])
 			.toEqual(['board', 'underline', true, true, false, 'versioniq'])
 	})
@@ -244,6 +244,17 @@ describe('App admin settings shell', () => {
 })
 
 describe('App location hash', () => {
+	it('opens Sources at the trusted sources card for an old #trusted link', async () => {
+		window.history.replaceState(null, '', '#trusted')
+		const { vm } = await mountPage({}, { attach: true })
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		await flushPromises()
+
+		expect(vm.currentTab).toBe('sources')
+		expect(window.location.hash).toBe('#sources')
+		expect((vi.mocked(Element.prototype.scrollIntoView).mock.instances.at(-1) as unknown as HTMLElement).id).toBe('trusted-panel')
+	})
+
 	it.each([['alerts', 'alerts-panel'], ['readiness', 'readiness-panel'], ['cache', 'cache-panel']])(
 		'opens Settings at the card for an old #%s link',
 		async (fragment, panel) => {
@@ -339,9 +350,13 @@ describe('App panel hand-overs', () => {
 		await openTab(vm, 'discover')
 
 		wrapper.findComponent({ name: 'DiscoverPanel' }).vm.$emit('openTrusted')
+		await new Promise((resolve) => setTimeout(resolve, 0))
 		await flushPromises()
 
-		expect(vm.currentTab).toBe('trusted')
+		// Trusted sources is a card of the Sources tab (board VqBronnen).
+		expect(vm.currentTab).toBe('sources')
+		expect(window.location.hash).toBe('#sources')
+		expect(wrapper.findComponent({ name: 'TrustedSourcesPanel' }).exists()).toBe(true)
 	})
 
 	it('reloads the versions when the selected app is bound, keeping the install result', async () => {

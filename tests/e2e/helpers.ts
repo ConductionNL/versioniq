@@ -57,6 +57,14 @@ export async function openSettings(page: Page): Promise<void> {
 }
 
 /**
+ * A tab's accessible name: its label, followed by its count when it has one
+ * (board VqInstellingen draws "Apps 42"), so a lookup does not depend on the data.
+ */
+export function tabName(label: string): RegExp {
+	return new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( \\d+)?$`);
+}
+
+/**
  * The admin settings shell's tab strip; its name is the page title
  * (admin-settings-tabs).
  */
@@ -83,10 +91,18 @@ const PANEL_IDS: Record<TabName, string> = {
 };
 
 /**
- * The panels board VqInstellingen draws as cards of the Settings tab: opening
- * one opens Settings and returns that card's panel.
+ * The panels the boards draw as cards of another tab: Alerts, Upgrade
+ * readiness and Artifact cache on Settings (VqInstellingen), Trusted sources
+ * and Integrations on Sources (VqBronnen). Opening one opens that tab and
+ * returns the card's panel.
  */
-const FOLDED_INTO_SETTINGS: readonly TabName[] = ["Alerts", "Upgrade readiness", "Artifact cache"];
+const FOLDED_INTO: Partial<Record<TabName, TabName>> = {
+	Alerts: "Settings",
+	"Upgrade readiness": "Settings",
+	"Artifact cache": "Settings",
+	"Trusted sources": "Sources",
+	Integrations: "Sources",
+};
 
 /**
  * Switches to a top-level tab and returns its panel locator. The Apps tab is
@@ -95,7 +111,7 @@ const FOLDED_INTO_SETTINGS: readonly TabName[] = ["Alerts", "Upgrade readiness",
  */
 export async function openTab(page: Page, tab: TabName) {
 	await settingsTabs(page)
-		.getByRole("tab", { name: FOLDED_INTO_SETTINGS.includes(tab) ? "Settings" : tab, exact: true })
+		.getByRole("tab", { name: tabName(FOLDED_INTO[tab] ?? tab) })
 		.click();
 	const panel = page.locator(PANEL_IDS[tab]);
 	await expect(panel).toBeVisible();

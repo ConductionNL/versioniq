@@ -384,11 +384,9 @@ const tabIds = [
 	'history',
 	'sources',
 	'tokens',
-	'trusted',
 	'discover',
 	'instances',
 	'settings',
-	...(integriqInstalled ? ['integrations'] : []),
 ]
 
 /**
@@ -399,16 +397,20 @@ const tabIds = [
 const currentTab = ref(tabIds.includes(window.location.hash.replace(/^#/, '')) ? window.location.hash.replace(/^#/, '') : 'apps')
 
 /**
- * The former tabs board VqInstellingen draws as cards of the Settings tab, by
- * their old fragment, with the id of their panel there. A link to `#alerts`,
- * `#readiness` or `#cache` opens Settings at that panel.
+ * The former tabs the boards draw as cards of another tab, by their old
+ * fragment, with that tab and the id of their panel there: Alerts, Upgrade
+ * readiness and Artifact cache on Settings (VqInstellingen), Trusted sources
+ * and Integrations on Sources (VqBronnen). A link to the old fragment opens
+ * that tab at the panel.
  *
  * @spec openspec/changes/admin-settings-tabs/tasks.md
  */
-const FOLDED_TABS: Readonly<Record<string, string>> = Object.freeze({
-	alerts: 'alerts-panel',
-	readiness: 'readiness-panel',
-	cache: 'cache-panel',
+const FOLDED_TABS: Readonly<Record<string, { tab: string, anchor: string }>> = Object.freeze({
+	alerts: { tab: 'settings', anchor: 'alerts-panel' },
+	readiness: { tab: 'settings', anchor: 'readiness-panel' },
+	cache: { tab: 'settings', anchor: 'cache-panel' },
+	trusted: { tab: 'sources', anchor: 'trusted-panel' },
+	...(integriqInstalled ? { integrations: { tab: 'sources', anchor: 'integrations-panel' } } : {}),
 })
 
 // Literal strings (not interpolated) so they remain extractable for translation.
@@ -424,11 +426,9 @@ function tabLabel (id: string): string {
 	history: t('versioniq', 'History'),
 	sources: t('versioniq', 'Sources'),
 	tokens: t('versioniq', 'Tokens'),
-	trusted: t('versioniq', 'Trusted sources'),
 	discover: t('versioniq', 'Discover'),
 	instances: t('versioniq', 'Instances'),
 	settings: t('versioniq', 'Settings'),
-	integrations: t('versioniq', 'Integrations'),
 }[id] ?? id
 }
 
@@ -527,8 +527,12 @@ function onTabChange (id: string): void {
 function openSectionFromHash (): void {
 	const fragment = window.location.hash.replace(/^#/, '')
 	const target = Object.hasOwn(FOLDED_TABS, fragment)
-		? { tab: 'settings', anchor: FOLDED_TABS[fragment] }
+		? FOLDED_TABS[fragment]
 		: tabForHash(window.location.hash)
+	// The Integrations card is on Sources only with integriq; without it its anchor leads nowhere.
+	if (target?.anchor === 'section-integrations' && !integriqInstalled) {
+		return
+	}
 	if (target === null || !tabIds.includes(target.tab)) {
 		return
 	}
@@ -578,7 +582,9 @@ function onDiscoverPrefillBind (payload: PrefillBindPayload): void {
  * @spec openspec/specs/app-discovery/spec.md
  */
 function onDiscoverOpenTrusted (): void {
-	openTab('trusted')
+	// Trusted sources is a card of the Sources tab (board VqBronnen).
+	pendingAnchor = 'trusted-panel'
+	openTab('sources')
 }
 
 // Per-app detail view within the "Apps" tab: the version picker (default) or
@@ -4575,12 +4581,12 @@ watch(dryRunEnabled, () => {
 						:apps="apps"
 						:prefill="sourcesPrefill"
 						@bound="onPanelBound" />
+					<!-- Board VqBronnen: Vertrouwde bronnen and Verbindingen are cards of this tab. -->
+					<TrustedSourcesPanel id="trusted-panel" />
+					<IntegrationsPanel v-if="integriqInstalled" id="integrations-panel" />
 				</template>
 				<template #tab-tokens>
 					<TokensPanel id="tokens-panel" />
-				</template>
-				<template #tab-trusted>
-					<TrustedSourcesPanel id="trusted-panel" />
 				</template>
 				<template #tab-discover>
 					<DiscoverPanel id="discover-panel"
@@ -4608,9 +4614,6 @@ watch(dryRunEnabled, () => {
 						<CachePanel id="cache-panel" />
 						<ReadinessPanel id="readiness-panel" />
 					</div>
-				</template>
-				<template #tab-integrations>
-					<IntegrationsPanel id="integrations-panel" />
 				</template>
 			</CnAdminSettingsShell>
 		</div>

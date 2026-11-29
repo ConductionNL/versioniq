@@ -120,7 +120,7 @@ describe('the rows and the links', () => {
 		}
 		expect(tabForHash('#section-sources')).toEqual({ tab: 'sources', anchor: 'section-sources' })
 		expect(tabForHash('section-advisories')).toEqual({ tab: 'apps', anchor: 'section-advisories' })
-		expect(tabForHash('#section-integrations')).toEqual({ tab: 'integrations', anchor: 'section-integrations' })
+		expect(tabForHash('#section-integrations')).toEqual({ tab: 'sources', anchor: 'section-integrations' })
 		expect(tabForHash('#section-bundled-libraries')).toEqual({ tab: 'advisories', anchor: 'section-bundled-libraries' })
 		expect(tabForHash('#versioniq-main')).toBeNull()
 		expect(tabForHash('#toString')).toBeNull()
