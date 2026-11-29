@@ -108,6 +108,18 @@ afterEach(() => {
 	delete (window as Window & { OC?: unknown }).OC
 })
 
+
+/**
+ * Opens the Automatic updates tab (board VqAutomatischeUpdates) the way the page does, through the fragment.
+ *
+ * @param vm the mounted page
+ */
+async function openAutoUpdates (vm: Record<string, any>): Promise<void> {
+	vm.openTab('autoupdates')
+	await new Promise((resolve) => setTimeout(resolve, 0))
+	await flushPromises()
+}
+
 describe('App card badges', () => {
 	it('names the state of an app that is disabled or not installed, and nothing for an enabled one', async () => {
 		const { wrapper } = await mountPage(LISTS)
@@ -291,6 +303,7 @@ describe('App card buttons', () => {
 
 	it('retries from the overview too, leaving the policies alone for an app without one', async () => {
 		const { wrapper, vm, calls } = await mountPage(LISTS)
+		await openAutoUpdates(vm)
 		const before = vm.policies
 		calls.length = 0
 
@@ -299,6 +312,7 @@ describe('App card buttons', () => {
 
 		expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual(['DELETE /api/app/mail/attempts/3.1.0'])
 		expect(vm.policies).toEqual(before)
+		window.history.replaceState(null, '', '#')
 	})
 
 	it('shows the refusal when clearing the attempt fails, and ignores a retry while saving', async () => {

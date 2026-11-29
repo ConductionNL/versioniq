@@ -96,6 +96,18 @@ afterEach(() => {
 	delete (window as Window & { OC?: unknown }).OC
 })
 
+
+/**
+ * Opens the Automatic updates tab (board VqAutomatischeUpdates) the way the page does, through the fragment.
+ *
+ * @param vm the mounted page
+ */
+async function openAutoUpdates (vm: Record<string, any>): Promise<void> {
+	vm.openTab('autoupdates')
+	await new Promise((resolve) => setTimeout(resolve, 0))
+	await flushPromises()
+}
+
 describe('App mode switches', () => {
 	it('stores each switch under its own key when the admin flips it', async () => {
 		const { wrapper, vm } = await mountPage()
@@ -145,8 +157,13 @@ describe('App mode switches', () => {
 })
 
 describe('App automatic update controls', () => {
+	afterEach(() => {
+		window.history.replaceState(null, '', '#')
+	})
+
 	it('flags a malformed window as typed and enables Save only for a valid change', async () => {
 		const { wrapper, vm } = await mountPage({ '/api/policies': { data: { policies: [], autoUpdateEnabled: false, autoUpdateWindow: '01:00-05:00', autoUpdateTimeZone: 'Europe/Amsterdam' } } })
+		await openAutoUpdates(vm)
 		const window = wrapper.find('[data-testid="auto-update-window"]')
 		expect(wrapper.text()).toContain('Update window (HH:MM-HH:MM, time zone Europe/Amsterdam)')
 		expect(saveButton(wrapper, 'auto-update-settings-save').attributes('disabled')).toBe('true')
@@ -164,6 +181,7 @@ describe('App automatic update controls', () => {
 
 	it('shows the saved notice and the refusal under the controls', async () => {
 		const { wrapper, vm } = await mountPage()
+		await openAutoUpdates(vm)
 		vm.autoUpdateSettingsNotice = 'Automatic update settings saved.'
 		vm.autoUpdateSettingsError = 'Password confirmation is required'
 		await flushPromises()

@@ -59,7 +59,7 @@ test.describe("proposed updates", () => {
 		await runJob("AvailabilityRefreshJob");
 
 		await openSettings(page);
-		const apps = await openTab(page, "Apps");
+		const apps = await openTab(page, "Automatic updates");
 		const proposal = apps.getByTestId(`proposal-${FIXTURE_APP}`);
 		await expect(proposal).toBeVisible();
 		await expect(proposal).toContainText("1.0.0");
@@ -91,7 +91,7 @@ test.describe("proposed updates", () => {
 		await runJob("AvailabilityRefreshJob");
 
 		await openSettings(page);
-		const apps = await openTab(page, "Apps");
+		const apps = await openTab(page, "Automatic updates");
 		await expect(apps.getByTestId(`proposal-${FIXTURE_APP}`)).toHaveCount(0);
 		await expect(apps.getByTestId(`proposal-reason-${FIXTURE_APP}`)).toContainText(
 			"Pinned, so it is not updated automatically.",

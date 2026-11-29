@@ -42,7 +42,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     `#cache` link opens Settings at that card (`FOLDED_TABS` in `src/App.vue`; vitest `App.navigation.spec.ts`). The
     e2e helper opens Settings for those three names. Live on the sandbox: `shell.spec.ts`, `panels.spec.ts`,
     `readiness.spec.ts` 14 passed; 4 failed on the sandbox only (they `docker exec` into the CI container `av-e2e`).
-    Left for 2.2: Automatische updates as its own tab (a section of Apps today), the tab counts, the place of Trusted
-    sources, Instances and Integrations (not on the board's strip), and Settings as two columns of cards.
+    Left for 2.2 after that step: Automatische updates as its own tab, the tab counts, the place of Trusted sources,
+    Instances and Integrations, and Settings as two columns of cards.
+  - Third step (29 Nov 2026): Automatic updates is its own tab, third in the strip as on board VqAutomatischeUpdates
+    (`autoupdates`; the settings, the planned and held updates, the update groups and the proposals moved out of
+    Apps). Its controls show once the policies answer has arrived: on its own tab an edit could be made before that
+    answer and was then overwritten by it (seen live, the save persisted the loaded values). vitest
+    `App.navigation.spec.ts`; e2e helpers and `auto-update.spec.ts` open the new tab. Live: the auto-update controls'
+    specs passed three runs in a row; in the wider run 20 passed, and the failures were the same on development
+    (update groups 208, patch-policy 30/63) or sandbox-only (forge fixture on :9099, CI container `av-e2e`).
+    Left for 2.2: the tab counts, the place of Trusted sources, Instances and Integrations (not on the board's strip),
+    Settings as two columns of cards, and the board's own layout of the Automatic updates tab (summary tiles, two
+    columns).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.

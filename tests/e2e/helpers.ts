@@ -16,6 +16,7 @@ export const SETTINGS_URL = "/index.php/settings/admin/versioniq";
 export type TabName =
 	| "Apps"
 	| "Advisories"
+	| "Automatic updates"
 	| "Alerts"
 	| "Upgrade readiness"
 	| "History"
@@ -67,6 +68,7 @@ export function settingsTabs(page: Page) {
 const PANEL_IDS: Record<TabName, string> = {
 	Apps: "#apps-panel",
 	Advisories: "#advisories-panel",
+	"Automatic updates": "#autoupdates-panel",
 	Alerts: "#alerts-panel",
 	"Upgrade readiness": "#readiness-panel",
 	History: "#history-panel",
