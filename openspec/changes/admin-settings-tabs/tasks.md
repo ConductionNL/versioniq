@@ -74,3 +74,13 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     updates and Sources tabs (summary tiles, two columns).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
+  - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
+    MariaDB, APCu, Redis, system cron), versioniq development 53d57dd4 (all five 2.2 steps in), nc-vue `measurePage`,
+    7 warm loads each, one browser context, admin, 1440 px. Settings floor (core Sharing): 874 ms total, first content
+    648 ms (909 ms / 752 ms when measured again after). Versioniq admin page: 2,286 ms total, first content 664 ms.
+    Total: floor + 1,412 ms against the 150 ms allowance (RED); first content: floor + 16 ms (GREEN).
+    Where it goes: the page opens nine versioniq API calls at once, each 300-800 ms in the page (`advisory/settings`
+    825, `channels` 784, `updates` 763, `policies` 660, `pins` 644, `update-channel` 338 ms, where core's `user_status`
+    takes 130 ms); with them the twelve php-fpm workers are busy and core's own notifications call waits 1.1-1.4 s.
+    The bundle (3.3 MB) is not the main cost: first content is at the floor. The lever is server-side (API <= 100 ms per
+    call, fewer calls on open, or the reads as initial state); handed to PERF-HANDOFF.
