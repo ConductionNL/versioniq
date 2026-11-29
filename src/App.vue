@@ -437,7 +437,30 @@ function tabLabel (id: string): string {
  *
  * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
  */
-const tabs = computed(() => tabIds.map((id) => ({ id, label: tabLabel(id) })))
+const tabs = computed(() => tabIds.map((id) => ({ id, label: tabLabel(id), count: tabCount(id) })))
+
+/**
+ * The number board VqInstellingen draws behind a tab's title: the installed
+ * apps, the apps with an open security advisory and the apps with a planned
+ * automatic update. Null (no count) for any other tab, while the page is
+ * still loading, and for zero, which the board leaves out.
+ *
+ * @param id The tab's id.
+ * @return The count, or null.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function tabCount (id: string): number | null {
+	if (isLoading.value) {
+		return null
+	}
+	const counts: Record<string, () => number> = {
+		apps: () => apps.value.length,
+		advisories: () => Object.values(advisories.value).filter((row) => row.state !== 'none').length,
+		autoupdates: () => Object.values(policies.value).filter((policy) => policy.plan?.state === 'planned').length,
+	}
+	const count = counts[id]?.() ?? 0
+	return count > 0 ? count : null
+}
 
 // The anchor a `#section-...` link asked for, scrolled to once its tab is open.
 let pendingAnchor = ''
