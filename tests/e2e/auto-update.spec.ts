@@ -37,7 +37,7 @@ test.describe("auto-update policies", () => {
 
 	test("automation is off by default and says so", async ({ page }) => {
 		await openSettings(page);
-		await openTab(page, "Apps");
+		await openTab(page, "Automatic updates");
 
 		const settings = page.getByTestId("auto-update-settings");
 		await expect(settings).toBeVisible();
@@ -54,7 +54,7 @@ test.describe("auto-update policies", () => {
 		page,
 	}) => {
 		await openSettings(page);
-		await openTab(page, "Apps");
+		await openTab(page, "Automatic updates");
 
 		await page.getByTestId("auto-update-window").fill("nonsense");
 		await expect(
@@ -69,7 +69,7 @@ test.describe("auto-update policies", () => {
 		page,
 	}) => {
 		await openSettings(page);
-		await openTab(page, "Apps");
+		await openTab(page, "Automatic updates");
 
 		await page.getByTestId("auto-update-kill-switch").check();
 		await page.getByTestId("auto-update-window").fill("23:00-03:00");
@@ -164,7 +164,7 @@ test.describe("auto-update policies", () => {
 			);
 
 			await openSettings(page);
-			await openTab(page, "Apps");
+			await openTab(page, "Automatic updates");
 			await page.getByTestId("schedule-mode-same").check();
 			for (const day of [1, 2, 3, 4, 5]) {
 				await page.getByTestId(`schedule-day-all-${day}`).check();
@@ -184,7 +184,7 @@ test.describe("auto-update policies", () => {
 				.toEqual([1, 2, 3, 4, 5]);
 
 			await page.reload({ waitUntil: "domcontentloaded" });
-			await openTab(page, "Apps");
+			await openTab(page, "Automatic updates");
 			for (const day of [1, 2, 3, 4, 5]) {
 				await expect(page.getByTestId(`schedule-day-all-${day}`)).toBeChecked();
 			}
@@ -223,7 +223,7 @@ test.describe("auto-update policies", () => {
 			}
 
 			await openSettings(page);
-			await openTab(page, "Apps");
+			await openTab(page, "Automatic updates");
 			const panel = page.getByTestId("update-groups-panel");
 			await panel.getByTestId("update-limit-run").fill("3");
 			await panel.getByTestId("update-limits-save").click();
@@ -254,7 +254,7 @@ test.describe("auto-update policies", () => {
 				.toContain("fixtureapp2");
 
 			await page.reload({ waitUntil: "domcontentloaded" });
-			await openTab(page, "Apps");
+			await openTab(page, "Automatic updates");
 			const reloaded = page.getByTestId("update-groups-panel");
 			await expect(reloaded.getByTestId("update-limit-run")).toHaveValue("3");
 			const group = reloaded
@@ -325,7 +325,7 @@ test.describe("update groups and run limits", () => {
 		page,
 	}) => {
 		await openSettings(page);
-		await openTab(page, "Apps");
+		await openTab(page, "Automatic updates");
 		const panel = page.getByTestId("update-groups-panel");
 		await expect(panel).toBeVisible();
 		await expect(panel.getByTestId("update-groups-none")).toBeVisible();
@@ -350,7 +350,7 @@ test.describe("update groups and run limits", () => {
 			.toBe("3");
 
 		await page.reload({ waitUntil: "domcontentloaded" });
-		await openTab(page, "Apps");
+		await openTab(page, "Automatic updates");
 		const reloaded = page.getByTestId("update-groups-panel");
 		const group = reloaded.getByTestId("update-group");
 		await expect(group).toHaveCount(1);
@@ -423,7 +423,7 @@ test.describe("the minimum age in the plan", () => {
 		expect(eligibleIn).toBeLessThan(6 * DAY);
 
 		await openSettings(page);
-		await openTab(page, "Apps");
+		await openTab(page, "Automatic updates");
 		// The row shows the app's name when the page knows it, else its id.
 		const row = page
 			.getByTestId("overview-scheduled-row")

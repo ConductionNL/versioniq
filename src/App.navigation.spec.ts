@@ -32,9 +32,9 @@ type Route = Answer | ((call: Call) => Answer | Promise<Answer>)
 // Child components fetch their own data and are not under test; each is a stub
 // whose events the page's handlers are driven through.
 const stubs = Object.fromEntries([
-	'AdvisoriesPanel', 'AppSourceBadges', 'AutoUpdateOverview', 'CachePanel', 'ChangelogRangePanel', 'DiscoverPanel',
+	'AdvisoriesPanel', 'AlertsPanel', 'AppSourceBadges', 'AutoUpdateOverview', 'AutoUpdateSchedule', 'CachePanel', 'ChangelogRangePanel', 'DiscoverPanel',
 	'HistoryPanel', 'InstallResultNotices', 'InstanceSettingsPanel', 'InstancesPanel', 'IntegrationsPanel', 'PinDriftBanner', 'PolicySelector',
-	'ReleaseDate', 'ServerCompatBadge', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
+	'PatchPolicyPanel', 'ProposedUpdatesPanel', 'ReadinessPanel', 'ReleaseDate', 'ServerCompatBadge', 'SuccessorsPanel', 'UpdateGroupsPanel', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
 	'VersionChangelog', 'DowngradeConfirmDialog', 'EnableAppDialog', 'PinDialog', 'PinOverrideDialog', 'ShaMismatchDialog',
 ].map((name) => [name, true]))
 
@@ -73,7 +73,7 @@ async function mountPage (routes: Record<string, Route> = {}, options: { attach?
 // The shell's tabs, in the order of board VqInstellingen's strip; Integrations
 // only with integriq, which the initial state here does not say. Alerts,
 // Upgrade readiness and Artifact cache are cards of the Settings tab.
-const TAB_IDS = ['apps', 'advisories', 'history', 'sources', 'tokens', 'trusted', 'discover', 'instances', 'settings']
+const TAB_IDS = ['apps', 'advisories', 'autoupdates', 'history', 'sources', 'tokens', 'trusted', 'discover', 'instances', 'settings']
 
 /**
  * Opens a tab the way the page itself does (through the fragment) and waits
@@ -110,7 +110,7 @@ describe('App admin settings shell', () => {
 		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
 
 		expect(shell.props('tabs').map((tab: { id: string }) => tab.id)).toEqual(TAB_IDS)
-		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'History', 'Sources', 'Tokens', 'Trusted sources', 'Discover', 'Instances', 'Settings'])
+		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'Automatic updates', 'History', 'Sources', 'Tokens', 'Trusted sources', 'Discover', 'Instances', 'Settings'])
 		expect([shell.props('look'), shell.props('tabsVariant'), shell.props('tabInFragment'), shell.props('lazyTabs'), shell.props('showReimport'), shell.props('appId')])
 			.toEqual(['board', 'underline', true, true, false, 'versioniq'])
 	})
@@ -156,6 +156,19 @@ describe('App admin settings shell', () => {
 		expect(window.history.length).toBe(before + 1)
 		expect(wrapper.find('[role="tab"][data-tab="instances"]').attributes('aria-selected')).toBe('true')
 		expect(wrapper.findComponent({ name: 'InstancesPanel' }).exists()).toBe(true)
+	})
+
+	// Board VqAutomatischeUpdates: the automatic updates are a tab of their own, not part of Apps.
+	it('holds the automatic updates on their own tab', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		expect(wrapper.find('[data-testid="auto-update-settings"]').exists()).toBe(false)
+
+		await openTab(vm, 'autoupdates')
+
+		expect(wrapper.find('#autoupdates-panel[data-testid="auto-update-settings"]').exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'AutoUpdateOverview' }).exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'UpdateGroupsPanel' }).exists()).toBe(true)
 	})
 
 	// Board VqInstellingen draws Meldingen, Artefactcache and Serverupgrade as cards of Instellingen.

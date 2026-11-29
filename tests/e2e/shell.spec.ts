@@ -52,6 +52,7 @@ test.describe("admin settings shell", () => {
 		for (const name of [
 			"Apps",
 			"Advisories",
+			"Automatic updates",
 			"History",
 			"Sources",
 			"Tokens",
