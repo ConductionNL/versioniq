@@ -34,7 +34,7 @@ type Route = Answer | ((call: Call) => Answer | Promise<Answer>)
 const stubs = Object.fromEntries([
 	'AdvisoriesPanel', 'AlertsPanel', 'AppSourceBadges', 'AutoUpdateOverview', 'AutoUpdateSchedule', 'CachePanel', 'ChangelogRangePanel', 'DiscoverPanel',
 	'HistoryPanel', 'InstallResultNotices', 'InstanceSettingsPanel', 'InstancesPanel', 'IntegrationsPanel', 'PinDriftBanner', 'PolicySelector',
-	'PatchPolicyPanel', 'PolicyAsCodeCard', 'ApprovalCard', 'ProposedUpdatesPanel', 'ReadinessPanel', 'ReleaseDate', 'ServerCompatBadge', 'SuccessorsPanel', 'UpdateGroupsPanel', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
+	'PatchPolicyPanel', 'PolicyAsCodeCard', 'ApprovalCard', 'OutcomesCard', 'ProposedUpdatesPanel', 'ReadinessPanel', 'ReleaseDate', 'ServerCompatBadge', 'SuccessorsPanel', 'UpdateGroupsPanel', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
 	'VersionChangelog', 'DowngradeConfirmDialog', 'EnableAppDialog', 'PinDialog', 'PinOverrideDialog', 'ShaMismatchDialog',
 ].map((name) => [name, true]))
 
@@ -218,12 +218,12 @@ describe('App admin settings shell', () => {
 		expect(children[1].tagName.toLowerCase()).toBe('auto-update-overview-stub')
 		const main = tab.find('[data-testid="auto-update-main"]')
 		const aside = tab.find('aside[data-testid="auto-update-aside"]')
-		expect(aside.attributes('aria-label')).toBe('Minimum age, patch policy and policy as code')
+		expect(aside.attributes('aria-label')).toBe('Minimum age, patch policy, policy as code and outcomes')
 		expect([...main.element.children].map((card) => card.getAttribute('data-testid') ?? card.tagName.toLowerCase())).toEqual([
 			'auto-update-switch-card', 'auto-update-planning-card', 'update-groups-panel-stub', 'approval-card-stub', 'proposed-updates-panel-stub',
 		])
 		expect([...aside.element.children].map((card) => card.getAttribute('data-testid') ?? card.tagName.toLowerCase())).toEqual([
-			'auto-update-min-age-card', 'patch-policy-panel-stub', 'policy-as-code-card-stub',
+			'auto-update-min-age-card', 'patch-policy-panel-stub', 'policy-as-code-card-stub', 'outcomes-card-stub',
 		])
 		const cardClass = main.element.firstElementChild?.classList[0]
 		expect(cardClass).toBeTruthy()

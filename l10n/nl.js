@@ -1,6 +1,12 @@
 OC.L10N.register(
     "versioniq",
     {
+        "Outcomes": "Uitkomsten",
+        "Every outcome goes to the administrators' notification centre.": "Elke uitkomst gaat naar het meldingencentrum van de beheerders.",
+        "No automatic update run has run yet.": "Er is nog geen ronde automatische updates geweest.",
+        "Last run: {time}, nothing to install.": "Laatste ronde: {time}, niets te installeren.",
+        "Last run: {time}, {installed} installed, {failed} failed.": "Laatste ronde: {time}, {installed} geïnstalleerd, {failed} mislukt.",
+        "Minimum age, patch policy, policy as code and outcomes": "Minimale leeftijd, patchbeleid, beleid als code en uitkomsten",
         "Approval": "Goedkeuring",
         "Announce in advance": "Vooraf aankondigen",
         "With the release notes, through the notification centre, to the administrators and the group below.": "Met de release notes, via het meldingencentrum, aan de beheerders en de groep hieronder.",
@@ -16,7 +22,6 @@ OC.L10N.register(
         "Every changed rule gets one row in the history.": "Elke gewijzigde regel krijgt één rij in de historie.",
         "Policy file from config.php": "Beleidsbestand uit config.php",
         "The nightly job reads it on every run and does nothing when it is invalid. The policy on this page is read-only; changes through the API get 409.": "De nachtelijke taak leest het bij elke run en doet niets als het ongeldig is. Het beleid op deze pagina is alleen-lezen; wijzigingen via de API krijgen 409.",
-        "Minimum age, patch policy and policy as code": "Minimale leeftijd, patchbeleid en beleid als code",
         "Linked sources": "Gekoppelde bronnen",
         "Per app the place where Versioniq gets versions from. Without a link that is the App Store.": "Per app de plek waar Versioniq versies vandaan haalt. Zonder koppeling is dat de App Store.",
         "Actions": "Acties",

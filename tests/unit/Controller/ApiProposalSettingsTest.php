@@ -118,6 +118,21 @@ final class ApiProposalSettingsTest extends TestCase {
 	}
 
 	/**
+	 * Board VqAutomatischeUpdates' Uitkomsten card reads the last run's outcome from the policies answer.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testThePoliciesAnswerCarriesTheLastRun(): void {
+		$this->policies->method('all')->willReturn([]);
+		$this->settings->method('getLastRun')->willReturn(['at' => '2026-11-30T01:00:00+00:00', 'installed' => 2, 'failed' => 1]);
+
+		$response = $this->controller()->policies();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['at' => '2026-11-30T01:00:00+00:00', 'installed' => 2, 'failed' => 1], $response->getData()['lastRun']);
+	}
+
+	/**
 	 * @param array<string, string> $params
 	 */
 	private function controller(array $params = []): ApiController {

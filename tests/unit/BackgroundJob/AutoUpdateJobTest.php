@@ -324,6 +324,77 @@ final class AutoUpdateJobTest extends TestCase {
 		$this->runJob($job);
 	}
 
+	/**
+	 * Board VqAutomatischeUpdates' Uitkomsten card reads the last run's outcome.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testARunRecordsHowManyVersionsItInstalledAndHowManyFailed(): void {
+		$mocks = $this->mocks();
+		$mocks['settingsStore']->method('isEnabled')->willReturn(true);
+		$mocks['settingsStore']->method('getWindow')->willReturn('01:00-05:00');
+		$mocks['policyStore']->method('all')->willReturn([
+			'good' => new Policy(Policy::LEVEL_PATCH, 'admin', '2026-07-01T00:00:00+00:00'),
+			'bad' => new Policy(Policy::LEVEL_PATCH, 'admin', '2026-07-01T00:00:00+00:00'),
+			'other' => new Policy(Policy::LEVEL_PATCH, 'admin', '2026-07-01T00:00:00+00:00'),
+		]);
+		$mocks['pinStore']->method('get')->willReturn(null);
+		$mocks['installerService']->method('isManageableApp')->willReturn(true);
+		$mocks['appManager']->method('getAppVersion')->willReturn('2.3.0');
+		$mocks['installerService']->method('getAppVersions')->willReturn([
+			'availableVersions' => [['version' => '2.3.4']],
+			'hasError' => false,
+		]);
+		$mocks['candidateSelector']->method('select')->willReturn('2.3.4');
+		$mocks['attemptLedger']->method('hasAttempted')->willReturn(false);
+		$mocks['installerService']->method('installAppVersion')->willReturnCallback(
+			static function (\OCA\Versioniq\Service\Installer\InstallRequest $request): array {
+				if ($request->target->appId === 'bad') {
+					return ['statusCode' => 422, 'payload' => ['category' => 'checksum_mismatch']];
+				}
+
+				return ['statusCode' => 200, 'payload' => ['installedVersion' => '2.3.4']];
+			}
+		);
+		$mocks['settingsStore']->expects($this->once())
+			->method('recordLastRun')
+			->with($this->matchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/'), 2, 1);
+
+		$this->runJob($this->buildJob($mocks, $this->timeFactory()));
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testARunWithNothingToInstallRecordsNoneInstalledAndNoneFailed(): void {
+		$mocks = $this->mocks();
+		$mocks['settingsStore']->method('isEnabled')->willReturn(true);
+		$mocks['settingsStore']->method('getWindow')->willReturn('01:00-05:00');
+		$mocks['policyStore']->method('all')->willReturn([
+			'openregister' => new Policy(Policy::LEVEL_PATCH, 'admin', '2026-07-01T00:00:00+00:00'),
+		]);
+		$mocks['pinStore']->method('get')->willReturn(null);
+		$mocks['installerService']->method('isManageableApp')->willReturn(true);
+		$mocks['appManager']->method('getAppVersion')->willReturn('2.3.0');
+		$mocks['installerService']->method('getAppVersions')->willReturn(['availableVersions' => [], 'hasError' => false]);
+		$mocks['candidateSelector']->method('select')->willReturn(null);
+		$mocks['settingsStore']->expects($this->once())->method('recordLastRun')->with($this->isType('string'), 0, 0);
+
+		$this->runJob($this->buildJob($mocks, $this->timeFactory()));
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testARunOutsideTheWindowRecordsNoOutcome(): void {
+		$mocks = $this->mocks();
+		$mocks['settingsStore']->method('isEnabled')->willReturn(true);
+		$mocks['settingsStore']->method('getWindow')->willReturn('06:00-07:00');
+		$mocks['settingsStore']->expects($this->never())->method('recordLastRun');
+
+		$this->runJob($this->buildJob($mocks, $this->timeFactory()));
+	}
+
 	public function testASweepFailureOnOneAppDoesNotBlockTheRest(): void {
 		$mocks = $this->mocks();
 		$mocks['settingsStore']->method('isEnabled')->willReturn(true);

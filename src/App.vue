@@ -4,6 +4,7 @@
 import type {Provenance} from './components/AppSourceBadges.vue';
 import type {AutoUpdatePlanEntry, ManagedBy, MinAgeException} from './components/AutoUpdateOverview.vue';
 import type {PrefillBindPayload} from './components/DiscoverPanel.vue';
+import type { LastRun } from './components/OutcomesCard.vue'
 import type {BlockedVersion, PolicyLevel} from './components/PolicySelector.vue';
 import type { UpdateGroupView } from './components/UpdateGroupsPanel.vue'
 import type { PinRecord } from './dialogs/PinDialog.vue'
@@ -48,6 +49,7 @@ import InstancesPanel from './components/InstancesPanel.vue'
 import IntegrationsPanel from './components/IntegrationsPanel.vue'
 import LifecycleBadge from './components/LifecycleBadge.vue'
 import MigrationPreviewPanel from './components/MigrationPreviewPanel.vue'
+import OutcomesCard from './components/OutcomesCard.vue'
 import PatchPolicyPanel from './components/PatchPolicyPanel.vue'
 import PinDriftBanner from './components/PinDriftBanner.vue'
 import PolicyAsCodeCard from './components/PolicyAsCodeCard.vue'
@@ -1216,7 +1218,7 @@ function settleDefaultLevel (level: PolicyLevel | undefined): void {
 async function loadPolicies (): Promise<void> {
 	try {
 		const response = await bootOrFetch('/api/policies', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/policies')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
-		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null, noticeDays?: number, noticeGroup?: string }>(response)
+		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null, noticeDays?: number, noticeGroup?: string, lastRun?: LastRun | null }>(response)
 		const map: Record<string, PolicyRecord> = {}
 		for (const policy of payload.policies || []) {
 			map[policy.appId] = policy
@@ -1231,6 +1233,7 @@ async function loadPolicies (): Promise<void> {
 		manualKinds.value = payload.manualKinds ?? []
 		applyRunBatching(payload)
 		applyNotice(payload.noticeDays, payload.noticeGroup)
+		applyLastRun(payload.lastRun)
 		savedAutoUpdateWindow.value = autoUpdateWindowInput.value
 		savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? 0
 		autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
@@ -1280,6 +1283,19 @@ const noticeGroup = ref('')
 function applyNotice (days?: number, group?: string): void {
 	noticeDays.value = days ?? 0
 	noticeGroup.value = group ?? ''
+}
+
+// Board VqAutomatischeUpdates' Uitkomsten card: the last run's tally.
+const lastRun = ref<LastRun | null>(null)
+
+/**
+ * Keeps the last run's outcome; absent reads as no run yet.
+ *
+ * @param run The last run's outcome.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function applyLastRun (run?: LastRun | null): void {
+	lastRun.value = run ?? null
 }
 
 // A group only plans apps with a policy, so those are the ones it can hold.
@@ -4670,7 +4686,7 @@ watch(dryRunEnabled, () => {
 									@counted="(count: number) => (awaitingApproval = count)" />
 							</div>
 							<aside :class="$style.settingsAside"
-								:aria-label="t('versioniq', 'Minimum age, patch policy and policy as code')"
+								:aria-label="t('versioniq', 'Minimum age, patch policy, policy as code and outcomes')"
 								data-testid="auto-update-aside">
 								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-min-age-card">
 									<h3>{{ t('versioniq', 'Minimum age') }}</h3>
@@ -4709,6 +4725,7 @@ watch(dryRunEnabled, () => {
 									column; board VqInstellingen draws no Patchbeleid card. -->
 								<PatchPolicyPanel :class="$style.settingsCard" />
 								<PolicyAsCodeCard :class="$style.settingsCard" :managedBy="policyFile" />
+								<OutcomesCard :class="$style.settingsCard" :lastRun="lastRun" />
 							</aside>
 						</div>
 					</div>

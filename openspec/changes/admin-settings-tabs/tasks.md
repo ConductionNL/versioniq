@@ -146,6 +146,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     VqAutomatischeUpdates: Goedkeuring vereist voor (approval is a per-app policy flag, not an instance setting),
     Patches automatisch toepassen als alle controles slagen, the dry run, Uitkomsten; VqBronnen: the Token and
     Verbinding columns and the summary line).
+  - Fourteenth step (30 Nov 2026): Uitkomsten is the last card of the narrow column of Automatic updates (board
+    VqAutomatischeUpdates): every outcome goes to the admins' notification centre, and the last run's tally. The job
+    now records, for each run with a due kind, when it ran and how many versions it installed and how many failed
+    (`AutoUpdateSettingsStore::recordLastRun()`, app config `auto_update.last_run`); GET /api/policies carries it as
+    `lastRun` (null before the first run), in store mode and file mode. PHPUnit `AutoUpdateJobTest` (2 installed and
+    1 failed; nothing to install; outside the window records nothing), `AutoUpdateSettingsStoreTest`,
+    `ApiProposalSettingsTest`; vitest `OutcomesCard.spec.ts`, `App.navigation.spec.ts`.
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
+    VqAutomatischeUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen, the dry
+    run; VqBronnen: the Token and Verbinding columns and the summary line).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
