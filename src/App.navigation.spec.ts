@@ -227,8 +227,30 @@ describe('App admin settings shell', () => {
 
 		await openTab(vm, 'settings')
 
-		const panels = wrapper.findAll('#settings-panel > [id$="-panel"]').map((panel) => panel.attributes('id'))
+		const panels = wrapper.findAll('#settings-panel [id$="-panel"]').map((panel) => panel.attributes('id'))
 		expect(panels).toEqual(['alerts-panel', 'cache-panel', 'readiness-panel'])
+	})
+
+	// Board VqInstellingen: a wide column of settings cards with Meldingen last,
+	// and a narrow column beside it with Artefactcache and Serverupgrade.
+	it('lays the Settings tab out as the two columns of cards the board draws', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'settings')
+
+		const main = wrapper.find('#settings-panel > [data-testid="settings-main"]')
+		const aside = wrapper.find('#settings-panel > aside[data-testid="settings-aside"]')
+		expect(main.exists()).toBe(true)
+		expect(aside.exists()).toBe(true)
+		expect(aside.attributes('aria-label')).toBe('Artifact cache and server upgrade')
+		expect(main.element.children).toHaveLength(5)
+		expect(main.element.lastElementChild?.id).toBe('alerts-panel')
+		expect([...aside.element.children].map((card) => card.id)).toEqual(['cache-panel', 'readiness-panel'])
+		const cardClass = main.element.firstElementChild?.classList[0]
+		expect(cardClass).toBeTruthy()
+		for (const card of [...main.element.children, ...aside.element.children]) {
+			expect(card.classList.contains(cardClass as string)).toBe(true)
+		}
 	})
 
 	it('ignores a tab it does not have and the tab already open', async () => {

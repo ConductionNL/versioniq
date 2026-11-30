@@ -4600,20 +4600,29 @@ watch(dryRunEnabled, () => {
 						@rollback="rollbackFromPromotion" />
 				</template>
 				<template #tab-settings>
-					<div id="settings-panel">
-						<div :class="$style.defaultChannel" data-testid="default-channel">
-							<ChannelSelector
-								:channel="channelState.default"
-								:disabled="isSavingChannel"
-								@change="onDefaultChannelChange" />
+					<!-- Board VqInstellingen: the tab is two columns of cards. The settings
+						are the main column, Meldingen its last card; Artefactcache and
+						Serverupgrade sit in the narrow column beside it, which wraps
+						under the main one on a narrow screen. -->
+					<div id="settings-panel" :class="$style.settingsColumns">
+						<div :class="$style.settingsMain" data-testid="settings-main">
+							<div :class="[$style.settingsCard, $style.defaultChannel]" data-testid="default-channel">
+								<ChannelSelector
+									:channel="channelState.default"
+									:disabled="isSavingChannel"
+									@change="onDefaultChannelChange" />
+							</div>
+							<InstanceSettingsPanel :class="$style.settingsCard" />
+							<PatchPolicyPanel :class="$style.settingsCard" />
+							<SuccessorsPanel :class="$style.settingsCard" />
+							<AlertsPanel id="alerts-panel" :class="$style.settingsCard" />
 						</div>
-						<InstanceSettingsPanel />
-						<PatchPolicyPanel />
-						<SuccessorsPanel />
-						<!-- Board VqInstellingen: Meldingen, Artefactcache and Serverupgrade are cards of this tab. -->
-						<AlertsPanel id="alerts-panel" />
-						<CachePanel id="cache-panel" />
-						<ReadinessPanel id="readiness-panel" />
+						<aside :class="$style.settingsAside"
+							:aria-label="t('versioniq', 'Artifact cache and server upgrade')"
+							data-testid="settings-aside">
+							<CachePanel id="cache-panel" :class="$style.settingsCard" />
+							<ReadinessPanel id="readiness-panel" :class="$style.settingsCard" />
+						</aside>
 					</div>
 				</template>
 			</CnAdminSettingsShell>
@@ -4706,9 +4715,54 @@ watch(dryRunEnabled, () => {
 	color: var(--color-main-text);
 }
 
-.defaultChannel {
+/*
+ * Board VqInstellingen: a wide settings column and a narrow column of
+ * 420-460 px beside it; the narrow one wraps under the wide one once both no
+ * longer fit (the wide column's basis is 560 px).
+ */
+.settingsColumns {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px;
+}
+
+.settingsMain {
+	display: flex;
+	flex: 999 1 560px;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+
+.settingsAside {
+	display: flex;
+	flex: 1 1 420px;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+	max-width: 460px;
+}
+
+/* The board's card: a framed block on the page ground. `.settingsCard` comes
+   after a panel's own root class, so its padding and margin win. */
+.settingsMain > .settingsCard,
+.settingsAside > .settingsCard {
+	box-sizing: border-box;
+	max-width: none;
+	margin: 0;
+	padding: 22px 24px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-container-large, 12px);
+	background: var(--color-main-background);
+}
+
+.settingsCard :is(h3:first-child, h3:first-of-type) {
+	margin-top: 0;
+}
+
+.defaultChannel > * {
 	max-width: 400px;
-	padding: 16px;
 }
 
 .updateChannel {

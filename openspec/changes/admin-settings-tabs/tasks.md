@@ -72,6 +72,14 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     board places yet.
     Left for 2.2: Instances (no board), Settings as two columns of cards, the board's own layouts of the Automatic
     updates and Sources tabs (summary tiles, two columns).
+  - Sixth step (30 Nov 2026): Settings is the board's two columns of cards: a wide column (basis 560 px) with the
+    default channel, the instance settings, the patch policy, the successors and Meldingen last, and a narrow column
+    (420-460 px, an `aside`) with Artefactcache and Serverupgrade, wrapping under the wide one on a narrow screen; every
+    panel is framed as the board's card (1 px border, 12 px radius, 22/24 px padding). vitest `App.navigation.spec.ts`
+    "lays the Settings tab out as the two columns of cards the board draws".
+    Left for 2.2: Instances (no board), the cards' own content against the board (Adressen, Beveiligingsadviezen,
+    Controles voor updates, Historie, Export en monitoring), the board's own layouts of the Automatic updates and
+    Sources tabs (summary tiles, two columns).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
