@@ -67,7 +67,7 @@ describe('InstanceSettingsPanel', () => {
 		await flushPromises()
 		await wrapper.find('[data-testid="setting-audit-retention"]').setValue('90')
 		await wrapper.find('[data-testid="setting-appstore-api-base"]').setValue('https://store.example.org')
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/instance-settings', expect.objectContaining({
@@ -91,7 +91,7 @@ describe('InstanceSettingsPanel', () => {
 		expect(wrapper.text()).toContain('runs whatever code it contains')
 
 		await box.setValue(true)
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/instance-settings', expect.objectContaining({
@@ -121,7 +121,7 @@ describe('InstanceSettingsPanel', () => {
 		expect(wrapper.text()).toContain('Enable an app again when an update left it disabled and it runs on this server')
 
 		await box.setValue(true)
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/instance-settings', expect.objectContaining({ reactivateAuto: 'true' }))
@@ -138,7 +138,7 @@ describe('InstanceSettingsPanel', () => {
 		expect(wrapper.find('[data-testid="setting-osv-api"]').attributes('placeholder')).toBe('https://api.osv.dev')
 		expect(wrapper.text()).toContain('Default: https://api.osv.dev')
 		await wrapper.find('[data-testid="setting-osv-api"]').setValue(' https://osv.mirror.example ')
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/instance-settings', expect.objectContaining({
@@ -153,7 +153,7 @@ describe('InstanceSettingsPanel', () => {
 
 		const wrapper = mount(InstanceSettingsPanel)
 		await flushPromises()
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(wrapper.find('[data-testid="instance-settings-error"]').text()).toContain('between 30 and 3650')
@@ -169,7 +169,7 @@ describe('InstanceSettingsPanel', () => {
 		await flushPromises()
 		expect((wrapper.find('[data-testid="setting-max-lines-behind"]').element as HTMLInputElement).value).toBe('')
 		await wrapper.find('[data-testid="setting-max-lines-behind"]').setValue('1')
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/instance-settings', expect.objectContaining({ maxLinesBehind: '1' }))
@@ -185,7 +185,7 @@ describe('InstanceSettingsPanel', () => {
 		await flushPromises()
 		expect((wrapper.find('[data-testid="setting-promotion-min-days"]').element as HTMLInputElement).value).toBe('0')
 		await wrapper.find('[data-testid="setting-promotion-min-days"]').setValue('14')
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/instance-settings', expect.objectContaining({ promotionMinDays: '14' }))
@@ -200,7 +200,7 @@ describe('InstanceSettingsPanel', () => {
 		const wrapper = mount(InstanceSettingsPanel)
 		await flushPromises()
 		await wrapper.find('[data-testid="setting-promotion-min-days"]').setValue('91')
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).not.toHaveBeenCalled()
@@ -218,7 +218,7 @@ describe('InstanceSettingsPanel', () => {
 		expect(wrapper.find('[data-testid="update-checks-panel"]').exists()).toBe(true)
 		expect(wrapper.text()).toContain('/opt/lint')
 
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(wrapper.find('[data-testid="update-checks-panel"]').exists()).toBe(true)
@@ -235,7 +235,7 @@ describe('InstanceSettingsPanel', () => {
 		const box = wrapper.find('[data-testid="setting-notify-users-on-update"]')
 		expect((box.element as HTMLInputElement).checked).toBe(true)
 		await box.setValue(false)
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/instance-settings', expect.objectContaining({ notifyUsersOnUpdate: 'false' }))
@@ -269,7 +269,7 @@ describe('InstanceSettingsPanel', () => {
 
 		await wrapper.find('[data-testid="setting-crl-url"]').setValue('')
 		await box.setValue(true)
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/instance-settings', expect.objectContaining({
@@ -286,11 +286,68 @@ describe('InstanceSettingsPanel', () => {
 
 		const wrapper = mount(InstanceSettingsPanel)
 		await flushPromises()
-		await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		const body = mockedWrite.mock.calls[0][2] as Record<string, string>
 		expect(body).not.toHaveProperty('crlUrl')
 		expect(body).not.toHaveProperty('disableRevoked')
+	})
+
+	// admin-settings-tabs 2.2: board VqInstellingen draws each group as a card with its own Save.
+	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	describe('cards', () => {
+		it('draws the board\'s cards first, in its order, each with a heading, and lays the page\'s frame on each', async () => {
+			mockedGet.mockResolvedValue({ payload: { ...settings, updateChecks: { verdicts: [], commands: [] } } })
+
+			const wrapper = mount(InstanceSettingsPanel, {
+				props: { cardClass: 'page-card' },
+				global: { stubs: { UpdateChecksPanel: { template: '<section data-testid="update-checks-panel"><h3>Update checks</h3></section>' } } },
+			})
+			await flushPromises()
+
+			const cards = wrapper.findAll('[data-testid="instance-settings-panel"] > section')
+			expect(cards.map((card) => card.find('h3').text())).toEqual([
+				'Addresses', 'Security advisories', 'Update checks', 'History and cache',
+				'Updates', 'Promotion', 'Installing from a file', 'Revoked certificates',
+			])
+			expect(cards.every((card) => card.classes().includes('page-card'))).toBe(true)
+			const addresses = wrapper.find('[data-testid="instance-settings-card-addresses"]')
+			expect(addresses.find('[data-testid="setting-appstore-api-base"]').exists()).toBe(true)
+			expect(addresses.find('[data-testid="setting-osv-api"]').exists()).toBe(true)
+			expect(addresses.find('[data-testid="setting-advisory-feed"]').exists()).toBe(false)
+			const advisories = wrapper.find('[data-testid="instance-settings-card-advisories"]')
+			expect(advisories.find('[data-testid="setting-advisory-feed"]').exists()).toBe(true)
+			expect(advisories.find('[data-testid="setting-ncsc-feed"]').exists()).toBe(true)
+			expect(advisories.find('[data-testid="setting-advisory-feed-copy"]').exists()).toBe(true)
+			expect(wrapper.findAll('[data-testid^="instance-settings-save-"]')).toHaveLength(7)
+		})
+
+		it('shows the saved notice in the card whose Save was pressed', async () => {
+			mockedGet.mockResolvedValue({ payload: settings })
+			mockedWrite.mockResolvedValue({ payload: settings })
+
+			const wrapper = mount(InstanceSettingsPanel)
+			await flushPromises()
+			await wrapper.find('[data-testid="instance-settings-save-history"]').trigger('click')
+			await flushPromises()
+
+			expect(wrapper.findAll('[data-testid="instance-settings-notice"]')).toHaveLength(1)
+			expect(wrapper.find('[data-testid="instance-settings-card-history"] [data-testid="instance-settings-notice"]').text()).toBe('Settings saved.')
+		})
+
+		it('shows a refused waiting period in the Promotion card, whichever Save was pressed', async () => {
+			mockedGet.mockResolvedValue({ payload: { ...settings, promotionMinDays: 0, promotionMinDaysMax: 90 } })
+
+			const wrapper = mount(InstanceSettingsPanel)
+			await flushPromises()
+			await wrapper.find('[data-testid="setting-promotion-min-days"]').setValue('500')
+			await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
+			await flushPromises()
+
+			expect(mockedWrite).not.toHaveBeenCalled()
+			expect(wrapper.find('[data-testid="instance-settings-card-promotion"] [data-testid="instance-settings-error"]').text()).toContain('0 to 90')
+			expect(wrapper.find('[data-testid="instance-settings-card-addresses"] [data-testid="instance-settings-error"]').exists()).toBe(false)
+		})
 	})
 })

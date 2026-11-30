@@ -80,6 +80,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     Left for 2.2: Instances (no board), the cards' own content against the board (Adressen, Beveiligingsadviezen,
     Controles voor updates, Historie, Export en monitoring), the board's own layouts of the Automatic updates and
     Sources tabs (summary tiles, two columns).
+  - Seventh step (30 Nov 2026): the one Settings form is the board's cards, each with its own Save: Adressen (App
+    Store, GitHub API and web, OSV), Beveiligingsadviezen (feed address, NCSC-NL directory, local copy), Controles
+    voor updates (the update checks, now a card of their own, nl "Controles voor updates" as the board writes it),
+    Historie (history retention, with the cached-versions count the board places nowhere), then the groups the board
+    does not draw (Updates, Promotion, Installing from a file, Revoked certificates). A notice or error shows in the
+    card whose Save was pressed; a refused waiting period in the Promotion card. `InstanceSettingsPanel` takes the
+    page's card frame as `cardClass` and draws no box of its own (`display: contents`). vitest
+    `InstanceSettingsPanel.spec.ts` "cards", `App.navigation.spec.ts`.
+    Left for 2.2: Instances (no board), the board fields the page has no setting for (an own register, the advisory
+    check interval, the activity stream and SIEM forwarding under Historie, Export en monitoring), the board's own
+    layouts of the Automatic updates and Sources tabs (summary tiles, two columns).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
