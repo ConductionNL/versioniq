@@ -91,6 +91,18 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     Left for 2.2: Instances (no board), the board fields the page has no setting for (an own register, the advisory
     check interval, the activity stream and SIEM forwarding under Historie, Export en monitoring), the board's own
     layouts of the Automatic updates and Sources tabs (summary tiles, two columns).
+  - Eighth step (30 Nov 2026): the Automatic updates tab is board VqAutomatischeUpdates' layout: four tiles (Gepland,
+    Wacht op goedkeuring, Tegengehouden, Mislukt) counted from what the page already holds (the policies, the stored
+    availability sweep, the proposals card's listing; no extra request), the plan (Geplande en tegengehouden updates)
+    as a full-width card, then two columns of cards: a wide one with Automatische updates (the switch, the default
+    level), Planning (the window, the schedule), the update groups and the proposed updates, and a narrow one with
+    Minimale leeftijd. Each settings card has its own Save that sends only its own fields. vitest
+    `autoUpdateTally.spec.ts`, `AutoUpdateSummary.spec.ts`, `ProposedUpdatesPanel.spec.ts`, `App.navigation.spec.ts`,
+    `App.settingsControls.spec.ts`; e2e `auto-update.spec.ts` presses the card's own Save (written, runs in nightly).
+    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqInstellingen: an own register,
+    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomatischeUpdates:
+    the dry run, Goedkeuring, Beleid als code, Uitkomsten), Patchbeleid in the narrow column of Automatic updates (board
+    VqInstellingen draws no Patchbeleid card), and the board's own layout of the Sources tab.
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
