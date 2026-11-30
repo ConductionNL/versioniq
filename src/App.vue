@@ -41,6 +41,7 @@ import CachePanel from './components/CachePanel.vue'
 import ChangelogRangePanel from './components/ChangelogRangePanel.vue'
 import ChannelSelector from './components/ChannelSelector.vue'
 import DiscoverPanel from './components/DiscoverPanel.vue'
+import DryRunPanel from './components/DryRunPanel.vue'
 import HistoryPanel from './components/HistoryPanel.vue'
 import InstallProgress from './components/InstallProgress.vue'
 import InstallResultNotices from './components/InstallResultNotices.vue'
@@ -4590,7 +4591,11 @@ watch(dryRunEnabled, () => {
 							:planCheckedAt="planCheckedAt"
 							@retry="onRetryAttempt"
 							@release="(appId, version) => onMinAgeException(appId, version, true)"
-							@withdraw="(appId, version) => onMinAgeException(appId, version, false)" />
+							@withdraw="(appId, version) => onMinAgeException(appId, version, false)">
+							<template #actions>
+								<DryRunPanel :labels="appLabels" />
+							</template>
+						</AutoUpdateOverview>
 						<div :class="$style.settingsColumns">
 							<div :class="$style.settingsMain" data-testid="auto-update-main">
 								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-switch-card">

@@ -68,11 +68,47 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 
 	/** @param array<string, Policy> $policies */
 	private function plan(array $policies, bool $withProposals = true): array {
+		return $this->planner($policies, $withProposals)->plan(new \DateTimeImmutable(self::AT));
+	}
+
+	/** @param array<string, Policy> $policies */
+	private function planner(array $policies, bool $withProposals = true): AutoUpdateDryRunPlanner {
 		$this->policies->method('all')->willReturn($policies);
 		$stores = new AutoUpdateStores($this->policies, $this->pins, $this->settings, $this->ledger, new \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores($this->createMock(\OCA\Versioniq\Service\Advisory\AdvisoryResultStore::class), $this->createMock(\OCA\Versioniq\Service\Advisory\AdvisorySettingsStore::class), $this->createMock(\OCA\Versioniq\Service\Policy\PatchPolicyStore::class), $this->createMock(\OCA\Versioniq\Service\AutoUpdate\SecurityHoldStore::class)), $this->createMock(\OCA\Versioniq\Service\AutoUpdate\UpdateGroupStore::class), $withProposals ? $this->proposals : null);
-		$planner = new AutoUpdateDryRunPlanner($stores, new AutoUpdateInstall($this->installer, $this->apps, new CandidateSelector(), $this->createMock(\OCA\Versioniq\Service\Checks\CheckRunner::class), $this->createMock(\OCA\Versioniq\Service\Installer\FailureClassifier::class)));
+		return new AutoUpdateDryRunPlanner($stores, new AutoUpdateInstall($this->installer, $this->apps, new CandidateSelector(), $this->createMock(\OCA\Versioniq\Service\Checks\CheckRunner::class), $this->createMock(\OCA\Versioniq\Service\Installer\FailureClassifier::class)));
+	}
 
-		return $planner->plan(new \DateTimeImmutable(self::AT));
+	/**
+	 * The Dry run button's answer (board VqAutomatischeUpdates).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheNextRunIsPlannedForTheNextOpeningOfTheWindow(): void {
+		$this->proposals->method('declineOf')->willReturn(null);
+		$this->settings->method('getWindow')->willReturn('01:00-05:00');
+		$this->settings->method('isEnabled')->willReturn(true);
+		$this->settings->method('getTimeZoneName')->willReturn('Europe/Amsterdam');
+
+		$planner = $this->planner(['openregister' => self::policy('patch')]);
+		$next = $planner->nextRun(new \DateTimeImmutable('2026-07-24T14:00:00', new \DateTimeZone('Europe/Amsterdam')));
+
+		self::assertSame('Europe/Amsterdam', $planner->timeZoneName());
+		self::assertTrue($next['autoUpdateEnabled']);
+		self::assertSame('2026-07-25T01:00:00+02:00', $next['plannedFor']);
+		self::assertSame(['openregister'], array_column($next['apps'], 'appId'));
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testAWindowThatNeverOpensPlansForNow(): void {
+		$this->settings->method('getWindow')->willReturn('01:00-01:00');
+
+		$next = $this->planner([])->nextRun(new \DateTimeImmutable(self::AT));
+
+		self::assertNull($next['plannedFor']);
+		self::assertFalse($next['autoUpdateEnabled']);
+		self::assertSame([], $next['apps']);
 	}
 
 	private static function policy(string $level, bool $requireApproval = false): Policy {

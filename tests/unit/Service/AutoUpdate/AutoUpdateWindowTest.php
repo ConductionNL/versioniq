@@ -112,4 +112,16 @@ final class AutoUpdateWindowTest extends TestCase {
 		$this->assertSame('2026-11-13', AutoUpdateWindow::openedOn('23:00-03:00', $now)->format('Y-m-d'));
 		$this->assertSame('2026-11-14', AutoUpdateWindow::openedOn('00:00-03:00', $now)->format('Y-m-d'));
 	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheNextRunIsNowInsideTheWindowAndTheNextOpeningOutsideIt(): void {
+		$utc = new \DateTimeZone('UTC');
+		$inside = new \DateTimeImmutable('2026-10-01T02:30:00', $utc);
+
+		$this->assertSame($inside, AutoUpdateWindow::nextRunAt('01:00-05:00', $inside));
+		$this->assertSame('2026-10-02T01:00:00+00:00', AutoUpdateWindow::nextRunAt('01:00-05:00', new \DateTimeImmutable('2026-10-01T10:00:00', $utc))?->format(DATE_ATOM));
+		$this->assertNull(AutoUpdateWindow::nextRunAt('not a window', $inside));
+	}
 }
