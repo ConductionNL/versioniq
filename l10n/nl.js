@@ -1,6 +1,13 @@
 OC.L10N.register(
     "versioniq",
     {
+        "Linked sources": "Gekoppelde bronnen",
+        "Per app the place where Versioniq gets versions from. Without a link that is the App Store.": "Per app de plek waar Versioniq versies vandaan haalt. Zonder koppeling is dat de App Store.",
+        "Actions": "Acties",
+        "Change": "Wijzigen",
+        "Change the source of {app}": "Bron van {app} wijzigen",
+        "No app is linked to a source, so every app gets its versions from the App Store.": "Geen app is aan een bron gekoppeld, dus elke app haalt zijn versies uit de App Store.",
+        "Connect source": "Bron koppelen",
         "Alerts": "Meldingen",
         "New release notifications": "Meldingen over nieuwe versies",
         "Nextcloud already announces App Store updates; by default Versioniq tells you about the other apps.": "Nextcloud meldt updates uit de App Store al zelf; standaard meldt Versioniq je de andere apps.",
@@ -126,7 +133,6 @@ OC.L10N.register(
         "An owner/organisation is required.": "Een eigenaar of organisatie is verplicht.",
         "App": "App",
         "App detail sections": "Appdetailsecties",
-        "App sources": "Appbronnen",
         "Apps": "Apps",
         "Artifact cache": "Artefactcache",
         "Asset pattern": "Bestandspatroon",

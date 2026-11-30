@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Linked sources": "Linked sources",
+        "Per app the place where Versioniq gets versions from. Without a link that is the App Store.": "Per app the place where Versioniq gets versions from. Without a link that is the App Store.",
+        "Actions": "Actions",
+        "Change": "Change",
+        "Change the source of {app}": "Change the source of {app}",
+        "No app is linked to a source, so every app gets its versions from the App Store.": "No app is linked to a source, so every app gets its versions from the App Store.",
+        "Connect source": "Connect source",
         "Alerts": "Alerts",
         "New release notifications": "New release notifications",
         "Nextcloud already announces App Store updates; by default Versioniq tells you about the other apps.": "Nextcloud already announces App Store updates; by default Versioniq tells you about the other apps.",
@@ -66,7 +73,6 @@
         "An owner/organisation is required.": "An owner/organisation is required.",
         "App": "App",
         "App detail sections": "App detail sections",
-        "App sources": "App sources",
         "Apps": "Apps",
         "Artifact cache": "Artifact cache",
         "Asset pattern": "Asset pattern",

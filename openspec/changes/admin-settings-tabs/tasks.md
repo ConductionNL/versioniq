@@ -117,6 +117,16 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     the dry run, Goedkeuring, Beleid als code, Uitkomsten), and the Sources cards' own content against VqBronnen (the
     linked sources as a table with Token and Verbinding columns, Bron koppelen as its own card, the summary line
     "6 gekoppelde bronnen, 1 niet bereikbaar").
+  - Eleventh step (30 Nov 2026): the Sources panel is board VqBronnen's two cards: Gekoppelde bronnen, a table of
+    each app with a stored binding (App, Bron, a Change action that opens the connect form on that app; it follows a
+    bind or a removal on the page at once, no reload, no extra request), and Bron koppelen, the bind form with the
+    Forgejo/Gitea and GitLab host forms. vitest `src/utils/linkedSources.spec.ts`, `SourcesPanel.linked.spec.ts`,
+    `App.navigation.spec.ts`.
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
+    VqAutomatischeUpdates: the dry run, Goedkeuring, Beleid als code, Uitkomsten; VqBronnen: the Token and Verbinding
+    columns with each source's reachability and last read, and the summary line "6 gekoppelde bronnen, 1 niet
+    bereikbaar", which need a per-source health read the API does not offer yet).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
