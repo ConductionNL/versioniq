@@ -55,8 +55,6 @@ type Settings = {
 	disableRevoked?: boolean
 }
 
-const ENDPOINT = '/ocs/v2.php/apps/versioniq/api/instance-settings'
-
 /** The cards the settings are drawn on; a notice or error shows in the card it is about. */
 type Card = 'addresses' | 'advisories' | 'history' | 'updates' | 'promotion' | 'upload' | 'revoked'
 
@@ -64,6 +62,8 @@ withDefaults(defineProps<{
 	/** The page's card frame, laid on every card this panel draws. */
 	cardClass?: string
 }>(), { cardClass: '' })
+
+const ENDPOINT = '/ocs/v2.php/apps/versioniq/api/instance-settings'
 
 // Sent only when the server reported them: an empty address would switch the revocation list off.
 const SAFETY_FIELDS = ['crlUrl', 'disableRevoked']
