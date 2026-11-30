@@ -66,6 +66,9 @@ describe('Pinned filter', () => {
 		vi.stubGlobal('fetch', vi.fn(ocsFetch({})))
 		const wrapper = mount(App, { global: { stubs } })
 		await flushPromises()
+		// The cards after the first row arrive once the browser is idle (admin-settings-tabs 2.3).
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		await flushPromises()
 
 		const filter = wrapper.find('[data-testid="pinned-filter"]')
 		expect(filter.text()).toBe('Pinned 3')
