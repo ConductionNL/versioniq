@@ -227,6 +227,12 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     `AutoUpdateSettingsStoreTest`, `AutoUpdateJobProposalsTest`, `AutoUpdateDryRunPlannerTest`, `ProposalServiceTest`,
     `ApiProposalSettingsTest`; vitest `ApprovalCard.spec.ts`.
     Left for 2.2: Instances (no board); VqInstellingen: a switch for the SBOM at every update (always on).
+  - Twenty-second step (30 Nov 2026, decided 09:50Z, FINISH-ORDER DECISIONS): board VqInstellingen's Export en
+    monitoring card draws "SBOM bij elke update" as a read-only "Altijd aan" status instead of a switch
+    (design-system#1272; spec inventory-export unchanged, an SBOM after every successful install is a MUST), and the
+    card follows it: the SBOM row's title carries the "Always on" status chip, with no control. vitest
+    `ExportMonitoringCard.spec.ts`.
+    Left for 2.2: Instances (no board; QUESTION queued).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
