@@ -135,6 +135,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
     VqAutomatischeUpdates: the dry run, Goedkeuring, Uitkomsten; VqBronnen: the Token and Verbinding columns and the
     summary line).
+  - Thirteenth step (30 Nov 2026): Goedkeuring is a card of the wide column of Automatic updates, after the update
+    groups (board VqAutomatischeUpdates), with the part the instance has a setting for: Vooraf aankondigen, the days a
+    planned update is announced before it installs (0 to 60, the update waits until the period is over) and the group
+    told besides the admins (the API's existing noticeDays and noticeGroup, which had no control on the page). Its own
+    Save sends only those two fields; read-only while config.php names a policy file. vitest `ApprovalCard.spec.ts`,
+    `App.navigation.spec.ts`.
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
+    VqAutomatischeUpdates: Goedkeuring vereist voor (approval is a per-app policy flag, not an instance setting),
+    Patches automatisch toepassen als alle controles slagen, the dry run, Uitkomsten; VqBronnen: the Token and
+    Verbinding columns and the summary line).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,

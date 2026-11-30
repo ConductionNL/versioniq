@@ -1,5 +1,14 @@
 {
     "translations": {
+        "Approval": "Approval",
+        "Announce in advance": "Announce in advance",
+        "With the release notes, through the notification centre, to the administrators and the group below.": "With the release notes, through the notification centre, to the administrators and the group below.",
+        "Days in advance": "Days in advance",
+        "This many days in advance, 0 to 60 (0 is off); the update waits until the period is over.": "This many days in advance, 0 to 60 (0 is off); the update waits until the period is over.",
+        "Also tell this group": "Also tell this group",
+        "The id of a Nextcloud group, such as your functional administrators; empty for the administrators only.": "The id of a Nextcloud group, such as your functional administrators; empty for the administrators only.",
+        "Announcement saved.": "Announcement saved.",
+        "Could not save the announcement.": "Could not save the announcement.",
         "Policy as code": "Policy as code",
         "The whole policy, the switch, the window, the default level and every app policy, as a JSON file with schemaVersion 1, through occ. No upload on this page.": "The whole policy, the switch, the window, the default level and every app policy, as a JSON file with schemaVersion 1, through occ. No upload on this page.",
         "import checks the file and names every problem with its JSON path; --dry-run only shows the difference, --prune removes app policies the file does not name.": "import checks the file and names every problem with its JSON path; --dry-run only shows the difference, --prune removes app policies the file does not name.",

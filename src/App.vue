@@ -31,6 +31,7 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import AdvisoriesPanel from './components/AdvisoriesPanel.vue'
 import AlertsPanel from './components/AlertsPanel.vue'
 import AppAboutCard from './components/AppAboutCard.vue'
+import ApprovalCard from './components/ApprovalCard.vue'
 import AppSourceBadges from './components/AppSourceBadges.vue'
 import AutoUpdateOverview from './components/AutoUpdateOverview.vue'
 import AutoUpdateSchedule from './components/AutoUpdateSchedule.vue'
@@ -1215,7 +1216,7 @@ function settleDefaultLevel (level: PolicyLevel | undefined): void {
 async function loadPolicies (): Promise<void> {
 	try {
 		const response = await bootOrFetch('/api/policies', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/policies')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
-		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null }>(response)
+		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null, noticeDays?: number, noticeGroup?: string }>(response)
 		const map: Record<string, PolicyRecord> = {}
 		for (const policy of payload.policies || []) {
 			map[policy.appId] = policy
@@ -1229,6 +1230,7 @@ async function loadPolicies (): Promise<void> {
 		advisoriesFresh.value = payload.advisoriesFresh !== false
 		manualKinds.value = payload.manualKinds ?? []
 		applyRunBatching(payload)
+		applyNotice(payload.noticeDays, payload.noticeGroup)
 		savedAutoUpdateWindow.value = autoUpdateWindowInput.value
 		savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? 0
 		autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
@@ -1261,6 +1263,23 @@ function applyRunBatching (payload: { groups?: UpdateGroupView[], waiting?: Reco
 	waitingUnits.value = payload.waiting ?? {}
 	maxPerRun.value = payload.maxPerRun ?? null
 	maxPerWeek.value = payload.maxPerWeek ?? null
+}
+
+// Board VqAutomatischeUpdates' Goedkeuring card: days a planned update is
+// announced before it installs, and the group told besides the admins.
+const noticeDays = ref(0)
+const noticeGroup = ref('')
+
+/**
+ * Keeps the stored notice period and notice group; absent reads as off and none.
+ *
+ * @param days The notice period in days.
+ * @param group The notice group's id.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function applyNotice (days?: number, group?: string): void {
+	noticeDays.value = days ?? 0
+	noticeGroup.value = group ?? ''
 }
 
 // A group only plans apps with a policy, so those are the ones it can hold.
@@ -4639,6 +4658,12 @@ watch(dryRunEnabled, () => {
 									:maxPerRun="maxPerRun"
 									:maxPerWeek="maxPerWeek"
 									@saved="loadPolicies" />
+								<ApprovalCard
+									:class="$style.settingsCard"
+									:noticeDays="noticeDays"
+									:noticeGroup="noticeGroup"
+									:readOnly="policyFile !== null"
+									@saved="applyNotice" />
 								<ProposedUpdatesPanel
 									:class="$style.settingsCard"
 									:labels="appLabels"

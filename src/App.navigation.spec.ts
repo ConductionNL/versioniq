@@ -34,7 +34,7 @@ type Route = Answer | ((call: Call) => Answer | Promise<Answer>)
 const stubs = Object.fromEntries([
 	'AdvisoriesPanel', 'AlertsPanel', 'AppSourceBadges', 'AutoUpdateOverview', 'AutoUpdateSchedule', 'CachePanel', 'ChangelogRangePanel', 'DiscoverPanel',
 	'HistoryPanel', 'InstallResultNotices', 'InstanceSettingsPanel', 'InstancesPanel', 'IntegrationsPanel', 'PinDriftBanner', 'PolicySelector',
-	'PatchPolicyPanel', 'PolicyAsCodeCard', 'ProposedUpdatesPanel', 'ReadinessPanel', 'ReleaseDate', 'ServerCompatBadge', 'SuccessorsPanel', 'UpdateGroupsPanel', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
+	'PatchPolicyPanel', 'PolicyAsCodeCard', 'ApprovalCard', 'ProposedUpdatesPanel', 'ReadinessPanel', 'ReleaseDate', 'ServerCompatBadge', 'SuccessorsPanel', 'UpdateGroupsPanel', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
 	'VersionChangelog', 'DowngradeConfirmDialog', 'EnableAppDialog', 'PinDialog', 'PinOverrideDialog', 'ShaMismatchDialog',
 ].map((name) => [name, true]))
 
@@ -220,7 +220,7 @@ describe('App admin settings shell', () => {
 		const aside = tab.find('aside[data-testid="auto-update-aside"]')
 		expect(aside.attributes('aria-label')).toBe('Minimum age, patch policy and policy as code')
 		expect([...main.element.children].map((card) => card.getAttribute('data-testid') ?? card.tagName.toLowerCase())).toEqual([
-			'auto-update-switch-card', 'auto-update-planning-card', 'update-groups-panel-stub', 'proposed-updates-panel-stub',
+			'auto-update-switch-card', 'auto-update-planning-card', 'update-groups-panel-stub', 'approval-card-stub', 'proposed-updates-panel-stub',
 		])
 		expect([...aside.element.children].map((card) => card.getAttribute('data-testid') ?? card.tagName.toLowerCase())).toEqual([
 			'auto-update-min-age-card', 'patch-policy-panel-stub', 'policy-as-code-card-stub',
