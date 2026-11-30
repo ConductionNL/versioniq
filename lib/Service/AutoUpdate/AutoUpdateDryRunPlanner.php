@@ -47,6 +47,36 @@ class AutoUpdateDryRunPlanner {
 	}
 
 	/**
+	 * The plan of the next run as the Dry run button of the Automatic
+	 * updates tab shows it: whether automatic updates are on, when the run
+	 * happens (`$now` inside the window, else the next opening; null for a
+	 * window that never opens) and the rows of {@see plan()} for that time.
+	 *
+	 * @return array{autoUpdateEnabled: bool, plannedFor: ?string, apps: list<array{appId: string, level: string, fromVersion: ?string, toVersion: ?string, action: string, reason: ?string}>}
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function nextRun(\DateTimeImmutable $now): array {
+		$settings = $this->stores->settingsStore;
+		$runAt = AutoUpdateWindow::nextRunAt($settings->getWindow(), $now);
+
+		return [
+			'autoUpdateEnabled' => $settings->isEnabled(),
+			'plannedFor' => $runAt?->format(\DateTimeInterface::ATOM),
+			'apps' => $this->plan($runAt ?? $now),
+		];
+	}
+
+	/**
+	 * The time zone the window is read in; '' for the server's default.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function timeZoneName(): string {
+		return $this->stores->settingsStore->getTimeZoneName();
+	}
+
+	/**
 	 * One row per app with a policy other than `none`, in stored order.
 	 *
 	 * @param \DateTimeInterface $at The opening the plan is for.

@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Controller;
 
 use OCA\Versioniq\Controller\AutoUpdateDryRunController;
+use OCA\Versioniq\Service\Api\ApiCaller;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateDryRunPlanner;
-use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -27,38 +27,32 @@ use PHPUnit\Framework\TestCase;
  */
 final class AutoUpdateDryRunControllerTest extends TestCase {
 	private AutoUpdateDryRunPlanner&MockObject $planner;
-	private AutoUpdateSettingsStore&MockObject $settings;
 
 	protected function setUp(): void {
 		$this->planner = $this->createMock(AutoUpdateDryRunPlanner::class);
-		$this->settings = $this->createMock(AutoUpdateSettingsStore::class);
-		$this->settings->method('getTimeZoneName')->willReturn('Europe/Amsterdam');
-		$this->settings->method('getWindow')->willReturn('01:00-05:00');
-		$this->settings->method('isEnabled')->willReturn(true);
+		$this->planner->method('timeZoneName')->willReturn('Europe/Amsterdam');
 	}
 
 	public function testANonAdminGetsForbiddenAndNothingIsPlanned(): void {
-		$this->planner->expects($this->never())->method('plan');
+		$this->planner->expects($this->never())->method('nextRun');
 
 		$response = $this->controller(false)->dryRun();
 
 		$this->assertSame(403, $response->getStatus());
 	}
 
-	public function testThePlanIsWorkedOutForTheNextOpeningOfTheWindow(): void {
-		$row = ['appId' => 'deck', 'level' => 'patch', 'fromVersion' => '1.0.0', 'toVersion' => '1.0.1', 'action' => 'install', 'reason' => null];
-		$this->planner->expects($this->once())->method('plan')
-			->with($this->callback(static fn (\DateTimeInterface $at): bool => $at->format('Y-m-d H:i') === '2026-12-01 01:00'))
-			->willReturn([$row]);
+	public function testThePlanIsWorkedOutFromNowInTheWindowsTimeZone(): void {
+		$plan = ['autoUpdateEnabled' => true, 'plannedFor' => '2026-12-01T01:00:00+01:00', 'apps' => [
+			['appId' => 'deck', 'level' => 'patch', 'fromVersion' => '1.0.0', 'toVersion' => '1.0.1', 'action' => 'install', 'reason' => null],
+		]];
+		$this->planner->expects($this->once())->method('nextRun')
+			->with($this->callback(static fn (\DateTimeImmutable $now): bool => $now->format('Y-m-d H:i e') === '2026-11-30 14:00 Europe/Amsterdam'))
+			->willReturn($plan);
 
 		$response = $this->controller(true)->dryRun();
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame([
-			'autoUpdateEnabled' => true,
-			'plannedFor' => '2026-12-01T01:00:00+01:00',
-			'apps' => [$row],
-		], $response->getData());
+		$this->assertSame($plan, $response->getData());
 	}
 
 	private function controller(bool $admin): AutoUpdateDryRunController {
@@ -73,6 +67,6 @@ final class AutoUpdateDryRunControllerTest extends TestCase {
 			static fn (string $when, ?\DateTimeZone $zone = null): \DateTime => new \DateTime('2026-11-30T14:00:00', $zone)
 		);
 
-		return new AutoUpdateDryRunController('versioniq', $this->createMock(IRequest::class), $this->planner, $this->settings, $time, $groups, $session);
+		return new AutoUpdateDryRunController('versioniq', $this->createMock(IRequest::class), new ApiCaller($session, $groups, $time), $this->planner);
 	}
 }

@@ -159,10 +159,12 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     run; VqBronnen: the Token and Verbinding columns and the summary line).
   - Fifteenth step (30 Nov 2026): the plan card has board VqAutomatischeUpdates' Proefdraaien button beside its
     title (an `actions` slot on AutoUpdateOverview): it plans the next run live against the sources through the new
-    read-only `GET /api/auto-update/dry-run` (AutoUpdateDryRunController, admin-only, the planner `occ
-    versioniq:auto-update --dry-run` uses, for the run time `AutoUpdateWindow::nextRunAt()` now gives both) and lists
+    read-only `GET /api/auto-update/dry-run` (AutoUpdateDryRunController, admin-only, through
+    `AutoUpdateDryRunPlanner::nextRun()`, the planner `occ versioniq:auto-update --dry-run` uses, for the run time
+    `AutoUpdateWindow::nextRunAt()` now gives both) and lists
     per app what it would install or why it is held back. Asked only on the press, so the page load makes no source
-    query. PHPUnit `AutoUpdateDryRunControllerTest`, `AutoUpdateWindowTest`, `AutoUpdateTest`; vitest
+    query. PHPUnit `AutoUpdateDryRunControllerTest`, `AutoUpdateDryRunPlannerTest`, `AutoUpdateWindowTest`, `AutoUpdateTest`;
+    vitest
     `DryRunPanel.spec.ts`, `AutoUpdateOverview.spec.ts`.
     Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
