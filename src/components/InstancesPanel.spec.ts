@@ -20,9 +20,9 @@ vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({ default: { name: 'NcNot
 vi.mock('@nextcloud/vue/components/NcCheckboxRadioSwitch', () => ({
 	default: {
 		name: 'NcCheckboxRadioSwitch',
-		props: ['modelValue'],
+		props: ['modelValue', 'type'],
 		emits: ['update:modelValue'],
-		template: '<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)"><slot /></label>',
+		template: '<label :data-type="type"><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)"><slot /></label>',
 	},
 }))
 vi.mock('../dialogs/InstanceConnectionDialog.vue', () => ({ default: { name: 'InstanceConnectionDialog', props: ['open', 'connection'], template: '<div v-if="open" data-testid="connection-dialog-stub" />' } }))
@@ -111,6 +111,30 @@ describe('InstancesPanel', () => {
 		const same = wrapper.find('[data-testid="instances-row-pipelinq"]')
 		expect(same.attributes('data-differs')).toBe('false')
 		expect(same.find('[data-testid="instances-differs"]').exists()).toBe(false)
+	})
+
+	// Board VqEnvironments: title and hint left, Refresh and Add connection right, the
+	// filter as a switch, Differs as a chip beside the app id, the promotion note under the table.
+	it('lays the tab out as board VqEnvironments draws it', async () => {
+		answer([freshAcceptance])
+		const wrapper = mount(InstancesPanel)
+		await flushPromises()
+
+		const header = wrapper.find('[data-testid="instances-panel"] > div')
+		const [heading, actions] = header.element.children
+		expect(heading.querySelector('h3')?.textContent).toBe('Instances')
+		expect(heading.querySelector('p')?.textContent).toContain('in the order of the release chain')
+		expect(actions.querySelector('[data-testid="instances-refresh"]')).not.toBeNull()
+		expect(actions.querySelector('[data-testid="instances-add"]')).not.toBeNull()
+
+		expect(wrapper.find('[data-testid="instances-differs-only"]').attributes('data-type')).toBe('switch')
+
+		const rowHead = wrapper.find('[data-testid="instances-row-openregister"] th > div')
+		expect([...rowHead.element.children].map((child) => child.textContent)).toEqual(['openregister', 'Differs'])
+
+		const note = wrapper.find('[data-testid="instances-promote-note"]')
+		expect(note.text()).toContain('Promoting installs exactly the package the earlier instance runs')
+		expect(note.element.previousElementSibling?.querySelector('[data-testid="instances-table"]')).not.toBeNull()
 	})
 
 	it('shows only the differing rows when the filter is on', async () => {

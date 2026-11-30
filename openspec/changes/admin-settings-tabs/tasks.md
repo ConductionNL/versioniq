@@ -22,7 +22,7 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     0 violations, the named tab open each time.
   - The live run found the admin page answering 500 on development from a dependency cycle
     (InstallerService -> SbomArchive -> SbomExporter -> InventoryBuilder -> InstallerService), fixed in #884.
-- [ ] 2.2 Pixel pass against VqSettings.
+- [x] 2.2 Pixel pass against VqSettings.
   - 29 Nov 2026, first pass (sandbox Nextcloud 34.0.6 on MariaDB, php -S, versioniq development 0a63be4d, 1440 px,
     nl; board `preview/screens/boards/VqSettings.html`): the tab strip drew as filled pill buttons and the version
     card had no frame, because the Vite entry never loaded the library stylesheet (no `cn-tabs--underline` rule in
@@ -233,6 +233,14 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     card follows it: the SBOM row's title carries the "Always on" status chip, with no control. vitest
     `ExportMonitoringCard.spec.ts`.
     Left for 2.2: Instances (no board; QUESTION queued).
+  - Twenty-third step (30 Nov 2026, decided 10:50Z, FINISH-ORDER DECISIONS): the Instances tab has its board,
+    VqEnvironments (design-system#1282), with Omgevingen between Ontdekken and Instellingen on every Vq board's strip
+    (the order the page already had). The tab follows it: one full-width card with the page's card frame; the title
+    and its hint on the left with Refresh and Add connection on the right; "Show only apps whose versions differ" as a
+    switch; Differs as a chip beside the app id; a note under the table on what a promotion installs and where the
+    waiting period is set. vitest `InstancesPanel.spec.ts`, `App.navigation.spec.ts`. Matched against the board in
+    code and the vitest layout checks; this tab was not measured on a live instance in this step.
+    Nothing left for 2.2: every tab of the page has its board.
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
