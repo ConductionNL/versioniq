@@ -22,7 +22,7 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     0 violations, the named tab open each time.
   - The live run found the admin page answering 500 on development from a dependency cycle
     (InstallerService -> SbomArchive -> SbomExporter -> InventoryBuilder -> InstallerService), fixed in #884.
-- [ ] 2.2 Pixel pass against VqSettings.
+- [x] 2.2 Pixel pass against VqSettings.
   - 29 Nov 2026, first pass (sandbox Nextcloud 34.0.6 on MariaDB, php -S, versioniq development 0a63be4d, 1440 px,
     nl; board `preview/screens/boards/VqSettings.html`): the tab strip drew as filled pill buttons and the version
     card had no frame, because the Vite entry never loaded the library stylesheet (no `cn-tabs--underline` rule in
@@ -240,7 +240,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     is a switch, "Verschilt" is a chip on the app's row, the version reads in tabular figures, and a closing note says
     what a promotion does and that its waiting days are set under Instellingen. vitest `InstancesPanel.spec.ts`,
     `App.navigation.spec.ts`.
-    Left for 2.2: the live pixel pass of the Environments tab against VqEnvironments.
+  - Live pixel pass (30 Nov 2026, sandbox reference stack: nginx, php-fpm 8.3 static 12 + opcache, MariaDB, APCu,
+    Redis; NC 34.0.6 full release; versioniq cloud/b-versioniq-environments-board; nl, 1440 x 900; connections Test
+    (this stack over https, 50 apps read) and Acceptatie (unreachable), this instance Productie): strip Apps 50,
+    Beveiligingsadviezen, Automatische updates, Historie, Bronnen, Tokens, Ontdekken, Omgevingen (open), Instellingen
+    as the board's (the tab labels Adviezen and Geschiedenis now follow the boards: Security advisories, nl Historie);
+    the card framed (22/24 px padding), title 20 px beside Opnieuw lezen / Verbinding toevoegen, the switch, three
+    columns with name, stage, read age, the error "Verbinding mislukt: de omgeving antwoordt niet." (the reader's
+    fixed errors are now translated in the panel) and Bewerken / Verwijderen on one row as small primary text
+    buttons, the closing note. Kept on purpose: underline tabs (fleet rule, ADR-004), the card radius from
+    Nextcloud's container token. Counts on the other tabs and the Differs chips need advisories, plans and differing
+    versions this fresh stack has none of (vitest covers them).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,

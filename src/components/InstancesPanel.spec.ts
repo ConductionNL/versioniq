@@ -240,4 +240,31 @@ describe('InstancesPanel', () => {
 		expect(wrapper.find('[data-testid="instances-loading"]').exists()).toBe(true)
 		expect(wrapper.find('[data-testid="instances-promote-note"]').exists()).toBe(false)
 	})
+
+	// Board VqEnvironments draws the unreachable column's error in the reader's
+	// language; the server stores the reader's fixed English sentence.
+	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	it('shows a known remote error through the translation and any other as it came', async () => {
+		answer([
+			acceptance({ manifest: null, fetchedAt: null, error: 'The instance could not be reached.', checkedAt: '2026-11-15T08:00:00+00:00' }),
+			{ ...acceptance({ manifest: null, fetchedAt: null, error: 'Something else.', checkedAt: null }), id: 'test', name: 'Test', stage: 'test', order: 0 },
+		])
+		const wrapper = mount(InstancesPanel)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="instances-column-acc"] [data-testid="instances-column-error"]').text()).toBe('The instance could not be reached.')
+		expect(wrapper.find('[data-testid="instances-column-test"] [data-testid="instances-column-error"]').text()).toBe('Something else.')
+	})
+
+	it('puts Edit and Remove on one row of small text buttons', async () => {
+		answer([freshAcceptance])
+		const wrapper = mount(InstancesPanel)
+		await flushPromises()
+
+		const edit = wrapper.find('[data-testid="instances-column-acc"] [data-testid="instances-edit"]')
+		const remove = wrapper.find('[data-testid="instances-column-acc"] [data-testid="instances-remove"]')
+		expect(edit.element.parentElement).toBe(remove.element.parentElement)
+		expect(edit.attributes('size')).toBe('small')
+		expect(remove.attributes('size')).toBe('small')
+	})
 })

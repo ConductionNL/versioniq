@@ -438,7 +438,7 @@ const FOLDED_TABS: Readonly<Record<string, { tab: string, anchor: string }>> = O
 function tabLabel (id: string): string {
   return {
 	apps: t('versioniq', 'Apps'),
-	advisories: t('versioniq', 'Advisories'),
+	advisories: t('versioniq', 'Security advisories'),
 	autoupdates: t('versioniq', 'Automatic updates'),
 	history: t('versioniq', 'History'),
 	sources: t('versioniq', 'Sources'),

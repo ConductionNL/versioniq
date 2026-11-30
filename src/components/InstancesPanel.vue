@@ -184,6 +184,25 @@ function age (column: InstanceColumn): string {
 }
 
 /**
+ * The remote read's error in the reader's language. The server stores the
+ * reader's fixed English sentences (RemoteInstanceReader::ERROR_*), so each
+ * is listed here literally to be extracted for translation; any other text
+ * is shown as it came.
+ *
+ * @param error The stored error.
+ * @return The text to show.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function errorText (error: string): string {
+	const known: Record<string, string> = {
+		'This account is not an admin on that instance.': t('versioniq', 'This account is not an admin on that instance.'),
+		'The instance could not be reached.': t('versioniq', 'The instance could not be reached.'),
+		'The instance did not answer with a manifest.': t('versioniq', 'The instance did not answer with a manifest.'),
+	}
+	return known[error] ?? error
+}
+
+/**
  * @param column The column.
  */
 function connectionOf (column: InstanceColumn): InstanceConnection | null {
@@ -260,16 +279,20 @@ onMounted(load)
 									<span v-else-if="column.error"
 										:class="$style.error"
 										data-testid="instances-column-error">
-										{{ column.error }}
+										{{ errorText(column.error) }}
 									</span>
 									<span :class="$style.columnActions">
 										<NcButton variant="tertiary"
+											size="small"
+											:class="$style.linkButton"
 											:aria-label="t('versioniq', 'Edit the connection to {name}', { name: column.name })"
 											data-testid="instances-edit"
 											@click="openConnection(connectionOf(column))">
 											{{ t('versioniq', 'Edit') }}
 										</NcButton>
 										<NcButton variant="tertiary"
+											size="small"
+											:class="$style.linkButton"
 											:aria-label="t('versioniq', 'Remove the connection to {name}', { name: column.name })"
 											data-testid="instances-remove"
 											@click="remove(column)">
@@ -379,10 +402,18 @@ onMounted(load)
 	gap: 8px;
 }
 
-.columnActions {
+/* Edit and Remove sit on one row under the column's facts, as text buttons. */
+.table th span.columnActions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px;
+	margin: 2px 0 0 -8px;
+}
+
+.columnActions > .linkButton,
+.columnActions > .linkButton :global(.button-vue__text) {
+	color: var(--color-primary-element);
+	font-size: 13px;
 }
 
 .hint {
