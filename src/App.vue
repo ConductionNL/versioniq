@@ -4707,13 +4707,25 @@ watch(dryRunEnabled, () => {
 					</div>
 				</template>
 				<template #tab-sources>
-					<SourcesPanel id="sources-panel"
-						:apps="apps"
-						:prefill="sourcesPrefill"
-						@bound="onPanelBound" />
-					<!-- Board VqBronnen: Vertrouwde bronnen and Verbindingen are cards of this tab. -->
-					<TrustedSourcesPanel id="trusted-panel" />
-					<IntegrationsPanel v-if="integriqInstalled" id="integrations-panel" />
+					<!-- Board VqBronnen: two columns of cards. The linked sources and
+						Verbindingen (integriq's connections) are the wide column;
+						Vertrouwde bronnen sits in the narrow column beside it, which
+						wraps under the wide one on a narrow screen. -->
+					<div :class="$style.settingsColumns" data-testid="sources-columns">
+						<div :class="$style.settingsMain" data-testid="sources-main">
+							<SourcesPanel id="sources-panel"
+								:class="$style.settingsCard"
+								:apps="apps"
+								:prefill="sourcesPrefill"
+								@bound="onPanelBound" />
+							<IntegrationsPanel v-if="integriqInstalled" id="integrations-panel" :class="$style.settingsCard" />
+						</div>
+						<aside :class="$style.settingsAside"
+							:aria-label="t('versioniq', 'Trusted sources')"
+							data-testid="sources-aside">
+							<TrustedSourcesPanel id="trusted-panel" :class="$style.settingsCard" />
+						</aside>
+					</div>
 				</template>
 				<template #tab-tokens>
 					<TokensPanel id="tokens-panel" />

@@ -275,6 +275,27 @@ describe('App admin settings shell', () => {
 		expect(panels).toEqual(['alerts-panel', 'cache-panel', 'readiness-panel'])
 	})
 
+	// Board VqBronnen: the linked sources (and integriq's connections, with integriq)
+	// in a wide column, Vertrouwde bronnen in a narrow one beside it.
+	it('lays the Sources tab out as the two columns of cards the board draws', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'sources')
+
+		const columns = wrapper.find('[data-testid="sources-columns"]')
+		const main = columns.find('[data-testid="sources-main"]')
+		const aside = columns.find('aside[data-testid="sources-aside"]')
+		expect(main.exists()).toBe(true)
+		expect(aside.exists()).toBe(true)
+		expect(aside.attributes('aria-label')).toBe('Trusted sources')
+		// Without integriq the wide column holds the linked sources only.
+		expect([...main.element.children].map((card) => card.id)).toEqual(['sources-panel'])
+		expect([...aside.element.children].map((card) => card.id)).toEqual(['trusted-panel'])
+		const cardClass = main.element.firstElementChild?.classList[0]
+		expect(cardClass).toBeTruthy()
+		expect(aside.element.firstElementChild?.classList.contains(cardClass as string)).toBe(true)
+	})
+
 	// Board VqInstellingen: a wide column of settings cards with Meldingen last,
 	// and a narrow column beside it with Artefactcache and Serverupgrade.
 	it('lays the Settings tab out as the two columns of cards the board draws', async () => {
