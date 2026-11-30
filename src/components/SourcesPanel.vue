@@ -73,6 +73,7 @@ const appOptions = computed<SelectOption[]>(() => props.apps.map((app) => ({ id:
 // from. A bind or a removal on this page shows at once, without a reload.
 const changedBindings = ref<Record<string, string | null>>({})
 const connectCard = ref<HTMLElement | null>(null)
+const linkedColumns = [t('versioniq', 'App'), t('versioniq', 'Source')]
 const linkedRows = computed(() => linkedSourceRows(props.apps, changedBindings.value, t('versioniq', 'App Store')))
 
 /**
@@ -330,11 +331,8 @@ async function bind (): Promise<void> {
 			<table v-if="linkedRows.length > 0" :class="$style.table" data-testid="linked-sources">
 				<thead>
 					<tr>
-						<th scope="col">
-							{{ t('versioniq', 'App') }}
-						</th>
-						<th scope="col">
-							{{ t('versioniq', 'Source') }}
+						<th v-for="column in linkedColumns" :key="column" scope="col">
+							{{ column }}
 						</th>
 						<th scope="col">
 							<span :class="$style.hiddenVisually">{{ t('versioniq', 'Actions') }}</span>
@@ -373,11 +371,9 @@ async function bind (): Promise<void> {
 				{{ t('versioniq', 'Bind an installed app to a GitHub repository, a GitLab project, or a repository on a self-hosted Forgejo or Gitea host, so its versions are pulled from that forge instead of the App Store. The repository must be on the trusted-sources list.') }}
 			</p>
 
-			<NcNoteCard v-if="error" type="error">
-				{{ error }}
-			</NcNoteCard>
-			<NcNoteCard v-if="notice" type="success">
-				{{ notice }}
+			<!-- One message at a time: every action clears both before it runs. -->
+			<NcNoteCard v-if="error || notice" :type="error ? 'error' : 'success'">
+				{{ error || notice }}
 			</NcNoteCard>
 
 			<form :class="$style.form" @submit.prevent="bind">
