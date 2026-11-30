@@ -92,3 +92,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     takes 130 ms); with them the twelve php-fpm workers are busy and core's own notifications call waits 1.1-1.4 s.
     The bundle (3.3 MB) is not the main cost: first content is at the floor. The lever is server-side (API <= 100 ms per
     call, fewer calls on open, or the reads as initial state); handed to PERF-HANDOFF.
+  - 30 Nov 2026, measured, still RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
+    MariaDB, APCu, Redis locking + distributed, 4 cores), NC 34, nc-vue `measurePage`, 7 warm loads per round, admin,
+    1440 px, rounds interleaved with the floor (core Sharing). The advisory/update snapshots were empty (cron cannot
+    reach the sources from the sandbox), so the API reads are cheaper here than on 29 Nov.
+    - #900 (the eight opening reads come with the page as initial state): the page makes no versioniq request on open
+      any more, but the total did not move (before 1412/1512 ms, after 1420/1423 ms; floor 556-629 ms): the cost was
+      one ~700 ms main-thread task. Profile: 633 ms in `getPropertyValue`, from NcSelect's `setup()`
+      (`getComputedStyle(document.body)` twice per instance; two per non-core app card, PolicySelector and
+      ChannelSelector), each forcing a style recalculation because the cards were added one by one to a list already
+      in the document.
+    - This change (the card list is created with its first cards, so they are built before they are in the document):
+      the task drops to ~180 ms. versioniq 894/744/763 ms vs floor 635/554/514 ms: floor + 190..260 ms (RED, allowance
+      150); first content 424-460 ms vs floor 472-528 ms (GREEN). Left: module evaluation and render of ~50 cards
+      (v8.evaluateModule 335 ms, style 173 ms vs 55 ms on the floor).

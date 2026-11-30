@@ -3815,8 +3815,12 @@ watch(dryRunEnabled, () => {
 										:class="$style.appFilterInput"
 										:disabled="!hasSidebarSelect || isLoading || apps.length === 0 || isCheckingVersions || isInstallingVersion"
 										:aria-label="sidebarLabel">
+									<!-- Created with its first cards, so every card is built before it is in
+										the document: NcSelect reads the body's computed style in its setup, and
+										cards added one by one to a list already on the page forced a style
+										recalculation each (~700 ms on the reference stack, admin-settings-tabs 2.3). -->
 									<div
-										v-if="!selectedApp"
+										v-if="!selectedApp && apps.length > 0"
 										:class="[$style.appCardList, { [$style.appCardListSplit]: hasSplitLayout }]">
 										<article
 											v-for="app in filteredApps"

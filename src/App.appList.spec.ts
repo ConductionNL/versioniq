@@ -120,6 +120,27 @@ async function openAutoUpdates (vm: Record<string, any>): Promise<void> {
 	await flushPromises()
 }
 
+describe('App card list', () => {
+	// admin-settings-tabs 2.3: the list is created together with its first cards,
+	// so the cards (and the NcSelects in them) are built before they are in the
+	// document instead of one by one into a list already on the page.
+	it('is not on the page until the apps arrive, and arrives with all of them', async () => {
+		let release: (answer: Answer) => void = () => undefined
+		const apps = new Promise<Answer>((resolve) => { release = resolve })
+		const { wrapper } = await mountPage({ '/api/apps': () => apps })
+
+		expect(wrapper.find('[class*="appCardList"]').exists()).toBe(false)
+
+		release({ data: { apps: APPS } })
+		await flushPromises()
+
+		const list = wrapper.find('[class*="appCardList"]')
+		expect(list.exists()).toBe(true)
+		expect(list.findAll('[data-app-id]').map((element) => element.attributes('data-app-id'))).toEqual(cardIds(wrapper))
+		expect(cardIds(wrapper)).toHaveLength(APPS.length)
+	})
+})
+
 describe('App card badges', () => {
 	it('names the state of an app that is disabled or not installed, and nothing for an enabled one', async () => {
 		const { wrapper } = await mountPage(LISTS)
