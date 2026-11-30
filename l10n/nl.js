@@ -1,6 +1,12 @@
 OC.L10N.register(
     "versioniq",
     {
+        "{count}, {unreachable} not reachable": "{count}, {unreachable} niet bereikbaar",
+        "Not checked yet": "Nog niet gecontroleerd",
+        "Reachable": "Bereikbaar",
+        "Not reachable": "Niet bereikbaar",
+        "read {time}": "gelezen {time}",
+        "_%n linked source_::_%n linked sources_": ["%n gekoppelde bron","%n gekoppelde bronnen"],
         "Not managed by Versioniq": "Niet beheerd door Versioniq",
         "The source could not be read": "De bron kon niet worden gelezen",
         "No newer version within the level": "Geen nieuwere versie binnen het niveau",

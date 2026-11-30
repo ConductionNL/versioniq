@@ -12,6 +12,7 @@ import { ocsGet, ocsWrite } from '../ocs.ts'
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app: string, text: string, vars: Record<string, unknown> = {}) =>
 		text.replace(/\{(\w+)\}/g, (_match: string, key: string) => String(vars[key] ?? '')),
+	n: (_app: string, one: string, many: string, count: number) => (count === 1 ? one : many).replace('%n', String(count)),
 }))
 
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: { name: 'NcButton', emits: ['click'], template: '<button type="button" @click="$emit(\'click\')"><slot /></button>' } }))
@@ -39,9 +40,9 @@ const APPS = [
  *
  * @param apps the installed apps
  */
-async function mountPanel (apps = APPS): Promise<VueWrapper> {
+async function mountPanel (apps = APPS, extra: Record<string, unknown> = {}): Promise<VueWrapper> {
 	const wrapper = shallowMount(SourcesPanel, {
-		props: { apps, cardClass: 'card' },
+		props: { apps, cardClass: 'card', ...extra },
 		global: { stubs: { NcButton: false, NcNoteCard: false } },
 	})
 	await flushPromises()
@@ -118,5 +119,31 @@ describe('the Linked sources card', () => {
 		await flushPromises()
 
 		expect(rowApps(wrapper)).toEqual(['dossiq'])
+	})
+
+	it('says per source whether the last sweep read it, and sums up how many are not reachable', async () => {
+		const wrapper = await mountPanel(APPS, {
+			updates: {
+				pipelinq: { sourceId: 'github:ConductionNL/pipelinq', error: 'time-out' },
+				dossiq: { sourceId: null, error: null },
+			},
+			checkedAt: 1796000000,
+		})
+
+		expect(wrapper.find('[data-testid="linked-sources-summary"]').text()).toBe('2 linked sources, 1 not reachable')
+		const pipelinq = wrapper.find('tr[data-app="pipelinq"] td[data-reachable]')
+		expect(pipelinq.attributes('data-reachable')).toBe('false')
+		expect(pipelinq.text()).toContain('Not reachable')
+		expect(pipelinq.text()).toContain('time-out')
+		const dossiq = wrapper.find('tr[data-app="dossiq"] td[data-reachable]')
+		expect(dossiq.text()).toContain('Reachable')
+		expect(dossiq.text()).toContain(`read ${new Date(1796000000 * 1000).toLocaleString()}`)
+	})
+
+	it('says a source the sweep has not read yet is not checked', async () => {
+		const wrapper = await mountPanel()
+
+		expect(wrapper.find('[data-testid="linked-sources-summary"]').text()).toBe('2 linked sources')
+		expect(wrapper.find('tr[data-app="pipelinq"] td[data-reachable]').text()).toBe('Not checked yet')
 	})
 })

@@ -1,5 +1,14 @@
 {
     "translations": {
+        "{count}, {unreachable} not reachable": "{count}, {unreachable} not reachable",
+        "Not checked yet": "Not checked yet",
+        "Reachable": "Reachable",
+        "Not reachable": "Not reachable",
+        "read {time}": "read {time}",
+        "_%n linked source_::_%n linked sources_": [
+            "%n linked source",
+            "%n linked sources"
+        ],
         "Not managed by Versioniq": "Not managed by Versioniq",
         "The source could not be read": "The source could not be read",
         "No newer version within the level": "No newer version within the level",

@@ -4764,6 +4764,8 @@ watch(dryRunEnabled, () => {
 						<div :class="$style.settingsMain" data-testid="sources-main">
 							<SourcesPanel id="sources-panel"
 								:cardClass="$style.settingsCard"
+								:updates="pendingUpdates"
+								:checkedAt="updatesCheckedAt"
 								:apps="apps"
 								:prefill="sourcesPrefill"
 								@bound="onPanelBound" />
