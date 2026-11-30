@@ -189,7 +189,7 @@ describe('App automatic update settings', () => {
 		expect(calls[0].body).toEqual({ enabled: '1', window: '01:00-05:00', minAgeDays: '0', schedule: weekdays })
 		expect(vm.savedAutoUpdateSchedule).toEqual(weekdays)
 		expect(vm.autoUpdateNextRuns).toEqual(nextRuns)
-		expect(vm.isAutoUpdateSettingsDirty).toBe(false)
+		expect(vm.isAutoUpdateCardDirty).toEqual({ switch: false, planning: false, minAge: false })
 	})
 
 	it('shows the refusal and keeps the saved state when the server refuses', async () => {

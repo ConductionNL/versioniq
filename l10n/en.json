@@ -1142,6 +1142,16 @@
         "Certificate revoked": "Certificate revoked",
         "Version withdrawn by the publisher": "Version withdrawn by the publisher",
         "Certificate revoked: %s": "Certificate revoked: %s",
-        "%s was disabled automatically.": "%s was disabled automatically."
+        "%s was disabled automatically.": "%s was disabled automatically.",
+        "Planning": "Planning",
+        "Minimum age": "Minimum age",
+        "Scheduled": "Scheduled",
+        "Awaiting approval": "Awaiting approval",
+        "proposed updates": "proposed updates",
+        "Held back": "Held back",
+        "pin, minimum age": "pin, minimum age",
+        "no failed attempt": "no failed attempt",
+        "{app} {version}, waits for Retry": "{app} {version}, waits for Retry",
+        "in the window {window}": "in the window {window}"
     }
 }

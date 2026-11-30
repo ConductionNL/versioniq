@@ -38,6 +38,12 @@ const props = defineProps<{
 	labels?: Record<string, string>
 }>()
 
+// The tab's "Awaiting approval" tile counts from this panel's listing, so the
+// page asks for the proposals once (board VqAutomatischeUpdates).
+const emit = defineEmits<{
+	(event: 'counted', awaitingApproval: number): void
+}>()
+
 const ENDPOINT = '/ocs/v2.php/apps/versioniq/api/auto-update/proposals'
 
 const listing = ref<Listing | null>(null)
@@ -118,6 +124,7 @@ async function load (): Promise<void> {
 			reasons: Array.isArray(payload?.reasons) ? payload.reasons : [],
 			computedAt: typeof payload?.computedAt === 'string' ? payload.computedAt : null,
 		}
+		emit('counted', listing.value.proposals.filter((proposal) => proposal.status === 'awaiting_approval').length)
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : t('versioniq', 'Could not load the proposed updates.')
 	}

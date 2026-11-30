@@ -1144,7 +1144,17 @@
         "Certificate revoked": "Certificaat ingetrokken",
         "Version withdrawn by the publisher": "Versie teruggetrokken door de uitgever",
         "Certificate revoked: %s": "Certificaat ingetrokken: %s",
-        "%s was disabled automatically.": "%s is automatisch uitgeschakeld."
+        "%s was disabled automatically.": "%s is automatisch uitgeschakeld.",
+        "Planning": "Planning",
+        "Minimum age": "Minimale leeftijd",
+        "Scheduled": "Gepland",
+        "Awaiting approval": "Wacht op goedkeuring",
+        "proposed updates": "voorgestelde updates",
+        "Held back": "Tegengehouden",
+        "pin, minimum age": "vastzetting, minimale leeftijd",
+        "no failed attempt": "geen mislukte poging",
+        "{app} {version}, waits for Retry": "{app} {version}, wacht op Opnieuw proberen",
+        "in the window {window}": "in het venster {window}"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": null
