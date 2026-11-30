@@ -1207,6 +1207,7 @@
         "OpenMetrics on the server's /metrics (Nextcloud 33 and later): versioniq_app_version per app, with app_id, version, shipped, source and behind; behind is unknown until the first check.": "OpenMetrics on the server's /metrics (Nextcloud 33 and later): versioniq_app_version per app, with app_id, version, shipped, source and behind; behind is unknown until the first check.",
         "Artifact cache, export and monitoring, and server upgrade": "Artifact cache, export and monitoring, and server upgrade",
         "Version changes appear in every administrator's activity stream; each administrator turns them on or off under Activity in their personal settings.": "Version changes appear in every administrator's activity stream; each administrator turns them on or off under Activity in their personal settings.",
-        "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.": "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM."
+        "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.": "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.",
+        "none": "none"
     }
 }

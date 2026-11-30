@@ -208,6 +208,14 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     Left for 2.2: Instances (no board); VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch
     toepassen (QUESTION queued); VqBronnen: the Token column (whose personal token the table would show); VqInstellingen:
     a switch for the SBOM at every update (always on).
+  - Twentieth step (30 Nov 2026): the linked sources table has board VqBronnen's Token column: per bound app the token
+    its background reads use (the availability sweep and the automatic updates, which fill the Verbinding column beside
+    it), so only tokens an admin shared with all admins count (`PatResolver::findFor()` with no uid); "none" when they
+    read without one. Read once when the Sources tab opens (`GET /api/sources/tokens`, SourceTokensController and
+    SourceTokenView), id and label only, never the token. PHPUnit `SourceTokenViewTest`, `SourceTokensControllerTest`;
+    vitest `SourcesPanel.linked.spec.ts`.
+    Left for 2.2: Instances (no board); VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch
+    toepassen (QUESTION queued); VqInstellingen: a switch for the SBOM at every update (always on).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,

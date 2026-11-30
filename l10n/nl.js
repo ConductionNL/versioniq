@@ -1141,7 +1141,8 @@ OC.L10N.register(
         "OpenMetrics on the server's /metrics (Nextcloud 33 and later): versioniq_app_version per app, with app_id, version, shipped, source and behind; behind is unknown until the first check.": "OpenMetrics op het /metrics van de server (Nextcloud 33 en later): versioniq_app_version per app, met app_id, version, shipped, source en behind; behind is unknown tot de eerste controle.",
         "Artifact cache, export and monitoring, and server upgrade": "Artefactcache, export en monitoring, en serverupgrade",
         "Version changes appear in every administrator's activity stream; each administrator turns them on or off under Activity in their personal settings.": "Versiewijzigingen verschijnen in de activiteitenstroom van elke beheerder; elke beheerder zet ze aan of uit onder Activiteit in de persoonlijke instellingen.",
-        "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.": "Elke historieregel gaat ook naar het auditlog van Nextcloud als de app admin_audit aan staat; zet log_type_audit op syslog in config.php om het naar een SIEM door te sturen."
+        "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.": "Elke historieregel gaat ook naar het auditlog van Nextcloud als de app admin_audit aan staat; zet log_type_audit op syslog in config.php om het naar een SIEM door te sturen.",
+        "none": "geen"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -146,4 +146,31 @@ describe('the Linked sources card', () => {
 		expect(wrapper.find('[data-testid="linked-sources-summary"]').text()).toBe('2 linked sources')
 		expect(wrapper.find('tr[data-app="pipelinq"] td[data-reachable]').text()).toBe('Not checked yet')
 	})
+
+	it('names the shared token each source is read with, or none', async () => {
+		mockedOcsGet.mockImplementation(async (path: string) => ({
+			payload: path.endsWith('/sources/tokens')
+				? { tokens: { pipelinq: { id: 7, label: 'ConductionNL lezen' }, dossiq: null } }
+				: path.includes('/binding') ? { sourceId: 'appstore' } : { host: '', configured: false },
+		}) as never)
+
+		const wrapper = await mountPanel()
+
+		expect(mockedOcsGet).toHaveBeenCalledWith('/ocs/v2.php/apps/versioniq/api/sources/tokens')
+		expect(wrapper.find('tr[data-app="pipelinq"] [data-testid="linked-source-token"]').text()).toBe('ConductionNL lezen')
+		expect(wrapper.find('tr[data-app="dossiq"] [data-testid="linked-source-token"]').text()).toBe('none')
+	})
+
+	it('leaves the token unknown when it cannot be read', async () => {
+		mockedOcsGet.mockImplementation(async (path: string) => {
+			if (path.endsWith('/sources/tokens')) {
+				throw new Error('HTTP 500')
+			}
+			return { payload: path.includes('/binding') ? { sourceId: 'appstore' } : { host: '', configured: false } } as never
+		})
+
+		const wrapper = await mountPanel()
+
+		expect(wrapper.find('tr[data-app="pipelinq"] [data-testid="linked-source-token"]').text()).toBe('–')
+	})
 })
