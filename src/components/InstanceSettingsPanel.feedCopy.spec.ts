@@ -87,7 +87,7 @@ describe('the local advisory copy', () => {
 
 		expect(wrapper.get('[data-testid="setting-advisory-feed-copy"]').text()).toContain('No local copy has been imported.')
 		await wrapper.get('[data-testid="setting-advisory-feed-source"]').setValue('local')
-		await wrapper.get('[data-testid="instance-settings-save"]').trigger('click')
+		await wrapper.get('[data-testid="instance-settings-save-addresses"]').trigger('click')
 		await flushPromises()
 
 		expect(mockedWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/instance-settings', expect.objectContaining({ advisoryFeedSource: 'local' }))

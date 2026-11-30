@@ -56,7 +56,7 @@ async function mountPanel () {
  * @param wrapper the panel
  */
 async function save (wrapper: Awaited<ReturnType<typeof mountPanel>>): Promise<void> {
-	await wrapper.find('[data-testid="instance-settings-save"]').trigger('click')
+	await wrapper.find('[data-testid="instance-settings-save-addresses"]').trigger('click')
 	await flushPromises()
 }
 
@@ -162,6 +162,6 @@ describe('InstanceSettingsPanel saving', () => {
 		mockedWrite.mockRejectedValueOnce('boom')
 		await save(wrapper)
 		expect(errorText(wrapper)).toBe('Could not save the settings.')
-		expect(wrapper.find('[data-testid="instance-settings-save"]').attributes('disabled')).toBeUndefined()
+		expect(wrapper.find('[data-testid="instance-settings-save-addresses"]').attributes('disabled')).toBeUndefined()
 	})
 })

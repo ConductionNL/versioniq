@@ -404,6 +404,7 @@
         "Critical": "Critical",
         "Unknown severity": "Unknown severity",
         "{label}, {severity}": "{label}, {severity}",
+        "Addresses": "Addresses",
         "Security advisories": "Security advisories",
         "Nextcloud server": "Nextcloud server",
         "Installed version: {version}": "Installed version: {version}",

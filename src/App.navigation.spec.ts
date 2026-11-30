@@ -248,7 +248,13 @@ describe('App admin settings shell', () => {
 		expect([...aside.element.children].map((card) => card.id)).toEqual(['cache-panel', 'readiness-panel'])
 		const cardClass = main.element.firstElementChild?.classList[0]
 		expect(cardClass).toBeTruthy()
+		// The instance settings draw several cards of their own; the page hands them its frame.
+		const settings = wrapper.findComponent({ name: 'InstanceSettingsPanel' })
+		expect(settings.props('cardClass')).toBe(cardClass)
 		for (const card of [...main.element.children, ...aside.element.children]) {
+			if (card === settings.element) {
+				continue
+			}
 			expect(card.classList.contains(cardClass as string)).toBe(true)
 		}
 	})

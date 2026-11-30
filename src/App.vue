@@ -4616,7 +4616,7 @@ watch(dryRunEnabled, () => {
 									:disabled="isSavingChannel"
 									@change="onDefaultChannelChange" />
 							</div>
-							<InstanceSettingsPanel :class="$style.settingsCard" />
+							<InstanceSettingsPanel :cardClass="$style.settingsCard" />
 							<PatchPolicyPanel :class="$style.settingsCard" />
 							<SuccessorsPanel :class="$style.settingsCard" />
 							<AlertsPanel id="alerts-panel" :class="$style.settingsCard" />
@@ -4750,8 +4750,8 @@ watch(dryRunEnabled, () => {
 
 /* The board's card: a framed block on the page ground. `.settingsCard` comes
    after a panel's own root class, so its padding and margin win. */
-.settingsMain > .settingsCard,
-.settingsAside > .settingsCard {
+.settingsMain .settingsCard,
+.settingsAside .settingsCard {
 	box-sizing: border-box;
 	max-width: none;
 	margin: 0;
