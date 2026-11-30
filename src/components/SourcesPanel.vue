@@ -76,7 +76,7 @@ const appOptions = computed<SelectOption[]>(() => props.apps.map((app) => ({ id:
 // from. A bind or a removal on this page shows at once, without a reload.
 const changedBindings = ref<Record<string, string | null>>({})
 const connectCard = ref<HTMLElement | null>(null)
-const linkedColumns = [t('versioniq', 'App'), t('versioniq', 'Source'), t('versioniq', 'Connection')]
+const linkedColumns = [t('versioniq', 'App'), t('versioniq', 'Source'), t('versioniq', 'Token'), t('versioniq', 'Connection')]
 const linkedRows = computed(() => linkedSourceRows(props.apps, changedBindings.value, t('versioniq', 'App Store'), props.updates ?? {}))
 const linkedSummary = computed((): string => {
 	const { linked, unreachable } = linkedSourcesSummary(linkedRows.value)
@@ -213,6 +213,41 @@ const isGitlab = computed(() => forge.value === FORGE_GITLAB)
 
 onMounted(loadForgejoHost)
 onMounted(loadGitlabHost)
+
+// Board VqBronnen's Token column: per bound app, the shared token the background
+// reads use (null: none). Read once when the tab opens; unknown until then.
+type TokenRef = { id: number, label: string } | null
+const tokens = ref<Record<string, TokenRef> | null>(null)
+
+/**
+ * Loads the token each bound app's background reads use.
+ *
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+async function loadTokens (): Promise<void> {
+	try {
+		const { payload } = await ocsGet<{ tokens?: Record<string, TokenRef> }>('/ocs/v2.php/apps/versioniq/api/sources/tokens')
+		tokens.value = payload.tokens ?? {}
+	} catch {
+		// The column stays unknown; the rest of the card does not depend on it.
+		tokens.value = null
+	}
+}
+onMounted(loadTokens)
+
+/**
+ * The Token cell of a row: the token's label, none, or a dash while unknown.
+ *
+ * @param appId The row's app.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function tokenLabel (appId: string): string {
+	if (tokens.value === null) {
+		return '–'
+	}
+
+	return tokens.value[appId]?.label ?? t('versioniq', 'none')
+}
 
 /**
  *
@@ -362,6 +397,9 @@ async function bind (): Promise<void> {
 						<td>
 							<span>{{ row.kind }}</span>
 							<code :class="$style.sub">{{ row.location }}</code>
+						</td>
+						<td data-testid="linked-source-token">
+							{{ tokenLabel(row.appId) }}
 						</td>
 						<td :data-reachable="String(row.reachable)">
 							<span v-if="row.reachable === null" :class="$style.sub">{{ t('versioniq', 'Not checked yet') }}</span>
