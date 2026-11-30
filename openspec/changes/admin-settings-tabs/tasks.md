@@ -170,6 +170,15 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
     VqAutomatischeUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen;
     VqBronnen: the Token and Verbinding columns and the summary line).
+  - Sixteenth step (30 Nov 2026): the Linked sources table has board VqBronnen's Verbinding column and summary line
+    ("6 gekoppelde bronnen, 1 niet bereikbaar"), from the stored availability sweep the page already holds (GET
+    /api/updates, no extra request): Bereikbaar with when the sweep read it, Niet bereikbaar with what the read met, or
+    not checked yet when the sweep has not read that very source (a binding changed since then). vitest
+    `linkedSources.spec.ts`, `SourcesPanel.linked.spec.ts`.
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
+    VqAutomatischeUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen;
+    VqBronnen: the Token column).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,

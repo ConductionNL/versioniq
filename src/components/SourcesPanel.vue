@@ -1,7 +1,9 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <script setup lang="ts">
-import { t } from '@nextcloud/l10n'
+import type { SweptSource } from '../utils/linkedSources.ts'
+
+import { n, t } from '@nextcloud/l10n'
 import { computed, onMounted, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
@@ -10,7 +12,7 @@ import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { ocsGet, ocsWrite } from '../ocs.ts'
 import { errorMessage } from '../utils/errorMessage.ts'
 import { FORGE_FORGEJO, FORGE_GITLAB, forgeOf, isRetiredForge, forgeOptions as offeredForges } from '../utils/forges.ts'
-import { linkedSourceRows } from '../utils/linkedSources.ts'
+import { linkedSourceRows, linkedSourcesSummary } from '../utils/linkedSources.ts'
 
 type AppOption = { id: string, label: string, boundSourceId?: string | null }
 type SelectOption = { id: string, label: string }
@@ -29,7 +31,8 @@ type BindPrefill = {
 }
 
 // cardClass: the page's card frame, put on each of the panel's cards (board VqBronnen).
-const props = defineProps<{ apps: AppOption[], prefill?: BindPrefill | null, cardClass?: string }>()
+// updates and checkedAt: the stored availability sweep the page already holds, for the Connection column.
+const props = defineProps<{ apps: AppOption[], prefill?: BindPrefill | null, cardClass?: string, updates?: Record<string, SweptSource>, checkedAt?: number | null }>()
 const emit = defineEmits<{ (e: 'bound', appId: string): void }>()
 
 const selectedAppId = ref('')
@@ -73,8 +76,16 @@ const appOptions = computed<SelectOption[]>(() => props.apps.map((app) => ({ id:
 // from. A bind or a removal on this page shows at once, without a reload.
 const changedBindings = ref<Record<string, string | null>>({})
 const connectCard = ref<HTMLElement | null>(null)
-const linkedColumns = [t('versioniq', 'App'), t('versioniq', 'Source')]
-const linkedRows = computed(() => linkedSourceRows(props.apps, changedBindings.value, t('versioniq', 'App Store')))
+const linkedColumns = [t('versioniq', 'App'), t('versioniq', 'Source'), t('versioniq', 'Connection')]
+const linkedRows = computed(() => linkedSourceRows(props.apps, changedBindings.value, t('versioniq', 'App Store'), props.updates ?? {}))
+const linkedSummary = computed((): string => {
+	const { linked, unreachable } = linkedSourcesSummary(linkedRows.value)
+	const count = n('versioniq', '%n linked source', '%n linked sources', linked)
+
+	return unreachable === 0 ? count : t('versioniq', '{count}, {unreachable} not reachable', { count, unreachable })
+})
+// When the sweep last read the sources, for the Connection column.
+const readAt = computed(() => (props.checkedAt ? new Date(props.checkedAt * 1000).toLocaleString() : ''))
 
 /**
  * Opens the Connect source card on an app of the Linked sources table.
@@ -325,6 +336,9 @@ async function bind (): Promise<void> {
 	<div :class="$style.cards">
 		<section :class="[cardClass, $style.panel]" data-testid="linked-sources-card">
 			<h3 id="section-sources">{{ t('versioniq', 'Linked sources') }}</h3>
+			<p v-if="linkedRows.length > 0" :class="$style.summary" data-testid="linked-sources-summary">
+				{{ linkedSummary }}
+			</p>
 			<p :class="$style.hint">
 				{{ t('versioniq', 'Per app the place where Versioniq gets versions from. Without a link that is the App Store.') }}
 			</p>
@@ -348,6 +362,13 @@ async function bind (): Promise<void> {
 						<td>
 							<span>{{ row.kind }}</span>
 							<code :class="$style.sub">{{ row.location }}</code>
+						</td>
+						<td :data-reachable="String(row.reachable)">
+							<span v-if="row.reachable === null" :class="$style.sub">{{ t('versioniq', 'Not checked yet') }}</span>
+							<template v-else>
+								<span :class="row.reachable ? $style.ok : $style.down">{{ row.reachable ? t('versioniq', 'Reachable') : t('versioniq', 'Not reachable') }}</span>
+								<span :class="$style.sub">{{ row.error ?? (readAt ? t('versioniq', 'read {time}', { time: readAt }) : '') }}</span>
+							</template>
 						</td>
 						<td :class="$style.actions">
 							<NcButton
@@ -470,6 +491,12 @@ async function bind (): Promise<void> {
 .sub { display: block; color: var(--color-text-maxcontrast); font-size: 13px; overflow-wrap: anywhere; }
 
 .actions { text-align: end; }
+
+.summary { margin: 0; font-weight: 600; }
+
+.ok { color: var(--color-success-text); }
+
+.down { color: var(--color-error-text); font-weight: 600; }
 
 .hiddenVisually { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

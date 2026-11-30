@@ -1,6 +1,7 @@
 OC.L10N.register(
     "versioniq",
     {
+        "_%n linked source_::_%n linked sources_": ["%n linked source","%n linked sources"],
         "_Install debug (%n step)_::_Install debug (%n steps)_": ["Install debug (%n step)","Install debug (%n steps)"],
         "_The target version lacks {count} database migration present in the installed version; its schema changes will remain._::_The target version lacks {count} database migrations present in the installed version; their schema changes will remain._": ["The target version lacks {count} database migration present in the installed version; its schema changes will remain.","The target version lacks {count} database migrations present in the installed version; their schema changes will remain."],
         "_Advisories not checked yet. The background job runs every %n hour._::_Advisories not checked yet. The background job runs every %n hours._": ["Advisories not checked yet. The background job runs every %n hour.","Advisories not checked yet. The background job runs every %n hours."],
