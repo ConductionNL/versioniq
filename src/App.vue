@@ -49,6 +49,7 @@ import LifecycleBadge from './components/LifecycleBadge.vue'
 import MigrationPreviewPanel from './components/MigrationPreviewPanel.vue'
 import PatchPolicyPanel from './components/PatchPolicyPanel.vue'
 import PinDriftBanner from './components/PinDriftBanner.vue'
+import PolicyAsCodeCard from './components/PolicyAsCodeCard.vue'
 import PolicySelector from './components/PolicySelector.vue'
 import ProposedUpdatesPanel from './components/ProposedUpdatesPanel.vue'
 import PublisherMark from './components/PublisherMark.vue'
@@ -4644,7 +4645,7 @@ watch(dryRunEnabled, () => {
 									@counted="(count: number) => (awaitingApproval = count)" />
 							</div>
 							<aside :class="$style.settingsAside"
-								:aria-label="t('versioniq', 'Minimum age and patch policy')"
+								:aria-label="t('versioniq', 'Minimum age, patch policy and policy as code')"
 								data-testid="auto-update-aside">
 								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-min-age-card">
 									<h3>{{ t('versioniq', 'Minimum age') }}</h3>
@@ -4682,6 +4683,7 @@ watch(dryRunEnabled, () => {
 								<!-- Board VqAutomatischeUpdates draws Patchbeleid in this narrow
 									column; board VqInstellingen draws no Patchbeleid card. -->
 								<PatchPolicyPanel :class="$style.settingsCard" />
+								<PolicyAsCodeCard :class="$style.settingsCard" :managedBy="policyFile" />
 							</aside>
 						</div>
 					</div>

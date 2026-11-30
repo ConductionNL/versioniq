@@ -127,6 +127,14 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     VqAutomatischeUpdates: the dry run, Goedkeuring, Beleid als code, Uitkomsten; VqBronnen: the Token and Verbinding
     columns with each source's reachability and last read, and the summary line "6 gekoppelde bronnen, 1 niet
     bereikbaar", which need a per-source health read the API does not offer yet).
+  - Twelfth step (30 Nov 2026): Beleid als code is a card in the narrow column of Automatic updates, under Patchbeleid
+    (board VqAutomatischeUpdates): the occ export, dry-run import and prune import commands, what import checks, one
+    history row per changed rule, and, when config.php names a policy file, that file and that the page is read-only.
+    vitest `PolicyAsCodeCard.spec.ts`, `App.navigation.spec.ts`.
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
+    VqAutomatischeUpdates: the dry run, Goedkeuring, Uitkomsten; VqBronnen: the Token and Verbinding columns and the
+    summary line).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,

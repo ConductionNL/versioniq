@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Policy as code": "Beleid als code",
+        "The whole policy, the switch, the window, the default level and every app policy, as a JSON file with schemaVersion 1, through occ. No upload on this page.": "Het hele beleid, de schakelaar, het venster, het standaardniveau en elk app-beleid, als JSON-bestand met schemaVersion 1, via occ. Geen upload op deze pagina.",
+        "import checks the file and names every problem with its JSON path; --dry-run only shows the difference, --prune removes app policies the file does not name.": "import controleert het bestand en noemt elk probleem met zijn JSON-pad; --dry-run toont alleen het verschil, --prune verwijdert app-beleid dat het bestand niet noemt.",
+        "Every changed rule gets one row in the history.": "Elke gewijzigde regel krijgt één rij in de historie.",
+        "Policy file from config.php": "Beleidsbestand uit config.php",
+        "The nightly job reads it on every run and does nothing when it is invalid. The policy on this page is read-only; changes through the API get 409.": "De nachtelijke taak leest het bij elke run en doet niets als het ongeldig is. Het beleid op deze pagina is alleen-lezen; wijzigingen via de API krijgen 409.",
+        "Minimum age, patch policy and policy as code": "Minimale leeftijd, patchbeleid en beleid als code",
         "Linked sources": "Gekoppelde bronnen",
         "Per app the place where Versioniq gets versions from. Without a link that is the App Store.": "Per app de plek waar Versioniq versies vandaan haalt. Zonder koppeling is dat de App Store.",
         "Actions": "Acties",
@@ -1153,7 +1160,6 @@
         "%s was disabled automatically.": "%s is automatisch uitgeschakeld.",
         "Planning": "Planning",
         "Minimum age": "Minimale leeftijd",
-        "Minimum age and patch policy": "Minimale leeftijd en patchbeleid",
         "Scheduled": "Gepland",
         "Awaiting approval": "Wacht op goedkeuring",
         "proposed updates": "voorgestelde updates",
