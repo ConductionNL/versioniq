@@ -122,7 +122,7 @@ describe('InstancesPanel', () => {
 
 		const header = wrapper.find('[data-testid="instances-panel"] > div')
 		const [heading, actions] = header.element.children
-		expect(heading.querySelector('h3')?.textContent).toBe('Instances')
+		expect(heading.querySelector('h3')?.textContent).toBe('Environments')
 		expect(heading.querySelector('p')?.textContent).toContain('in the order of the release chain')
 		expect(actions.querySelector('[data-testid="instances-refresh"]')).not.toBeNull()
 		expect(actions.querySelector('[data-testid="instances-add"]')).not.toBeNull()
@@ -230,5 +230,40 @@ describe('InstancesPanel', () => {
 		wrapper.findComponent({ name: 'PromoteDialog' }).vm.$emit('rollback', { appId: 'openregister', version: '2.3.0' })
 
 		expect(wrapper.emitted('rollback')).toEqual([[{ appId: 'openregister', version: '2.3.0' }]])
+	})
+
+	// Board VqEnvironments draws the unreachable column's error in the reader's
+	// language; the server stores the reader's fixed English sentence.
+	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	it('shows a known remote error through the translation and any other as it came', async () => {
+		answer([
+			acceptance({ manifest: null, fetchedAt: null, error: 'The instance could not be reached.', checkedAt: '2026-11-15T08:00:00+00:00' }),
+			{ ...acceptance({ manifest: null, fetchedAt: null, error: 'Something else.', checkedAt: null }), id: 'test', name: 'Test', stage: 'test', order: 0 },
+		])
+		const wrapper = mount(InstancesPanel)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="instances-column-acc"] [data-testid="instances-column-error"]').text()).toBe('The instance could not be reached.')
+		expect(wrapper.find('[data-testid="instances-column-test"] [data-testid="instances-column-error"]').text()).toBe('Something else.')
+	})
+
+	it('puts Edit and Remove on one row of small text buttons', async () => {
+		answer([freshAcceptance])
+		const wrapper = mount(InstancesPanel)
+		await flushPromises()
+
+		const edit = wrapper.find('[data-testid="instances-column-acc"] [data-testid="instances-edit"]')
+		const remove = wrapper.find('[data-testid="instances-column-acc"] [data-testid="instances-remove"]')
+		expect(edit.element.parentElement).toBe(remove.element.parentElement)
+		expect(edit.attributes('size')).toBe('small')
+		expect(remove.attributes('size')).toBe('small')
+	})
+
+	it('titles the card Environments', async () => {
+		answer([freshAcceptance])
+		const wrapper = mount(InstancesPanel)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="instances-panel"] h3').text()).toBe('Environments')
 	})
 })
