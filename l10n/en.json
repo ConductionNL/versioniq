@@ -1145,6 +1145,7 @@
         "%s was disabled automatically.": "%s was disabled automatically.",
         "Planning": "Planning",
         "Minimum age": "Minimum age",
+        "Minimum age and patch policy": "Minimum age and patch policy",
         "Scheduled": "Scheduled",
         "Awaiting approval": "Awaiting approval",
         "proposed updates": "proposed updates",

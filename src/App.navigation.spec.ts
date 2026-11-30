@@ -205,7 +205,8 @@ describe('App admin settings shell', () => {
 	})
 
 	// Board VqAutomatischeUpdates: four tiles, the updates card, then a wide column with the
-	// switch, the planning, the update groups and the proposals, and a narrow one with the minimum age.
+	// switch, the planning, the update groups and the proposals, and a narrow one with the minimum age
+	// and the patch policy (board VqInstellingen draws no Patchbeleid card).
 	it('lays the Automatic updates tab out as the tiles and the two columns of cards the board draws', async () => {
 		const { wrapper, vm } = await mountPage()
 
@@ -217,11 +218,13 @@ describe('App admin settings shell', () => {
 		expect(children[1].tagName.toLowerCase()).toBe('auto-update-overview-stub')
 		const main = tab.find('[data-testid="auto-update-main"]')
 		const aside = tab.find('aside[data-testid="auto-update-aside"]')
-		expect(aside.attributes('aria-label')).toBe('Minimum age')
+		expect(aside.attributes('aria-label')).toBe('Minimum age and patch policy')
 		expect([...main.element.children].map((card) => card.getAttribute('data-testid') ?? card.tagName.toLowerCase())).toEqual([
 			'auto-update-switch-card', 'auto-update-planning-card', 'update-groups-panel-stub', 'proposed-updates-panel-stub',
 		])
-		expect([...aside.element.children].map((card) => card.getAttribute('data-testid'))).toEqual(['auto-update-min-age-card'])
+		expect([...aside.element.children].map((card) => card.getAttribute('data-testid') ?? card.tagName.toLowerCase())).toEqual([
+			'auto-update-min-age-card', 'patch-policy-panel-stub',
+		])
 		const cardClass = main.element.firstElementChild?.classList[0]
 		expect(cardClass).toBeTruthy()
 		for (const card of [children[1], ...main.element.children, ...aside.element.children]) {
@@ -284,7 +287,8 @@ describe('App admin settings shell', () => {
 		expect(main.exists()).toBe(true)
 		expect(aside.exists()).toBe(true)
 		expect(aside.attributes('aria-label')).toBe('Artifact cache and server upgrade')
-		expect(main.element.children).toHaveLength(5)
+		expect(main.element.children).toHaveLength(4)
+		expect(main.findComponent({ name: 'PatchPolicyPanel' }).exists()).toBe(false)
 		expect(main.element.lastElementChild?.id).toBe('alerts-panel')
 		expect([...aside.element.children].map((card) => card.id)).toEqual(['cache-panel', 'readiness-panel'])
 		const cardClass = main.element.firstElementChild?.classList[0]
