@@ -327,7 +327,6 @@
         "Pinned by {user} on {date}": "Vastgezet door {user} op {date}",
         "Please confirm you trust this source before adding it.": "Bevestig dat je deze bron vertrouwt voordat je hem toevoegt.",
         "Release artifact cache": "Cache met release-artefacten",
-        "Artifact cache and server upgrade": "Artefactcache en serverupgrade",
         "A file downloaded from the feed address, for an instance without internet access.": "Een bestand dat van het feedadres is gedownload, voor een instantie zonder internettoegang.",
         "Advisory feed copy imported.": "Kopie van de adviezenfeed geïmporteerd.",
         "Import a local copy of the advisory feed": "Een lokale kopie van de adviezenfeed importeren",
@@ -1202,7 +1201,13 @@
         "pin, minimum age": "vastzetting, minimale leeftijd",
         "no failed attempt": "geen mislukte poging",
         "{app} {version}, waits for Retry": "{app} {version}, wacht op Opnieuw proberen",
-        "in the window {window}": "in het venster {window}"
+        "in the window {window}": "in het venster {window}",
+        "Export and monitoring": "Export en monitoring",
+        "An SBOM at every update": "Een SBOM bij elke update",
+        "After every successful install a CycloneDX SBOM of the state it produced is kept with the history (the newest 200). The History tab exports the current inventory as CycloneDX or SPDX.": "Na elke geslaagde installatie wordt een CycloneDX-SBOM van de toestand die zij opleverde bij de historie bewaard (de nieuwste 200). Het tabblad Historie exporteert de huidige inventaris als CycloneDX of SPDX.",
+        "Metrics for monitoring": "Metrics voor monitoring",
+        "OpenMetrics on the server's /metrics (Nextcloud 33 and later): versioniq_app_version per app, with app_id, version, shipped, source and behind; behind is unknown until the first check.": "OpenMetrics op het /metrics van de server (Nextcloud 33 en later): versioniq_app_version per app, met app_id, version, shipped, source en behind; behind is unknown tot de eerste controle.",
+        "Artifact cache, export and monitoring, and server upgrade": "Artefactcache, export en monitoring, en serverupgrade"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": null

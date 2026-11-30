@@ -179,6 +179,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
     VqAutomatischeUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen;
     VqBronnen: the Token column).
+  - Seventeenth step (30 Nov 2026): Export en monitoring is a card of the narrow column of Settings, between
+    Artefactcache and Serverupgrade (board VqInstellingen). Neither half has a setting, so the card says what versioniq
+    already does: an SBOM of the state every successful install produced, kept with the history (SbomArchive, the
+    newest 200), with the inventory export on the History tab; and versioniq_app_version on the server's OpenMetrics
+    endpoint (AppVersionMetricFamily, Nextcloud 33 and later). vitest `ExportMonitoringCard.spec.ts`,
+    `App.navigation.spec.ts`.
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    register or mirror, the advisory check interval in the Beveiligingsadviezen card (it is on the Advisories tab), the
+    activity stream and SIEM forwarding under Historie, a switch for the SBOM at every update (always on);
+    VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch toepassen (QUESTION queued); VqBronnen: the
+    Token column).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
