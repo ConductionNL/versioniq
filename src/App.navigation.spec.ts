@@ -204,6 +204,47 @@ describe('App admin settings shell', () => {
 		expect(wrapper.findComponent({ name: 'UpdateGroupsPanel' }).exists()).toBe(true)
 	})
 
+	// Board VqAutomatischeUpdates: four tiles, the updates card, then a wide column with the
+	// switch, the planning, the update groups and the proposals, and a narrow one with the minimum age.
+	it('lays the Automatic updates tab out as the tiles and the two columns of cards the board draws', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'autoupdates')
+
+		const tab = wrapper.find('#autoupdates-panel')
+		const children = [...tab.element.children]
+		expect(children[0].getAttribute('data-testid')).toBe('auto-update-summary')
+		expect(children[1].tagName.toLowerCase()).toBe('auto-update-overview-stub')
+		const main = tab.find('[data-testid="auto-update-main"]')
+		const aside = tab.find('aside[data-testid="auto-update-aside"]')
+		expect(aside.attributes('aria-label')).toBe('Minimum age')
+		expect([...main.element.children].map((card) => card.getAttribute('data-testid') ?? card.tagName.toLowerCase())).toEqual([
+			'auto-update-switch-card', 'auto-update-planning-card', 'update-groups-panel-stub', 'proposed-updates-panel-stub',
+		])
+		expect([...aside.element.children].map((card) => card.getAttribute('data-testid'))).toEqual(['auto-update-min-age-card'])
+		const cardClass = main.element.firstElementChild?.classList[0]
+		expect(cardClass).toBeTruthy()
+		for (const card of [children[1], ...main.element.children, ...aside.element.children]) {
+			expect(card.classList.contains(cardClass as string)).toBe(true)
+		}
+		expect(main.find('[data-testid="auto-update-kill-switch"]').exists()).toBe(true)
+		expect(main.find('[data-testid="auto-update-window"]').exists()).toBe(true)
+		expect(aside.find('[data-testid="auto-update-min-age"]').exists()).toBe(true)
+	})
+
+	it('counts the proposals awaiting approval on the tile once the proposals card has them', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'autoupdates')
+		const tile = () => wrapper.find('[data-testid="auto-update-tile-approval"]').text()
+		expect(tile()).toContain('–')
+
+		wrapper.findComponent({ name: 'ProposedUpdatesPanel' }).vm.$emit('counted', 2)
+		await flushPromises()
+
+		expect(tile()).toContain('2')
+	})
+
 	// An edit made before the settings arrive would be overwritten by them, so the controls wait.
 	it('shows the automatic update controls only once their settings have loaded', async () => {
 		let answer: (value: unknown) => void = () => {}

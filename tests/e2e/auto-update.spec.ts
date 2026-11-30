@@ -61,7 +61,7 @@ test.describe("auto-update policies", () => {
 			page.getByTestId("auto-update-window-error"),
 		).toBeVisible();
 		await expect(
-			page.getByTestId("auto-update-settings-save"),
+			page.getByTestId("auto-update-planning-save"),
 		).toBeDisabled();
 	});
 
@@ -71,9 +71,11 @@ test.describe("auto-update policies", () => {
 		await openSettings(page);
 		await openTab(page, "Automatic updates");
 
+		// Board VqAutomatischeUpdates: the switch and the window are two cards, each with its own Save.
 		await page.getByTestId("auto-update-kill-switch").check();
+		await page.getByTestId("auto-update-switch-save").click();
 		await page.getByTestId("auto-update-window").fill("23:00-03:00");
-		await page.getByTestId("auto-update-settings-save").click();
+		await page.getByTestId("auto-update-planning-save").click();
 
 		await expect
 			.poll(async () => appConfigValue(page, "auto_update_enabled"), {
@@ -81,14 +83,18 @@ test.describe("auto-update policies", () => {
 				timeout: 20_000,
 			})
 			.toBe("1");
-		expect(await appConfigValue(page, "auto_update_window")).toBe(
-			"23:00-03:00",
-		);
+		await expect
+			.poll(async () => appConfigValue(page, "auto_update_window"), {
+				message: "window should persist",
+				timeout: 20_000,
+			})
+			.toBe("23:00-03:00");
 
 		// Put the instance back the way we found it.
 		await page.getByTestId("auto-update-kill-switch").uncheck();
+		await page.getByTestId("auto-update-switch-save").click();
 		await page.getByTestId("auto-update-window").fill("01:00-05:00");
-		await page.getByTestId("auto-update-settings-save").click();
+		await page.getByTestId("auto-update-planning-save").click();
 		await expect
 			.poll(async () => appConfigValue(page, "auto_update_enabled"), {
 				timeout: 20_000,
@@ -172,7 +178,7 @@ test.describe("auto-update policies", () => {
 			for (const day of [6, 7]) {
 				await page.getByTestId(`schedule-day-all-${day}`).uncheck();
 			}
-			await page.getByTestId("auto-update-settings-save").click();
+			await page.getByTestId("auto-update-planning-save").click();
 			await expect
 				.poll(
 					async () =>

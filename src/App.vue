@@ -33,6 +33,7 @@ import AlertsPanel from './components/AlertsPanel.vue'
 import AppAboutCard from './components/AppAboutCard.vue'
 import AppSourceBadges from './components/AppSourceBadges.vue'
 import AutoUpdateOverview from './components/AutoUpdateOverview.vue'
+import AutoUpdateSummary from './components/AutoUpdateSummary.vue'
 import AutoUpdateSchedule from './components/AutoUpdateSchedule.vue'
 import CachePanel from './components/CachePanel.vue'
 import ChangelogRangePanel from './components/ChangelogRangePanel.vue'
@@ -363,6 +364,14 @@ const maxPerWeek = ref<number | null>(null)
 const isSavingAutoUpdateSettings = ref(false)
 const autoUpdateSettingsError = ref('')
 const autoUpdateSettingsNotice = ref('')
+// Board VqAutomatischeUpdates: the settings are three cards, each with its own
+// Save; the notice or error shows in the card whose Save was pressed (null: the
+// whole form was saved, shown in the first card).
+type AutoUpdateCard = 'switch' | 'planning' | 'minAge'
+const AUTO_UPDATE_CARDS: AutoUpdateCard[] = ['switch', 'planning', 'minAge']
+const autoUpdateSaveCard = ref<AutoUpdateCard | null>(null)
+// The proposals awaiting approval, counted by the proposals card for the tile.
+const awaitingApproval = ref<number | null>(null)
 
 // Whether integriq is installed, from Admin::getForm(). The Integrations tab
 // lists integriq's connection rows, so without integriq there is no tab and
@@ -1564,21 +1573,57 @@ const isAutoUpdateWindowValid = computed(() => isValidAutoUpdateWindow(autoUpdat
 const autoUpdateMinAgeText = computed(() => String(autoUpdateMinAgeInput.value ?? '').trim())
 const isAutoUpdateMinAgeValid = computed(() => /^(\d|[1-8]\d|90)$/.test(autoUpdateMinAgeText.value))
 const isScheduleDirty = computed(() => JSON.stringify(autoUpdateSchedule.value) !== JSON.stringify(savedAutoUpdateSchedule.value))
-const isAutoUpdateSettingsDirty = computed(() => (
-	autoUpdateEnabled.value !== savedAutoUpdateEnabled.value
-	|| autoUpdateWindowInput.value.trim() !== savedAutoUpdateWindow.value
-	|| autoUpdateMinAgeText.value !== String(savedAutoUpdateMinAge.value)
-	|| autoUpdateDefaultLevel.value !== savedAutoUpdateDefaultLevel.value
-	|| isScheduleDirty.value
-))
+const isAutoUpdateCardDirty = computed((): Record<AutoUpdateCard, boolean> => ({
+	switch: autoUpdateEnabled.value !== savedAutoUpdateEnabled.value
+		|| autoUpdateDefaultLevel.value !== savedAutoUpdateDefaultLevel.value,
+	planning: autoUpdateWindowInput.value.trim() !== savedAutoUpdateWindow.value
+		|| isScheduleDirty.value,
+	minAge: autoUpdateMinAgeText.value !== String(savedAutoUpdateMinAge.value),
+}))
+const isAutoUpdateSettingsDirty = computed(() => AUTO_UPDATE_CARDS.some((card) => isAutoUpdateCardDirty.value[card]))
 
 /**
+ * Whether a card's notice and error show in that card: the card whose Save was
+ * pressed, or the first card after a save of the whole form.
  *
+ * @param card The card.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
  */
-async function saveAutoUpdateSettings (): Promise<void> {
+function showsAutoUpdateMessage (card: AutoUpdateCard): boolean {
+	return (autoUpdateSaveCard.value ?? 'switch') === card
+}
+
+/**
+ * The fields a save sends: the switch and the default level, the window (with
+ * the schedule in the body), or the minimum age; all of them when no card is
+ * named. A field left out keeps its stored value on the server, so one card's
+ * Save never stores what is typed, unsaved, in another card.
+ *
+ * @param parts The cards being saved.
+ * @param window The trimmed window.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function autoUpdateSettingsFields (parts: AutoUpdateCard[], window: string): Record<string, string> {
+	return {
+		...(parts.includes('switch') ? { enabled: autoUpdateEnabled.value ? '1' : '0' } : {}),
+		...(parts.includes('planning') ? { window } : {}),
+		...(parts.includes('minAge') ? { minAgeDays: autoUpdateMinAgeText.value } : {}),
+		...(parts.includes('switch') ? changedDefaultLevel() : {}),
+	}
+}
+
+/**
+ * Save the automatic update settings of one card, or of the whole form when no card is named.
+ *
+ * @param card The card whose Save was pressed.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+async function saveAutoUpdateSettings (card?: AutoUpdateCard): Promise<void> {
+	const parts = card === undefined ? AUTO_UPDATE_CARDS : [card]
+	autoUpdateSaveCard.value = card ?? null
 	autoUpdateSettingsError.value = ''
 	autoUpdateSettingsNotice.value = ''
-	if (!isAutoUpdateWindowValid.value) {
+	if (parts.includes('planning') && !isAutoUpdateWindowValid.value) {
 		autoUpdateSettingsError.value = t('versioniq', 'Window must be in HH:MM-HH:MM format.')
 		return
 	}
@@ -1587,14 +1632,9 @@ async function saveAutoUpdateSettings (): Promise<void> {
 	try {
 		await ensurePasswordConfirmation()
 		const window = autoUpdateWindowInput.value.trim()
-		const minAgeDays = autoUpdateMinAgeText.value
-		const defaultLevel = changedDefaultLevel()
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/auto-update/settings', {
-			enabled: autoUpdateEnabled.value ? '1' : '0',
-			window,
-			minAgeDays,
-			...defaultLevel,
-		})), {
+		const fields = autoUpdateSettingsFields(parts, window)
+		const sendSchedule = parts.includes('planning') && isScheduleDirty.value
+		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/auto-update/settings', fields)), {
 			method: 'PUT',
 			headers: { ...ocsHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
 			// '1'/'0', NOT a JSON boolean — and this is load-bearing.
@@ -1611,20 +1651,27 @@ async function saveAutoUpdateSettings (): Promise<void> {
 			// agree with it so the value cannot depend on which one wins.
 			// The schedule travels in the body only (an object, which a query string cannot
 			// carry), and only when it changed, so a save that leaves it alone stores nothing.
-			body: JSON.stringify({ enabled: autoUpdateEnabled.value ? '1' : '0', window, minAgeDays, ...defaultLevel, ...(isScheduleDirty.value ? { schedule: autoUpdateSchedule.value } : {}) }),
+			body: JSON.stringify({ ...fields, ...(sendSchedule ? { schedule: autoUpdateSchedule.value } : {}) }),
 		})
 		const payload = await unwrapOcsResponse<{ autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateDefaultLevel?: PolicyLevel, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, autoUpdateMinAgeDays?: number }>(response)
-		autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
-		autoUpdateWindowInput.value = payload.autoUpdateWindow || window
-		savedAutoUpdateEnabled.value = autoUpdateEnabled.value
-		savedAutoUpdateWindow.value = autoUpdateWindowInput.value
-		savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? Number(minAgeDays)
-		autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
-		settleDefaultLevel(payload.autoUpdateDefaultLevel)
-		if (payload.autoUpdateSchedule !== undefined) {
-			autoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
+		// Only the saved cards take the answer; another card keeps what is typed in it.
+		if (parts.includes('switch')) {
+			autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
+			savedAutoUpdateEnabled.value = autoUpdateEnabled.value
+			settleDefaultLevel(payload.autoUpdateDefaultLevel)
 		}
-		savedAutoUpdateSchedule.value = scheduleFrom(autoUpdateSchedule.value)
+		if (parts.includes('planning')) {
+			autoUpdateWindowInput.value = payload.autoUpdateWindow || window
+			savedAutoUpdateWindow.value = autoUpdateWindowInput.value
+			if (payload.autoUpdateSchedule !== undefined) {
+				autoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
+			}
+			savedAutoUpdateSchedule.value = scheduleFrom(autoUpdateSchedule.value)
+		}
+		if (parts.includes('minAge')) {
+			savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? Number(fields.minAgeDays)
+			autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
+		}
 		autoUpdateNextRuns.value = payload.nextRuns ?? autoUpdateNextRuns.value
 		autoUpdateSettingsNotice.value = t('versioniq', 'Automatic update settings saved.')
 	} catch (e) {
@@ -4460,74 +4507,18 @@ watch(dryRunEnabled, () => {
 				<template #tab-autoupdates>
 					<!-- Board VqAutomatischeUpdates: the automatic updates are a tab of their own. -->
 					<NcLoadingIcon v-if="!policiesLoaded" :size="32" data-testid="auto-update-loading" />
-					<div v-else id="autoupdates-panel" :class="$style.autoUpdateSettings" data-testid="auto-update-settings">
-						<h3>{{ t('versioniq', 'Automatic updates') }}</h3>
-						<p :class="$style.hint">
-							{{ t('versioniq', 'When enabled, Versioniq installs qualifying newer versions per app policy during the nightly window, honoring pins and reporting every outcome.') }}
-						</p>
-						<label :class="$style.safeMode">
-							<input
-								v-model="autoUpdateEnabled"
-								type="checkbox"
-								:class="$style.safeModeCheckbox"
-								data-testid="auto-update-kill-switch"
-								:disabled="isSavingAutoUpdateSettings || policyFile !== null">
-							<span>{{ t('versioniq', 'Enable automatic updates') }}</span>
-						</label>
-						<label :class="$style.filterField" for="auto-update-window">
-							<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Update window (HH:MM-HH:MM, time zone {timeZone})', { timeZone: autoUpdateTimeZone }) }}</span>
-							<input
-								id="auto-update-window"
-								v-model="autoUpdateWindowInput"
-								type="text"
-								data-testid="auto-update-window"
-								placeholder="01:00-05:00"
-								:class="$style.appFilterInput"
-								:disabled="isSavingAutoUpdateSettings || policyFile !== null">
-						</label>
-						<label :class="$style.filterField" for="auto-update-min-age">
-							<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Minimum age of a new version in days (0 to 90, 0 is off)') }}</span>
-							<input
-								id="auto-update-min-age"
-								v-model="autoUpdateMinAgeInput"
-								type="number"
-								min="0"
-								max="90"
-								data-testid="auto-update-min-age"
-								:class="$style.appFilterInput"
-								:disabled="isSavingAutoUpdateSettings">
-						</label>
-						<p v-if="!isAutoUpdateMinAgeValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-min-age-error">
-							{{ t('versioniq', 'Use a whole number of days from 0 to 90.') }}
-						</p>
-						<NcSelect
-							v-model="defaultLevelOption"
-							data-testid="auto-update-default-level"
-							:inputLabel="t('versioniq', 'Default level for apps without their own policy')"
-							:options="defaultLevelOptions"
-							:clearable="false"
-							:disabled="isSavingAutoUpdateSettings || policyFile !== null"
-							label="label" />
-						<AutoUpdateSchedule
-							v-model="autoUpdateSchedule"
-							:disabled="isSavingAutoUpdateSettings" />
-						<p v-if="autoUpdateWindowInput.trim() !== '' && !isAutoUpdateWindowValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-window-error">
-							{{ t('versioniq', 'Use the HH:MM-HH:MM format, e.g. 01:00-05:00.') }}
-						</p>
-						<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
-							{{ autoUpdateSettingsError }}
-						</p>
-						<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
-							{{ autoUpdateSettingsNotice }}
-						</p>
-						<NcButton
-							variant="primary"
-							data-testid="auto-update-settings-save"
-							:disabled="isSavingAutoUpdateSettings || !isAutoUpdateSettingsDirty || !isAutoUpdateWindowValid || !isAutoUpdateMinAgeValid || policyFile !== null"
-							@click="saveAutoUpdateSettings">
-							{{ t('versioniq', 'Save') }}
-						</NcButton>
+					<div v-else id="autoupdates-panel" :class="$style.autoUpdateTab" data-testid="auto-update-settings">
+						<!-- Board VqAutomatischeUpdates: four tiles, the updates card, then two
+							columns of cards: the switch, the planning, the update groups and the
+							proposals in the wide column, the minimum age in the narrow one. -->
+						<AutoUpdateSummary
+							:policies="policies"
+							:updates="pendingUpdates"
+							:labels="appLabels"
+							:window="savedAutoUpdateWindow"
+							:awaitingApproval="awaitingApproval" />
 						<AutoUpdateOverview
+							:class="$style.settingsCard"
 							:policies="policies"
 							:labels="appLabels"
 							:autoUpdateEnabled="autoUpdateEnabled"
@@ -4550,15 +4541,132 @@ watch(dryRunEnabled, () => {
 							@retry="onRetryAttempt"
 							@release="(appId, version) => onMinAgeException(appId, version, true)"
 							@withdraw="(appId, version) => onMinAgeException(appId, version, false)" />
-						<UpdateGroupsPanel
-							:apps="groupableApps"
-							:labels="appLabels"
-							:groups="updateGroups"
-							:maxPerRun="maxPerRun"
-							:maxPerWeek="maxPerWeek"
-							@saved="loadPolicies" />
-						<ProposedUpdatesPanel :labels="appLabels" />
-
+						<div :class="$style.settingsColumns">
+							<div :class="$style.settingsMain" data-testid="auto-update-main">
+								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-switch-card">
+									<h3>{{ t('versioniq', 'Automatic updates') }}</h3>
+									<p :class="$style.hint">
+										{{ t('versioniq', 'When enabled, Versioniq installs qualifying newer versions per app policy during the nightly window, honoring pins and reporting every outcome.') }}
+									</p>
+									<label :class="$style.safeMode">
+										<input
+											v-model="autoUpdateEnabled"
+											type="checkbox"
+											:class="$style.safeModeCheckbox"
+											data-testid="auto-update-kill-switch"
+											:disabled="isSavingAutoUpdateSettings || policyFile !== null">
+										<span>{{ t('versioniq', 'Enable automatic updates') }}</span>
+									</label>
+									<NcSelect
+										v-model="defaultLevelOption"
+										data-testid="auto-update-default-level"
+										:inputLabel="t('versioniq', 'Default level for apps without their own policy')"
+										:options="defaultLevelOptions"
+										:clearable="false"
+										:disabled="isSavingAutoUpdateSettings || policyFile !== null"
+										label="label" />
+									<template v-if="showsAutoUpdateMessage('switch')">
+										<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
+											{{ autoUpdateSettingsError }}
+										</p>
+										<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
+											{{ autoUpdateSettingsNotice }}
+										</p>
+									</template>
+									<NcButton
+										variant="primary"
+										data-testid="auto-update-switch-save"
+										:disabled="isSavingAutoUpdateSettings || !isAutoUpdateCardDirty.switch || policyFile !== null"
+										@click="saveAutoUpdateSettings('switch')">
+										{{ t('versioniq', 'Save') }}
+									</NcButton>
+								</section>
+								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-planning-card">
+									<h3>{{ t('versioniq', 'Planning') }}</h3>
+									<label :class="$style.filterField" for="auto-update-window">
+										<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Update window (HH:MM-HH:MM, time zone {timeZone})', { timeZone: autoUpdateTimeZone }) }}</span>
+										<input
+											id="auto-update-window"
+											v-model="autoUpdateWindowInput"
+											type="text"
+											data-testid="auto-update-window"
+											placeholder="01:00-05:00"
+											:class="$style.appFilterInput"
+											:disabled="isSavingAutoUpdateSettings || policyFile !== null">
+									</label>
+									<p v-if="autoUpdateWindowInput.trim() !== '' && !isAutoUpdateWindowValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-window-error">
+										{{ t('versioniq', 'Use the HH:MM-HH:MM format, e.g. 01:00-05:00.') }}
+									</p>
+									<AutoUpdateSchedule
+										v-model="autoUpdateSchedule"
+										:disabled="isSavingAutoUpdateSettings" />
+									<template v-if="showsAutoUpdateMessage('planning')">
+										<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
+											{{ autoUpdateSettingsError }}
+										</p>
+										<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
+											{{ autoUpdateSettingsNotice }}
+										</p>
+									</template>
+									<NcButton
+										variant="primary"
+										data-testid="auto-update-planning-save"
+										:disabled="isSavingAutoUpdateSettings || !isAutoUpdateCardDirty.planning || !isAutoUpdateWindowValid || policyFile !== null"
+										@click="saveAutoUpdateSettings('planning')">
+										{{ t('versioniq', 'Save') }}
+									</NcButton>
+								</section>
+								<UpdateGroupsPanel
+									:class="$style.settingsCard"
+									:apps="groupableApps"
+									:labels="appLabels"
+									:groups="updateGroups"
+									:maxPerRun="maxPerRun"
+									:maxPerWeek="maxPerWeek"
+									@saved="loadPolicies" />
+								<ProposedUpdatesPanel
+									:class="$style.settingsCard"
+									:labels="appLabels"
+									@counted="(count: number) => (awaitingApproval = count)" />
+							</div>
+							<aside :class="$style.settingsAside"
+								:aria-label="t('versioniq', 'Minimum age')"
+								data-testid="auto-update-aside">
+								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-min-age-card">
+									<h3>{{ t('versioniq', 'Minimum age') }}</h3>
+									<label :class="$style.filterField" for="auto-update-min-age">
+										<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Minimum age of a new version in days (0 to 90, 0 is off)') }}</span>
+										<input
+											id="auto-update-min-age"
+											v-model="autoUpdateMinAgeInput"
+											type="number"
+											min="0"
+											max="90"
+											data-testid="auto-update-min-age"
+											:class="$style.appFilterInput"
+											:disabled="isSavingAutoUpdateSettings">
+									</label>
+									<p v-if="!isAutoUpdateMinAgeValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-min-age-error">
+										{{ t('versioniq', 'Use a whole number of days from 0 to 90.') }}
+									</p>
+									<template v-if="showsAutoUpdateMessage('minAge')">
+										<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
+											{{ autoUpdateSettingsError }}
+										</p>
+										<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
+											{{ autoUpdateSettingsNotice }}
+										</p>
+									</template>
+									<NcButton
+										variant="primary"
+										data-testid="auto-update-min-age-save"
+										:disabled="isSavingAutoUpdateSettings || !isAutoUpdateCardDirty.minAge || !isAutoUpdateMinAgeValid"
+										@click="saveAutoUpdateSettings('minAge')">
+										{{ t('versioniq', 'Save') }}
+									</NcButton>
+								</section>
+							</aside>
+						</div>
 					</div>
 				</template>
 				<template #tab-advisories>
@@ -4795,12 +4903,28 @@ watch(dryRunEnabled, () => {
 	gap: 12px;
 }
 
+.autoUpdateTab {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+/* A settings card of the Automatic updates tab: its controls stacked, the Save last. */
 .autoUpdateSettings {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 10px;
-	max-width: 420px;
+}
+
+/* The updates card is the board's full-width card above the two columns. */
+.autoUpdateTab > .settingsCard {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 22px 24px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-container-large, 12px);
+	background: var(--color-main-background);
 }
 
 .autoUpdateSettings h3 {
