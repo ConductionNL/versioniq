@@ -1611,6 +1611,39 @@ function autoUpdateSettingsFields (parts: AutoUpdateCard[], window: string): Rec
 	}
 }
 
+type AutoUpdateSettingsAnswer = { autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateDefaultLevel?: PolicyLevel, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, autoUpdateMinAgeDays?: number }
+
+/**
+ * Keep what the server stored as saved, for the saved cards only: another card
+ * keeps what is typed in it.
+ *
+ * @param parts The cards that were saved.
+ * @param payload The server's answer.
+ * @param window The window that was sent.
+ * @param fields The fields that were sent.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function settleAutoUpdateAnswer (parts: AutoUpdateCard[], payload: AutoUpdateSettingsAnswer, window: string, fields: Record<string, string>): void {
+	if (parts.includes('switch')) {
+		autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
+		savedAutoUpdateEnabled.value = autoUpdateEnabled.value
+		settleDefaultLevel(payload.autoUpdateDefaultLevel)
+	}
+	if (parts.includes('planning')) {
+		autoUpdateWindowInput.value = payload.autoUpdateWindow || window
+		savedAutoUpdateWindow.value = autoUpdateWindowInput.value
+		if (payload.autoUpdateSchedule !== undefined) {
+			autoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
+		}
+		savedAutoUpdateSchedule.value = scheduleFrom(autoUpdateSchedule.value)
+	}
+	if (parts.includes('minAge')) {
+		savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? Number(fields.minAgeDays)
+		autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
+	}
+	autoUpdateNextRuns.value = payload.nextRuns ?? autoUpdateNextRuns.value
+}
+
 /**
  * Save the automatic update settings of one card, or of the whole form when no card is named.
  *
@@ -1652,26 +1685,8 @@ async function saveAutoUpdateSettings (card?: AutoUpdateCard): Promise<void> {
 			// carry), and only when it changed, so a save that leaves it alone stores nothing.
 			body: JSON.stringify({ ...fields, ...(sendSchedule ? { schedule: autoUpdateSchedule.value } : {}) }),
 		})
-		const payload = await unwrapOcsResponse<{ autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateDefaultLevel?: PolicyLevel, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, autoUpdateMinAgeDays?: number }>(response)
-		// Only the saved cards take the answer; another card keeps what is typed in it.
-		if (parts.includes('switch')) {
-			autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
-			savedAutoUpdateEnabled.value = autoUpdateEnabled.value
-			settleDefaultLevel(payload.autoUpdateDefaultLevel)
-		}
-		if (parts.includes('planning')) {
-			autoUpdateWindowInput.value = payload.autoUpdateWindow || window
-			savedAutoUpdateWindow.value = autoUpdateWindowInput.value
-			if (payload.autoUpdateSchedule !== undefined) {
-				autoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
-			}
-			savedAutoUpdateSchedule.value = scheduleFrom(autoUpdateSchedule.value)
-		}
-		if (parts.includes('minAge')) {
-			savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? Number(fields.minAgeDays)
-			autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
-		}
-		autoUpdateNextRuns.value = payload.nextRuns ?? autoUpdateNextRuns.value
+		const payload = await unwrapOcsResponse<AutoUpdateSettingsAnswer>(response)
+		settleAutoUpdateAnswer(parts, payload, window, fields)
 		autoUpdateSettingsNotice.value = t('versioniq', 'Automatic update settings saved.')
 	} catch (e) {
 		autoUpdateSettingsError.value = e instanceof Error ? e.message : t('versioniq', 'Could not save automatic update settings.')
