@@ -191,6 +191,7 @@ class AutoUpdateJob extends TimedJob {
 	 * declines nothing is held back.
 	 *
 	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
 	private function isHeldBack(AutoUpdateMember $member, \DateTimeInterface $now): bool {
 		$appId = $member->appId;
@@ -209,7 +210,11 @@ class AutoUpdateJob extends TimedJob {
 			return true;
 		}
 
-		return $policy !== null && $policy->requireApproval && !$proposals->isApproved($appId, $candidate);
+		// The app's own flag OR the instance rule (admin-settings-tabs 2.2, Goedkeuring).
+		$requiresApproval = ($policy !== null && $policy->requireApproval)
+			|| $this->stores->settingsStore->instanceRequiresApproval($member->installedVersion, $candidate);
+
+		return $requiresApproval && !$proposals->isApproved($appId, $candidate);
 	}
 
 	/**

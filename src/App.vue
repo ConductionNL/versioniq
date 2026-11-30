@@ -1,6 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl> -->
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <script setup lang="ts">
+import type {ApprovalSettings} from './components/ApprovalCard.vue';
 import type {Provenance} from './components/AppSourceBadges.vue';
 import type {AutoUpdatePlanEntry, ManagedBy, MinAgeException} from './components/AutoUpdateOverview.vue';
 import type {PrefillBindPayload} from './components/DiscoverPanel.vue';
@@ -1220,7 +1221,7 @@ function settleDefaultLevel (level: PolicyLevel | undefined): void {
 async function loadPolicies (): Promise<void> {
 	try {
 		const response = await bootOrFetch('/api/policies', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/policies')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
-		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null, noticeDays?: number, noticeGroup?: string, lastRun?: LastRun | null }>(response)
+		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null, noticeDays?: number, approvalRequiredFor?: string, autoApplyPatches?: boolean, noticeGroup?: string, lastRun?: LastRun | null }>(response)
 		const map: Record<string, PolicyRecord> = {}
 		for (const policy of payload.policies || []) {
 			map[policy.appId] = policy
@@ -1234,7 +1235,7 @@ async function loadPolicies (): Promise<void> {
 		advisoriesFresh.value = payload.advisoriesFresh !== false
 		manualKinds.value = payload.manualKinds ?? []
 		applyRunBatching(payload)
-		applyNotice(payload.noticeDays, payload.noticeGroup)
+		applyNotice(payload.noticeDays, payload.noticeGroup, payload.approvalRequiredFor, payload.autoApplyPatches)
 		applyLastRun(payload.lastRun)
 		savedAutoUpdateWindow.value = autoUpdateWindowInput.value
 		savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? 0
@@ -1272,19 +1273,27 @@ function applyRunBatching (payload: { groups?: UpdateGroupView[], waiting?: Reco
 
 // Board VqAutomatischeUpdates' Goedkeuring card: days a planned update is
 // announced before it installs, and the group told besides the admins.
+// With them the instance approval rule and its patch exemption.
 const noticeDays = ref(0)
 const noticeGroup = ref('')
+const approvalRequiredFor = ref('none')
+const autoApplyPatches = ref(false)
 
 /**
- * Keeps the stored notice period and notice group; absent reads as off and none.
+ * Keeps the stored notice period, notice group, approval rule and patch
+ * exemption; absent reads as off, none, none and off.
  *
  * @param days The notice period in days.
  * @param group The notice group's id.
+ * @param rule Which kinds of update wait for approval on every app.
+ * @param applyPatches Whether patches skip that rule when every check passes.
  * @spec openspec/changes/admin-settings-tabs/tasks.md
  */
-function applyNotice (days?: number, group?: string): void {
+function applyNotice (days?: number, group?: string, rule?: string, applyPatches?: boolean): void {
 	noticeDays.value = days ?? 0
 	noticeGroup.value = group ?? ''
+	approvalRequiredFor.value = rule ?? 'none'
+	autoApplyPatches.value = applyPatches ?? false
 }
 
 // Board VqAutomatischeUpdates' Uitkomsten card: the last run's tally.
@@ -4669,8 +4678,10 @@ watch(dryRunEnabled, () => {
 									:class="$style.settingsCard"
 									:noticeDays="noticeDays"
 									:noticeGroup="noticeGroup"
+									:approvalRequiredFor="approvalRequiredFor"
+									:autoApplyPatches="autoApplyPatches"
 									:readOnly="policyFile !== null"
-									@saved="applyNotice" />
+									@saved="(saved: ApprovalSettings) => applyNotice(saved.noticeDays, saved.noticeGroup, saved.approvalRequiredFor, saved.autoApplyPatches)" />
 								<ProposedUpdatesPanel
 									:class="$style.settingsCard"
 									:labels="appLabels"

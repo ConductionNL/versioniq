@@ -125,6 +125,33 @@ final class AutoUpdateJobProposalsTest extends TestCase {
 		$this->run2am();
 	}
 
+	/**
+	 * The instance rule holds an app whose own policy does not ask for approval
+	 * (admin-settings-tabs 2.2, Goedkeuring).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheInstanceRuleHoldsAnUnapprovedVersion(): void {
+		$this->givenPolicy(false, '2.3.4');
+		$this->settingsStore->method('instanceRequiresApproval')->with('2.3.0', '2.3.4')->willReturn(true);
+		$this->proposalStore->method('isApproved')->willReturn(false);
+
+		$this->installerService->expects($this->never())->method('installAppVersion');
+		$this->run2am();
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheInstanceRuleLetsAnApprovedVersionInstall(): void {
+		$this->givenPolicy(false, '2.3.4');
+		$this->settingsStore->method('instanceRequiresApproval')->willReturn(true);
+		$this->proposalStore->method('isApproved')->with('openregister', '2.3.4')->willReturn(true);
+
+		$this->expectInstall('2.3.4');
+		$this->run2am();
+	}
+
 	private function givenPolicy(bool $requireApproval, string $candidate): void {
 		$policy = new Policy(Policy::LEVEL_PATCH, 'admin', '2026-07-01T00:00:00+00:00', $requireApproval);
 		$this->policyStore->method('all')->willReturn(['openregister' => $policy]);

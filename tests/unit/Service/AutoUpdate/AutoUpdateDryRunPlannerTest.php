@@ -17,6 +17,7 @@ use OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores;
 use OCA\Versioniq\Service\AutoUpdate\CandidateSelector;
 use OCA\Versioniq\Service\AutoUpdate\ProposalStore;
 use OCA\Versioniq\Service\AutoUpdate\ProposedUpdate;
+use OCA\Versioniq\Service\AutoUpdate\UpdateType;
 use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Pin\Pin;
 use OCA\Versioniq\Service\Pin\PinStore;
@@ -187,6 +188,23 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 
 		self::assertSame('install', $rows['openregister']['action']);
 		self::assertSame(['skip', 'awaiting_approval', '2.4.0'], [$rows['deck']['action'], $rows['deck']['reason'], $rows['deck']['toVersion']]);
+	}
+
+	/**
+	 * The instance rule (major only) holds the major step and lets the patch through
+	 * (admin-settings-tabs 2.2, Goedkeuring).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheInstanceRuleHoldsTheKindsItNames(): void {
+		$this->settings->method('instanceRequiresApproval')->willReturnCallback(
+			static fn (?string $installed, string $candidate): bool => UpdateType::classify((string)$installed, $candidate) === UpdateType::MAJOR
+		);
+
+		$rows = array_column($this->plan(['openregister' => self::policy('patch'), 'deck' => self::policy('all')]), null, 'appId');
+
+		self::assertSame('install', $rows['openregister']['action']);
+		self::assertSame(['skip', 'awaiting_approval', '3.0.0'], [$rows['deck']['action'], $rows['deck']['reason'], $rows['deck']['toVersion']]);
 	}
 
 	public function testNoVersionWithinTheLevelIsNoCandidate(): void {
