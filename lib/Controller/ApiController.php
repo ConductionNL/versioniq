@@ -62,7 +62,9 @@ use OCP\IRequest;
 use OCP\IUser;
 
 /**
- * @psalm-suppress UnusedClass
+ * Routes are entry points; AdminBootReads also calls the opening reads directly.
+ *
+ * @psalm-api
  */
 class ApiController extends OCSController {
 	/** The spellings readBinaryBool() understands. */

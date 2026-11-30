@@ -12,13 +12,14 @@ namespace OCA\Versioniq\Tests\Unit\Settings;
 use OCA\Versioniq\AppInfo\Application;
 use OCA\Versioniq\Service\Release\NotesTranslator;
 use OCA\Versioniq\Settings\Admin;
+use OCA\Versioniq\Settings\AdminBootReads;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use PHPUnit\Framework\TestCase;
 
 final class AdminTest extends TestCase {
-	private function admin(bool $integriqEnabled = false, ?IInitialState $initialState = null, bool $translationAvailable = false): Admin {
+	private function admin(bool $integriqEnabled = false, ?IInitialState $initialState = null, bool $translationAvailable = false, array $bootReads = []): Admin {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForUser')->willReturnCallback(
 			static fn (string $appId): bool => $appId === 'integriq' && $integriqEnabled,
@@ -30,7 +31,10 @@ final class AdminTest extends TestCase {
 		$notesTranslator = $this->createMock(NotesTranslator::class);
 		$notesTranslator->method('isAvailable')->willReturn($translationAvailable);
 
-		return new Admin($initialState ?? $this->createMock(IInitialState::class), $appManager, $notesTranslator);
+		$reads = $this->createMock(AdminBootReads::class);
+		$reads->method('read')->willReturn($bootReads);
+
+		return new Admin($initialState ?? $this->createMock(IInitialState::class), $appManager, $notesTranslator, $reads);
 	}
 
 	public function testGetSectionIsAppId(): void {
@@ -103,7 +107,7 @@ final class AdminTest extends TestCase {
 		foreach ([true, false] as $available) {
 			$provided = [];
 			$initialState = $this->createMock(IInitialState::class);
-			$initialState->expects($this->once())->method('provideLazyInitialState')->willReturnCallback(
+			$initialState->expects($this->exactly(2))->method('provideLazyInitialState')->willReturnCallback(
 				static function (string $key, \Closure $value) use (&$provided): void {
 					$provided[$key] = $value();
 				},
@@ -111,7 +115,28 @@ final class AdminTest extends TestCase {
 
 			$this->admin(false, $initialState, $available)->getForm();
 
-			self::assertSame(['notes-translation-available' => $available], $provided);
+			self::assertSame($available, $provided['notes-translation-available']);
 		}
+	}
+
+	/**
+	 * The reads the page makes as it opens come with the page, lazily, so they
+	 * are only run when the page is rendered (admin-settings-tabs 2.3).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheFormHandsThePageItsOpeningReads(): void {
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $value) use (&$provided): void {
+				$provided[$key] = $value;
+			},
+		);
+
+		$this->admin(false, $initialState, false, ['/api/update-channel' => ['updateChannel' => 'stable']])->getForm();
+
+		self::assertArrayHasKey(AdminBootReads::STATE, $provided);
+		self::assertSame(['/api/update-channel' => ['updateChannel' => 'stable']], ($provided[AdminBootReads::STATE])());
 	}
 }

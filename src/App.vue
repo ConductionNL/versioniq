@@ -85,6 +85,7 @@ import { advisoryAnchor, advisoryBadgeText, applyTriage, complianceSentence } fr
 import { advisoryFreshnessLabel as advisoryFreshnessLabelFor } from './utils/advisoryFreshness.ts'
 import { defaultSchedule, scheduleFrom } from './utils/autoUpdateSchedule.ts'
 import { AUTO_UPDATE_WINDOW_DEFAULT, isValidAutoUpdateWindow } from './utils/autoUpdateWindow.ts'
+import { bootOrFetch } from './utils/bootReads.ts'
 import { BUNDLED_LIBRARIES_ANCHOR, hasLibraryFindings, librariesFreshnessLabel as librariesFreshnessLabelFor } from './utils/bundledLibraries.ts'
 import { buildChangelogRange } from './utils/changelog.ts'
 import { channelLabel, noLtsLinesMarked, offChannelTags, pickerVersions } from './utils/channelFilter.ts'
@@ -760,7 +761,7 @@ const installStatusLabel = computed(() => INSTALL_STATUS_LABELS.get(lastInstallR
  */
 async function checkUpdateChannel (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/update-channel')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
+		const response = await bootOrFetch('/api/update-channel', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/update-channel')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
 		const payload = await unwrapOcsResponse<{ updateChannel: string }>(response)
 		updateChannel.value = payload.updateChannel || ''
 	} catch {
@@ -829,7 +830,7 @@ function offersEnable (app: AppOption): boolean {
  */
 async function loadApps (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/apps')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
+		const response = await bootOrFetch('/api/apps', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/apps')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
 		const payload = await unwrapOcsResponse<{ apps: AppOption[], disabledByUpdate?: unknown }>(response)
 		apps.value = payload.apps || []
 		leftDisabled.value = leftDisabledMarks(payload.disabledByUpdate)
@@ -877,7 +878,7 @@ const advisoriesUnavailable = ref(false)
  */
 async function loadAdvisories (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/advisories')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const response = await bootOrFetch('/api/advisories', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/advisories')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
 		const payload = await unwrapOcsResponse<{ advisories: Record<string, AdvisoryCorrelation>, checkedAt: number | null, status?: SweepStatus | null, errors?: string[], compliance?: Compliance, triage?: AdvisoryTriageMap, libraries?: Record<string, LibraryCheck>, librariesCheckedAt?: number | null }>(response)
 		advisories.value = payload.advisories || {}
 		advisoryTriage.value = payload.triage && !Array.isArray(payload.triage) ? payload.triage : {}
@@ -920,7 +921,7 @@ const maxLinesBehind = ref<number | null>(null)
  */
 async function loadUpdates (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/updates')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const response = await bootOrFetch('/api/updates', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/updates')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
 		const payload = await unwrapOcsResponse<{ updates: Record<string, PendingUpdate>, checkedAt: number | null, status?: SweepStatus | null, errors?: string[], maxLinesBehind: number | null }>(response)
 		pendingUpdates.value = payload.updates || {}
 		updatesCheckedAt.value = payload.checkedAt ?? null
@@ -1006,7 +1007,7 @@ function applyNcscSettings (payload: { ncscEnabled?: boolean, ncscStatus?: { rea
  */
 async function loadAdvisorySettings (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/advisory/settings')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const response = await bootOrFetch('/api/advisory/settings', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/advisory/settings')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
 		const payload = await unwrapOcsResponse<{ intervalHours: number, minIntervalHours: number, maxIntervalHours: number, digestEnabled: boolean, librariesEnabled?: boolean, ncscEnabled?: boolean, ncscStatus?: { readUpTo: string | null, caughtUp: boolean } }>(response)
 		applyNcscSettings(payload)
 		advisoryMinInterval.value = payload.minIntervalHours
@@ -1130,7 +1131,7 @@ function advisoryBadgeLabel (appId: string): string {
  */
 async function loadPins (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/pins')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const response = await bootOrFetch('/api/pins', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/pins')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
 		const payload = await unwrapOcsResponse<{ pins: PinRecord[] }>(response)
 		const map: Record<string, PinRecord> = {}
 		for (const pin of payload.pins || []) {
@@ -1203,7 +1204,7 @@ function settleDefaultLevel (level: PolicyLevel | undefined): void {
  */
 async function loadPolicies (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/policies')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const response = await bootOrFetch('/api/policies', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/policies')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
 		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null }>(response)
 		const map: Record<string, PolicyRecord> = {}
 		for (const policy of payload.policies || []) {
@@ -1861,7 +1862,7 @@ const ltsLinesMissing = computed(() => noLtsLinesMarked(
  */
 async function loadChannels (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/channels')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
+		const response = await bootOrFetch('/api/channels', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/channels')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
 		channelState.value = normaliseChannelState(await unwrapOcsResponse<Partial<ChannelState>>(response))
 	} catch {
 		// Not an admin, or an older server: the selectors keep their defaults.
