@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Not managed by Versioniq": "Not managed by Versioniq",
+        "The source could not be read": "The source could not be read",
+        "No newer version within the level": "No newer version within the level",
+        "An earlier attempt failed": "An earlier attempt failed",
+        "Declined": "Declined",
+        "In its notice period": "In its notice period",
+        "Would install {version}": "Would install {version}",
+        "The window never opens, so no run is planned.": "The window never opens, so no run is planned.",
+        "Planned for {time}.": "Planned for {time}.",
+        "Could not plan the next run.": "Could not plan the next run.",
+        "Planning…": "Planning…",
+        "Nothing was installed.": "Nothing was installed.",
         "Outcomes": "Outcomes",
         "Every outcome goes to the administrators' notification centre.": "Every outcome goes to the administrators' notification centre.",
         "No automatic update run has run yet.": "No automatic update run has run yet.",

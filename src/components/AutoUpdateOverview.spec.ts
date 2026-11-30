@@ -41,6 +41,18 @@ describe('AutoUpdateOverview', () => {
 		expect(wrapper.emitted('retry')).toEqual([['deck', '2.3.4']])
 	})
 
+	// Board VqAutomatischeUpdates: the card's actions (Proefdraaien) sit beside its title.
+	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	it('draws the actions slot beside the title', () => {
+		const wrapper = mount(AutoUpdateOverview, {
+			props: { policies, labels: {}, autoUpdateEnabled: true, window: '01:00-05:00', timeZone: 'UTC' },
+			slots: { actions: '<button data-testid="the-action">Dry run</button>' },
+		})
+
+		const title = wrapper.find('h4')
+		expect(title.element.parentElement?.querySelector('[data-testid="the-action"]')).not.toBeNull()
+	})
+
 	it('says nothing is scheduled while automatic updates are off', () => {
 		const wrapper = mount(AutoUpdateOverview, {
 			props: { policies, labels: {}, autoUpdateEnabled: false, window: '01:00-05:00', timeZone: 'UTC' },

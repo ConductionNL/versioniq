@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Not managed by Versioniq": "Niet beheerd door Versioniq",
+        "The source could not be read": "De bron kon niet worden gelezen",
+        "No newer version within the level": "Geen nieuwere versie binnen het niveau",
+        "An earlier attempt failed": "Een eerdere poging is mislukt",
+        "Declined": "Afgewezen",
+        "In its notice period": "In de aankondigingstermijn",
+        "Would install {version}": "Zou {version} installeren",
+        "The window never opens, so no run is planned.": "Het venster gaat nooit open, dus er is geen ronde gepland.",
+        "Planned for {time}.": "Gepland voor {time}.",
+        "Could not plan the next run.": "De volgende ronde kon niet worden gepland.",
+        "Planning…": "Plannen…",
+        "Nothing was installed.": "Er is niets geïnstalleerd.",
         "Outcomes": "Uitkomsten",
         "Every outcome goes to the administrators' notification centre.": "Elke uitkomst gaat naar het meldingencentrum van de beheerders.",
         "No automatic update run has run yet.": "Er is nog geen ronde automatische updates geweest.",
