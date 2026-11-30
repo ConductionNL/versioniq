@@ -129,7 +129,9 @@ class AutoUpdateDryRunPlanner {
 		}
 		$row['toVersion'] = $candidate;
 
-		$held = $this->heldBackBecause($appId, $installed, $candidate, $policy, $at);
+		// The app's own flag OR the instance rule (admin-settings-tabs 2.2, Goedkeuring).
+		$requiresApproval = $policy->requireApproval || $this->stores->settingsStore->instanceRequiresApproval($installed, $candidate);
+		$held = $this->heldBackBecause($appId, $candidate, $requiresApproval, $at);
 
 		return $held === null ? ['action' => self::ACTION_INSTALL] + $row : ['reason' => $held] + $row;
 	}
@@ -139,7 +141,7 @@ class AutoUpdateDryRunPlanner {
 	 *
 	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
-	private function heldBackBecause(string $appId, string $installed, string $candidate, Policy $policy, \DateTimeInterface $at): ?string {
+	private function heldBackBecause(string $appId, string $candidate, bool $requiresApproval, \DateTimeInterface $at): ?string {
 		if ($this->stores->attemptLedger->hasAttempted($appId, $candidate)) {
 			return self::REASON_BLOCKED;
 		}
@@ -154,8 +156,6 @@ class AutoUpdateDryRunPlanner {
 		if ($this->stores->settingsStore->getNoticeDays() > 0 && !self::noticeHasPassed($proposals->proposalFor($appId), $candidate, $at)) {
 			return self::REASON_IN_NOTICE;
 		}
-
-		$requiresApproval = $policy->requireApproval || $this->stores->settingsStore->instanceRequiresApproval($installed, $candidate);
 
 		return $requiresApproval && !$proposals->isApproved($appId, $candidate) ? self::REASON_AWAITING_APPROVAL : null;
 	}

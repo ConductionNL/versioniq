@@ -1626,14 +1626,6 @@ class ApiController extends OCSController {
 			return self::minAgeRefusal();
 		}
 
-		$approvalRequiredFor = $this->stringParam('approvalRequiredFor', '');
-		if ($approvalRequiredFor !== '' && !in_array($approvalRequiredFor, AutoUpdateSettingsStore::APPROVAL_VALUES, true)) {
-			return new DataResponse(
-				['message' => 'approvalRequiredFor must be one of: ' . implode(', ', AutoUpdateSettingsStore::APPROVAL_VALUES) . '.'],
-				Http::STATUS_BAD_REQUEST
-			);
-		}
-
 		$before = $this->reports->ruleAudit === null ? [] : $this->autoUpdateRule();
 		$this->storeNotice($noticeDays, $noticeGroup);
 		$this->storeSwitchAndWindow($enabledParam, $windowParam);
@@ -1643,7 +1635,7 @@ class ApiController extends OCSController {
 		$this->storeCaps($caps);
 		$this->storeSchedule($scheduleParam);
 		$this->storeMinAgeDays($minAgeDays);
-		$this->storeApprovalRule($approvalRequiredFor);
+		$this->storeApprovalRule();
 		$this->reports->ruleAudit?->autoUpdateSettings($this->callerUid(), $before, $this->autoUpdateRule());
 
 		return new DataResponse($this->storedSettingsView() + [
@@ -1658,8 +1650,9 @@ class ApiController extends OCSController {
 	 *
 	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
-	private function storeApprovalRule(string $approvalRequiredFor): void {
+	private function storeApprovalRule(): void {
 		$settings = $this->autoUpdate->settingsStore;
+		$approvalRequiredFor = $this->stringParam('approvalRequiredFor', '');
 		if ($approvalRequiredFor !== '') {
 			$settings->setApprovalRequiredFor($approvalRequiredFor);
 		}
@@ -1768,9 +1761,12 @@ class ApiController extends OCSController {
 	}
 
 	/**
-	 * The 400 for a notice period outside 0..60 days or a notice group that
-	 * does not exist; null when both are acceptable or omitted. Nothing is
-	 * stored when either is refused.
+	 * The 400 for a notice period outside 0..60 days, a notice group that
+	 * does not exist or an unknown approval rule (the Goedkeuring card's
+	 * fields); null when all are acceptable or omitted. Nothing is stored
+	 * when one is refused.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 *
 	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
@@ -1785,7 +1781,26 @@ class ApiController extends OCSController {
 			return new DataResponse(['message' => 'noticeGroup is not an existing group.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return null;
+		return $this->approvalRuleRefusal();
+	}
+
+	/**
+	 * The 400 for an approval rule that is not one of the four; null when it is or was omitted.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	private function approvalRuleRefusal(): ?DataResponse {
+		$rule = $this->stringParam('approvalRequiredFor', '');
+		if ($rule === '' || in_array($rule, AutoUpdateSettingsStore::APPROVAL_VALUES, true)) {
+			return null;
+		}
+
+		return new DataResponse(
+			['message' => 'approvalRequiredFor must be one of: ' . implode(', ', AutoUpdateSettingsStore::APPROVAL_VALUES) . '.'],
+			Http::STATUS_BAD_REQUEST
+		);
 	}
 
 	private static function isNoticeDays(string $days): bool {

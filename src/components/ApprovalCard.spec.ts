@@ -59,7 +59,7 @@ describe('ApprovalCard', () => {
 
 		expect(mockedOcsWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/auto-update/settings', { noticeDays: '5', noticeGroup: 'beheer', approvalRequiredFor: 'none', autoApplyPatches: '0' })
 		expect(wrapper.find('[role="status"]').text()).toBe('Approval saved.')
-		expect(wrapper.emitted('saved')).toEqual([[5, 'beheer', 'none', false]])
+		expect(wrapper.emitted('saved')).toEqual([[{ noticeDays: 5, noticeGroup: 'beheer', approvalRequiredFor: 'none', autoApplyPatches: false }]])
 		expect(save(wrapper).attributes('disabled')).toBeDefined()
 	})
 
@@ -103,7 +103,7 @@ describe('ApprovalCard', () => {
 		await flushPromises()
 
 		expect(mockedOcsWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/auto-update/settings', { noticeDays: '0', noticeGroup: '', approvalRequiredFor: 'all', autoApplyPatches: '1' })
-		expect(wrapper.emitted('saved')).toEqual([[0, '', 'all', true]])
+		expect(wrapper.emitted('saved')).toEqual([[{ noticeDays: 0, noticeGroup: '', approvalRequiredFor: 'all', autoApplyPatches: true }]])
 	})
 
 	it('is read-only while config.php names a policy file', () => {

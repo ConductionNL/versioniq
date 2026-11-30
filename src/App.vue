@@ -1,6 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl> -->
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <script setup lang="ts">
+import type {ApprovalSettings} from './components/ApprovalCard.vue';
 import type {Provenance} from './components/AppSourceBadges.vue';
 import type {AutoUpdatePlanEntry, ManagedBy, MinAgeException} from './components/AutoUpdateOverview.vue';
 import type {PrefillBindPayload} from './components/DiscoverPanel.vue';
@@ -4680,7 +4681,7 @@ watch(dryRunEnabled, () => {
 									:approvalRequiredFor="approvalRequiredFor"
 									:autoApplyPatches="autoApplyPatches"
 									:readOnly="policyFile !== null"
-									@saved="applyNotice" />
+									@saved="(saved: ApprovalSettings) => applyNotice(saved.noticeDays, saved.noticeGroup, saved.approvalRequiredFor, saved.autoApplyPatches)" />
 								<ProposedUpdatesPanel
 									:class="$style.settingsCard"
 									:labels="appLabels"

@@ -19,6 +19,13 @@ import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { ocsWrite } from '../ocs.ts'
 import { errorMessage } from '../utils/errorMessage.ts'
 
+export interface ApprovalSettings {
+	noticeDays: number
+	noticeGroup: string
+	approvalRequiredFor: string
+	autoApplyPatches: boolean
+}
+
 const props = withDefaults(defineProps<{
 	noticeDays: number
 	noticeGroup: string
@@ -28,7 +35,7 @@ const props = withDefaults(defineProps<{
 }>(), { approvalRequiredFor: 'none', autoApplyPatches: false, readOnly: false })
 
 const emit = defineEmits<{
-	(event: 'saved', noticeDays: number, noticeGroup: string, approvalRequiredFor: string, autoApplyPatches: boolean): void
+	(event: 'saved', settings: ApprovalSettings): void
 }>()
 
 const APPROVAL_OPTIONS = [
@@ -102,7 +109,12 @@ async function save (): Promise<void> {
 		ruleInput.value = savedRule.value
 		applyPatchesInput.value = savedApplyPatches.value
 		notice.value = t('versioniq', 'Approval saved.')
-		emit('saved', savedDays.value, savedGroup.value, savedRule.value, savedApplyPatches.value)
+		emit('saved', {
+			noticeDays: savedDays.value,
+			noticeGroup: savedGroup.value,
+			approvalRequiredFor: savedRule.value,
+			autoApplyPatches: savedApplyPatches.value,
+		})
 	} catch (e) {
 		error.value = errorMessage(e, t('versioniq', 'Could not save the approval settings.'))
 	} finally {
