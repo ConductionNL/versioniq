@@ -38,6 +38,16 @@ const props = defineProps<{
 	labels?: Record<string, string>
 }>()
 
+/**
+ * `awaiting`: how many proposals wait for an administrator, after each load,
+ * for the Awaiting approval tile of board VqAutomatischeUpdates.
+ *
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+const emit = defineEmits<{
+	(event: 'awaiting', count: number): void
+}>()
+
 const ENDPOINT = '/ocs/v2.php/apps/versioniq/api/auto-update/proposals'
 
 const listing = ref<Listing | null>(null)
@@ -118,6 +128,7 @@ async function load (): Promise<void> {
 			reasons: Array.isArray(payload?.reasons) ? payload.reasons : [],
 			computedAt: typeof payload?.computedAt === 'string' ? payload.computedAt : null,
 		}
+		emit('awaiting', listing.value.proposals.filter((proposal) => proposal.status === 'awaiting_approval').length)
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : t('versioniq', 'Could not load the proposed updates.')
 	}

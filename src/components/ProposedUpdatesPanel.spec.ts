@@ -83,6 +83,19 @@ describe('ProposedUpdatesPanel', () => {
 		expect(wrapper.find('[data-testid="proposed-updates-computed"]').text()).toContain('Computed at the last update check')
 	})
 
+	it('tells the page how many proposals await approval after each load', async () => {
+		mockedGet.mockResolvedValueOnce({ payload: listing })
+		mockedGet.mockResolvedValueOnce({ payload: { ...listing, proposals: [] } })
+		mockedWrite.mockResolvedValue({ payload: {} })
+		const wrapper = mount(ProposedUpdatesPanel)
+		await flushPromises()
+
+		expect(wrapper.emitted('awaiting')).toEqual([[1]])
+		await wrapper.find('[data-testid="proposal-waiting"] [data-testid="proposal-approve"]').trigger('click')
+		await flushPromises()
+		expect(wrapper.emitted('awaiting')).toEqual([[1], [0]])
+	})
+
 	it('shows the release notes behind a toggle', async () => {
 		mockedGet.mockResolvedValue({ payload: listing })
 		const wrapper = mount(ProposedUpdatesPanel)

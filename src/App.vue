@@ -33,6 +33,7 @@ import AlertsPanel from './components/AlertsPanel.vue'
 import AppAboutCard from './components/AppAboutCard.vue'
 import AppSourceBadges from './components/AppSourceBadges.vue'
 import AutoUpdateOverview from './components/AutoUpdateOverview.vue'
+import AutoUpdateSummary from './components/AutoUpdateSummary.vue'
 import AutoUpdateSchedule from './components/AutoUpdateSchedule.vue'
 import CachePanel from './components/CachePanel.vue'
 import ChangelogRangePanel from './components/ChangelogRangePanel.vue'
@@ -84,6 +85,7 @@ import { ocsWrite } from './ocs.ts'
 import { advisoryAnchor, advisoryBadgeText, applyTriage, complianceSentence } from './utils/advisories.ts'
 import { advisoryFreshnessLabel as advisoryFreshnessLabelFor } from './utils/advisoryFreshness.ts'
 import { defaultSchedule, scheduleFrom } from './utils/autoUpdateSchedule.ts'
+import { autoUpdateSummary } from './utils/autoUpdateSummary.ts'
 import { AUTO_UPDATE_WINDOW_DEFAULT, isValidAutoUpdateWindow } from './utils/autoUpdateWindow.ts'
 import { bootOrFetch } from './utils/bootReads.ts'
 import { BUNDLED_LIBRARIES_ANCHOR, hasLibraryFindings, librariesFreshnessLabel as librariesFreshnessLabelFor } from './utils/bundledLibraries.ts'
@@ -353,6 +355,15 @@ const autoUpdateNextRuns = ref<Partial<Record<UpdateKind, string | null>>>({})
 // recent enough to act on, and the kinds the patch policy sets to by hand
 // (autoupdate-security-first).
 const securityHolds = ref<Record<string, string>>({})
+/**
+ * The counts behind the summary tiles of board VqAutomatischeUpdates, from the
+ * policies and security holds the page already holds; how many proposals
+ * await approval arrives from the Proposed updates card once it has loaded.
+ *
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+const autoUpdateSummaryCounts = computed(() => autoUpdateSummary(policies.value, securityHolds.value))
+const awaitingApproval = ref<number | null>(null)
 const advisoriesFresh = ref(true)
 const manualKinds = ref<string[]>([])
 // Update groups and the units a limit held back (autoupdate-run-batching).
@@ -4458,76 +4469,17 @@ watch(dryRunEnabled, () => {
 					</main>
 				</div>
 				<template #tab-autoupdates>
-					<!-- Board VqAutomatischeUpdates: the automatic updates are a tab of their own. -->
+					<!-- Board VqAutomatischeUpdates: the automatic updates are a tab of their own:
+						the summary tiles, the plan, then two columns of cards; the patch policy
+						sits in the narrow column, which wraps under the wide one on a narrow screen. -->
 					<NcLoadingIcon v-if="!policiesLoaded" :size="32" data-testid="auto-update-loading" />
-					<div v-else id="autoupdates-panel" :class="$style.autoUpdateSettings" data-testid="auto-update-settings">
-						<h3>{{ t('versioniq', 'Automatic updates') }}</h3>
-						<p :class="$style.hint">
-							{{ t('versioniq', 'When enabled, Versioniq installs qualifying newer versions per app policy during the nightly window, honoring pins and reporting every outcome.') }}
-						</p>
-						<label :class="$style.safeMode">
-							<input
-								v-model="autoUpdateEnabled"
-								type="checkbox"
-								:class="$style.safeModeCheckbox"
-								data-testid="auto-update-kill-switch"
-								:disabled="isSavingAutoUpdateSettings || policyFile !== null">
-							<span>{{ t('versioniq', 'Enable automatic updates') }}</span>
-						</label>
-						<label :class="$style.filterField" for="auto-update-window">
-							<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Update window (HH:MM-HH:MM, time zone {timeZone})', { timeZone: autoUpdateTimeZone }) }}</span>
-							<input
-								id="auto-update-window"
-								v-model="autoUpdateWindowInput"
-								type="text"
-								data-testid="auto-update-window"
-								placeholder="01:00-05:00"
-								:class="$style.appFilterInput"
-								:disabled="isSavingAutoUpdateSettings || policyFile !== null">
-						</label>
-						<label :class="$style.filterField" for="auto-update-min-age">
-							<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Minimum age of a new version in days (0 to 90, 0 is off)') }}</span>
-							<input
-								id="auto-update-min-age"
-								v-model="autoUpdateMinAgeInput"
-								type="number"
-								min="0"
-								max="90"
-								data-testid="auto-update-min-age"
-								:class="$style.appFilterInput"
-								:disabled="isSavingAutoUpdateSettings">
-						</label>
-						<p v-if="!isAutoUpdateMinAgeValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-min-age-error">
-							{{ t('versioniq', 'Use a whole number of days from 0 to 90.') }}
-						</p>
-						<NcSelect
-							v-model="defaultLevelOption"
-							data-testid="auto-update-default-level"
-							:inputLabel="t('versioniq', 'Default level for apps without their own policy')"
-							:options="defaultLevelOptions"
-							:clearable="false"
-							:disabled="isSavingAutoUpdateSettings || policyFile !== null"
-							label="label" />
-						<AutoUpdateSchedule
-							v-model="autoUpdateSchedule"
-							:disabled="isSavingAutoUpdateSettings" />
-						<p v-if="autoUpdateWindowInput.trim() !== '' && !isAutoUpdateWindowValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-window-error">
-							{{ t('versioniq', 'Use the HH:MM-HH:MM format, e.g. 01:00-05:00.') }}
-						</p>
-						<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
-							{{ autoUpdateSettingsError }}
-						</p>
-						<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
-							{{ autoUpdateSettingsNotice }}
-						</p>
-						<NcButton
-							variant="primary"
-							data-testid="auto-update-settings-save"
-							:disabled="isSavingAutoUpdateSettings || !isAutoUpdateSettingsDirty || !isAutoUpdateWindowValid || !isAutoUpdateMinAgeValid || policyFile !== null"
-							@click="saveAutoUpdateSettings">
-							{{ t('versioniq', 'Save') }}
-						</NcButton>
+					<div v-else id="autoupdates-panel" :class="$style.autoUpdateTab">
+						<AutoUpdateSummary
+							:summary="autoUpdateSummaryCounts"
+							:window="savedAutoUpdateWindow"
+							:awaitingApproval="awaitingApproval" />
 						<AutoUpdateOverview
+							:class="$style.settingsCard"
 							:policies="policies"
 							:labels="appLabels"
 							:autoUpdateEnabled="autoUpdateEnabled"
@@ -4550,15 +4502,95 @@ watch(dryRunEnabled, () => {
 							@retry="onRetryAttempt"
 							@release="(appId, version) => onMinAgeException(appId, version, true)"
 							@withdraw="(appId, version) => onMinAgeException(appId, version, false)" />
-						<UpdateGroupsPanel
-							:apps="groupableApps"
-							:labels="appLabels"
-							:groups="updateGroups"
-							:maxPerRun="maxPerRun"
-							:maxPerWeek="maxPerWeek"
-							@saved="loadPolicies" />
-						<ProposedUpdatesPanel :labels="appLabels" />
-
+						<div :class="$style.settingsColumns" data-testid="auto-update-columns">
+							<div :class="$style.settingsMain" data-testid="auto-update-main">
+								<div :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-settings">
+									<h3>{{ t('versioniq', 'Automatic updates') }}</h3>
+									<p :class="$style.hint">
+										{{ t('versioniq', 'When enabled, Versioniq installs qualifying newer versions per app policy during the nightly window, honoring pins and reporting every outcome.') }}
+									</p>
+									<label :class="$style.safeMode">
+										<input
+											v-model="autoUpdateEnabled"
+											type="checkbox"
+											:class="$style.safeModeCheckbox"
+											data-testid="auto-update-kill-switch"
+											:disabled="isSavingAutoUpdateSettings || policyFile !== null">
+										<span>{{ t('versioniq', 'Enable automatic updates') }}</span>
+									</label>
+									<label :class="$style.filterField" for="auto-update-window">
+										<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Update window (HH:MM-HH:MM, time zone {timeZone})', { timeZone: autoUpdateTimeZone }) }}</span>
+										<input
+											id="auto-update-window"
+											v-model="autoUpdateWindowInput"
+											type="text"
+											data-testid="auto-update-window"
+											placeholder="01:00-05:00"
+											:class="$style.appFilterInput"
+											:disabled="isSavingAutoUpdateSettings || policyFile !== null">
+									</label>
+									<label :class="$style.filterField" for="auto-update-min-age">
+										<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Minimum age of a new version in days (0 to 90, 0 is off)') }}</span>
+										<input
+											id="auto-update-min-age"
+											v-model="autoUpdateMinAgeInput"
+											type="number"
+											min="0"
+											max="90"
+											data-testid="auto-update-min-age"
+											:class="$style.appFilterInput"
+											:disabled="isSavingAutoUpdateSettings">
+									</label>
+									<p v-if="!isAutoUpdateMinAgeValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-min-age-error">
+										{{ t('versioniq', 'Use a whole number of days from 0 to 90.') }}
+									</p>
+									<NcSelect
+										v-model="defaultLevelOption"
+										data-testid="auto-update-default-level"
+										:inputLabel="t('versioniq', 'Default level for apps without their own policy')"
+										:options="defaultLevelOptions"
+										:clearable="false"
+										:disabled="isSavingAutoUpdateSettings || policyFile !== null"
+										label="label" />
+									<AutoUpdateSchedule
+										v-model="autoUpdateSchedule"
+										:disabled="isSavingAutoUpdateSettings" />
+									<p v-if="autoUpdateWindowInput.trim() !== '' && !isAutoUpdateWindowValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-window-error">
+										{{ t('versioniq', 'Use the HH:MM-HH:MM format, e.g. 01:00-05:00.') }}
+									</p>
+									<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
+										{{ autoUpdateSettingsError }}
+									</p>
+									<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
+										{{ autoUpdateSettingsNotice }}
+									</p>
+									<NcButton
+										variant="primary"
+										data-testid="auto-update-settings-save"
+										:disabled="isSavingAutoUpdateSettings || !isAutoUpdateSettingsDirty || !isAutoUpdateWindowValid || !isAutoUpdateMinAgeValid || policyFile !== null"
+										@click="saveAutoUpdateSettings">
+										{{ t('versioniq', 'Save') }}
+									</NcButton>
+								</div>
+								<UpdateGroupsPanel
+									:class="$style.settingsCard"
+									:apps="groupableApps"
+									:labels="appLabels"
+									:groups="updateGroups"
+									:maxPerRun="maxPerRun"
+									:maxPerWeek="maxPerWeek"
+									@saved="loadPolicies" />
+								<ProposedUpdatesPanel
+									:class="$style.settingsCard"
+									:labels="appLabels"
+									@awaiting="(count: number) => (awaitingApproval = count)" />
+							</div>
+							<aside :class="$style.settingsAside"
+								:aria-label="t('versioniq', 'Patch policy')"
+								data-testid="auto-update-aside">
+								<PatchPolicyPanel :class="$style.settingsCard" />
+							</aside>
+						</div>
 					</div>
 				</template>
 				<template #tab-advisories>
@@ -4617,7 +4649,6 @@ watch(dryRunEnabled, () => {
 									@change="onDefaultChannelChange" />
 							</div>
 							<InstanceSettingsPanel :cardClass="$style.settingsCard" />
-							<PatchPolicyPanel :class="$style.settingsCard" />
 							<SuccessorsPanel :class="$style.settingsCard" />
 							<AlertsPanel id="alerts-panel" :class="$style.settingsCard" />
 						</div>
@@ -4748,8 +4779,16 @@ watch(dryRunEnabled, () => {
 	max-width: 460px;
 }
 
+/* Board VqAutomatischeUpdates: the tiles, the plan and the two columns, one under the other. */
+.autoUpdateTab {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
 /* The board's card: a framed block on the page ground. `.settingsCard` comes
    after a panel's own root class, so its padding and margin win. */
+.autoUpdateTab > .settingsCard,
 .settingsMain .settingsCard,
 .settingsAside .settingsCard {
 	box-sizing: border-box;

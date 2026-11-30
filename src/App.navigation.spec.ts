@@ -199,9 +199,53 @@ describe('App admin settings shell', () => {
 
 		await openTab(vm, 'autoupdates')
 
-		expect(wrapper.find('#autoupdates-panel[data-testid="auto-update-settings"]').exists()).toBe(true)
+		expect(wrapper.find('#autoupdates-panel [data-testid="auto-update-settings"]').exists()).toBe(true)
 		expect(wrapper.findComponent({ name: 'AutoUpdateOverview' }).exists()).toBe(true)
 		expect(wrapper.findComponent({ name: 'UpdateGroupsPanel' }).exists()).toBe(true)
+	})
+
+	it('lays the Automatic updates tab out as board VqAutomatischeUpdates draws it', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'autoupdates')
+
+		const tab = wrapper.find('#autoupdates-panel')
+		const parts = [...tab.element.children]
+		const overview = wrapper.findComponent({ name: 'AutoUpdateOverview' })
+		expect(parts).toHaveLength(3)
+		expect(parts[0].getAttribute('data-testid')).toBe('auto-update-summary')
+		expect(parts[1]).toBe(overview.element)
+		expect(parts[2].getAttribute('data-testid')).toBe('auto-update-columns')
+		const main = tab.find('[data-testid="auto-update-columns"] > [data-testid="auto-update-main"]')
+		const aside = tab.find('[data-testid="auto-update-columns"] > aside[data-testid="auto-update-aside"]')
+		expect([...main.element.children]).toEqual([
+			main.find('[data-testid="auto-update-settings"]').element,
+			wrapper.findComponent({ name: 'UpdateGroupsPanel' }).element,
+			wrapper.findComponent({ name: 'ProposedUpdatesPanel' }).element,
+		])
+		expect(aside.attributes('aria-label')).toBe('Patch policy')
+		expect([...aside.element.children]).toEqual([aside.findComponent({ name: 'PatchPolicyPanel' }).element])
+		// Every block below the tiles is the board's card.
+		const cardClass = main.element.firstElementChild?.classList[0] as string
+		expect(cardClass).toBeTruthy()
+		for (const card of [overview.element, ...main.element.children, ...aside.element.children]) {
+			expect(card.classList.contains(cardClass)).toBe(true)
+		}
+		// The patch policy moved here from Settings, which board VqInstellingen draws without it.
+		await openTab(vm, 'settings')
+		expect(wrapper.find('#settings-panel').findComponent({ name: 'PatchPolicyPanel' }).exists()).toBe(false)
+	})
+
+	it('fills the Awaiting approval tile from the Proposed updates card', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'autoupdates')
+		expect(wrapper.find('[data-testid="auto-update-summary-awaiting"]').exists()).toBe(false)
+
+		wrapper.findComponent({ name: 'ProposedUpdatesPanel' }).vm.$emit('awaiting', 2)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="auto-update-summary-awaiting"]').text()).toContain('2')
 	})
 
 	// An edit made before the settings arrive would be overwritten by them, so the controls wait.
@@ -243,7 +287,7 @@ describe('App admin settings shell', () => {
 		expect(main.exists()).toBe(true)
 		expect(aside.exists()).toBe(true)
 		expect(aside.attributes('aria-label')).toBe('Artifact cache and server upgrade')
-		expect(main.element.children).toHaveLength(5)
+		expect(main.element.children).toHaveLength(4)
 		expect(main.element.lastElementChild?.id).toBe('alerts-panel')
 		expect([...aside.element.children].map((card) => card.id)).toEqual(['cache-panel', 'readiness-panel'])
 		const cardClass = main.element.firstElementChild?.classList[0]

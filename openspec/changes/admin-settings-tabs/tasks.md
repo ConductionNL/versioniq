@@ -91,6 +91,18 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     Left for 2.2: Instances (no board), the board fields the page has no setting for (an own register, the advisory
     check interval, the activity stream and SIEM forwarding under Historie, Export en monitoring), the board's own
     layouts of the Automatic updates and Sources tabs (summary tiles, two columns).
+  - Eighth step (30 Nov 2026): the Automatic updates tab is board VqAutomatischeUpdates' layout: the summary tiles
+    (Gepland, Wacht op goedkeuring, Tegengehouden, Mislukt) from the policies and security holds the page already holds,
+    Wacht op goedkeuring once the Proposed updates card has loaded (it tells the page its count, no extra request);
+    then the plan (Geplande en tegengehouden updates) as a card; then two columns of cards: a wide one with the
+    automatic update settings, the update groups and the proposed updates, and a narrow `aside` with Patchbeleid,
+    which moves here from Settings (board VqInstellingen draws no Patchbeleid card). vitest
+    `src/utils/autoUpdateSummary.spec.ts`, `AutoUpdateSummary.spec.ts`, `ProposedUpdatesPanel.spec.ts`,
+    `App.navigation.spec.ts`; e2e `patch-policy.spec.ts` opens Automatic updates.
+    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqInstellingen: an own register,
+    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomatischeUpdates:
+    the dry run, Beleid als code, Uitkomsten), the settings card split into the board's Automatische updates, Planning,
+    Goedkeuring and Minimale leeftijd cards, and the board's own layout of the Sources tab.
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,

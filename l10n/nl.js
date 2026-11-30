@@ -1079,7 +1079,15 @@ OC.L10N.register(
         "Certificate revoked": "Certificaat ingetrokken",
         "Version withdrawn by the publisher": "Versie teruggetrokken door de uitgever",
         "Certificate revoked: %s": "Certificaat ingetrokken: %s",
-        "%s was disabled automatically.": "%s is automatisch uitgeschakeld."
+        "%s was disabled automatically.": "%s is automatisch uitgeschakeld.",
+        "pin": "vastzetting",
+        "minimum age": "minimale leeftijd",
+        "security hold": "beveiligingsblokkade",
+        "in the window {window}": "in het venster {window}",
+        "Awaiting approval": "Wacht op goedkeuring",
+        "see Proposed updates": "zie Voorgestelde updates",
+        "Held back": "Tegengehouden",
+        "waits for Retry": "wacht op Opnieuw proberen"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -26,12 +26,13 @@ test.describe("patch policy", () => {
 			.catch(() => undefined);
 	});
 
+	// Board VqAutomatischeUpdates draws the patch policy in the narrow column of Automatic updates.
 	// @e2e autoupdate-security-first::an-admin-records-a-patch-policy
 	test("an admin saves a critical deadline of 3 days, reloads, and sees the sentence and their name", async ({
 		page,
 	}) => {
 		await openSettings(page);
-		const settings = await openTab(page, "Settings");
+		const settings = await openTab(page, "Automatic updates");
 		const panel = settings.getByTestId("patch-policy-panel");
 		await expect(panel.getByTestId("patch-policy-statement")).toBeVisible();
 
@@ -50,7 +51,7 @@ test.describe("patch policy", () => {
 			.toContain("next_window");
 
 		await page.reload({ waitUntil: "domcontentloaded" });
-		const reloaded = (await openTab(page, "Settings")).getByTestId("patch-policy-panel");
+		const reloaded = (await openTab(page, "Automatic updates")).getByTestId("patch-policy-panel");
 		const statement = reloaded.getByTestId("patch-policy-statement");
 		await expect(statement).toContainText(
 			"Critical security fixes: installed at the next update window. Deadline: 3 days.",
