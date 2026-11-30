@@ -1,5 +1,11 @@
 {
     "translations": {
+        "Outcomes": "Outcomes",
+        "Every outcome goes to the administrators' notification centre.": "Every outcome goes to the administrators' notification centre.",
+        "No automatic update run has run yet.": "No automatic update run has run yet.",
+        "Last run: {time}, nothing to install.": "Last run: {time}, nothing to install.",
+        "Last run: {time}, {installed} installed, {failed} failed.": "Last run: {time}, {installed} installed, {failed} failed.",
+        "Minimum age, patch policy, policy as code and outcomes": "Minimum age, patch policy, policy as code and outcomes",
         "Approval": "Approval",
         "Announce in advance": "Announce in advance",
         "With the release notes, through the notification centre, to the administrators and the group below.": "With the release notes, through the notification centre, to the administrators and the group below.",
@@ -15,7 +21,6 @@
         "Every changed rule gets one row in the history.": "Every changed rule gets one row in the history.",
         "Policy file from config.php": "Policy file from config.php",
         "The nightly job reads it on every run and does nothing when it is invalid. The policy on this page is read-only; changes through the API get 409.": "The nightly job reads it on every run and does nothing when it is invalid. The policy on this page is read-only; changes through the API get 409.",
-        "Minimum age, patch policy and policy as code": "Minimum age, patch policy and policy as code",
         "Linked sources": "Linked sources",
         "Per app the place where Versioniq gets versions from. Without a link that is the App Store.": "Per app the place where Versioniq gets versions from. Without a link that is the App Store.",
         "Actions": "Actions",

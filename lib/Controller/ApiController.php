@@ -1156,6 +1156,7 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/policies')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/policies', postfix: 'v1')]
@@ -1193,6 +1194,8 @@ class ApiController extends OCSController {
 				'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
 				// When the plan was last worked out; null when it never was (releases-minimum-age).
 				'planCheckedAt' => $snapshot['checkedAt'],
+				// The last run's outcome for the Uitkomsten card; null before the first run.
+				'lastRun' => $this->autoUpdate->settingsStore->getLastRun(),
 			] + $this->autoUpdateCaps() + $this->scheduleView()
 		);
 	}
@@ -1223,6 +1226,7 @@ class ApiController extends OCSController {
 	 * was read and why it cannot be used, if it cannot.
 	 *
 	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 * @return array<string, mixed>
 	 */
 	private function filePolicies(): array {
@@ -1252,6 +1256,7 @@ class ApiController extends OCSController {
 			'waiting' => (object)$this->autoUpdate->settingsStore->getDeferred(),
 			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
 			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
+			'lastRun' => $this->autoUpdate->settingsStore->getLastRun(),
 		] + $this->securityView() + $this->autoUpdateCaps() + $this->scheduleView();
 	}
 

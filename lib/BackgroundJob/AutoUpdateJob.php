@@ -82,6 +82,12 @@ class AutoUpdateJob extends TimedJob {
 
 	/** Whether this sweep already took its `before_auto_update` snapshot. */
 	private bool $snapshotTaken = false;
+	/**
+	 * What this run installed and what failed, for the Uitkomsten card.
+	 *
+	 * @var array{installed: int, failed: int}
+	 */
+	private array $tally = ['installed' => 0, 'failed' => 0];
 
 	public function __construct(
 		JobRuntime $runtime,
@@ -249,12 +255,14 @@ class AutoUpdateJob extends TimedJob {
 	 * one notification per group instead of one per app.
 	 *
 	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
 	private function installPlanned(AutoUpdatePlan $plan, \DateTimeInterface $now): void {
 		/** @var array<string, list<array{appId: string, version: string, outcome: string}>> $groupOutcomes */
 		$groupOutcomes = [];
 		/** @var array<string, true> $stopped */
 		$stopped = [];
+		$this->tally = ['installed' => 0, 'failed' => 0];
 		foreach ($plan->installable() as $member) {
 			$outcome = $this->runMember($member, $stopped, $now);
 			if ($outcome !== null) {
@@ -265,6 +273,7 @@ class AutoUpdateJob extends TimedJob {
 		foreach ($groupOutcomes as $group => $outcomes) {
 			$this->notifier->notifyGroup($group, $outcomes);
 		}
+		$this->stores->settingsStore->recordLastRun($this->now(), $this->tally['installed'], $this->tally['failed']);
 	}
 
 	/**
@@ -314,15 +323,17 @@ class AutoUpdateJob extends TimedJob {
 	/**
 	 * Installs one member; whether it installed. An error is logged and
 	 * counts as a failure, and the run moves on.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
 	private function installMember(AutoUpdateMember $member): bool {
 		try {
-			return $this->attemptInstall(
+			return $this->counted($this->attemptInstall(
 				new InstallTarget($member->appId, (string)$member->candidate, null),
 				(string)$member->installedVersion,
 				$member->group === null,
 				$member->securityAdvisories()
-			);
+			));
 		} catch (\Throwable $error) {
 			// Per-app isolation — see "the job MUST proceed to the next app
 			// after any failure".
@@ -331,8 +342,19 @@ class AutoUpdateJob extends TimedJob {
 				'message' => $error->getMessage(),
 			]);
 
-			return false;
+			return $this->counted(false);
 		}
+	}
+
+	/**
+	 * Counts one install attempt of this run and passes its result on.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	private function counted(bool $installed): bool {
+		$this->tally[$installed ? 'installed' : 'failed']++;
+
+		return $installed;
 	}
 
 	/**

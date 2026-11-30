@@ -40,6 +40,8 @@ class AutoUpdateSettingsStore {
 	/** A Nextcloud group that hears of planned updates besides the admins. */
 	public const CONFIG_NOTICE_GROUP = 'auto_update.notice_group';
 	public const MAX_NOTICE_DAYS = 60;
+	/** The last run's outcome ({@see recordLastRun()}), JSON; absent until a run with a due kind has run. */
+	public const CONFIG_LAST_RUN = 'auto_update.last_run';
 
 	/** Most updates one run may install; absent means no cap (autoupdate-run-batching D4). */
 	public const CONFIG_MAX_PER_RUN = 'auto_update.max_per_run';
@@ -260,6 +262,39 @@ class AutoUpdateSettingsStore {
 	 */
 	public function setNoticeGroup(string $groupId): void {
 		$this->config->setValueString(Application::APP_ID, self::CONFIG_NOTICE_GROUP, $groupId);
+	}
+
+	/**
+	 * Records the outcome of a run with a due kind: when it ran and how many
+	 * versions it installed and how many failed, both 0 when there was nothing
+	 * to install (board
+	 * VqAutomatischeUpdates, Uitkomsten).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function recordLastRun(string $at, int $installed, int $failed): void {
+		$this->config->setValueString(
+			Application::APP_ID,
+			self::CONFIG_LAST_RUN,
+			(string)json_encode(['at' => $at, 'installed' => max(0, $installed), 'failed' => max(0, $failed)])
+		);
+	}
+
+	/**
+	 * The last run's outcome, or null when none is recorded or the record cannot be read.
+	 *
+	 * @return array{at: string, installed: int, failed: int}|null
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function getLastRun(): ?array {
+		/** @var mixed $decoded */
+		$decoded = json_decode($this->config->getValueString(Application::APP_ID, self::CONFIG_LAST_RUN, ''), true);
+		if (!is_array($decoded) || !is_string($decoded['at'] ?? null) || !is_int($decoded['installed'] ?? null) || !is_int($decoded['failed'] ?? null)) {
+			return null;
+		}
+
+		return ['at' => $decoded['at'], 'installed' => $decoded['installed'], 'failed' => $decoded['failed']];
 	}
 
 	/**

@@ -287,4 +287,35 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 
 		$this->assertSame(AutoUpdateSchedule::everyDay()->toArray(), $store->getSchedule()->toArray());
 	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheLastRunIsStoredAsJsonAndReadBack(): void {
+		$stored = [];
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('setValueString')->willReturnCallback(function (string $app, string $key, string $value) use (&$stored): bool {
+			$stored[$key] = $value;
+			return true;
+		});
+		$config->method('getValueString')->willReturnCallback(function (string $app, string $key, string $default = '') use (&$stored): string {
+			return $stored[$key] ?? $default;
+		});
+		$store = new AutoUpdateSettingsStore($config);
+
+		$this->assertNull($store->getLastRun());
+		$store->recordLastRun('2026-11-30T01:00:00+00:00', 2, -1);
+
+		$this->assertSame(['at' => '2026-11-30T01:00:00+00:00', 'installed' => 2, 'failed' => 0], $store->getLastRun());
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testAnUnreadableLastRunReadsAsNone(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('{"at":"2026-11-30T01:00:00+00:00","installed":"2"}');
+
+		$this->assertNull((new AutoUpdateSettingsStore($config))->getLastRun());
+	}
 }
