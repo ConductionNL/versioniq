@@ -1,6 +1,15 @@
 OC.L10N.register(
     "versioniq",
     {
+        "Approval": "Goedkeuring",
+        "Announce in advance": "Vooraf aankondigen",
+        "With the release notes, through the notification centre, to the administrators and the group below.": "Met de release notes, via het meldingencentrum, aan de beheerders en de groep hieronder.",
+        "Days in advance": "Dagen vooraf",
+        "This many days in advance, 0 to 60 (0 is off); the update waits until the period is over.": "Dit aantal dagen vooraf, 0 tot 60 (0 is uit); de update wacht tot de termijn om is.",
+        "Also tell this group": "Ook deze groep inlichten",
+        "The id of a Nextcloud group, such as your functional administrators; empty for the administrators only.": "Het id van een Nextcloud-groep, zoals uw functioneel beheerders; leeg voor alleen de beheerders.",
+        "Announcement saved.": "Aankondiging opgeslagen.",
+        "Could not save the announcement.": "De aankondiging kon niet worden opgeslagen.",
         "Policy as code": "Beleid als code",
         "The whole policy, the switch, the window, the default level and every app policy, as a JSON file with schemaVersion 1, through occ. No upload on this page.": "Het hele beleid, de schakelaar, het venster, het standaardniveau en elk app-beleid, als JSON-bestand met schemaVersion 1, via occ. Geen upload op deze pagina.",
         "import checks the file and names every problem with its JSON path; --dry-run only shows the difference, --prune removes app policies the file does not name.": "import controleert het bestand en noemt elk probleem met zijn JSON-pad; --dry-run toont alleen het verschil, --prune verwijdert app-beleid dat het bestand niet noemt.",
