@@ -4644,7 +4644,7 @@ watch(dryRunEnabled, () => {
 									@counted="(count: number) => (awaitingApproval = count)" />
 							</div>
 							<aside :class="$style.settingsAside"
-								:aria-label="t('versioniq', 'Minimum age')"
+								:aria-label="t('versioniq', 'Minimum age and patch policy')"
 								data-testid="auto-update-aside">
 								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-min-age-card">
 									<h3>{{ t('versioniq', 'Minimum age') }}</h3>
@@ -4679,6 +4679,9 @@ watch(dryRunEnabled, () => {
 										{{ t('versioniq', 'Save') }}
 									</NcButton>
 								</section>
+								<!-- Board VqAutomatischeUpdates draws Patchbeleid in this narrow
+									column; board VqInstellingen draws no Patchbeleid card. -->
+								<PatchPolicyPanel :class="$style.settingsCard" />
 							</aside>
 						</div>
 					</div>
@@ -4739,7 +4742,6 @@ watch(dryRunEnabled, () => {
 									@change="onDefaultChannelChange" />
 							</div>
 							<InstanceSettingsPanel :cardClass="$style.settingsCard" />
-							<PatchPolicyPanel :class="$style.settingsCard" />
 							<SuccessorsPanel :class="$style.settingsCard" />
 							<AlertsPanel id="alerts-panel" :class="$style.settingsCard" />
 						</div>

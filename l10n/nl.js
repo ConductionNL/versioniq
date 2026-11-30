@@ -1082,6 +1082,7 @@ OC.L10N.register(
         "%s was disabled automatically.": "%s is automatisch uitgeschakeld.",
         "Planning": "Planning",
         "Minimum age": "Minimale leeftijd",
+        "Minimum age and patch policy": "Minimale leeftijd en patchbeleid",
         "Scheduled": "Gepland",
         "Awaiting approval": "Wacht op goedkeuring",
         "proposed updates": "voorgestelde updates",

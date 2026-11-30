@@ -103,6 +103,12 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomatischeUpdates:
     the dry run, Goedkeuring, Beleid als code, Uitkomsten), Patchbeleid in the narrow column of Automatic updates (board
     VqInstellingen draws no Patchbeleid card), and the board's own layout of the Sources tab.
+  - Ninth step (30 Nov 2026): Patchbeleid moves from Settings into the narrow column of Automatic updates, under
+    Minimale leeftijd (board VqAutomatischeUpdates draws it there; board VqInstellingen draws no Patchbeleid card).
+    vitest `App.navigation.spec.ts`; e2e `patch-policy.spec.ts` opens Automatic updates (written, runs in nightly).
+    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqInstellingen: an own register,
+    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomatischeUpdates:
+    the dry run, Goedkeuring, Beleid als code, Uitkomsten), and the board's own layout of the Sources tab.
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,

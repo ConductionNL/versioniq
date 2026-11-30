@@ -31,8 +31,9 @@ test.describe("patch policy", () => {
 		page,
 	}) => {
 		await openSettings(page);
-		const settings = await openTab(page, "Settings");
-		const panel = settings.getByTestId("patch-policy-panel");
+		// Board VqAutomatischeUpdates draws the patch policy in the narrow column of Automatic updates.
+		const tab = await openTab(page, "Automatic updates");
+		const panel = tab.getByTestId("patch-policy-panel");
 		await expect(panel.getByTestId("patch-policy-statement")).toBeVisible();
 
 		await panel.getByTestId("patch-policy-handling-critical").selectOption("next_window");
@@ -50,7 +51,7 @@ test.describe("patch policy", () => {
 			.toContain("next_window");
 
 		await page.reload({ waitUntil: "domcontentloaded" });
-		const reloaded = (await openTab(page, "Settings")).getByTestId("patch-policy-panel");
+		const reloaded = (await openTab(page, "Automatic updates")).getByTestId("patch-policy-panel");
 		const statement = reloaded.getByTestId("patch-policy-statement");
 		await expect(statement).toContainText(
 			"Critical security fixes: installed at the next update window. Deadline: 3 days.",
