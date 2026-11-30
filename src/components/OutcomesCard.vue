@@ -36,16 +36,16 @@ const summary = computed((): string => {
 		<p :class="$style.hint">
 			{{ t('versioniq', 'Every outcome goes to the administrators\' notification centre.') }}
 		</p>
-		<p :class="$style.summary" data-testid="outcomes-last-run">
+		<p data-testid="outcomes-last-run">
 			{{ summary }}
 		</p>
 	</section>
 </template>
 
 <style module>
-.card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { display: grid; gap: 12px; min-width: 0; }
 
-.hint { color: var(--color-text-maxcontrast); font-size: 13px; margin: 0; }
+.card p { margin: 0; }
 
-.summary { margin: 0; }
+.hint { color: var(--color-text-maxcontrast); font-size: 13px; }
 </style>

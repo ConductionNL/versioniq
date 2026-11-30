@@ -290,11 +290,20 @@ class AutoUpdateSettingsStore {
 	public function getLastRun(): ?array {
 		/** @var mixed $decoded */
 		$decoded = json_decode($this->config->getValueString(Application::APP_ID, self::CONFIG_LAST_RUN, ''), true);
-		if (!is_array($decoded) || !is_string($decoded['at'] ?? null) || !is_int($decoded['installed'] ?? null) || !is_int($decoded['failed'] ?? null)) {
+		if (!is_array($decoded)) {
+			return null;
+		}
+		/** @var mixed $at */
+		$at = $decoded['at'] ?? null;
+		/** @var mixed $installed */
+		$installed = $decoded['installed'] ?? null;
+		/** @var mixed $failed */
+		$failed = $decoded['failed'] ?? null;
+		if (!is_string($at) || !is_int($installed) || !is_int($failed)) {
 			return null;
 		}
 
-		return ['at' => $decoded['at'], 'installed' => $decoded['installed'], 'failed' => $decoded['failed']];
+		return ['at' => $at, 'installed' => $installed, 'failed' => $failed];
 	}
 
 	/**
