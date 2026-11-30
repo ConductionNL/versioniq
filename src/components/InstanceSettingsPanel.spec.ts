@@ -323,6 +323,20 @@ describe('InstanceSettingsPanel', () => {
 			expect(wrapper.findAll('[data-testid^="instance-settings-save-"]')).toHaveLength(7)
 		})
 
+		// Board VqInstellingen's Historie card draws the activity stream and SIEM forwarding.
+		// @spec openspec/changes/admin-settings-tabs/tasks.md
+		it('says in the History card where the activity stream and the audit log forwarding are set', async () => {
+			mockedGet.mockResolvedValue({ payload: settings })
+
+			const wrapper = mount(InstanceSettingsPanel)
+			await flushPromises()
+
+			const notes = wrapper.find('[data-testid="instance-settings-card-history"] [data-testid="instance-settings-history-forwarding"]')
+			expect(notes.text()).toContain('activity stream')
+			expect(notes.text()).toContain('admin_audit')
+			expect(notes.text()).toContain('log_type_audit')
+		})
+
 		it('shows the saved notice in the card whose Save was pressed', async () => {
 			mockedGet.mockResolvedValue({ payload: settings })
 			mockedWrite.mockResolvedValue({ payload: settings })

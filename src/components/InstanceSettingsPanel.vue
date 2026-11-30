@@ -412,6 +412,12 @@ onMounted(load)
 						:max="loaded.artifactCacheKeepMax"
 						data-testid="setting-cache-keep">
 				</label>
+				<!-- Board VqInstellingen's Historie card: the activity stream and SIEM
+					forwarding are Nextcloud's own settings, so the card says where. -->
+				<ul :class="$style.notes" data-testid="instance-settings-history-forwarding">
+					<li>{{ t('versioniq', 'Version changes appear in every administrator\'s activity stream; each administrator turns them on or off under Activity in their personal settings.') }}</li>
+					<li>{{ t('versioniq', 'Every history row also goes to Nextcloud\'s audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.') }}</li>
+				</ul>
 				<NcNoteCard v-if="error && activeCard === 'history'" type="error">
 					<span data-testid="instance-settings-error">{{ error }}</span>
 				</NcNoteCard>
@@ -606,5 +612,13 @@ onMounted(load)
 
 .notice {
 	color: var(--color-success-text);
+}
+
+.notes {
+	margin: 0;
+	padding-inline-start: 20px;
+	list-style: disc;
+	font-size: 12px;
+	color: var(--color-text-maxcontrast);
 }
 </style>

@@ -200,6 +200,14 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     register or mirror, the activity stream and SIEM forwarding under Historie, a switch for the SBOM at every update
     (always on); VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch toepassen (QUESTION queued);
     VqBronnen: the Token column).
+  - Nineteenth step (30 Nov 2026): the History card says where board VqInstellingen's activity stream and SIEM
+    forwarding are set, since both are Nextcloud's own: version changes reach every admin's activity stream under a
+    Versioniq activity setting each admin turns on or off, and every history row reaches Nextcloud's audit log through
+    admin_audit, which forwards to syslog with log_type_audit (audit-attribution-and-forwarding). The Addresses card's
+    App Store API address is the board's "Eigen register of spiegel". vitest `InstanceSettingsPanel.spec.ts`.
+    Left for 2.2: Instances (no board); VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch
+    toepassen (QUESTION queued); VqBronnen: the Token column (whose personal token the table would show); VqInstellingen:
+    a switch for the SBOM at every update (always on).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
