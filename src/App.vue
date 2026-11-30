@@ -444,7 +444,7 @@ function tabLabel (id: string): string {
 	sources: t('versioniq', 'Sources'),
 	tokens: t('versioniq', 'Tokens'),
 	discover: t('versioniq', 'Discover'),
-	instances: t('versioniq', 'Instances'),
+	instances: t('versioniq', 'Environments'),
 	settings: t('versioniq', 'Settings'),
 }[id] ?? id
 }

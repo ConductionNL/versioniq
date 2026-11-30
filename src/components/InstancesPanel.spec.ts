@@ -207,4 +207,37 @@ describe('InstancesPanel', () => {
 
 		expect(wrapper.emitted('rollback')).toEqual([[{ appId: 'openregister', version: '2.3.0' }]])
 	})
+
+	// admin-settings-tabs 2.2, board VqEnvironments: one card titled Environments
+	// with its hint beside Refresh and Add connection, a switch for the
+	// differing apps and a closing note on what a promotion does.
+	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	it('draws the Environments card of board VqEnvironments', async () => {
+		answer([freshAcceptance])
+		const wrapper = mount(InstancesPanel)
+		await flushPromises()
+
+		const panel = wrapper.find('[data-testid="instances-panel"]')
+		const title = panel.find('h3')
+		expect(title.text()).toBe('Environments')
+		expect(panel.attributes('aria-labelledby')).toBe(title.attributes('id'))
+
+		const header = title.element.parentElement?.parentElement as HTMLElement
+		expect(header.textContent).toContain('Versions are read from each instance\'s last answer')
+		expect(header.querySelector('[data-testid="instances-refresh"]')).not.toBeNull()
+		expect(header.querySelector('[data-testid="instances-add"]')).not.toBeNull()
+
+		expect(wrapper.find('[data-testid="instances-differs-only"]').attributes('type')).toBe('switch')
+		expect(wrapper.find('[data-testid="instances-promote-note"]').text())
+			.toBe('Promoting installs exactly the package the earlier environment runs, after a fresh read and with the same checks as every install. How many days a version must run there first is set under Settings.')
+	})
+
+	it('leaves the promotion note out while the instances load', async () => {
+		mockedGet.mockReturnValue(new Promise(() => {}) as never)
+		const wrapper = mount(InstancesPanel)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="instances-loading"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="instances-promote-note"]').exists()).toBe(false)
+	})
 })

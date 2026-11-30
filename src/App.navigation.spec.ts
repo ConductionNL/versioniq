@@ -112,7 +112,7 @@ describe('App admin settings shell', () => {
 		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
 
 		expect(shell.props('tabs').map((tab: { id: string }) => tab.id)).toEqual(TAB_IDS)
-		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'Automatic updates', 'History', 'Sources', 'Tokens', 'Discover', 'Instances', 'Settings'])
+		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'Automatic updates', 'History', 'Sources', 'Tokens', 'Discover', 'Environments', 'Settings'])
 		expect([shell.props('look'), shell.props('tabsVariant'), shell.props('tabInFragment'), shell.props('lazyTabs'), shell.props('showReimport'), shell.props('appId')])
 			.toEqual(['board', 'underline', true, true, false, 'versioniq'])
 	})

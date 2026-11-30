@@ -233,6 +233,14 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     card follows it: the SBOM row's title carries the "Always on" status chip, with no control. vitest
     `ExportMonitoringCard.spec.ts`.
     Left for 2.2: Instances (no board; QUESTION queued).
+  - Twenty-third step (30 Nov 2026, decided 10:50Z, FINISH-ORDER DECISIONS option (a)): the design lane drew board
+    VqEnvironments (design-system#1282: an Omgevingen tab after Ontdekken on every Vq strip), and the Instances tab
+    follows it: the tab is named Environments (nl Omgevingen, the fragment stays `#instances`), the panel is one
+    framed card with the title and its hint beside Opnieuw lezen and Verbinding toevoegen, the differing-apps filter
+    is a switch, "Verschilt" is a chip on the app's row, the version reads in tabular figures, and a closing note says
+    what a promotion does and that its waiting days are set under Instellingen. vitest `InstancesPanel.spec.ts`,
+    `App.navigation.spec.ts`.
+    Left for 2.2: the live pixel pass of the Environments tab against VqEnvironments.
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,

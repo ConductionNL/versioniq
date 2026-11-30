@@ -1053,6 +1053,8 @@
         "Days a version must run on the earlier stage before it may be promoted (0 to {max}, 0 turns the check off)": "Dagen dat een versie op de vorige omgeving moet draaien voordat die gepromoveerd mag worden (0 tot en met {max}, 0 zet de controle uit)",
         "A version whose running time on the earlier stage is unknown also waits, unless the promotion is overridden.": "Een versie waarvan niet bekend is hoe lang die al op de vorige omgeving draait, wacht ook, tenzij je de wachttijd bij het promoveren overslaat.",
         "Instances": "Omgevingen",
+        "Environments": "Omgevingen",
+        "Promoting installs exactly the package the earlier environment runs, after a fresh read and with the same checks as every install. How many days a version must run there first is set under Settings.": "Promoveren installeert precies het pakket dat de eerdere omgeving draait, na een nieuwe lezing en met dezelfde controles als elke installatie. Hoeveel dagen een versie daar eerst moet draaien stel je in onder Instellingen.",
         "Could not load the instances.": "De omgevingen konden niet worden geladen.",
         "Could not refresh the instances.": "De omgevingen konden niet opnieuw worden gelezen.",
         "Could not remove the connection.": "De verbinding kon niet worden verwijderd.",

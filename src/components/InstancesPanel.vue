@@ -17,10 +17,14 @@ import {
 	instanceRows} from '../utils/instanceMatrix.ts'
 
 /**
- * The Instances tab (install-multi-instance-promotion D5, D6): every
+ * The Environments tab (install-multi-instance-promotion D5, D6): every
  * connected instance's app versions beside this one's, in chain order, with
- * the connections managed here and a promotion from an earlier stage.
+ * the connections managed here and a promotion from an earlier stage. It is
+ * drawn as board VqEnvironments: one card with the title and its hint beside
+ * Refresh and Add connection, a switch for the differing apps, a "Differs"
+ * chip per app and a closing note on what a promotion does.
  *
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
  * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
  * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
  */
@@ -190,9 +194,16 @@ onMounted(load)
 </script>
 
 <template>
-	<section :class="$style.panel" data-testid="instances-panel">
+	<section :class="$style.panel" aria-labelledby="instances-title" data-testid="instances-panel">
 		<div :class="$style.header">
-			<h3>{{ t('versioniq', 'Instances') }}</h3>
+			<div :class="$style.intro">
+				<h3 id="instances-title" :class="$style.title">
+					{{ t('versioniq', 'Environments') }}
+				</h3>
+				<p :class="$style.hint">
+					{{ t('versioniq', 'The app versions of every connected instance beside this one, in the order of the release chain. Versions are read from each instance\'s last answer; Refresh reads them again.') }}
+				</p>
+			</div>
 			<div :class="$style.actions">
 				<NcButton
 					:disabled="refreshing || loading"
@@ -208,9 +219,6 @@ onMounted(load)
 				</NcButton>
 			</div>
 		</div>
-		<p :class="$style.hint">
-			{{ t('versioniq', 'The app versions of every connected instance beside this one, in the order of the release chain. Versions are read from each instance\'s last answer; Refresh reads them again.') }}
-		</p>
 
 		<NcNoteCard v-if="error" type="error">
 			<span data-testid="instances-error">{{ error }}</span>
@@ -221,7 +229,7 @@ onMounted(load)
 		</p>
 
 		<template v-else-if="self">
-			<NcCheckboxRadioSwitch v-model="differsOnly" data-testid="instances-differs-only">
+			<NcCheckboxRadioSwitch v-model="differsOnly" type="switch" data-testid="instances-differs-only">
 				{{ t('versioniq', 'Show only apps whose versions differ') }}
 			</NcCheckboxRadioSwitch>
 
@@ -278,7 +286,7 @@ onMounted(load)
 							:data-testid="`instances-row-${row.appId}`"
 							:data-differs="row.differs ? 'true' : 'false'">
 							<th scope="row">
-								<span>{{ row.appId }}</span>
+								<span :class="$style.appName">{{ row.appId }}</span>
 								<span v-if="row.differs" :class="$style.differs" data-testid="instances-differs">{{ t('versioniq', 'Differs') }}</span>
 							</th>
 							<td v-for="(cell, index) in row.cells" :key="columns[index].id ?? 'self'">
@@ -286,7 +294,7 @@ onMounted(load)
 									<span :class="$style.stage">{{ t('versioniq', 'Unknown') }}</span>
 								</template>
 								<template v-else-if="cell && cell.installedVersion">
-									<span data-testid="instances-cell-version">{{ cell.installedVersion }}</span>
+									<span :class="$style.version" data-testid="instances-cell-version">{{ cell.installedVersion }}</span>
 									<span v-if="cell.runningSince" :class="$style.stage">{{ t('versioniq', 'since {date}', { date: shortDate(cell.runningSince) }) }}</span>
 									<NcButton v-if="canPromoteFrom(row, columns, index)"
 										variant="secondary"
@@ -306,6 +314,10 @@ onMounted(load)
 					</tbody>
 				</table>
 			</div>
+
+			<p :class="$style.hint" data-testid="instances-promote-note">
+				{{ t('versioniq', 'Promoting installs exactly the package the earlier environment runs, after a fresh read and with the same checks as every install. How many days a version must run there first is set under Settings.') }}
+			</p>
 		</template>
 
 		<InstanceConnectionDialog
@@ -325,31 +337,64 @@ onMounted(load)
 </template>
 
 <style module>
+/* Board VqEnvironments: one framed card on the page ground. */
 .panel {
+	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
-	padding: 12px 0;
+	gap: 14px;
+	min-width: 0;
+	padding: 22px 24px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-container-large, 12px);
+	background: var(--color-main-background);
 }
 
 .header {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
+	gap: 10px 16px;
+}
+
+.intro {
+	display: flex;
+	flex: 1 1 260px;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.title {
+	margin: 0;
+	font-size: 20px;
+	font-weight: bold;
+}
+
+.actions {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
 	gap: 8px;
 }
 
-.actions,
 .columnActions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px;
 }
 
-.hint,
+.hint {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--color-text-maxcontrast);
+}
+
 .stage {
-	font-size: 12px;
+	font-weight: normal;
+	font-size: 13px;
 	color: var(--color-text-maxcontrast);
 }
 
@@ -359,15 +404,31 @@ onMounted(load)
 
 .table {
 	border-collapse: collapse;
-	min-width: 100%;
+	width: 100%;
+	font-size: 14px;
 }
 
 .table th,
 .table td {
-	padding: 8px;
+	padding: 12px;
 	text-align: start;
 	vertical-align: top;
 	border-bottom: 1px solid var(--color-border);
+}
+
+.table thead th {
+	padding: 10px 12px;
+	min-width: 200px;
+	font-weight: 600;
+	color: var(--color-text-maxcontrast);
+}
+
+.table thead th:first-child {
+	min-width: 0;
+}
+
+.table tbody th {
+	font-weight: normal;
 }
 
 .table th span,
@@ -375,18 +436,37 @@ onMounted(load)
 	display: block;
 }
 
+.appName {
+	font-weight: 600;
+}
+
+.version {
+	font-variant-numeric: tabular-nums;
+}
+
 .columnName {
 	font-weight: bold;
+	color: var(--color-main-text);
 }
 
 .error {
-	font-size: 12px;
+	font-size: 13px;
+	font-weight: normal;
 	color: var(--color-text-error, var(--color-error));
 }
 
-.differs {
+/* The board's "Differs" chip on the app's row. */
+.table th span.differs {
+	display: inline-flex;
+	align-items: center;
+	width: fit-content;
+	height: 22px;
+	margin-top: 4px;
+	padding: 0 8px;
+	border-radius: 11px;
 	font-size: 12px;
-	font-weight: bold;
-	color: var(--color-warning-text, var(--color-warning));
+	font-weight: 600;
+	background: var(--color-warning-light, #fdf3e1);
+	color: var(--color-warning-text, #7a4a00);
 }
 </style>
