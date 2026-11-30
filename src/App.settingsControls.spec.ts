@@ -232,7 +232,7 @@ describe('App automatic update controls', () => {
 
 		const put = calls.filter((call) => call.method === 'PUT')
 		expect(put.map((call) => call.body)).toEqual([{ window: '02:00-04:00' }, { enabled: '1', defaultLevel: 'minor' }])
-		expect(vm.isAutoUpdateSettingsDirty).toBe(false)
+		expect(vm.isAutoUpdateCardDirty).toEqual({ switch: false, planning: false, minAge: false })
 	})
 
 	it('refuses a malformed window only for a save that sends it', async () => {

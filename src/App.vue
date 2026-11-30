@@ -33,8 +33,8 @@ import AlertsPanel from './components/AlertsPanel.vue'
 import AppAboutCard from './components/AppAboutCard.vue'
 import AppSourceBadges from './components/AppSourceBadges.vue'
 import AutoUpdateOverview from './components/AutoUpdateOverview.vue'
-import AutoUpdateSummary from './components/AutoUpdateSummary.vue'
 import AutoUpdateSchedule from './components/AutoUpdateSchedule.vue'
+import AutoUpdateSummary from './components/AutoUpdateSummary.vue'
 import CachePanel from './components/CachePanel.vue'
 import ChangelogRangePanel from './components/ChangelogRangePanel.vue'
 import ChannelSelector from './components/ChannelSelector.vue'
@@ -1580,7 +1580,6 @@ const isAutoUpdateCardDirty = computed((): Record<AutoUpdateCard, boolean> => ({
 		|| isScheduleDirty.value,
 	minAge: autoUpdateMinAgeText.value !== String(savedAutoUpdateMinAge.value),
 }))
-const isAutoUpdateSettingsDirty = computed(() => AUTO_UPDATE_CARDS.some((card) => isAutoUpdateCardDirty.value[card]))
 
 /**
  * Whether a card's notice and error show in that card: the card whose Save was

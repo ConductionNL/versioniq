@@ -14,7 +14,8 @@ import { pendingAutoUpdates } from './pendingAutoUpdates.ts'
 
 export type TallyPolicy = {
 	appId?: string
-	level: PolicyLevel
+	// 'security' as PolicySelector offers it: no regular update qualifies under it.
+	level: PolicyLevel | 'security'
 	blockedVersions?: { version: string }[]
 	plan?: { heldBack?: unknown[] } | null
 }
@@ -34,7 +35,7 @@ export type AutoUpdateTally = {
  * @spec openspec/changes/admin-settings-tabs/tasks.md
  */
 export function autoUpdateTally (policies: Record<string, TallyPolicy>, updates: Record<string, PendingUpdate>): AutoUpdateTally {
-	const pending = pendingAutoUpdates(policies, updates)
+	const pending = pendingAutoUpdates(policies as Parameters<typeof pendingAutoUpdates>[0], updates)
 	const held = new Set(pending.filter((row) => row.state === 'pinned').map((row) => row.appId))
 	const failed: { appId: string, version: string }[] = []
 	for (const [key, policy] of Object.entries(policies)) {
