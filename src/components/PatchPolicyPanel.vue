@@ -48,17 +48,21 @@ const error = ref('')
 const notice = ref('')
 
 /**
+ * The view is set last: an answer it cannot read throws before the form
+ * draws from it, and the panel shows the load error instead.
+ *
  * @param data The patch policy from the server.
  * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
  */
 function fill (data: PatchPolicyView): void {
-	view.value = data
 	security.value = Object.fromEntries(data.allowed.severities.map((severity) => {
 		const row = data.policy.security[severity] ?? { deadlineDays: null, handling: 'scheduled' }
 		return [severity, { deadlineDays: row.deadlineDays === null ? '' : String(row.deadlineDays), handling: row.handling }]
 	}))
 	regular.value = Object.fromEntries(data.allowed.kinds.map((kind) => [kind, data.policy.regular[kind] ?? 'automatic']))
 	statement.value = data.policy.statement
+	view.value = data
 }
 
 /**

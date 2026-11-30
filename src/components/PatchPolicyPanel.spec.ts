@@ -151,4 +151,13 @@ describe('PatchPolicyPanel', () => {
 		expect(wrapper.find('[data-testid="patch-policy-error"]').text()).toBe('Forbidden')
 		expect(wrapper.find('[data-testid="patch-policy-statement"]').exists()).toBe(false)
 	})
+
+	it('shows the load error and no form for an answer it cannot read', async () => {
+		mockedGet.mockResolvedValue({ payload: {} as never })
+		const wrapper = mount(PatchPolicyPanel)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="patch-policy-error"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="patch-policy-statement"]').exists()).toBe(false)
+	})
 })
