@@ -291,9 +291,10 @@ describe('App admin settings shell', () => {
 		// Without integriq the wide column holds the linked sources only.
 		expect([...main.element.children].map((card) => card.id)).toEqual(['sources-panel'])
 		expect([...aside.element.children].map((card) => card.id)).toEqual(['trusted-panel'])
-		const cardClass = main.element.firstElementChild?.classList[0]
+		// The linked sources and Connect source are cards of their own; the page hands them its frame.
+		const cardClass = aside.element.firstElementChild?.classList[0]
 		expect(cardClass).toBeTruthy()
-		expect(aside.element.firstElementChild?.classList.contains(cardClass as string)).toBe(true)
+		expect(wrapper.findComponent({ name: 'SourcesPanel' }).props('cardClass')).toBe(cardClass)
 	})
 
 	// Board VqInstellingen: a wide column of settings cards with Meldingen last,

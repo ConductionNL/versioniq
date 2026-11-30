@@ -4714,7 +4714,7 @@ watch(dryRunEnabled, () => {
 					<div :class="$style.settingsColumns" data-testid="sources-columns">
 						<div :class="$style.settingsMain" data-testid="sources-main">
 							<SourcesPanel id="sources-panel"
-								:class="$style.settingsCard"
+								:cardClass="$style.settingsCard"
 								:apps="apps"
 								:prefill="sourcesPrefill"
 								@bound="onPanelBound" />
