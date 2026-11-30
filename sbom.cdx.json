@@ -864,8 +864,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.269.5",
-      "bom-ref": "versioniq@1.0.0|@conduction/nextcloud-vue@2.269.5",
+      "version": "2.270.0",
+      "bom-ref": "versioniq@1.0.0|@conduction/nextcloud-vue@2.270.0",
       "licenses": [
         {
           "license": {
@@ -873,15 +873,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.269.5",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.270.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.269.5.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.270.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c440670e5a832749645fca9a22ce20afd04730c6416191fc90db5aa5a91e0ceb608799b3f0159ffbf00e3483ee9d47bb25dd2d01142e1490cbab4f8e107715a2"
+              "content": "b95215be95dcda89ba20ad1b76a7f2d09c5977a188d2d532fee632aaec1511f95c32a444106d101a986004e8f4b6286db86720919ab17abe31e6d49aff31979e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -898,7 +898,7 @@
           "type": "library",
           "name": "ajv",
           "version": "8.20.0",
-          "bom-ref": "versioniq@1.0.0|@conduction/nextcloud-vue@2.269.5|ajv@8.20.0",
+          "bom-ref": "versioniq@1.0.0|@conduction/nextcloud-vue@2.270.0|ajv@8.20.0",
           "licenses": [
             {
               "license": {
@@ -931,7 +931,7 @@
           "type": "library",
           "name": "json-schema-traverse",
           "version": "1.0.0",
-          "bom-ref": "versioniq@1.0.0|@conduction/nextcloud-vue@2.269.5|json-schema-traverse@1.0.0",
+          "bom-ref": "versioniq@1.0.0|@conduction/nextcloud-vue@2.270.0|json-schema-traverse@1.0.0",
           "licenses": [
             {
               "license": {
