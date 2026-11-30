@@ -15,7 +15,6 @@ use OCA\Versioniq\Controller\ApiController;
 use OCA\Versioniq\Controller\ChannelController;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -29,7 +28,8 @@ use Throwable;
  *
  * Each read is the endpoint's own method, so its answer and its admin check are
  * the endpoint's; a read that is refused or throws is left out, and the page
- * then asks for it as before.
+ * then asks for it as before, through its route, where a throw is logged and
+ * answered as usual.
  *
  * @spec openspec/changes/admin-settings-tabs/tasks.md
  * @psalm-api
@@ -43,7 +43,6 @@ class AdminBootReads {
 	public function __construct(
 		private ApiController $api,
 		private ChannelController $channels,
-		private LoggerInterface $logger,
 	) {
 	}
 
@@ -70,8 +69,8 @@ class AdminBootReads {
 		foreach ($reads as $path => $read) {
 			try {
 				$response = $read();
-			} catch (Throwable $e) {
-				$this->logger->warning('Versioniq: the admin page could not answer ' . $path . ' with the page; it asks for it itself', ['exception' => $e]);
+			} catch (Throwable) {
+				// Left out: the page asks the route, which logs and answers the throw.
 				continue;
 			}
 

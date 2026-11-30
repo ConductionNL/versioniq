@@ -15,7 +15,6 @@ use OCA\Versioniq\Settings\AdminBootReads;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -39,7 +38,7 @@ final class AdminBootReadsTest extends TestCase {
 		$channels = $this->createMock(ChannelController::class);
 		$channels->method('channels')->willReturn(new DataResponse(['default' => 'server']));
 
-		$reads = (new AdminBootReads($api, $channels, $this->createMock(LoggerInterface::class)))->read();
+		$reads = (new AdminBootReads($api, $channels))->read();
 
 		self::assertSame(
 			['/api/update-channel', '/api/apps', '/api/advisories', '/api/pins', '/api/policies', '/api/advisory/settings', '/api/updates', '/api/channels'],
@@ -63,10 +62,7 @@ final class AdminBootReadsTest extends TestCase {
 		$api->method('updates')->willReturn(new DataResponse([]));
 		$channels = $this->createMock(ChannelController::class);
 		$channels->method('channels')->willReturn(new DataResponse([]));
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('warning')->with($this->stringContains('/api/apps'));
-
-		$reads = (new AdminBootReads($api, $channels, $logger))->read();
+		$reads = (new AdminBootReads($api, $channels))->read();
 
 		self::assertArrayNotHasKey('/api/update-channel', $reads);
 		self::assertArrayNotHasKey('/api/apps', $reads);

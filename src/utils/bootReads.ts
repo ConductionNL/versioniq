@@ -55,7 +55,11 @@ export async function bootOrFetch (path: string, url: string, init?: RequestInit
 	return bootResponse(path) ?? fetch(url, init)
 }
 
-/** Forgets which reads were handed out, for tests that mount the page more than once. */
+/**
+ * Forgets which reads were handed out, for tests that mount the page more than once.
+ *
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
 export function resetBootReads (): void {
 	handedOut.clear()
 }
