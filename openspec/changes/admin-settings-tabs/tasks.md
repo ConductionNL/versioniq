@@ -294,3 +294,12 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     - At 1440 x 900 no card is above the fold (the version card and the settings strip come first), so the first chunk
       is one row of 4 cards instead of 12. Same stack, interleaved: 4 first: floor + 64, 15, 154, 63, 15, 79 ms
       (median 64; one round 4 ms over); 12 first: floor + 141, 101, 129, 90, 112, 90 ms (median 106).
+  - 30 Nov 2026 (b-versioniq), INCONCLUSIVE (not ticked): the confirming run with the real shipped apps. Sandbox
+    reference stack (nginx, php-fpm 8.3 static 12 + opcache, MariaDB, APCu, Redis locking + distributed, 4 cores), NC
+    34.0.6 full release (51 apps enabled), versioniq with #938 (code splitting) and #939, nc-vue `measurePage`, 7 warm
+    loads per round, admin, 1440 x 900, NotificationsApp chunk blocked for both pages, interleaved with the floor (core
+    Sharing). With the shipped apps every request costs more: the floor's document alone is ~0.5 s and its total
+    1.25-3.4 s, first content ~1.0-1.9 s, drifting upward within one browser session. Deltas over two runs (6 + 10
+    rounds): -22, 51, 286, 552, 263, -369 and 88, 173, 389, 123, 639, -1733, -188, 261, 128, -1311 ms (medians 157 and
+    126 against the 150 ms allowance). The spread is the stack's (the floor itself moves by 2 s), so neither median
+    is a verdict; a quieter stack (browser on another host, or more cores) is needed before 2.3 can be ticked.
