@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Policy as code": "Policy as code",
+        "The whole policy, the switch, the window, the default level and every app policy, as a JSON file with schemaVersion 1, through occ. No upload on this page.": "The whole policy, the switch, the window, the default level and every app policy, as a JSON file with schemaVersion 1, through occ. No upload on this page.",
+        "import checks the file and names every problem with its JSON path; --dry-run only shows the difference, --prune removes app policies the file does not name.": "import checks the file and names every problem with its JSON path; --dry-run only shows the difference, --prune removes app policies the file does not name.",
+        "Every changed rule gets one row in the history.": "Every changed rule gets one row in the history.",
+        "Policy file from config.php": "Policy file from config.php",
+        "The nightly job reads it on every run and does nothing when it is invalid. The policy on this page is read-only; changes through the API get 409.": "The nightly job reads it on every run and does nothing when it is invalid. The policy on this page is read-only; changes through the API get 409.",
+        "Minimum age, patch policy and policy as code": "Minimum age, patch policy and policy as code",
         "Linked sources": "Linked sources",
         "Per app the place where Versioniq gets versions from. Without a link that is the App Store.": "Per app the place where Versioniq gets versions from. Without a link that is the App Store.",
         "Actions": "Actions",
@@ -1151,7 +1158,6 @@
         "%s was disabled automatically.": "%s was disabled automatically.",
         "Planning": "Planning",
         "Minimum age": "Minimum age",
-        "Minimum age and patch policy": "Minimum age and patch policy",
         "Scheduled": "Scheduled",
         "Awaiting approval": "Awaiting approval",
         "proposed updates": "proposed updates",
