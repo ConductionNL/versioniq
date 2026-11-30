@@ -216,6 +216,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     vitest `SourcesPanel.linked.spec.ts`.
     Left for 2.2: Instances (no board); VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch
     toepassen (QUESTION queued); VqInstellingen: a switch for the SBOM at every update (always on).
+  - Twenty-first step (30 Nov 2026, decided 07:41Z, FINISH-ORDER DECISIONS): the Goedkeuring card has board
+    VqAutomatischeUpdates' "Goedkeuring vereist voor" (one instance setting `auto_update.approval_required_for` =
+    none | major | minor_major | all, default none) and "Patches automatisch toepassen als alle controles slagen"
+    (`auto_update.auto_apply_patches`, default off). The rule is OR-ed with each app's own approval flag in
+    AutoUpdateJob, AutoUpdateDryRunPlanner and ProposalService (`AutoUpdateSettingsStore::instanceRequiresApproval()`
+    by UpdateType); the patch exemption skips only the instance rule, never an app's flag, and the patch still installs
+    only through the install's dry run, signature and checksum checks. `GET /api/policies` reads both, `PUT
+    /api/auto-update/settings` writes them (400 on an unknown rule). Defaults keep the earlier behaviour. PHPUnit
+    `AutoUpdateSettingsStoreTest`, `AutoUpdateJobProposalsTest`, `AutoUpdateDryRunPlannerTest`, `ProposalServiceTest`,
+    `ApiProposalSettingsTest`; vitest `ApprovalCard.spec.ts`.
+    Left for 2.2: Instances (no board); VqInstellingen: a switch for the SBOM at every update (always on).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
