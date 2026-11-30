@@ -1139,7 +1139,9 @@ OC.L10N.register(
         "After every successful install a CycloneDX SBOM of the state it produced is kept with the history (the newest 200). The History tab exports the current inventory as CycloneDX or SPDX.": "Na elke geslaagde installatie wordt een CycloneDX-SBOM van de toestand die zij opleverde bij de historie bewaard (de nieuwste 200). Het tabblad Historie exporteert de huidige inventaris als CycloneDX of SPDX.",
         "Metrics for monitoring": "Metrics voor monitoring",
         "OpenMetrics on the server's /metrics (Nextcloud 33 and later): versioniq_app_version per app, with app_id, version, shipped, source and behind; behind is unknown until the first check.": "OpenMetrics op het /metrics van de server (Nextcloud 33 en later): versioniq_app_version per app, met app_id, version, shipped, source en behind; behind is unknown tot de eerste controle.",
-        "Artifact cache, export and monitoring, and server upgrade": "Artefactcache, export en monitoring, en serverupgrade"
+        "Artifact cache, export and monitoring, and server upgrade": "Artefactcache, export en monitoring, en serverupgrade",
+        "Version changes appear in every administrator's activity stream; each administrator turns them on or off under Activity in their personal settings.": "Versiewijzigingen verschijnen in de activiteitenstroom van elke beheerder; elke beheerder zet ze aan of uit onder Activiteit in de persoonlijke instellingen.",
+        "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.": "Elke historieregel gaat ook naar het auditlog van Nextcloud als de app admin_audit aan staat; zet log_type_audit op syslog in config.php om het naar een SIEM door te sturen."
     },
     "nplurals=2; plural=(n != 1);"
 )
