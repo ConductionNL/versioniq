@@ -248,3 +248,6 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     - this change: floor + 119, 190, 85, 47, 213, 103 ms (median 111, under the 150 ms allowance); first content at the
       floor in both (464-596 ms vs floor 500-596 ms).
     - With 28 cards (no synthetic apps): development + 86..233 (median ~133), this change + 25..123 (median ~96).
+    - At 1440 x 900 no card is above the fold (the version card and the settings strip come first), so the first chunk
+      is one row of 4 cards instead of 12. Same stack, interleaved: 4 first: floor + 64, 15, 154, 63, 15, 79 ms
+      (median 64; one round 4 ms over); 12 first: floor + 141, 101, 129, 90, 112, 90 ms (median 106).
