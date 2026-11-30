@@ -72,7 +72,7 @@ async function mountPage (routes: Record<string, Route> = {}, options: { attach?
 }
 
 
-// The shell's tabs, in the order of board VqInstellingen's strip; Integrations
+// The shell's tabs, in the order of board VqSettings's strip; Integrations
 // only with integriq, which the initial state here does not say. Alerts,
 // Upgrade readiness and Artifact cache are cards of the Settings tab.
 const TAB_IDS = ['apps', 'advisories', 'autoupdates', 'history', 'sources', 'tokens', 'discover', 'instances', 'settings']
@@ -117,7 +117,7 @@ describe('App admin settings shell', () => {
 			.toEqual(['board', 'underline', true, true, false, 'versioniq'])
 	})
 
-	// Board VqInstellingen draws a count behind Apps, Beveiligingsadviezen and Automatische updates; none for zero.
+	// Board VqSettings draws a count behind Apps, Beveiligingsadviezen and Automatische updates; none for zero.
 	it('counts the installed apps, the apps with an open advisory and the planned updates on their tabs', async () => {
 		const { wrapper, vm } = await mountPage()
 		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
@@ -193,7 +193,7 @@ describe('App admin settings shell', () => {
 		expect(wrapper.findComponent({ name: 'InstancesPanel' }).exists()).toBe(true)
 	})
 
-	// Board VqAutomatischeUpdates: the automatic updates are a tab of their own, not part of Apps.
+	// Board VqAutomaticUpdates: the automatic updates are a tab of their own, not part of Apps.
 	it('holds the automatic updates on their own tab', async () => {
 		const { wrapper, vm } = await mountPage()
 
@@ -206,9 +206,9 @@ describe('App admin settings shell', () => {
 		expect(wrapper.findComponent({ name: 'UpdateGroupsPanel' }).exists()).toBe(true)
 	})
 
-	// Board VqAutomatischeUpdates: four tiles, the updates card, then a wide column with the
+	// Board VqAutomaticUpdates: four tiles, the updates card, then a wide column with the
 	// switch, the planning, the update groups and the proposals, and a narrow one with the minimum age
-	// the patch policy (board VqInstellingen draws no Patchbeleid card) and policy as code.
+	// the patch policy (board VqSettings draws no Patchbeleid card) and policy as code.
 	it('lays the Automatic updates tab out as the tiles and the two columns of cards the board draws', async () => {
 		const { wrapper, vm } = await mountPage()
 
@@ -267,7 +267,7 @@ describe('App admin settings shell', () => {
 		expect(wrapper.find('[data-testid="auto-update-kill-switch"]').exists()).toBe(true)
 	})
 
-	// Board VqInstellingen draws Meldingen, Artefactcache and Serverupgrade as cards of Instellingen.
+	// Board VqSettings draws Meldingen, Artefactcache and Serverupgrade as cards of Instellingen.
 	it('holds the alerts, the artifact cache, export and monitoring and the upgrade readiness on the Settings tab', async () => {
 		const { wrapper, vm } = await mountPage()
 
@@ -277,7 +277,7 @@ describe('App admin settings shell', () => {
 		expect(panels).toEqual(['alerts-panel', 'cache-panel', 'export-monitoring-panel', 'readiness-panel'])
 	})
 
-	// Board VqBronnen: the linked sources (and integriq's connections, with integriq)
+	// Board VqSources: the linked sources (and integriq's connections, with integriq)
 	// in a wide column, Vertrouwde bronnen in a narrow one beside it.
 	it('lays the Sources tab out as the two columns of cards the board draws', async () => {
 		const { wrapper, vm } = await mountPage()
@@ -299,7 +299,7 @@ describe('App admin settings shell', () => {
 		expect(wrapper.findComponent({ name: 'SourcesPanel' }).props('cardClass')).toBe(cardClass)
 	})
 
-	// Board VqInstellingen: a wide column of settings cards with Meldingen last,
+	// Board VqSettings: a wide column of settings cards with Meldingen last,
 	// and a narrow column beside it with Artefactcache, Export en monitoring and Serverupgrade.
 	it('lays the Settings tab out as the two columns of cards the board draws', async () => {
 		const { wrapper, vm } = await mountPage()
@@ -371,7 +371,7 @@ describe('App location hash', () => {
 		const { vm } = await mountPage({}, { attach: true })
 		await flushPromises()
 
-		// The advisory check settings are a card of Settings (board VqInstellingen).
+		// The advisory check settings are a card of Settings (board VqSettings).
 		expect(vm.currentTab).toBe('settings')
 		expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1)
 		expect((vi.mocked(Element.prototype.scrollIntoView).mock.instances[0] as unknown as HTMLElement).id).toBe('section-advisories')
@@ -451,7 +451,7 @@ describe('App panel hand-overs', () => {
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		await flushPromises()
 
-		// Trusted sources is a card of the Sources tab (board VqBronnen).
+		// Trusted sources is a card of the Sources tab (board VqSources).
 		expect(vm.currentTab).toBe('sources')
 		expect(window.location.hash).toBe('#sources')
 		expect(wrapper.findComponent({ name: 'TrustedSourcesPanel' }).exists()).toBe(true)

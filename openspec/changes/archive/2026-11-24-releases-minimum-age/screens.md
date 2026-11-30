@@ -1,4 +1,4 @@
 # Screens
 
-- VqAutomatischeUpdates https://identity.conduction.nl/screens/board?id=versioniq/VqAutomatischeUpdates
-- VqAppVersies https://identity.conduction.nl/screens/board?id=versioniq/VqAppVersies
+- VqAutomaticUpdates https://identity.conduction.nl/screens/board?id=versioniq/VqAutomaticUpdates
+- VqAppVersions https://identity.conduction.nl/screens/board?id=versioniq/VqAppVersions

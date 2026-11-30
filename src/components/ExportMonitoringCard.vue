@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 
-Board VqInstellingen's "Export en monitoring" card: what versioniq already
+Board VqSettings's "Export en monitoring" card: what versioniq already
 exports on its own. Every successful install keeps an SBOM of the state it
 produced (SbomArchive), and the server's OpenMetrics endpoint carries
 versioniq_app_version per app (AppVersionMetricFamily). Neither has a

@@ -1,5 +1,5 @@
 # Screens
 
-- VqInstalleren https://identity.conduction.nl/screens/board?id=versioniq/VqInstalleren
+- VqInstall https://identity.conduction.nl/screens/board?id=versioniq/VqInstall
 - VqApps https://identity.conduction.nl/screens/board?id=versioniq/VqApps
-- VqVersieTerugzetten https://identity.conduction.nl/screens/board?id=versioniq/VqVersieTerugzetten
+- VqRollBackVersion https://identity.conduction.nl/screens/board?id=versioniq/VqRollBackVersion

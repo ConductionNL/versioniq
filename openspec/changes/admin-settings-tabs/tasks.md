@@ -1,6 +1,6 @@
 # Tasks: admin-settings-tabs
 
-Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
+Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
 
 - [x] 1.1 `src/App.vue`: `CnAdminSettingsShell` with `look="board"`, `tabsVariant="underline"`, `tabInFragment`,
       `lazyTabs` and `:showReimport="false"` (versioniq has no `/api/settings/load`); the thirteen tabs as `tab-<id>`
@@ -22,9 +22,9 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     0 violations, the named tab open each time.
   - The live run found the admin page answering 500 on development from a dependency cycle
     (InstallerService -> SbomArchive -> SbomExporter -> InventoryBuilder -> InstallerService), fixed in #884.
-- [ ] 2.2 Pixel pass against VqInstellingen.
+- [ ] 2.2 Pixel pass against VqSettings.
   - 29 Nov 2026, first pass (sandbox Nextcloud 34.0.6 on MariaDB, php -S, versioniq development 0a63be4d, 1440 px,
-    nl; board `preview/screens/boards/VqInstellingen.html`): the tab strip drew as filled pill buttons and the version
+    nl; board `preview/screens/boards/VqSettings.html`): the tab strip drew as filled pill buttons and the version
     card had no frame, because the Vite entry never loaded the library stylesheet (no `cn-tabs--underline` rule in
     the bundle). Fixed: `src/main.ts` imports `@conduction/nextcloud-vue/dist/nextcloud-vue.css`; vitest
     `src/main.stylesheet.spec.ts`. Live after the fix: an underline strip with the open tab underlined, the version
@@ -44,7 +44,7 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     `readiness.spec.ts` 14 passed; 4 failed on the sandbox only (they `docker exec` into the CI container `av-e2e`).
     Left for 2.2 after that step: Automatische updates as its own tab, the tab counts, the place of Trusted sources,
     Instances and Integrations, and Settings as two columns of cards.
-  - Third step (29 Nov 2026): Automatic updates is its own tab, third in the strip as on board VqAutomatischeUpdates
+  - Third step (29 Nov 2026): Automatic updates is its own tab, third in the strip as on board VqAutomaticUpdates
     (`autoupdates`; the settings, the planned and held updates, the update groups and the proposals moved out of
     Apps). Its controls show once the policies answer has arrived: on its own tab an edit could be made before that
     answer and was then overwritten by it (seen live, the save persisted the loaded values). vitest
@@ -60,7 +60,7 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     lists load inside their own lazy tabs, and counting them would add two requests to every page open (speed rule).
     Left for 2.2: the place of Trusted sources, Instances and Integrations (not on the board's strip), Settings as two
     columns of cards, and the board's own layout of the Automatic updates tab (summary tiles, two columns).
-  - Fifth step (29 Nov 2026): board VqBronnen draws Vertrouwde bronnen and Verbindingen (integriq's connections) as
+  - Fifth step (29 Nov 2026): board VqSources draws Vertrouwde bronnen and Verbindingen (integriq's connections) as
     cards of Bronnen, so Trusted sources and Integrations are panels of Sources; an old `#trusted` or `#integrations`
     link and `#section-integrations` open Sources at that card (Integrations only with integriq), and a Discover hit
     for trusted sources opens it there (`FOLDED_TABS` now names each card's tab; vitest `App.navigation.spec.ts`,
@@ -91,7 +91,7 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     Left for 2.2: Instances (no board), the board fields the page has no setting for (an own register, the advisory
     check interval, the activity stream and SIEM forwarding under Historie, Export en monitoring), the board's own
     layouts of the Automatic updates and Sources tabs (summary tiles, two columns).
-  - Eighth step (30 Nov 2026): the Automatic updates tab is board VqAutomatischeUpdates' layout: four tiles (Gepland,
+  - Eighth step (30 Nov 2026): the Automatic updates tab is board VqAutomaticUpdates' layout: four tiles (Gepland,
     Wacht op goedkeuring, Tegengehouden, Mislukt) counted from what the page already holds (the policies, the stored
     availability sweep, the proposals card's listing; no extra request), the plan (Geplande en tegengehouden updates)
     as a full-width card, then two columns of cards: a wide one with Automatische updates (the switch, the default
@@ -99,65 +99,65 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     Minimale leeftijd. Each settings card has its own Save that sends only its own fields. vitest
     `autoUpdateTally.spec.ts`, `AutoUpdateSummary.spec.ts`, `ProposedUpdatesPanel.spec.ts`, `App.navigation.spec.ts`,
     `App.settingsControls.spec.ts`; e2e `auto-update.spec.ts` presses the card's own Save (written, runs in nightly).
-    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqInstellingen: an own register,
-    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomatischeUpdates:
+    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqSettings: an own register,
+    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomaticUpdates:
     the dry run, Goedkeuring, Beleid als code, Uitkomsten), Patchbeleid in the narrow column of Automatic updates (board
-    VqInstellingen draws no Patchbeleid card), and the board's own layout of the Sources tab.
+    VqSettings draws no Patchbeleid card), and the board's own layout of the Sources tab.
   - Ninth step (30 Nov 2026): Patchbeleid moves from Settings into the narrow column of Automatic updates, under
-    Minimale leeftijd (board VqAutomatischeUpdates draws it there; board VqInstellingen draws no Patchbeleid card).
+    Minimale leeftijd (board VqAutomaticUpdates draws it there; board VqSettings draws no Patchbeleid card).
     vitest `App.navigation.spec.ts`; e2e `patch-policy.spec.ts` opens Automatic updates (written, runs in nightly).
-    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqInstellingen: an own register,
-    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomatischeUpdates:
+    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqSettings: an own register,
+    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomaticUpdates:
     the dry run, Goedkeuring, Beleid als code, Uitkomsten), and the board's own layout of the Sources tab.
-  - Tenth step (30 Nov 2026): the Sources tab is board VqBronnen's two columns of cards: the linked sources and, with
+  - Tenth step (30 Nov 2026): the Sources tab is board VqSources's two columns of cards: the linked sources and, with
     integriq, Verbindingen in the wide column; Vertrouwde bronnen in the narrow column beside it, which wraps under the
     wide one on a narrow screen. vitest `App.navigation.spec.ts`.
-    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqInstellingen: an own register,
-    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomatischeUpdates:
-    the dry run, Goedkeuring, Beleid als code, Uitkomsten), and the Sources cards' own content against VqBronnen (the
+    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqSettings: an own register,
+    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomaticUpdates:
+    the dry run, Goedkeuring, Beleid als code, Uitkomsten), and the Sources cards' own content against VqSources (the
     linked sources as a table with Token and Verbinding columns, Bron koppelen as its own card, the summary line
     "6 gekoppelde bronnen, 1 niet bereikbaar").
-  - Eleventh step (30 Nov 2026): the Sources panel is board VqBronnen's two cards: Gekoppelde bronnen, a table of
+  - Eleventh step (30 Nov 2026): the Sources panel is board VqSources's two cards: Gekoppelde bronnen, a table of
     each app with a stored binding (App, Bron, a Change action that opens the connect form on that app; it follows a
     bind or a removal on the page at once, no reload, no extra request), and Bron koppelen, the bind form with the
     Forgejo/Gitea and GitLab host forms. vitest `src/utils/linkedSources.spec.ts`, `SourcesPanel.linked.spec.ts`,
     `App.navigation.spec.ts`.
-    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqSettings: an own
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
-    VqAutomatischeUpdates: the dry run, Goedkeuring, Beleid als code, Uitkomsten; VqBronnen: the Token and Verbinding
+    VqAutomaticUpdates: the dry run, Goedkeuring, Beleid als code, Uitkomsten; VqSources: the Token and Verbinding
     columns with each source's reachability and last read, and the summary line "6 gekoppelde bronnen, 1 niet
     bereikbaar", which need a per-source health read the API does not offer yet).
   - Twelfth step (30 Nov 2026): Beleid als code is a card in the narrow column of Automatic updates, under Patchbeleid
-    (board VqAutomatischeUpdates): the occ export, dry-run import and prune import commands, what import checks, one
+    (board VqAutomaticUpdates): the occ export, dry-run import and prune import commands, what import checks, one
     history row per changed rule, and, when config.php names a policy file, that file and that the page is read-only.
     vitest `PolicyAsCodeCard.spec.ts`, `App.navigation.spec.ts`.
-    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqSettings: an own
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
-    VqAutomatischeUpdates: the dry run, Goedkeuring, Uitkomsten; VqBronnen: the Token and Verbinding columns and the
+    VqAutomaticUpdates: the dry run, Goedkeuring, Uitkomsten; VqSources: the Token and Verbinding columns and the
     summary line).
   - Thirteenth step (30 Nov 2026): Goedkeuring is a card of the wide column of Automatic updates, after the update
-    groups (board VqAutomatischeUpdates), with the part the instance has a setting for: Vooraf aankondigen, the days a
+    groups (board VqAutomaticUpdates), with the part the instance has a setting for: Vooraf aankondigen, the days a
     planned update is announced before it installs (0 to 60, the update waits until the period is over) and the group
     told besides the admins (the API's existing noticeDays and noticeGroup, which had no control on the page). Its own
     Save sends only those two fields; read-only while config.php names a policy file. vitest `ApprovalCard.spec.ts`,
     `App.navigation.spec.ts`.
-    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqSettings: an own
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
-    VqAutomatischeUpdates: Goedkeuring vereist voor (approval is a per-app policy flag, not an instance setting),
-    Patches automatisch toepassen als alle controles slagen, the dry run, Uitkomsten; VqBronnen: the Token and
+    VqAutomaticUpdates: Goedkeuring vereist voor (approval is a per-app policy flag, not an instance setting),
+    Patches automatisch toepassen als alle controles slagen, the dry run, Uitkomsten; VqSources: the Token and
     Verbinding columns and the summary line).
   - Fourteenth step (30 Nov 2026): Uitkomsten is the last card of the narrow column of Automatic updates (board
-    VqAutomatischeUpdates): every outcome goes to the admins' notification centre, and the last run's tally. The job
+    VqAutomaticUpdates): every outcome goes to the admins' notification centre, and the last run's tally. The job
     now records, for each run with a due kind, when it ran and how many versions it installed and how many failed
     (`AutoUpdateSettingsStore::recordLastRun()`, app config `auto_update.last_run`); GET /api/policies carries it as
     `lastRun` (null before the first run), in store mode and file mode. PHPUnit `AutoUpdateJobTest` (2 installed and
     1 failed; nothing to install; outside the window records nothing), `AutoUpdateSettingsStoreTest`,
     `ApiProposalSettingsTest`; vitest `OutcomesCard.spec.ts`, `App.navigation.spec.ts`.
-    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqSettings: an own
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
-    VqAutomatischeUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen, the dry
-    run; VqBronnen: the Token and Verbinding columns and the summary line).
-  - Fifteenth step (30 Nov 2026): the plan card has board VqAutomatischeUpdates' Proefdraaien button beside its
+    VqAutomaticUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen, the dry
+    run; VqSources: the Token and Verbinding columns and the summary line).
+  - Fifteenth step (30 Nov 2026): the plan card has board VqAutomaticUpdates' Proefdraaien button beside its
     title (an `actions` slot on AutoUpdateOverview): it plans the next run live against the sources through the new
     read-only `GET /api/auto-update/dry-run` (AutoUpdateDryRunController, admin-only, through
     `AutoUpdateDryRunPlanner::nextRun()`, the planner `occ versioniq:auto-update --dry-run` uses, for the run time
@@ -166,58 +166,58 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     query. PHPUnit `AutoUpdateDryRunControllerTest`, `AutoUpdateDryRunPlannerTest`, `AutoUpdateWindowTest`, `AutoUpdateTest`;
     vitest
     `DryRunPanel.spec.ts`, `AutoUpdateOverview.spec.ts`.
-    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqSettings: an own
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
-    VqAutomatischeUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen;
-    VqBronnen: the Token and Verbinding columns and the summary line).
-  - Sixteenth step (30 Nov 2026): the Linked sources table has board VqBronnen's Verbinding column and summary line
+    VqAutomaticUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen;
+    VqSources: the Token and Verbinding columns and the summary line).
+  - Sixteenth step (30 Nov 2026): the Linked sources table has board VqSources's Verbinding column and summary line
     ("6 gekoppelde bronnen, 1 niet bereikbaar"), from the stored availability sweep the page already holds (GET
     /api/updates, no extra request): Bereikbaar with when the sweep read it, Niet bereikbaar with what the read met, or
     not checked yet when the sweep has not read that very source (a binding changed since then). vitest
     `linkedSources.spec.ts`, `SourcesPanel.linked.spec.ts`.
-    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqSettings: an own
     register, the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring;
-    VqAutomatischeUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen;
-    VqBronnen: the Token column).
+    VqAutomaticUpdates: Goedkeuring vereist voor, Patches automatisch toepassen als alle controles slagen;
+    VqSources: the Token column).
   - Seventeenth step (30 Nov 2026): Export en monitoring is a card of the narrow column of Settings, between
-    Artefactcache and Serverupgrade (board VqInstellingen). Neither half has a setting, so the card says what versioniq
+    Artefactcache and Serverupgrade (board VqSettings). Neither half has a setting, so the card says what versioniq
     already does: an SBOM of the state every successful install produced, kept with the history (SbomArchive, the
     newest 200), with the inventory export on the History tab; and versioniq_app_version on the server's OpenMetrics
     endpoint (AppVersionMetricFamily, Nextcloud 33 and later). vitest `ExportMonitoringCard.spec.ts`,
     `App.navigation.spec.ts`.
-    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqSettings: an own
     register or mirror, the advisory check interval in the Beveiligingsadviezen card (it is on the Advisories tab), the
     activity stream and SIEM forwarding under Historie, a switch for the SBOM at every update (always on);
-    VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch toepassen (QUESTION queued); VqBronnen: the
+    VqAutomaticUpdates: Goedkeuring vereist voor and Patches automatisch toepassen (QUESTION queued); VqSources: the
     Token column).
   - Eighteenth step (30 Nov 2026): the advisory check settings (how often, the weekly digest, OSV for bundled
     libraries, NCSC-NL) move from the Apps tab to a card of Settings right after Beveiligingsadviezen (board
-    VqInstellingen draws "Controleer elke" there; no other board draws it), through an `afterAdvisories` slot of
+    VqSettings draws "Controleer elke" there; no other board draws it), through an `afterAdvisories` slot of
     InstanceSettingsPanel; `#section-advisories` now opens Settings. vitest `App.settingsControls.spec.ts`,
     `App.navigation.spec.ts`, `connectionRegistry.spec.ts`; e2e `advisories.spec.ts` and `integrations.spec.ts` open
     Settings (written, runs in nightly).
-    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqSettings: an own
     register or mirror, the activity stream and SIEM forwarding under Historie, a switch for the SBOM at every update
-    (always on); VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch toepassen (QUESTION queued);
-    VqBronnen: the Token column).
-  - Nineteenth step (30 Nov 2026): the History card says where board VqInstellingen's activity stream and SIEM
+    (always on); VqAutomaticUpdates: Goedkeuring vereist voor and Patches automatisch toepassen (QUESTION queued);
+    VqSources: the Token column).
+  - Nineteenth step (30 Nov 2026): the History card says where board VqSettings's activity stream and SIEM
     forwarding are set, since both are Nextcloud's own: version changes reach every admin's activity stream under a
     Versioniq activity setting each admin turns on or off, and every history row reaches Nextcloud's audit log through
     admin_audit, which forwards to syslog with log_type_audit (audit-attribution-and-forwarding). The Addresses card's
     App Store API address is the board's "Eigen register of spiegel". vitest `InstanceSettingsPanel.spec.ts`.
-    Left for 2.2: Instances (no board); VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch
-    toepassen (QUESTION queued); VqBronnen: the Token column (whose personal token the table would show); VqInstellingen:
+    Left for 2.2: Instances (no board); VqAutomaticUpdates: Goedkeuring vereist voor and Patches automatisch
+    toepassen (QUESTION queued); VqSources: the Token column (whose personal token the table would show); VqSettings:
     a switch for the SBOM at every update (always on).
-  - Twentieth step (30 Nov 2026): the linked sources table has board VqBronnen's Token column: per bound app the token
+  - Twentieth step (30 Nov 2026): the linked sources table has board VqSources's Token column: per bound app the token
     its background reads use (the availability sweep and the automatic updates, which fill the Verbinding column beside
     it), so only tokens an admin shared with all admins count (`PatResolver::findFor()` with no uid); "none" when they
     read without one. Read once when the Sources tab opens (`GET /api/sources/tokens`, SourceTokensController and
     SourceTokenView), id and label only, never the token. PHPUnit `SourceTokenViewTest`, `SourceTokensControllerTest`;
     vitest `SourcesPanel.linked.spec.ts`.
-    Left for 2.2: Instances (no board); VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch
-    toepassen (QUESTION queued); VqInstellingen: a switch for the SBOM at every update (always on).
+    Left for 2.2: Instances (no board); VqAutomaticUpdates: Goedkeuring vereist voor and Patches automatisch
+    toepassen (QUESTION queued); VqSettings: a switch for the SBOM at every update (always on).
   - Twenty-first step (30 Nov 2026, decided 07:41Z, FINISH-ORDER DECISIONS): the Goedkeuring card has board
-    VqAutomatischeUpdates' "Goedkeuring vereist voor" (one instance setting `auto_update.approval_required_for` =
+    VqAutomaticUpdates' "Goedkeuring vereist voor" (one instance setting `auto_update.approval_required_for` =
     none | major | minor_major | all, default none) and "Patches automatisch toepassen als alle controles slagen"
     (`auto_update.auto_apply_patches`, default off). The rule is OR-ed with each app's own approval flag in
     AutoUpdateJob, AutoUpdateDryRunPlanner and ProposalService (`AutoUpdateSettingsStore::instanceRequiresApproval()`
@@ -226,8 +226,8 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     /api/auto-update/settings` writes them (400 on an unknown rule). Defaults keep the earlier behaviour. PHPUnit
     `AutoUpdateSettingsStoreTest`, `AutoUpdateJobProposalsTest`, `AutoUpdateDryRunPlannerTest`, `ProposalServiceTest`,
     `ApiProposalSettingsTest`; vitest `ApprovalCard.spec.ts`.
-    Left for 2.2: Instances (no board); VqInstellingen: a switch for the SBOM at every update (always on).
-  - Twenty-second step (30 Nov 2026, decided 09:50Z, FINISH-ORDER DECISIONS): board VqInstellingen's Export en
+    Left for 2.2: Instances (no board); VqSettings: a switch for the SBOM at every update (always on).
+  - Twenty-second step (30 Nov 2026, decided 09:50Z, FINISH-ORDER DECISIONS): board VqSettings's Export en
     monitoring card draws "SBOM bij elke update" as a read-only "Altijd aan" status instead of a switch
     (design-system#1272; spec inventory-export unchanged, an SBOM after every successful install is a MUST), and the
     card follows it: the SBOM row's title carries the "Always on" status chip, with no control. vitest

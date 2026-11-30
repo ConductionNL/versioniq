@@ -331,7 +331,7 @@ function levelLabel (level: PolicyLevel): string {
 
 <template>
 	<section :class="$style.overview" data-testid="auto-update-overview">
-		<!-- Board VqAutomatischeUpdates: the card's actions (Proefdraaien) sit beside its title. -->
+		<!-- Board VqAutomaticUpdates: the card's actions (Proefdraaien) sit beside its title. -->
 		<div :class="$style.header">
 			<h4>{{ t('versioniq', 'Scheduled and blocked updates') }}</h4>
 			<slot name="actions" />

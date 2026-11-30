@@ -15,7 +15,7 @@ namespace OCA\Versioniq\Service\Source;
 use OCA\Versioniq\Service\Pat\PatResolver;
 
 /**
- * The Token column of board VqBronnen's linked sources: per bound app, the
+ * The Token column of board VqSources's linked sources: per bound app, the
  * personal access token the background reads use for its source (the
  * availability sweep, the automatic updates), so it sits beside the
  * Verbinding column those reads fill. Background reads take only tokens an

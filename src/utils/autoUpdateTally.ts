@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 /**
  * The counts behind the tiles of the Automatic updates tab (board
- * VqAutomatischeUpdates): updates scheduled for the next window, apps held
+ * VqAutomaticUpdates): updates scheduled for the next window, apps held
  * back by a pin or the minimum age, and versions an earlier attempt failed
  * on, with the first of those for the tile's line.
  *

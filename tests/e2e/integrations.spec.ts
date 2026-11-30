@@ -122,7 +122,7 @@ test.describe("Integrations over the connection registry", () => {
 		await page.evaluate(() => {
 			window.location.hash = "section-advisories";
 		});
-		// The advisory check settings are a card of Settings (board VqInstellingen).
+		// The advisory check settings are a card of Settings (board VqSettings).
 		await expect(tablist.getByRole("tab", { name: tabName("Settings") })).toHaveAttribute(
 			"aria-selected",
 			"true",

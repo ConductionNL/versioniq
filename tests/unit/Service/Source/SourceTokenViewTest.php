@@ -17,7 +17,7 @@ use OCA\Versioniq\Service\Source\SourceTokenView;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The Token column of board VqBronnen's linked sources.
+ * The Token column of board VqSources's linked sources.
  *
  * @spec openspec/changes/admin-settings-tabs/tasks.md
  */

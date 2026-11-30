@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-// The Sources tab's Linked sources card and Connect source card (board VqBronnen).
+// The Sources tab's Linked sources card and Connect source card (board VqSources).
 // @spec openspec/changes/admin-settings-tabs/tasks.md
 import type { VueWrapper } from '@vue/test-utils'
 

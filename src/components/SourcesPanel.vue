@@ -30,7 +30,7 @@ type BindPrefill = {
 	assetPattern?: string
 }
 
-// cardClass: the page's card frame, put on each of the panel's cards (board VqBronnen).
+// cardClass: the page's card frame, put on each of the panel's cards (board VqSources).
 // updates and checkedAt: the stored availability sweep the page already holds, for the Connection column.
 const props = defineProps<{ apps: AppOption[], prefill?: BindPrefill | null, cardClass?: string, updates?: Record<string, SweptSource>, checkedAt?: number | null }>()
 const emit = defineEmits<{ (e: 'bound', appId: string): void }>()
@@ -72,7 +72,7 @@ watch(() => props.prefill, (value) => {
 
 const appOptions = computed<SelectOption[]>(() => props.apps.map((app) => ({ id: app.id, label: `${app.label} (${app.id})` })))
 
-// Board VqBronnen's Linked sources card: per app the place its versions come
+// Board VqSources's Linked sources card: per app the place its versions come
 // from. A bind or a removal on this page shows at once, without a reload.
 const changedBindings = ref<Record<string, string | null>>({})
 const connectCard = ref<HTMLElement | null>(null)
@@ -214,7 +214,7 @@ const isGitlab = computed(() => forge.value === FORGE_GITLAB)
 onMounted(loadForgejoHost)
 onMounted(loadGitlabHost)
 
-// Board VqBronnen's Token column: per bound app, the shared token the background
+// Board VqSources's Token column: per bound app, the shared token the background
 // reads use (null: none). Read once when the tab opens; unknown until then.
 type TokenRef = { id: number, label: string } | null
 const tokens = ref<Record<string, TokenRef> | null>(null)

@@ -22,7 +22,7 @@ use OCP\IRequest;
 
 /**
  * The Token column of the linked sources on the Sources tab (board
- * VqBronnen): per bound app, the shared token the background reads use.
+ * VqSources): per bound app, the shared token the background reads use.
  * Read when the tab opens, never with the page. Admin-only: no
  * NoAdminRequired attribute, and an explicit administrator check.
  *

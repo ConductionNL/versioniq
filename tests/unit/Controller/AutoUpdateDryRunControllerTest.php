@@ -21,7 +21,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The Dry run button's endpoint (board VqAutomatischeUpdates).
+ * The Dry run button's endpoint (board VqAutomaticUpdates).
  *
  * @spec openspec/changes/admin-settings-tabs/tasks.md
  */

@@ -8,7 +8,7 @@ import { computed } from 'vue'
 import { autoUpdateTally } from '../utils/autoUpdateTally.ts'
 
 /**
- * The four tiles board VqAutomatischeUpdates draws above the updates table:
+ * The four tiles board VqAutomaticUpdates draws above the updates table:
  * how many updates are scheduled, wait for approval, are held back and
  * failed. Each tile counts from what the page already holds (the policies,
  * the stored availability sweep and the proposals), so it asks nothing of

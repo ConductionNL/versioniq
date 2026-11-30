@@ -241,7 +241,7 @@ onMounted(load)
 </script>
 
 <template>
-	<!-- Board VqInstellingen: each group of settings is a card of its own, with its own
+	<!-- Board VqSettings: each group of settings is a card of its own, with its own
 		Save, in the board's order (Adressen, Beveiligingsadviezen, Controles voor updates,
 		Historie); the groups the board does not draw follow. The root lays out no box of
 		its own, so the cards sit in the Settings column beside its other cards. -->
@@ -384,7 +384,7 @@ onMounted(load)
 					{{ t('versioniq', 'Save') }}
 				</NcButton>
 			</section>
-			<!-- Board VqInstellingen draws how often advisories are checked in the
+			<!-- Board VqSettings draws how often advisories are checked in the
 				Beveiligingsadviezen card; the page's advisory check settings go here. -->
 			<slot name="afterAdvisories" />
 			<UpdateChecksPanel v-if="loaded.updateChecks"
@@ -412,7 +412,7 @@ onMounted(load)
 						:max="loaded.artifactCacheKeepMax"
 						data-testid="setting-cache-keep">
 				</label>
-				<!-- Board VqInstellingen's Historie card: the activity stream and SIEM
+				<!-- Board VqSettings's Historie card: the activity stream and SIEM
 					forwarding are Nextcloud's own settings, so the card says where. -->
 				<ul :class="$style.notes" data-testid="instance-settings-history-forwarding">
 					<li>{{ t('versioniq', 'Version changes appear in every administrator\'s activity stream; each administrator turns them on or off under Activity in their personal settings.') }}</li>

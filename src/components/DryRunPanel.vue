@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 
-Board VqAutomatischeUpdates' Proefdraaien button on the plan card: plans the
+Board VqAutomaticUpdates' Proefdraaien button on the plan card: plans the
 next automatic update run live against the sources, as
 `occ versioniq:auto-update --dry-run` does, and lists what it would install
 and what it holds back, with the reason. It installs nothing. Asked only on

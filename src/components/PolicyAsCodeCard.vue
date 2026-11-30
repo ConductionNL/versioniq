@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 
-Board VqAutomatischeUpdates' "Beleid als code" card: the whole policy as a
+Board VqAutomaticUpdates' "Beleid als code" card: the whole policy as a
 file through occ (no upload on the page), and, when config.php names a policy
 file, where it is read from and that the page is read-only.
 @spec openspec/changes/admin-settings-tabs/tasks.md

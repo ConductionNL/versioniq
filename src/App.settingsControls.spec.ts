@@ -103,7 +103,7 @@ afterEach(() => {
 
 
 /**
- * Opens the Automatic updates tab (board VqAutomatischeUpdates) the way the page does, through the fragment.
+ * Opens the Automatic updates tab (board VqAutomaticUpdates) the way the page does, through the fragment.
  *
  * @param vm the mounted page
  */
@@ -114,7 +114,7 @@ async function openAutoUpdates (vm: Record<string, any>): Promise<void> {
 }
 
 /**
- * Opens the Settings tab, where the advisory check settings are a card (board VqInstellingen).
+ * Opens the Settings tab, where the advisory check settings are a card (board VqSettings).
  *
  * @param vm the mounted page
  */
@@ -177,7 +177,7 @@ describe('App automatic update controls', () => {
 		window.history.replaceState(null, '', '#')
 	})
 
-	// Board VqAutomatischeUpdates: each card has its own Save, enabled only for a change in that card.
+	// Board VqAutomaticUpdates: each card has its own Save, enabled only for a change in that card.
 	it('flags a malformed window as typed and enables each card\'s Save only for a valid change in it', async () => {
 		const { wrapper, vm } = await mountPage({ '/api/policies': { data: { policies: [], autoUpdateEnabled: false, autoUpdateWindow: '01:00-05:00', autoUpdateTimeZone: 'Europe/Amsterdam' } } })
 		await openAutoUpdates(vm)

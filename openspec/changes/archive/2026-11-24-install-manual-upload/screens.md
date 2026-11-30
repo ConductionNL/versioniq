@@ -1,3 +1,3 @@
 # Screens
 
-- VqOntdekken https://identity.conduction.nl/screens/board?id=versioniq/VqOntdekken
+- VqDiscover https://identity.conduction.nl/screens/board?id=versioniq/VqDiscover

@@ -80,7 +80,7 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 	}
 
 	/**
-	 * The Dry run button's answer (board VqAutomatischeUpdates).
+	 * The Dry run button's answer (board VqAutomaticUpdates).
 	 *
 	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
