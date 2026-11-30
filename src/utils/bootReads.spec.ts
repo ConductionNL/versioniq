@@ -13,7 +13,7 @@ vi.mock('@nextcloud/initial-state', () => ({
 	},
 }))
 
-const { bootResponse, resetBootReads } = await import('./bootReads.ts')
+const { bootOrFetch, bootResponse, resetBootReads } = await import('./bootReads.ts')
 
 describe('bootResponse', () => {
 	beforeEach(() => {
@@ -38,5 +38,22 @@ describe('bootResponse', () => {
 		resetBootReads()
 		state.throws = true
 		expect(bootResponse('/api/apps')).toBeNull()
+	})
+
+	it('fetches as before once the brought read is handed out, or when the page did not bring it', async () => {
+		const fetched = new Response('{}', { status: 200 })
+		const fetchMock = vi.fn().mockResolvedValue(fetched)
+		vi.stubGlobal('fetch', fetchMock)
+
+		const brought = await bootOrFetch('/api/apps', '/ocs/apps', { headers: {} })
+		expect(fetchMock).not.toHaveBeenCalled()
+		expect(await brought.json()).toEqual({ ocs: { meta: { status: 'ok', statuscode: 200, message: 'OK' }, data: { apps: [{ id: 'deck' }] } } })
+
+		expect(await bootOrFetch('/api/apps', '/ocs/apps', { headers: {} })).toBe(fetched)
+		expect(await bootOrFetch('/api/policies', '/ocs/policies')).toBe(fetched)
+		expect(fetchMock).toHaveBeenNthCalledWith(1, '/ocs/apps', { headers: {} })
+		expect(fetchMock).toHaveBeenNthCalledWith(2, '/ocs/policies', undefined)
+
+		vi.unstubAllGlobals()
 	})
 })
