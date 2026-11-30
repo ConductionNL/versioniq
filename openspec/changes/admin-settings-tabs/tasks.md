@@ -241,6 +241,18 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     waiting period is set. vitest `InstancesPanel.spec.ts`, `App.navigation.spec.ts`. Matched against the board in
     code and the vitest layout checks; this tab was not measured on a live instance in this step.
     Nothing left for 2.2: every tab of the page has its board.
+  - Live pixel pass (30 Nov 2026, b-versioniq): sandbox reference stack (nginx, php-fpm 8.3 static 12 + opcache,
+    MariaDB, APCu, Redis; NC 34.0.6 full release), nl, 1440 x 900, connections Test (this stack over https, 50 apps
+    read) and Acceptatie (unreachable), this instance Productie. Fixed against VqEnvironments in the same step: the
+    tab and card are named Environments (nl Omgevingen, fragment `#instances` kept); the card title 20 px (was the
+    h3 default 24 px); Bewerken / Verwijderen on one row as small primary text buttons (a `display: block` span rule
+    stacked them); the reader's fixed errors translated ("Verbinding mislukt: de omgeving antwoordt niet." as on the
+    board); the strip says Beveiligingsadviezen and Historie as every Vq board does (Security advisories; nl History
+    is Historie throughout). Live after the fix: strip Apps 50, Beveiligingsadviezen, Automatische updates, Historie,
+    Bronnen, Tokens, Ontdekken, Omgevingen (open), Instellingen; card 22/24 px padding; three columns with name,
+    stage, read age, error and the action row; the closing note. Kept on purpose: underline tabs (ADR-004 fleet
+    rule), the card radius from Nextcloud's container token. Counts on the other tabs and the Differs chips need data
+    this fresh stack lacks (vitest covers them).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
@@ -284,3 +296,12 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     - At 1440 x 900 no card is above the fold (the version card and the settings strip come first), so the first chunk
       is one row of 4 cards instead of 12. Same stack, interleaved: 4 first: floor + 64, 15, 154, 63, 15, 79 ms
       (median 64; one round 4 ms over); 12 first: floor + 141, 101, 129, 90, 112, 90 ms (median 106).
+  - 30 Nov 2026 (b-versioniq), INCONCLUSIVE (not ticked): the confirming run with the real shipped apps. Sandbox
+    reference stack (nginx, php-fpm 8.3 static 12 + opcache, MariaDB, APCu, Redis locking + distributed, 4 cores), NC
+    34.0.6 full release (51 apps enabled), versioniq with #938 (code splitting), nc-vue `measurePage`, 7 warm loads per
+    round, admin, 1440 x 900, NotificationsApp chunk blocked for both pages, interleaved with the floor (core Sharing).
+    With the shipped apps every request costs more: the floor's document alone is ~0.5 s and its total 1.25-3.4 s,
+    first content ~1.0-1.9 s, drifting upward within one browser session. Deltas over two runs (6 + 10 rounds): -22,
+    51, 286, 552, 263, -369 and 88, 173, 389, 123, 639, -1733, -188, 261, 128, -1311 ms (medians 157 and 126 against
+    the 150 ms allowance). The spread is the stack's (the floor itself moves by 2 s), so neither median is a verdict;
+    a quieter stack (browser on another host, or more cores) is needed before 2.3 can be ticked.
