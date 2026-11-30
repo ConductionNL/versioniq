@@ -130,7 +130,7 @@ test.describe("security advisories", () => {
 		page,
 	}) => {
 		await openSettings(page);
-		// Board VqInstellingen: how often advisories are checked is set on the Settings tab.
+		// Board VqSettings: how often advisories are checked is set on the Settings tab.
 		await openTab(page, "Settings");
 
 		const interval = page.getByTestId("advisory-interval");

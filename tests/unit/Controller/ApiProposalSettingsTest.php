@@ -118,7 +118,7 @@ final class ApiProposalSettingsTest extends TestCase {
 	}
 
 	/**
-	 * Board VqAutomatischeUpdates' Uitkomsten card reads the last run's outcome from the policies answer.
+	 * Board VqAutomaticUpdates' Uitkomsten card reads the last run's outcome from the policies answer.
 	 *
 	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */

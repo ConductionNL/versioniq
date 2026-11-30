@@ -1,4 +1,4 @@
 # Screens
 
-- VqInstalleren https://identity.conduction.nl/screens/board?id=versioniq/VqInstalleren
-- VqHistorie https://identity.conduction.nl/screens/board?id=versioniq/VqHistorie
+- VqInstall https://identity.conduction.nl/screens/board?id=versioniq/VqInstall
+- VqHistory https://identity.conduction.nl/screens/board?id=versioniq/VqHistory

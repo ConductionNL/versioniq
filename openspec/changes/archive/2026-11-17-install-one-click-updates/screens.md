@@ -1,5 +1,5 @@
 # Screens
 
-- VqAppVersies https://identity.conduction.nl/screens/board?id=versioniq/VqAppVersies
+- VqAppVersions https://identity.conduction.nl/screens/board?id=versioniq/VqAppVersions
 - VqApps https://identity.conduction.nl/screens/board?id=versioniq/VqApps
-- VqBeveiligingsadviezen https://identity.conduction.nl/screens/board?id=versioniq/VqBeveiligingsadviezen
+- VqSecurityAdvisories https://identity.conduction.nl/screens/board?id=versioniq/VqSecurityAdvisories

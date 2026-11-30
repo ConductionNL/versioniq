@@ -325,7 +325,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * Board VqAutomatischeUpdates' Uitkomsten card reads the last run's outcome.
+	 * Board VqAutomaticUpdates' Uitkomsten card reads the last run's outcome.
 	 *
 	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */

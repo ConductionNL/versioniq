@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 
-Board VqAutomatischeUpdates' "Goedkeuring" card, the part the instance has a
+Board VqAutomaticUpdates' "Goedkeuring" card, the part the instance has a
 setting for: announce a planned update a number of days before it installs
 (the update waits until the notice period is over), to the admins and to one
 more group, through the notification centre; which kinds of update wait for an

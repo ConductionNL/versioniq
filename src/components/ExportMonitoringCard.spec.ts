@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-// Board VqInstellingen's Export en monitoring card.
+// Board VqSettings's Export en monitoring card.
 // @spec openspec/changes/admin-settings-tabs/tasks.md
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'

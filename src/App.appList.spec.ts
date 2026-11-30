@@ -111,7 +111,7 @@ afterEach(() => {
 
 
 /**
- * Opens the Automatic updates tab (board VqAutomatischeUpdates) the way the page does, through the fragment.
+ * Opens the Automatic updates tab (board VqAutomaticUpdates) the way the page does, through the fragment.
  *
  * @param vm the mounted page
  */

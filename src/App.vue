@@ -371,7 +371,7 @@ const maxPerWeek = ref<number | null>(null)
 const isSavingAutoUpdateSettings = ref(false)
 const autoUpdateSettingsError = ref('')
 const autoUpdateSettingsNotice = ref('')
-// Board VqAutomatischeUpdates: the settings are three cards, each with its own
+// Board VqAutomaticUpdates: the settings are three cards, each with its own
 // Save; the notice or error shows in the card whose Save was pressed (null: the
 // whole form was saved, shown in the first card).
 type AutoUpdateCard = 'switch' | 'planning' | 'minAge'
@@ -390,7 +390,7 @@ const integriqInstalled = loadState<boolean>('versioniq', 'integriq-installed', 
 // (multi-source search over the previously-unreachable discovery backend).
 // Integrations comes last, and only with integriq. The ids are the address
 // fragment (`#sources`), so a link to a tab stays a plain fragment; keep them.
-// The order is board VqInstellingen's strip (Apps first, Settings last), with
+// The order is board VqSettings's strip (Apps first, Settings last), with
 // the tabs the board does not draw yet kept in their place. Alerts, Upgrade
 // readiness and Artifact cache are cards of the board's Settings tab, so they
 // are panels there; FOLDED_TABS keeps their old fragments working.
@@ -416,8 +416,8 @@ const currentTab = ref(tabIds.includes(window.location.hash.replace(/^#/, '')) ?
 /**
  * The former tabs the boards draw as cards of another tab, by their old
  * fragment, with that tab and the id of their panel there: Alerts, Upgrade
- * readiness and Artifact cache on Settings (VqInstellingen), Trusted sources
- * and Integrations on Sources (VqBronnen). A link to the old fragment opens
+ * readiness and Artifact cache on Settings (VqSettings), Trusted sources
+ * and Integrations on Sources (VqSources). A link to the old fragment opens
  * that tab at the panel.
  *
  * @spec openspec/changes/admin-settings-tabs/tasks.md
@@ -457,7 +457,7 @@ function tabLabel (id: string): string {
 const tabs = computed(() => tabIds.map((id) => ({ id, label: tabLabel(id), count: tabCount(id) })))
 
 /**
- * The number board VqInstellingen draws behind a tab's title: the installed
+ * The number board VqSettings draws behind a tab's title: the installed
  * apps, the apps with an open security advisory and the apps with a planned
  * automatic update. Null (no count) for any other tab, while the page is
  * still loading, and for zero, which the board leaves out.
@@ -599,7 +599,7 @@ function onDiscoverPrefillBind (payload: PrefillBindPayload): void {
  * @spec openspec/specs/app-discovery/spec.md
  */
 function onDiscoverOpenTrusted (): void {
-	// Trusted sources is a card of the Sources tab (board VqBronnen).
+	// Trusted sources is a card of the Sources tab (board VqSources).
 	pendingAnchor = 'trusted-panel'
 	openTab('sources')
 }
@@ -1271,7 +1271,7 @@ function applyRunBatching (payload: { groups?: UpdateGroupView[], waiting?: Reco
 	maxPerWeek.value = payload.maxPerWeek ?? null
 }
 
-// Board VqAutomatischeUpdates' Goedkeuring card: days a planned update is
+// Board VqAutomaticUpdates' Goedkeuring card: days a planned update is
 // announced before it installs, and the group told besides the admins.
 // With them the instance approval rule and its patch exemption.
 const noticeDays = ref(0)
@@ -1296,7 +1296,7 @@ function applyNotice (days?: number, group?: string, rule?: string, applyPatches
 	autoApplyPatches.value = applyPatches ?? false
 }
 
-// Board VqAutomatischeUpdates' Uitkomsten card: the last run's tally.
+// Board VqAutomaticUpdates' Uitkomsten card: the last run's tally.
 const lastRun = ref<LastRun | null>(null)
 
 /**
@@ -3781,7 +3781,7 @@ watch(dryRunEnabled, () => {
 				@resolve="onShaMismatchResolve" />
 			<!--
 				The fleet admin page (hydra ADR-004 Settings): one admin settings
-				shell with a tab strip, board VqInstellingen. The tab is the address
+				shell with a tab strip, board VqSettings. The tab is the address
 				fragment (`#sources`), and only the open tab's panel is mounted.
 				The Apps tab is first, as the board draws it, so it holds the version
 				card and the default slot; every other tab is its own `tab-<id>` slot.
@@ -4551,10 +4551,10 @@ watch(dryRunEnabled, () => {
 					</main>
 				</div>
 				<template #tab-autoupdates>
-					<!-- Board VqAutomatischeUpdates: the automatic updates are a tab of their own. -->
+					<!-- Board VqAutomaticUpdates: the automatic updates are a tab of their own. -->
 					<NcLoadingIcon v-if="!policiesLoaded" :size="32" data-testid="auto-update-loading" />
 					<div v-else id="autoupdates-panel" :class="$style.autoUpdateTab" data-testid="auto-update-settings">
-						<!-- Board VqAutomatischeUpdates: four tiles, the updates card, then two
+						<!-- Board VqAutomaticUpdates: four tiles, the updates card, then two
 							columns of cards: the switch, the planning, the update groups and the
 							proposals in the wide column, the minimum age in the narrow one. -->
 						<AutoUpdateSummary
@@ -4723,8 +4723,8 @@ watch(dryRunEnabled, () => {
 										{{ t('versioniq', 'Save') }}
 									</NcButton>
 								</section>
-								<!-- Board VqAutomatischeUpdates draws Patchbeleid in this narrow
-									column; board VqInstellingen draws no Patchbeleid card. -->
+								<!-- Board VqAutomaticUpdates draws Patchbeleid in this narrow
+									column; board VqSettings draws no Patchbeleid card. -->
 								<PatchPolicyPanel :class="$style.settingsCard" />
 								<PolicyAsCodeCard :class="$style.settingsCard" :managedBy="policyFile" />
 								<OutcomesCard :class="$style.settingsCard" :lastRun="lastRun" />
@@ -4753,7 +4753,7 @@ watch(dryRunEnabled, () => {
 					</div>
 				</template>
 				<template #tab-sources>
-					<!-- Board VqBronnen: two columns of cards. The linked sources and
+					<!-- Board VqSources: two columns of cards. The linked sources and
 						Verbindingen (integriq's connections) are the wide column;
 						Vertrouwde bronnen sits in the narrow column beside it, which
 						wraps under the wide one on a narrow screen. -->
@@ -4789,7 +4789,7 @@ watch(dryRunEnabled, () => {
 						@rollback="rollbackFromPromotion" />
 				</template>
 				<template #tab-settings>
-					<!-- Board VqInstellingen: the tab is two columns of cards. The settings
+					<!-- Board VqSettings: the tab is two columns of cards. The settings
 						are the main column, Meldingen its last card; Artefactcache, Export en
 						monitoring and Serverupgrade sit in the narrow column beside it, which
 						wraps under the main one on a narrow screen. -->
@@ -4964,7 +4964,7 @@ watch(dryRunEnabled, () => {
 }
 
 /*
- * Board VqInstellingen: a wide settings column and a narrow column of
+ * Board VqSettings: a wide settings column and a narrow column of
  * 420-460 px beside it; the narrow one wraps under the wide one once both no
  * longer fit (the wide column's basis is 560 px).
  */

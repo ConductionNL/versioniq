@@ -39,7 +39,7 @@ const props = defineProps<{
 }>()
 
 // The tab's "Awaiting approval" tile counts from this panel's listing, so the
-// page asks for the proposals once (board VqAutomatischeUpdates).
+// page asks for the proposals once (board VqAutomaticUpdates).
 const emit = defineEmits<{
 	(event: 'counted', awaitingApproval: number): void
 }>()

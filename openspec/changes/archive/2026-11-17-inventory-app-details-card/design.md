@@ -6,7 +6,7 @@ Read against `development` at a2ddbec (2026-10-23).
 
 - `InstallerService::getInstalledApps()` (`lib/Service/InstallerService.php:98-200`) builds `$appList` from `OC_App::listAllApps()` (line 114) and maps each installed app to `id`, `label`, `description`, `summary`, `preview`, `isCore`, `isShipped`, `boundSourceId`, state and version. The `listAllApps()` entries already hold the parsed `info.xml`, including `author`, `licence`, `website`, `bugs` and `repository`; the mapper drops them.
 - `src/App.vue` renders the app card and the version view; `appDescription()` (line 1252) falls back to "No description available."
-- The board VqAppVersies draws the card as "Over Dossiq": Uitgever, Licentie, Geïnstalleerd, Links (Website, Broncode, Problemen melden), then the description.
+- The board VqAppVersions draws the card as "Over Dossiq": Uitgever, Licentie, Geïnstalleerd, Links (Website, Broncode, Problemen melden), then the description.
 
 ## Decisions
 

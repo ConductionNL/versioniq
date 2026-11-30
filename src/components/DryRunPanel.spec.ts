@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-// Board VqAutomatischeUpdates' Proefdraaien button.
+// Board VqAutomaticUpdates' Proefdraaien button.
 // @spec openspec/changes/admin-settings-tabs/tasks.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

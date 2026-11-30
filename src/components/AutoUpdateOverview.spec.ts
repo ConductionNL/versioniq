@@ -41,7 +41,7 @@ describe('AutoUpdateOverview', () => {
 		expect(wrapper.emitted('retry')).toEqual([['deck', '2.3.4']])
 	})
 
-	// Board VqAutomatischeUpdates: the card's actions (Proefdraaien) sit beside its title.
+	// Board VqAutomaticUpdates: the card's actions (Proefdraaien) sit beside its title.
 	// @spec openspec/changes/admin-settings-tabs/tasks.md
 	it('draws the actions slot beside the title', () => {
 		const wrapper = mount(AutoUpdateOverview, {

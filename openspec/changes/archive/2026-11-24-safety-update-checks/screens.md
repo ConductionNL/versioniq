@@ -1,4 +1,4 @@
 # Screens
 
-- VqInstalleren https://identity.conduction.nl/screens/board?id=versioniq/VqInstalleren
-- VqAutomatischeUpdates https://identity.conduction.nl/screens/board?id=versioniq/VqAutomatischeUpdates
+- VqInstall https://identity.conduction.nl/screens/board?id=versioniq/VqInstall
+- VqAutomaticUpdates https://identity.conduction.nl/screens/board?id=versioniq/VqAutomaticUpdates

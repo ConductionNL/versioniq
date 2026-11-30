@@ -31,7 +31,7 @@ test.describe("patch policy", () => {
 		page,
 	}) => {
 		await openSettings(page);
-		// Board VqAutomatischeUpdates draws the patch policy in the narrow column of Automatic updates.
+		// Board VqAutomaticUpdates draws the patch policy in the narrow column of Automatic updates.
 		const tab = await openTab(page, "Automatic updates");
 		const panel = tab.getByTestId("patch-policy-panel");
 		await expect(panel.getByTestId("patch-policy-statement")).toBeVisible();

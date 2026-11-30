@@ -21,7 +21,7 @@ use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 
 /**
- * The Dry run button of board VqAutomatischeUpdates' plan card: the plan of
+ * The Dry run button of board VqAutomaticUpdates' plan card: the plan of
  * the next automatic update run, live against the bound sources, as
  * `occ versioniq:auto-update --dry-run --json` prints it. It only reads:
  * nothing is installed, recorded or sent. Admin-only: no NoAdminRequired

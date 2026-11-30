@@ -1,3 +1,3 @@
 # Screens
 
-- VqBronnen https://identity.conduction.nl/screens/board?id=versioniq/VqBronnen
+- VqSources https://identity.conduction.nl/screens/board?id=versioniq/VqSources

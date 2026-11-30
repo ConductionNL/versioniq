@@ -20,7 +20,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The Token column's endpoint (board VqBronnen).
+ * The Token column's endpoint (board VqSources).
  *
  * @spec openspec/changes/admin-settings-tabs/tasks.md
  */

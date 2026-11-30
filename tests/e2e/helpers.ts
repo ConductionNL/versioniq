@@ -58,7 +58,7 @@ export async function openSettings(page: Page): Promise<void> {
 
 /**
  * A tab's accessible name: its label, followed by its count when it has one
- * (board VqInstellingen draws "Apps 42"), so a lookup does not depend on the data.
+ * (board VqSettings draws "Apps 42"), so a lookup does not depend on the data.
  */
 export function tabName(label: string): RegExp {
 	return new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( \\d+)?$`);
@@ -92,8 +92,8 @@ const PANEL_IDS: Record<TabName, string> = {
 
 /**
  * The panels the boards draw as cards of another tab: Alerts, Upgrade
- * readiness and Artifact cache on Settings (VqInstellingen), Trusted sources
- * and Integrations on Sources (VqBronnen). Opening one opens that tab and
+ * readiness and Artifact cache on Settings (VqSettings), Trusted sources
+ * and Integrations on Sources (VqSources). Opening one opens that tab and
  * returns the card's panel.
  */
 const FOLDED_INTO: Partial<Record<TabName, TabName>> = {

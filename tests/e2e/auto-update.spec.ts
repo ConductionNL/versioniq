@@ -71,7 +71,7 @@ test.describe("auto-update policies", () => {
 		await openSettings(page);
 		await openTab(page, "Automatic updates");
 
-		// Board VqAutomatischeUpdates: the switch and the window are two cards, each with its own Save.
+		// Board VqAutomaticUpdates: the switch and the window are two cards, each with its own Save.
 		await page.getByTestId("auto-update-kill-switch").check();
 		await page.getByTestId("auto-update-switch-save").click();
 		await page.getByTestId("auto-update-window").fill("23:00-03:00");

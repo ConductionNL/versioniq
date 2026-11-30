@@ -64,7 +64,7 @@ test.describe("admin settings shell", () => {
 				tablist.getByRole("tab", { name: tabName(name) }),
 			).toBeVisible();
 		}
-		// Boards VqInstellingen and VqBronnen draw these as cards of Settings and Sources, not as tabs.
+		// Boards VqSettings and VqSources draw these as cards of Settings and Sources, not as tabs.
 		for (const name of ["Alerts", "Upgrade readiness", "Artifact cache", "Trusted sources", "Integrations"]) {
 			await expect(tablist.getByRole("tab", { name: tabName(name) })).toHaveCount(0);
 		}

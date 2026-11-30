@@ -6,14 +6,14 @@ kind: code
 
 ## Why
 
-Four rows of the competitor parity matrix (`openspec/parity/capabilities.json`, versioniq) are marked built, but their own notes say a part is missing. The boards VqApps and VqInstalleren draw the whole row, and the boards are the UI canon (decision 130). This change plans the missing halves.
+Four rows of the competitor parity matrix (`openspec/parity/capabilities.json`, versioniq) are marked built, but their own notes say a part is missing. The boards VqApps and VqInstall draw the whole row, and the boards are the UI canon (decision 130). This change plans the missing halves.
 
 | Row | Built half | Missing half, as the board draws it |
 |---|---|---|
 | `ins-rollback` | One click back to the last version Versioniq finalized (`src/App.vue:2210`, `lib/Service/Installer/InstallFinalizer.php:169`). | That record is overwritten on every successful install, so after an update there is no one click back to the version before it. VqApps draws both: "Terugzetten naar 0.4.44" (the version before the last update) and "Terugzetten naar de laatst goed afgeronde versie (0.4.46)". |
-| `saf-preflight` | The app folder's parent must be writable (`lib/Service/Installer/EnvironmentCheck.php:60`). | No disk space check. VqInstalleren draws "Omgeving gecontroleerd: 4,2 GB vrij, map apps-extra/procest is schrijfbaar". |
-| `saf-backup-before` | The app folder is moved aside and restored on failure, then deleted (`lib/Service/SelectedReleaseInstallerService.php:714-751`). | No database backup and nothing is kept. VqInstalleren draws "Back-up gemaakt: database en appmap, 182 MB, bewaard tot 15 okt". |
-| `saf-finalize-recovery` | On a failed finalize the files are restored and the outcome is installed-but-broken. | Partly applied migrations stay. VqInstalleren draws "Installatie herstellen" and "Terugzetten naar 0.4.48" after a broken finalize. |
+| `saf-preflight` | The app folder's parent must be writable (`lib/Service/Installer/EnvironmentCheck.php:60`). | No disk space check. VqInstall draws "Omgeving gecontroleerd: 4,2 GB vrij, map apps-extra/procest is schrijfbaar". |
+| `saf-backup-before` | The app folder is moved aside and restored on failure, then deleted (`lib/Service/SelectedReleaseInstallerService.php:714-751`). | No database backup and nothing is kept. VqInstall draws "Back-up gemaakt: database en appmap, 182 MB, bewaard tot 15 okt". |
+| `saf-finalize-recovery` | On a failed finalize the files are restored and the outcome is installed-but-broken. | Partly applied migrations stay. VqInstall draws "Installatie herstellen" and "Terugzetten naar 0.4.48" after a broken finalize. |
 
 ## What changes
 

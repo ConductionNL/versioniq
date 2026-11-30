@@ -41,7 +41,7 @@ class AutoUpdateSettingsStore {
 	public const CONFIG_NOTICE_GROUP = 'auto_update.notice_group';
 	public const MAX_NOTICE_DAYS = 60;
 
-	/** Which kinds of automatic update wait for an admin's approval on every app (board VqAutomatischeUpdates, Goedkeuring). */
+	/** Which kinds of automatic update wait for an admin's approval on every app (board VqAutomaticUpdates, Goedkeuring). */
 	public const CONFIG_APPROVAL_REQUIRED_FOR = 'auto_update.approval_required_for';
 	/** Whether patches skip the instance approval rule when every check passes. */
 	public const CONFIG_AUTO_APPLY_PATCHES = 'auto_update.auto_apply_patches';
@@ -342,7 +342,7 @@ class AutoUpdateSettingsStore {
 	 * Records the outcome of a run with a due kind: when it ran and how many
 	 * versions it installed and how many failed, both 0 when there was nothing
 	 * to install (board
-	 * VqAutomatischeUpdates, Uitkomsten).
+	 * VqAutomaticUpdates, Uitkomsten).
 	 *
 	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */

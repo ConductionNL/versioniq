@@ -10,7 +10,7 @@ Two rows of the competitor parity matrix (`openspec/parity/capabilities.json`, v
 
 | Row | Rating now | What is missing |
 |---|---|---|
-| `ins-keep-enabled-state` | yes | No requirement says an app keeps its enabled or disabled state across a version change. VqInstalleren draws it. |
+| `ins-keep-enabled-state` | yes | No requirement says an app keeps its enabled or disabled state across a version change. VqInstall draws it. |
 | `aut-unattended-private` | yes | pat-management specifies `sharedWithAdmins` but not that background jobs use only shared tokens. VqTokens draws it. |
 
 ## What changes

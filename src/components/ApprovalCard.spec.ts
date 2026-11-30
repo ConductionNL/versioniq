@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-// Board VqAutomatischeUpdates' Goedkeuring card: the notice period and group, the
+// Board VqAutomaticUpdates' Goedkeuring card: the notice period and group, the
 // instance approval rule and its patch exemption.
 // @spec openspec/changes/admin-settings-tabs/tasks.md
 import type { VueWrapper } from '@vue/test-utils'

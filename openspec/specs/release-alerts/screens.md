@@ -1,3 +1,3 @@
 # Screens
 
-- VqInstellingen https://identity.conduction.nl/screens/board?id=versioniq/VqInstellingen
+- VqSettings https://identity.conduction.nl/screens/board?id=versioniq/VqSettings

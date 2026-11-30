@@ -8,7 +8,7 @@
 
 ### Requirement: The version view shows an About card with publisher, licence and links
 
-When an admin opens an app's versions, the page MUST show an "About <app>" card beside the version list, as drawn on the VqAppVersies board. The card MUST show the publisher (the author in the app's `appinfo/info.xml`), the licence, the installed version with its enabled or disabled state, and the app's description. It MUST link to the website, the source repository and the issue tracker the app declares, each opening in a new tab. A link the app does not declare MUST be left out, not shown empty. The list payload of `GET /api/apps` MUST carry `author`, `licence` and `links` (`website`, `repository`, `bugs`) for every installed app.
+When an admin opens an app's versions, the page MUST show an "About <app>" card beside the version list, as drawn on the VqAppVersions board. The card MUST show the publisher (the author in the app's `appinfo/info.xml`), the licence, the installed version with its enabled or disabled state, and the app's description. It MUST link to the website, the source repository and the issue tracker the app declares, each opening in a new tab. A link the app does not declare MUST be left out, not shown empty. The list payload of `GET /api/apps` MUST carry `author`, `licence` and `links` (`website`, `repository`, `bugs`) for every installed app.
 
 #### Scenario: An admin reads who publishes an app and under which licence
 

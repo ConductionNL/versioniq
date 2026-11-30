@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 /**
- * The rows of the Linked sources card on the Sources tab (board VqBronnen):
+ * The rows of the Linked sources card on the Sources tab (board VqSources):
  * per app the place versioniq reads its versions from. An app without a
  * stored binding reads from the App Store and has no row.
  *

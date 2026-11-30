@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// The counts behind the Automatic updates tiles (board VqAutomatischeUpdates).
+// The counts behind the Automatic updates tiles (board VqAutomaticUpdates).
 // @spec openspec/changes/admin-settings-tabs/tasks.md
 import type { PendingUpdate } from './pendingUpdates.ts'
 
