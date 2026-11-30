@@ -2159,10 +2159,11 @@ const filteredApps = computed(() => {
 	})
 })
 
-// The app cards of the first screen render with the list; the rest follow
+// The first row of app cards renders with the list (at 1440 x 900 no card is
+// above the fold: the version card and the settings strip come first); the rest follow
 // once the browser is idle, in a wrapper created with its cards so they too are
 // built before they are in the document (admin-settings-tabs 2.3; #902 is why).
-const FIRST_SCREEN_CARDS = 12
+const FIRST_SCREEN_CARDS = 4
 const restOfCardsShown = ref(false)
 type AppCardChunk = { key: 'first' | 'rest', apps: AppOption[] }
 const appCardChunks = computed((): AppCardChunk[] => {
