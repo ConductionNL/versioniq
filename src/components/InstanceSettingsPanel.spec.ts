@@ -128,7 +128,7 @@ describe('InstanceSettingsPanel', () => {
 		expect((wrapper.find('[data-testid="setting-reactivate-auto"]').element as HTMLInputElement).checked).toBe(true)
 	})
 
-	// @spec openspec/changes/advisories-bundled-libraries
+	// @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	it('shows the OSV default and sends the OSV address override', async () => {
 		mockedGet.mockResolvedValue({ payload: settings })
 		mockedWrite.mockResolvedValue({ payload: { ...settings, osvApiBase: 'https://osv.mirror.example' } })
