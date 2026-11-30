@@ -129,15 +129,17 @@ class AutoUpdateDryRunPlanner {
 		}
 		$row['toVersion'] = $candidate;
 
-		$held = $this->heldBackBecause($appId, $candidate, $policy, $at);
+		$held = $this->heldBackBecause($appId, $installed, $candidate, $policy, $at);
 
 		return $held === null ? ['action' => self::ACTION_INSTALL] + $row : ['reason' => $held] + $row;
 	}
 
 	/**
 	 * Why the job would hold this version back, in the job's order, or null.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
-	private function heldBackBecause(string $appId, string $candidate, Policy $policy, \DateTimeInterface $at): ?string {
+	private function heldBackBecause(string $appId, string $installed, string $candidate, Policy $policy, \DateTimeInterface $at): ?string {
 		if ($this->stores->attemptLedger->hasAttempted($appId, $candidate)) {
 			return self::REASON_BLOCKED;
 		}
@@ -153,7 +155,9 @@ class AutoUpdateDryRunPlanner {
 			return self::REASON_IN_NOTICE;
 		}
 
-		return $policy->requireApproval && !$proposals->isApproved($appId, $candidate) ? self::REASON_AWAITING_APPROVAL : null;
+		$requiresApproval = $policy->requireApproval || $this->stores->settingsStore->instanceRequiresApproval($installed, $candidate);
+
+		return $requiresApproval && !$proposals->isApproved($appId, $candidate) ? self::REASON_AWAITING_APPROVAL : null;
 	}
 
 	private static function noticeHasPassed(?ProposedUpdate $proposal, string $candidate, \DateTimeInterface $at): bool {

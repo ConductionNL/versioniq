@@ -1210,7 +1210,16 @@
         "Artifact cache, export and monitoring, and server upgrade": "Artefactcache, export en monitoring, en serverupgrade",
         "Version changes appear in every administrator's activity stream; each administrator turns them on or off under Activity in their personal settings.": "Versiewijzigingen verschijnen in de activiteitenstroom van elke beheerder; elke beheerder zet ze aan of uit onder Activiteit in de persoonlijke instellingen.",
         "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.": "Elke historieregel gaat ook naar het auditlog van Nextcloud als de app admin_audit aan staat; zet log_type_audit op syslog in config.php om het naar een SIEM door te sturen.",
-        "none": "geen"
+        "none": "geen",
+        "No updates": "Geen updates",
+        "Minor and major updates": "Kleine en grote updates",
+        "All updates": "Alle updates",
+        "Approval required for": "Goedkeuring vereist voor",
+        "On every app, besides the apps whose own policy asks for approval.": "Op elke app, naast de apps waarvan het eigen beleid om goedkeuring vraagt.",
+        "Apply patches automatically when all checks pass": "Patches automatisch toepassen als alle controles slagen",
+        "A patch then skips the rule above, never an app's own approval, and installs only when its dry run, signature and checksum pass.": "Een patch slaat dan de regel hierboven over, nooit de eigen goedkeuring van een app, en wordt alleen geïnstalleerd als de proefrun, de handtekening en de checksum slagen.",
+        "Approval saved.": "Goedkeuring opgeslagen.",
+        "Could not save the approval settings.": "De goedkeuringsinstellingen konden niet worden opgeslagen."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": null

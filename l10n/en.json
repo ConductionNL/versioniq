@@ -1208,6 +1208,15 @@
         "Artifact cache, export and monitoring, and server upgrade": "Artifact cache, export and monitoring, and server upgrade",
         "Version changes appear in every administrator's activity stream; each administrator turns them on or off under Activity in their personal settings.": "Version changes appear in every administrator's activity stream; each administrator turns them on or off under Activity in their personal settings.",
         "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.": "Every history row also goes to Nextcloud's audit log when the admin_audit app is enabled; set log_type_audit to syslog in config.php to forward it to a SIEM.",
-        "none": "none"
+        "none": "none",
+        "No updates": "No updates",
+        "Minor and major updates": "Minor and major updates",
+        "All updates": "All updates",
+        "Approval required for": "Approval required for",
+        "On every app, besides the apps whose own policy asks for approval.": "On every app, besides the apps whose own policy asks for approval.",
+        "Apply patches automatically when all checks pass": "Apply patches automatically when all checks pass",
+        "A patch then skips the rule above, never an app's own approval, and installs only when its dry run, signature and checksum pass.": "A patch then skips the rule above, never an app's own approval, and installs only when its dry run, signature and checksum pass.",
+        "Approval saved.": "Approval saved.",
+        "Could not save the approval settings.": "Could not save the approval settings."
     }
 }

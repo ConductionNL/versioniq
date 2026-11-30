@@ -1251,6 +1251,8 @@ class ApiController extends OCSController {
 			'autoUpdateWindow' => $file->window ?? AutoUpdateWindow::DEFAULT_WINDOW,
 			'autoUpdateTimeZone' => $this->autoUpdate->settingsStore->getTimeZoneName(),
 			'autoUpdateDefaultLevel' => $file->defaultLevel ?? Policy::LEVEL_NONE,
+			'approvalRequiredFor' => $this->autoUpdate->settingsStore->getApprovalRequiredFor(),
+			'autoApplyPatches' => $this->autoUpdate->settingsStore->getAutoApplyPatches(),
 			'managedBy' => ['file' => $source?->filePath(), 'readAt' => $readAt, 'error' => $error],
 			'groups' => self::groupsPayload($this->autoUpdate->groupStore->all()),
 			'waiting' => (object)$this->autoUpdate->settingsStore->getDeferred(),
@@ -1624,6 +1626,14 @@ class ApiController extends OCSController {
 			return self::minAgeRefusal();
 		}
 
+		$approvalRequiredFor = $this->stringParam('approvalRequiredFor', '');
+		if ($approvalRequiredFor !== '' && !in_array($approvalRequiredFor, AutoUpdateSettingsStore::APPROVAL_VALUES, true)) {
+			return new DataResponse(
+				['message' => 'approvalRequiredFor must be one of: ' . implode(', ', AutoUpdateSettingsStore::APPROVAL_VALUES) . '.'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
 		$before = $this->reports->ruleAudit === null ? [] : $this->autoUpdateRule();
 		$this->storeNotice($noticeDays, $noticeGroup);
 		$this->storeSwitchAndWindow($enabledParam, $windowParam);
@@ -1633,12 +1643,31 @@ class ApiController extends OCSController {
 		$this->storeCaps($caps);
 		$this->storeSchedule($scheduleParam);
 		$this->storeMinAgeDays($minAgeDays);
+		$this->storeApprovalRule($approvalRequiredFor);
 		$this->reports->ruleAudit?->autoUpdateSettings($this->callerUid(), $before, $this->autoUpdateRule());
 
 		return new DataResponse($this->storedSettingsView() + [
 			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
 			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
 		] + $this->autoUpdateCaps() + $this->scheduleView());
+	}
+
+	/**
+	 * Store the instance approval rule and the patch exemption when the request
+	 * carries them; one left out keeps its stored value (admin-settings-tabs 2.2).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	private function storeApprovalRule(string $approvalRequiredFor): void {
+		$settings = $this->autoUpdate->settingsStore;
+		if ($approvalRequiredFor !== '') {
+			$settings->setApprovalRequiredFor($approvalRequiredFor);
+		}
+		/** @var mixed $autoApply */
+		$autoApply = $this->request->getParam('autoApplyPatches');
+		if ($autoApply !== null) {
+			$settings->setAutoApplyPatches($this->readBinaryBool($autoApply === '' ? '0' : $autoApply, $settings->getAutoApplyPatches()));
+		}
 	}
 
 	/**
@@ -1685,6 +1714,9 @@ class ApiController extends OCSController {
 			'autoUpdateTimeZone' => $settings->getTimeZoneName(),
 			'autoUpdateDefaultLevel' => $settings->getDefaultLevel(),
 			'autoUpdateMinAgeDays' => $settings->getMinAgeDays(),
+			// The instance approval rule of the Goedkeuring card (admin-settings-tabs 2.2).
+			'approvalRequiredFor' => $settings->getApprovalRequiredFor(),
+			'autoApplyPatches' => $settings->getAutoApplyPatches(),
 		];
 	}
 

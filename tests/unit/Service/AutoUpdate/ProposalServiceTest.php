@@ -178,6 +178,30 @@ final class ProposalServiceTest extends TestCase {
 		$this->assertSame(ProposedUpdate::STATUS_AWAITING_APPROVAL, $this->proposals->proposalFor('deck')?->status);
 	}
 
+	/**
+	 * The instance rule makes a proposal await approval although the app's own
+	 * policy does not ask for it (admin-settings-tabs 2.2, Goedkeuring).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheInstanceRuleMakesAProposalAwaitApproval(): void {
+		$this->policies([
+			'openregister' => new Policy(Policy::LEVEL_MINOR, 'admin', '2026-09-01T00:00:00+00:00'),
+			'deck' => new Policy(Policy::LEVEL_PATCH, 'admin', '2026-09-01T00:00:00+00:00'),
+		]);
+		$this->settings->method('instanceRequiresApproval')->willReturnCallback(
+			static fn (?string $installed, string $candidate): bool => $candidate === '2.4.0'
+		);
+
+		$this->service->refresh([
+			'openregister' => $this->listing('2.3.0', ['2.4.0' => '']),
+			'deck' => $this->listing('1.9.0', ['1.9.3' => '']),
+		], $this->at('2026-10-01T10:00:00'));
+
+		$this->assertSame(ProposedUpdate::STATUS_AWAITING_APPROVAL, $this->proposals->proposalFor('openregister')?->status);
+		$this->assertSame(ProposedUpdate::STATUS_PLANNED, $this->proposals->proposalFor('deck')?->status);
+	}
+
 	public function testADeclinedVersionIsListedAsDeclinedAndNotAnnounced(): void {
 		$this->settings->method('getNoticeDays')->willReturn(14);
 		$this->policies(['deck' => new Policy(Policy::LEVEL_PATCH, 'admin', '2026-09-01T00:00:00+00:00')]);

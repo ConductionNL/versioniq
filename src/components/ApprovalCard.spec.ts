@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-// Board VqAutomatischeUpdates' Goedkeuring card: the notice period and group.
+// Board VqAutomatischeUpdates' Goedkeuring card: the notice period and group, the
+// instance approval rule and its patch exemption.
 // @spec openspec/changes/admin-settings-tabs/tasks.md
 import type { VueWrapper } from '@vue/test-utils'
 
@@ -47,8 +48,8 @@ describe('ApprovalCard', () => {
 		expect(save(wrapper).attributes('disabled')).toBeDefined()
 	})
 
-	it('sends only the period and the group, and reports the stored answer', async () => {
-		mockedOcsWrite.mockResolvedValue({ payload: { noticeDays: 5, noticeGroup: 'beheer' } } as never)
+	it('sends only the card\'s four fields, and reports the stored answer', async () => {
+		mockedOcsWrite.mockResolvedValue({ payload: { noticeDays: 5, noticeGroup: 'beheer', approvalRequiredFor: 'none', autoApplyPatches: false } } as never)
 		const wrapper = mountCard()
 		await wrapper.find('[data-testid="approval-notice-days"]').setValue('5')
 		await wrapper.find('[data-testid="approval-notice-group"]').setValue('beheer ')
@@ -56,9 +57,9 @@ describe('ApprovalCard', () => {
 		await save(wrapper).trigger('click')
 		await flushPromises()
 
-		expect(mockedOcsWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/auto-update/settings', { noticeDays: '5', noticeGroup: 'beheer' })
-		expect(wrapper.find('[role="status"]').text()).toBe('Announcement saved.')
-		expect(wrapper.emitted('saved')).toEqual([[5, 'beheer']])
+		expect(mockedOcsWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/auto-update/settings', { noticeDays: '5', noticeGroup: 'beheer', approvalRequiredFor: 'none', autoApplyPatches: '0' })
+		expect(wrapper.find('[role="status"]').text()).toBe('Approval saved.')
+		expect(wrapper.emitted('saved')).toEqual([[5, 'beheer', 'none', false]])
 		expect(save(wrapper).attributes('disabled')).toBeDefined()
 	})
 
@@ -82,10 +83,35 @@ describe('ApprovalCard', () => {
 		expect(wrapper.emitted('saved')).toBeUndefined()
 	})
 
+	it('shows the stored approval rule and patch exemption', () => {
+		const wrapper = mountCard({ approvalRequiredFor: 'minor_major', autoApplyPatches: true })
+
+		expect((wrapper.find('[data-testid="approval-required-for-minor_major"]').element as HTMLInputElement).checked).toBe(true)
+		expect((wrapper.find('[data-testid="approval-required-for-none"]').element as HTMLInputElement).checked).toBe(false)
+		expect((wrapper.find('[data-testid="approval-auto-apply-patches"]').element as HTMLInputElement).checked).toBe(true)
+		expect(save(wrapper).attributes('disabled')).toBeDefined()
+	})
+
+	it('sends a changed approval rule and patch exemption', async () => {
+		mockedOcsWrite.mockResolvedValue({ payload: { noticeDays: 0, noticeGroup: '', approvalRequiredFor: 'all', autoApplyPatches: true } } as never)
+		const wrapper = mountCard()
+		await wrapper.find('[data-testid="approval-required-for-all"]').setValue(true)
+		await wrapper.find('[data-testid="approval-auto-apply-patches"]').setValue(true)
+
+		expect(save(wrapper).attributes('disabled')).toBeUndefined()
+		await save(wrapper).trigger('click')
+		await flushPromises()
+
+		expect(mockedOcsWrite).toHaveBeenCalledWith('PUT', '/ocs/v2.php/apps/versioniq/api/auto-update/settings', { noticeDays: '0', noticeGroup: '', approvalRequiredFor: 'all', autoApplyPatches: '1' })
+		expect(wrapper.emitted('saved')).toEqual([[0, '', 'all', true]])
+	})
+
 	it('is read-only while config.php names a policy file', () => {
 		const wrapper = mountCard({ readOnly: true, noticeDays: 2 })
 
 		expect(wrapper.find('[data-testid="approval-notice-days"]').attributes('disabled')).toBeDefined()
+		expect(wrapper.find('[data-testid="approval-required-for-all"]').attributes('disabled')).toBeDefined()
+		expect(wrapper.find('[data-testid="approval-auto-apply-patches"]').attributes('disabled')).toBeDefined()
 		expect(save(wrapper).attributes('disabled')).toBeDefined()
 	})
 })
