@@ -109,6 +109,14 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     Left for 2.2: Instances (no board), the board fields the page has no setting for (VqInstellingen: an own register,
     the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomatischeUpdates:
     the dry run, Goedkeuring, Beleid als code, Uitkomsten), and the board's own layout of the Sources tab.
+  - Tenth step (30 Nov 2026): the Sources tab is board VqBronnen's two columns of cards: the linked sources and, with
+    integriq, Verbindingen in the wide column; Vertrouwde bronnen in the narrow column beside it, which wraps under the
+    wide one on a narrow screen. vitest `App.navigation.spec.ts`.
+    Left for 2.2: Instances (no board), the board fields the page has no setting for (VqInstellingen: an own register,
+    the advisory check interval, the activity stream and SIEM forwarding, Export en monitoring; VqAutomatischeUpdates:
+    the dry run, Goedkeuring, Beleid als code, Uitkomsten), and the Sources cards' own content against VqBronnen (the
+    linked sources as a table with Token and Verbinding columns, Bron koppelen as its own card, the summary line
+    "6 gekoppelde bronnen, 1 niet bereikbaar").
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
