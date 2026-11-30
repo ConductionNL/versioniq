@@ -42,6 +42,7 @@ import ChangelogRangePanel from './components/ChangelogRangePanel.vue'
 import ChannelSelector from './components/ChannelSelector.vue'
 import DiscoverPanel from './components/DiscoverPanel.vue'
 import DryRunPanel from './components/DryRunPanel.vue'
+import ExportMonitoringCard from './components/ExportMonitoringCard.vue'
 import HistoryPanel from './components/HistoryPanel.vue'
 import InstallProgress from './components/InstallProgress.vue'
 import InstallResultNotices from './components/InstallResultNotices.vue'
@@ -4793,9 +4794,9 @@ watch(dryRunEnabled, () => {
 				</template>
 				<template #tab-settings>
 					<!-- Board VqInstellingen: the tab is two columns of cards. The settings
-						are the main column, Meldingen its last card; Artefactcache and
-						Serverupgrade sit in the narrow column beside it, which wraps
-						under the main one on a narrow screen. -->
+						are the main column, Meldingen its last card; Artefactcache, Export en
+						monitoring and Serverupgrade sit in the narrow column beside it, which
+						wraps under the main one on a narrow screen. -->
 					<div id="settings-panel" :class="$style.settingsColumns">
 						<div :class="$style.settingsMain" data-testid="settings-main">
 							<div :class="[$style.settingsCard, $style.defaultChannel]" data-testid="default-channel">
@@ -4809,9 +4810,10 @@ watch(dryRunEnabled, () => {
 							<AlertsPanel id="alerts-panel" :class="$style.settingsCard" />
 						</div>
 						<aside :class="$style.settingsAside"
-							:aria-label="t('versioniq', 'Artifact cache and server upgrade')"
+							:aria-label="t('versioniq', 'Artifact cache, export and monitoring, and server upgrade')"
 							data-testid="settings-aside">
 							<CachePanel id="cache-panel" :class="$style.settingsCard" />
+							<ExportMonitoringCard id="export-monitoring-panel" :class="$style.settingsCard" />
 							<ReadinessPanel id="readiness-panel" :class="$style.settingsCard" />
 						</aside>
 					</div>

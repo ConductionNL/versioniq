@@ -266,13 +266,13 @@ describe('App admin settings shell', () => {
 	})
 
 	// Board VqInstellingen draws Meldingen, Artefactcache and Serverupgrade as cards of Instellingen.
-	it('holds the alerts, the artifact cache and the upgrade readiness on the Settings tab', async () => {
+	it('holds the alerts, the artifact cache, export and monitoring and the upgrade readiness on the Settings tab', async () => {
 		const { wrapper, vm } = await mountPage()
 
 		await openTab(vm, 'settings')
 
 		const panels = wrapper.findAll('#settings-panel [id$="-panel"]').map((panel) => panel.attributes('id'))
-		expect(panels).toEqual(['alerts-panel', 'cache-panel', 'readiness-panel'])
+		expect(panels).toEqual(['alerts-panel', 'cache-panel', 'export-monitoring-panel', 'readiness-panel'])
 	})
 
 	// Board VqBronnen: the linked sources (and integriq's connections, with integriq)
@@ -298,7 +298,7 @@ describe('App admin settings shell', () => {
 	})
 
 	// Board VqInstellingen: a wide column of settings cards with Meldingen last,
-	// and a narrow column beside it with Artefactcache and Serverupgrade.
+	// and a narrow column beside it with Artefactcache, Export en monitoring and Serverupgrade.
 	it('lays the Settings tab out as the two columns of cards the board draws', async () => {
 		const { wrapper, vm } = await mountPage()
 
@@ -308,11 +308,11 @@ describe('App admin settings shell', () => {
 		const aside = wrapper.find('#settings-panel > aside[data-testid="settings-aside"]')
 		expect(main.exists()).toBe(true)
 		expect(aside.exists()).toBe(true)
-		expect(aside.attributes('aria-label')).toBe('Artifact cache and server upgrade')
+		expect(aside.attributes('aria-label')).toBe('Artifact cache, export and monitoring, and server upgrade')
 		expect(main.element.children).toHaveLength(4)
 		expect(main.findComponent({ name: 'PatchPolicyPanel' }).exists()).toBe(false)
 		expect(main.element.lastElementChild?.id).toBe('alerts-panel')
-		expect([...aside.element.children].map((card) => card.id)).toEqual(['cache-panel', 'readiness-panel'])
+		expect([...aside.element.children].map((card) => card.id)).toEqual(['cache-panel', 'export-monitoring-panel', 'readiness-panel'])
 		const cardClass = main.element.firstElementChild?.classList[0]
 		expect(cardClass).toBeTruthy()
 		// The instance settings draw several cards of their own; the page hands them its frame.
