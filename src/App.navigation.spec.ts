@@ -37,6 +37,8 @@ const stubs = Object.fromEntries([
 	'PatchPolicyPanel', 'PolicyAsCodeCard', 'ApprovalCard', 'OutcomesCard', 'ProposedUpdatesPanel', 'ReadinessPanel', 'ReleaseDate', 'ServerCompatBadge', 'SuccessorsPanel', 'UpdateGroupsPanel', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
 	'VersionChangelog', 'DowngradeConfirmDialog', 'EnableAppDialog', 'PinDialog', 'PinOverrideDialog', 'ShaMismatchDialog',
 ].map((name) => [name, true]))
+// The instance settings stub still draws the advisory check settings the page puts in its slot.
+stubs.InstanceSettingsPanel = { name: 'InstanceSettingsPanel', props: ['cardClass'], template: '<div><slot name="afterAdvisories" /></div>' } as never
 
 /**
  * Mounts the page with a fetch that records every call and answers the
@@ -369,7 +371,8 @@ describe('App location hash', () => {
 		const { vm } = await mountPage({}, { attach: true })
 		await flushPromises()
 
-		expect(vm.currentTab).toBe('apps')
+		// The advisory check settings are a card of Settings (board VqInstellingen).
+		expect(vm.currentTab).toBe('settings')
 		expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1)
 		expect((vi.mocked(Element.prototype.scrollIntoView).mock.instances[0] as unknown as HTMLElement).id).toBe('section-advisories')
 	})

@@ -190,6 +190,16 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
     activity stream and SIEM forwarding under Historie, a switch for the SBOM at every update (always on);
     VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch toepassen (QUESTION queued); VqBronnen: the
     Token column).
+  - Eighteenth step (30 Nov 2026): the advisory check settings (how often, the weekly digest, OSV for bundled
+    libraries, NCSC-NL) move from the Apps tab to a card of Settings right after Beveiligingsadviezen (board
+    VqInstellingen draws "Controleer elke" there; no other board draws it), through an `afterAdvisories` slot of
+    InstanceSettingsPanel; `#section-advisories` now opens Settings. vitest `App.settingsControls.spec.ts`,
+    `App.navigation.spec.ts`, `connectionRegistry.spec.ts`; e2e `advisories.spec.ts` and `integrations.spec.ts` open
+    Settings (written, runs in nightly).
+    Left for 2.2: Instances (no board), the board fields the page has no setting or data for (VqInstellingen: an own
+    register or mirror, the activity stream and SIEM forwarding under Historie, a switch for the SBOM at every update
+    (always on); VqAutomatischeUpdates: Goedkeuring vereist voor and Patches automatisch toepassen (QUESTION queued);
+    VqBronnen: the Token column).
 - [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,

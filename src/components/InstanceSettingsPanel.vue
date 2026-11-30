@@ -384,6 +384,9 @@ onMounted(load)
 					{{ t('versioniq', 'Save') }}
 				</NcButton>
 			</section>
+			<!-- Board VqInstellingen draws how often advisories are checked in the
+				Beveiligingsadviezen card; the page's advisory check settings go here. -->
+			<slot name="afterAdvisories" />
 			<UpdateChecksPanel v-if="loaded.updateChecks"
 				:class="[$style.card, cardClass]"
 				:checks="loaded.updateChecks" />

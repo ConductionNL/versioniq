@@ -36,7 +36,10 @@ const stubs = Object.fromEntries([
 	'HistoryPanel', 'InstallResultNotices', 'InstanceSettingsPanel', 'IntegrationsPanel', 'PinDriftBanner', 'PolicySelector',
 	'ReleaseDate', 'ServerCompatBadge', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
 	'VersionChangelog', 'DowngradeConfirmDialog', 'EnableAppDialog', 'PinDialog', 'PinOverrideDialog', 'ShaMismatchDialog',
+	'AlertsPanel', 'PatchPolicyPanel', 'ReadinessPanel', 'SuccessorsPanel',
 ].map((name) => [name, true]))
+// The instance settings stub still draws the advisory check settings the page puts in its slot.
+stubs.InstanceSettingsPanel = { name: 'InstanceSettingsPanel', props: ['cardClass'], template: '<div><slot name="afterAdvisories" /></div>' } as never
 
 /**
  * Mounts the page with a fetch that records every call and answers the
@@ -93,6 +96,8 @@ enableAutoUnmount(afterEach)
 afterEach(() => {
 	vi.unstubAllGlobals()
 	window.localStorage.clear()
+	// A test that opened a tab leaves its fragment; the next one starts on the default tab.
+	window.history.replaceState(null, '', '#')
 	delete (window as Window & { OC?: unknown }).OC
 })
 
@@ -104,6 +109,17 @@ afterEach(() => {
  */
 async function openAutoUpdates (vm: Record<string, any>): Promise<void> {
 	vm.openTab('autoupdates')
+	await new Promise((resolve) => setTimeout(resolve, 0))
+	await flushPromises()
+}
+
+/**
+ * Opens the Settings tab, where the advisory check settings are a card (board VqInstellingen).
+ *
+ * @param vm the mounted page
+ */
+async function openSettings (vm: Record<string, any>): Promise<void> {
+	vm.openTab('settings')
 	await new Promise((resolve) => setTimeout(resolve, 0))
 	await flushPromises()
 }
@@ -265,6 +281,7 @@ describe('App automatic update controls', () => {
 describe('App advisory controls', () => {
 	it('takes the allowed range from the server and flags an interval outside it', async () => {
 		const { wrapper, vm } = await mountPage({ '/api/advisory/settings': { data: { intervalHours: 6, minIntervalHours: 2, maxIntervalHours: 12, digestEnabled: true } } })
+		await openSettings(vm)
 		const interval = wrapper.find('[data-testid="advisory-interval"]')
 		expect(wrapper.text()).toContain('Check every (hours, 2-12)')
 		expect(interval.attributes()).toMatchObject({ min: '2', max: '12' })
@@ -284,6 +301,7 @@ describe('App advisory controls', () => {
 
 	it('shows the saved notice and the refusal', async () => {
 		const { wrapper, vm } = await mountPage()
+		await openSettings(vm)
 		vm.advisorySettingsNotice = 'Advisory settings saved.'
 		vm.advisorySettingsError = 'Interval must be between 1 and 24 hours.'
 		await flushPromises()

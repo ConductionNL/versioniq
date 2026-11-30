@@ -3807,66 +3807,6 @@ watch(dryRunEnabled, () => {
 									<span>{{ t('versioniq', 'Show install debug output') }}</span>
 								</label>
 							</div>
-							<div :class="$style.autoUpdateSettings" data-testid="advisory-check-settings">
-								<h3 id="section-advisories" :class="$style.advisorySettingsHeading">{{ t('versioniq', 'Security advisory checks') }}</h3>
-								<p :class="$style.hint">
-									{{ t('versioniq', 'Versioniq checks published Nextcloud security advisories against your installed versions and notifies administrators immediately when an installed version is affected.') }}
-								</p>
-								<label :class="$style.filterField" for="advisory-interval">
-									<span :class="$style.filterFieldLabel">
-										{{ t('versioniq', 'Check every (hours, {min}-{max})', { min: advisoryMinInterval, max: advisoryMaxInterval }) }}
-									</span>
-									<input
-										id="advisory-interval"
-										v-model="advisoryIntervalInput"
-										type="number"
-										:min="advisoryMinInterval"
-										:max="advisoryMaxInterval"
-										data-testid="advisory-interval"
-										:class="$style.appFilterInput"
-										:disabled="isSavingAdvisorySettings">
-								</label>
-								<p v-if="!isAdvisoryIntervalValid" :class="$style.autoUpdateWindowError" data-testid="advisory-interval-error">
-									{{ t('versioniq', 'Enter a whole number of hours between {min} and {max}.', { min: advisoryMinInterval, max: advisoryMaxInterval }) }}
-								</p>
-								<label :class="$style.safeMode">
-									<input
-										v-model="advisoryDigestEnabled"
-										type="checkbox"
-										data-testid="advisory-digest-enabled"
-										:disabled="isSavingAdvisorySettings">
-									<span>{{ t('versioniq', 'Send a weekly digest of non-urgent advisories') }}</span>
-								</label>
-								<label :class="$style.safeMode">
-									<input
-										v-model="advisoryLibrariesEnabled"
-										type="checkbox"
-										data-testid="advisory-libraries-enabled"
-										:disabled="isSavingAdvisorySettings">
-									<span>{{ t('versioniq', 'Check libraries bundled in apps against OSV (sends library names and versions to osv.dev)') }}</span>
-								</label>
-								<label :class="$style.safeMode">
-									<input
-										v-model="advisoryNcscEnabled"
-										type="checkbox"
-										data-testid="advisory-ncsc-enabled"
-										:disabled="isSavingAdvisorySettings">
-									<span>{{ t('versioniq', 'Also check the advisories of the Dutch NCSC (NCSC-NL) about Nextcloud products') }}</span>
-								</label>
-								<p v-if="advisorySettingsError" :class="$style.autoUpdateWindowError" data-testid="advisory-settings-error">
-									{{ advisorySettingsError }}
-								</p>
-								<p v-if="advisorySettingsNotice" :class="$style.autoUpdateSettingsNotice" data-testid="advisory-settings-notice">
-									{{ advisorySettingsNotice }}
-								</p>
-								<NcButton
-									variant="primary"
-									data-testid="advisory-settings-save"
-									:disabled="isSavingAdvisorySettings || !isAdvisorySettingsDirty || !isAdvisoryIntervalValid"
-									@click="saveAdvisorySettings">
-									{{ t('versioniq', 'Save') }}
-								</NcButton>
-							</div>
 						</div>
 						<div :class="[$style.contentRow, { [$style.contentRowSplit]: hasSplitLayout }]">
 							<div :class="[$style.leftColumn, { [$style.leftColumnFull]: !hasSplitLayout }]">
@@ -4805,7 +4745,70 @@ watch(dryRunEnabled, () => {
 									:disabled="isSavingChannel"
 									@change="onDefaultChannelChange" />
 							</div>
-							<InstanceSettingsPanel :cardClass="$style.settingsCard" />
+							<InstanceSettingsPanel :cardClass="$style.settingsCard">
+								<template #afterAdvisories>
+									<div :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="advisory-check-settings">
+										<h3 id="section-advisories">{{ t('versioniq', 'Security advisory checks') }}</h3>
+										<p :class="$style.hint">
+											{{ t('versioniq', 'Versioniq checks published Nextcloud security advisories against your installed versions and notifies administrators immediately when an installed version is affected.') }}
+										</p>
+										<label :class="$style.filterField" for="advisory-interval">
+											<span :class="$style.filterFieldLabel">
+												{{ t('versioniq', 'Check every (hours, {min}-{max})', { min: advisoryMinInterval, max: advisoryMaxInterval }) }}
+											</span>
+											<input
+												id="advisory-interval"
+												v-model="advisoryIntervalInput"
+												type="number"
+												:min="advisoryMinInterval"
+												:max="advisoryMaxInterval"
+												data-testid="advisory-interval"
+												:class="$style.appFilterInput"
+												:disabled="isSavingAdvisorySettings">
+										</label>
+										<p v-if="!isAdvisoryIntervalValid" :class="$style.autoUpdateWindowError" data-testid="advisory-interval-error">
+											{{ t('versioniq', 'Enter a whole number of hours between {min} and {max}.', { min: advisoryMinInterval, max: advisoryMaxInterval }) }}
+										</p>
+										<label :class="$style.safeMode">
+											<input
+												v-model="advisoryDigestEnabled"
+												type="checkbox"
+												data-testid="advisory-digest-enabled"
+												:disabled="isSavingAdvisorySettings">
+											<span>{{ t('versioniq', 'Send a weekly digest of non-urgent advisories') }}</span>
+										</label>
+										<label :class="$style.safeMode">
+											<input
+												v-model="advisoryLibrariesEnabled"
+												type="checkbox"
+												data-testid="advisory-libraries-enabled"
+												:disabled="isSavingAdvisorySettings">
+											<span>{{ t('versioniq', 'Check libraries bundled in apps against OSV (sends library names and versions to osv.dev)') }}</span>
+										</label>
+										<label :class="$style.safeMode">
+											<input
+												v-model="advisoryNcscEnabled"
+												type="checkbox"
+												data-testid="advisory-ncsc-enabled"
+												:disabled="isSavingAdvisorySettings">
+											<span>{{ t('versioniq', 'Also check the advisories of the Dutch NCSC (NCSC-NL) about Nextcloud products') }}</span>
+										</label>
+										<p v-if="advisorySettingsError" :class="$style.autoUpdateWindowError" data-testid="advisory-settings-error">
+											{{ advisorySettingsError }}
+										</p>
+										<p v-if="advisorySettingsNotice" :class="$style.autoUpdateSettingsNotice" data-testid="advisory-settings-notice">
+											{{ advisorySettingsNotice }}
+										</p>
+										<NcButton
+											variant="primary"
+											data-testid="advisory-settings-save"
+											:disabled="isSavingAdvisorySettings || !isAdvisorySettingsDirty || !isAdvisoryIntervalValid"
+											@click="saveAdvisorySettings">
+											{{ t('versioniq', 'Save') }}
+										</NcButton>
+									</div>
+								</template>
+							</InstanceSettingsPanel>
 							<SuccessorsPanel :class="$style.settingsCard" />
 							<AlertsPanel id="alerts-panel" :class="$style.settingsCard" />
 						</div>
@@ -4860,10 +4863,6 @@ watch(dryRunEnabled, () => {
 
 /* Separates the advisory settings from the auto-update block above, which is
    a different subject sharing the same panel. */
-.advisorySettingsHeading {
-	margin-top: 24px;
-}
-
 /* Freshness line for the advisory snapshot. Muted, because it is context for
    the badges rather than a finding of its own — but always present, since the
    age of a security answer is part of the answer. */
