@@ -2159,6 +2159,42 @@ const filteredApps = computed(() => {
 	})
 })
 
+// The app cards of the first screen render with the list; the rest follow
+// once the browser is idle, in a wrapper created with its cards so they too are
+// built before they are in the document (admin-settings-tabs 2.3; #902 is why).
+const FIRST_SCREEN_CARDS = 12
+const restOfCardsShown = ref(false)
+type AppCardChunk = { key: 'first' | 'rest', apps: AppOption[] }
+const appCardChunks = computed((): AppCardChunk[] => {
+	const all = filteredApps.value
+	const first: AppCardChunk = { key: 'first', apps: all.slice(0, FIRST_SCREEN_CARDS) }
+
+	return restOfCardsShown.value && all.length > FIRST_SCREEN_CARDS ? [first, { key: 'rest', apps: all.slice(FIRST_SCREEN_CARDS) }] : [first]
+})
+
+/**
+ * Shows the cards after the first screen once the browser is idle.
+ *
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function showRestOfCardsWhenIdle (): void {
+	const idle = (window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }).requestIdleCallback
+	const show = (): void => {
+		restOfCardsShown.value = true
+	}
+	if (typeof idle === 'function') {
+		idle(show, { timeout: 1000 })
+	} else {
+		window.setTimeout(show, 0)
+	}
+}
+
+watch(() => apps.value.length > 0, (listed) => {
+	if (listed && !restOfCardsShown.value) {
+		showRestOfCardsWhenIdle()
+	}
+})
+
 const selectedAppOption = computed(() => {
 	return apps.value.find((app) => app.id === selectedApp.value) ?? null
 })
@@ -3861,242 +3897,250 @@ watch(dryRunEnabled, () => {
 									<div
 										v-if="!selectedApp && apps.length > 0"
 										:class="[$style.appCardList, { [$style.appCardListSplit]: hasSplitLayout }]">
-										<article
-											v-for="app in filteredApps"
-											:key="app.id"
-											:data-app-id="app.id"
-											:class="[$style.appCard, { [$style.appCardSelected]: selectedApp === app.id, [$style.appCardCore]: app.isCore }]">
-											<div :class="$style.appCardBody">
-												<div :class="$style.appCardHeader">
-													<div :class="$style.appCardTitleBlock">
-														<div :class="$style.appCardTitleRow">
-															<p :class="$style.appCardTitle">
-																{{ app.label }}
-															</p>
-															<span v-if="app.isCore" :class="$style.appCardCoreFlag">{{ t('versioniq', 'Core') }}</span>
-															<span
-																v-if="app.state === 'disabled' || app.state === 'notInstalled'"
-																:class="$style.appCardStateFlag"
-																data-testid="app-state-badge">
-																{{ appStateLabel(app.state) }}
-															</span>
-															<span
-																v-if="app.state === 'disabled' && leftDisabled[app.id]"
-																:class="$style.appCardStateFlag"
-																data-testid="app-left-disabled">
-																{{ leftDisabledNotice(leftDisabled[app.id]) }}
-															</span>
-															<span
-																v-if="pinFor(app.id)"
-																:class="$style.pinBadge"
-																data-testid="pin-badge"
-																:title="pinTooltip(pinFor(app.id))">
-																📌 {{ t('versioniq', 'Pinned {version}', { version: pinFor(app.id)?.version ?? '' }) }}
-															</span>
-															<a
-																v-if="advisoryFor(app.id)?.state && advisoryFor(app.id)?.state !== 'none'"
-																:href="'#' + advisoryAnchor(app.id)"
-																:class="[$style.advisoryBadge, { [$style.advisoryBadgeVulnerable]: advisoryFor(app.id)?.state === 'pinned-to-vulnerable' }]"
-																data-testid="advisory-badge"
-																:title="t('versioniq', 'Show the advisories for this app')">
-																⚠ {{ advisoryBadgeLabel(app.id) }}
-															</a>
-															<span
-																v-if="advisoryFor(app.id)?.state === 'none' && advisoryFor(app.id)?.error"
-																:class="$style.advisoryBadge"
-																data-testid="advisory-unchecked-badge"
-																:title="advisoryFor(app.id)?.error ?? ''">
-																{{ t('versioniq', 'Advisories not checked') }}
-															</span>
-															<a
-																v-if="hasLibraryAdvisory(app.id)"
-																:href="libraryAdvisoryHref"
-																:class="$style.advisoryBadge"
-																data-testid="library-advisory-badge"
-																@click.stop>
-																{{ t('versioniq', 'Library advisory') }}
-															</a>
+										<!-- The first screen of cards, then (once idle) the rest in a wrapper
+											created with its cards; both wrappers are display: contents, so the
+											cards stay items of the one grid. -->
+										<div v-for="chunk in appCardChunks"
+											:key="chunk.key"
+											:class="$style.appCardChunk"
+											:data-chunk="chunk.key">
+												<article
+													v-for="app in chunk.apps"
+													:key="app.id"
+													:data-app-id="app.id"
+													:class="[$style.appCard, { [$style.appCardSelected]: selectedApp === app.id, [$style.appCardCore]: app.isCore }]">
+													<div :class="$style.appCardBody">
+														<div :class="$style.appCardHeader">
+															<div :class="$style.appCardTitleBlock">
+																<div :class="$style.appCardTitleRow">
+																	<p :class="$style.appCardTitle">
+																		{{ app.label }}
+																	</p>
+																	<span v-if="app.isCore" :class="$style.appCardCoreFlag">{{ t('versioniq', 'Core') }}</span>
+																	<span
+																		v-if="app.state === 'disabled' || app.state === 'notInstalled'"
+																		:class="$style.appCardStateFlag"
+																		data-testid="app-state-badge">
+																		{{ appStateLabel(app.state) }}
+																	</span>
+																	<span
+																		v-if="app.state === 'disabled' && leftDisabled[app.id]"
+																		:class="$style.appCardStateFlag"
+																		data-testid="app-left-disabled">
+																		{{ leftDisabledNotice(leftDisabled[app.id]) }}
+																	</span>
+																	<span
+																		v-if="pinFor(app.id)"
+																		:class="$style.pinBadge"
+																		data-testid="pin-badge"
+																		:title="pinTooltip(pinFor(app.id))">
+																		📌 {{ t('versioniq', 'Pinned {version}', { version: pinFor(app.id)?.version ?? '' }) }}
+																	</span>
+																	<a
+																		v-if="advisoryFor(app.id)?.state && advisoryFor(app.id)?.state !== 'none'"
+																		:href="'#' + advisoryAnchor(app.id)"
+																		:class="[$style.advisoryBadge, { [$style.advisoryBadgeVulnerable]: advisoryFor(app.id)?.state === 'pinned-to-vulnerable' }]"
+																		data-testid="advisory-badge"
+																		:title="t('versioniq', 'Show the advisories for this app')">
+																		⚠ {{ advisoryBadgeLabel(app.id) }}
+																	</a>
+																	<span
+																		v-if="advisoryFor(app.id)?.state === 'none' && advisoryFor(app.id)?.error"
+																		:class="$style.advisoryBadge"
+																		data-testid="advisory-unchecked-badge"
+																		:title="advisoryFor(app.id)?.error ?? ''">
+																		{{ t('versioniq', 'Advisories not checked') }}
+																	</span>
+																	<a
+																		v-if="hasLibraryAdvisory(app.id)"
+																		:href="libraryAdvisoryHref"
+																		:class="$style.advisoryBadge"
+																		data-testid="library-advisory-badge"
+																		@click.stop>
+																		{{ t('versioniq', 'Library advisory') }}
+																	</a>
+																</div>
+																<p :class="$style.appCardMeta">
+																	{{ app.id }}
+																</p>
+																<PublisherMark :publisher="app.publisher ?? null" :marks="app.marks ?? []" />
+																<p
+																	v-if="app.installedVersion"
+																	:class="$style.appCardMeta"
+																	data-testid="app-installed-version">
+																	{{ t('versioniq', 'Installed {version}', { version: app.installedVersion }) }}
+																</p>
+																<p
+																	v-if="(app.installedKnownIssues ?? []).length > 0"
+																	:class="$style.appCardMeta"
+																	data-testid="app-known-issue"
+																	:title="installedIssuesTitle(app.installedKnownIssues ?? [])">
+																	{{ t('versioniq', 'Known issue in the installed version') }}
+																</p>
+																<p
+																	v-if="updateBadgeFor(app.id) || outsidePolicyFor(app.id)"
+																	:class="$style.updateFlags">
+																	<span
+																		v-if="updateBadgeFor(app.id)"
+																		:class="updateBadgeFor(app.id)?.kind === 'notChecked' ? $style.appCardStateFlag : $style.updateBadge"
+																		:title="updateBadgeFor(app.id)?.title ?? ''"
+																		data-testid="update-badge">
+																		{{ updateBadgeFor(app.id)?.label }}
+																	</span>
+																	<span
+																		v-if="outsidePolicyFor(app.id)"
+																		:class="$style.advisoryBadge"
+																		data-testid="update-policy-flag">
+																		{{ outsidePolicyLabel(pendingUpdates[app.id]?.linesBehind ?? 0) }}
+																	</span>
+																</p>
+																<UpdateBadgeSkip
+																	v-if="updateBadgeFor(app.id)?.kind === 'update' || updateBadgeFor(app.id)?.kind === 'pinned'"
+																	:appId="app.id"
+																	:version="pendingUpdates[app.id]?.newestCompatibleVersion ?? ''"
+																	:disabled="isInstallingVersion"
+																	@changed="onCardSkipChanged"
+																	@error="(message: string) => { errorMessage = message }" />
+																<LifecycleBadge :lifecycle="pendingUpdates[app.id]?.lifecycle ?? null" />
+																<SafetyBadges :certificateRevoked="app.certificateRevoked === true" :installedWithdrawn="pendingUpdates[app.id]?.installedWithdrawn ?? null" />
+																<AppSourceBadges
+																	:isShipped="app.isShipped === true"
+																	:isCore="app.isCore"
+																	:boundSourceId="app.boundSourceId ?? null"
+																	:provenance="app.provenance ?? null" />
+																<p
+																	v-if="advisoryFor(app.id)?.state === 'pinned-to-vulnerable'"
+																	:class="$style.advisoryDetail">
+																	{{ advisoryFor(app.id)?.advisories?.[0]?.id ?? '' }}
+																	<template v-if="advisoryFor(app.id)?.recommendedVersion">
+																		· {{ t('versioniq', 'safe version: {version}', { version: advisoryFor(app.id)?.recommendedVersion ?? '' }) }}
+																	</template>
+																</p>
+																<button
+																	v-if="safeVersionFor(app)"
+																	type="button"
+																	:class="$style.appCardButton"
+																	:disabled="isCheckingVersions || isInstallingVersion"
+																	data-testid="safe-version-button"
+																	@click.stop="openQuickUpdate(app.id, safeVersionFor(app) ?? '', advisoryFor(app.id)?.advisories?.[0]?.id ?? null)">
+																	{{ t('versioniq', 'Update to safe version {version}', { version: safeVersionFor(app) ?? '' }) }}
+																</button>
+																<button
+																	v-if="pendingUpdates[app.id]?.successor"
+																	type="button"
+																	:class="$style.appCardButton"
+																	:disabled="isCheckingVersions || isInstallingVersion"
+																	data-testid="replace-successor-button"
+																	@click.stop="replaceTarget = app.id">
+																	{{ t('versioniq', 'Replace with {successor}', { successor: pendingUpdates[app.id]?.successor?.to ?? '' }) }}
+																</button>
+															</div>
+															<div :class="$style.appCardMedia">
+																<img
+																	v-if="app.preview"
+																	:src="app.preview"
+																	:alt="`${app.label} icon`"
+																	:class="$style.appCardIcon">
+																<div v-else :class="$style.appCardFallbackIcon" aria-hidden="true">
+																	{{ appCardFallback(app) }}
+																</div>
+															</div>
 														</div>
-														<p :class="$style.appCardMeta">
-															{{ app.id }}
-														</p>
-														<PublisherMark :publisher="app.publisher ?? null" :marks="app.marks ?? []" />
-														<p
-															v-if="app.installedVersion"
-															:class="$style.appCardMeta"
-															data-testid="app-installed-version">
-															{{ t('versioniq', 'Installed {version}', { version: app.installedVersion }) }}
+														<p :class="$style.appCardDescription">
+															{{ appCardDescription(app) }}
 														</p>
 														<p
-															v-if="(app.installedKnownIssues ?? []).length > 0"
-															:class="$style.appCardMeta"
-															data-testid="app-known-issue"
-															:title="installedIssuesTitle(app.installedKnownIssues ?? [])">
-															{{ t('versioniq', 'Known issue in the installed version') }}
+															v-if="app.warning"
+															:class="[$style.appCardWarning, { [$style.appCardWarningBlocking]: app.manageable === false }]">
+															⚠ {{ app.warning }}
 														</p>
 														<p
-															v-if="updateBadgeFor(app.id) || outsidePolicyFor(app.id)"
-															:class="$style.updateFlags">
-															<span
-																v-if="updateBadgeFor(app.id)"
-																:class="updateBadgeFor(app.id)?.kind === 'notChecked' ? $style.appCardStateFlag : $style.updateBadge"
-																:title="updateBadgeFor(app.id)?.title ?? ''"
-																data-testid="update-badge">
-																{{ updateBadgeFor(app.id)?.label }}
-															</span>
-															<span
-																v-if="outsidePolicyFor(app.id)"
-																:class="$style.advisoryBadge"
-																data-testid="update-policy-flag">
-																{{ outsidePolicyLabel(pendingUpdates[app.id]?.linesBehind ?? 0) }}
-															</span>
+															v-if="overrideNotice(app)"
+															:class="$style.appCardWarning"
+															data-testid="app-override-notice">
+															{{ overrideNotice(app) }}
 														</p>
-														<UpdateBadgeSkip
-															v-if="updateBadgeFor(app.id)?.kind === 'update' || updateBadgeFor(app.id)?.kind === 'pinned'"
+														<PolicySelector
+															v-if="!app.isCore"
 															:appId="app.id"
-															:version="pendingUpdates[app.id]?.newestCompatibleVersion ?? ''"
-															:disabled="isInstallingVersion"
-															@changed="onCardSkipChanged"
-															@error="(message: string) => { errorMessage = message }" />
-														<LifecycleBadge :lifecycle="pendingUpdates[app.id]?.lifecycle ?? null" />
-														<SafetyBadges :certificateRevoked="app.certificateRevoked === true" :installedWithdrawn="pendingUpdates[app.id]?.installedWithdrawn ?? null" />
-														<AppSourceBadges
-															:isShipped="app.isShipped === true"
-															:isCore="app.isCore"
-															:boundSourceId="app.boundSourceId ?? null"
-															:provenance="app.provenance ?? null" />
-														<p
-															v-if="advisoryFor(app.id)?.state === 'pinned-to-vulnerable'"
-															:class="$style.advisoryDetail">
-															{{ advisoryFor(app.id)?.advisories?.[0]?.id ?? '' }}
-															<template v-if="advisoryFor(app.id)?.recommendedVersion">
-																· {{ t('versioniq', 'safe version: {version}', { version: advisoryFor(app.id)?.recommendedVersion ?? '' }) }}
-															</template>
-														</p>
+															:level="policyLevelFor(app.id)"
+															:autoUpdateEnabled="autoUpdateEnabled"
+															:disabled="isSavingPolicy"
+															:blockedVersions="blockedVersionsFor(app.id)"
+															:minAgeDays="policies[app.id]?.minAgeDays ?? null"
+															:instanceMinAgeDays="savedAutoUpdateMinAge"
+															:source="policySourceFor(app.id)"
+															:readOnly="policyFile !== null"
+															:requireApproval="requireApprovalFor(app.id)"
+															:setBy="policies[app.id]?.setBy ?? ''"
+															:setAt="policies[app.id]?.setAt ?? ''"
+															:holdManual="holdManualFor(app.id)"
+															@holdManual="onHoldManualChange"
+															@change="onPolicyChange"
+															@approval="onApprovalChange"
+															@reset="onPolicyReset"
+															@retry="onRetryAttempt"
+															@minAge="onPolicyMinAge" />
+														<ChannelSelector
+															v-if="!app.isCore"
+															:appId="app.id"
+															:channel="channelState.apps[app.id] ?? null"
+															:defaultChannel="channelState.default"
+															:ltsLines="channelState.ltsLines[app.id] ?? []"
+															:disabled="isSavingChannel"
+															@change="onChannelChange"
+															@ltsLines="onLtsLinesChange" />
+													</div>
+													<button
+														v-if="!app.isCore"
+														type="button"
+														:class="$style.appCardButton"
+														:disabled="isCheckingVersions || isInstallingVersion"
+														@click="onPickApp(app.id)">
+														{{ selectedApp === app.id && isCheckingVersions ? t('versioniq', 'Loading…') : t('versioniq', 'Choose app') }}
+													</button>
+													<button
+														v-if="!app.isCore && quickUpdateTargetFor(app.id)"
+														type="button"
+														:class="$style.appCardButton"
+														:disabled="isCheckingVersions || isInstallingVersion"
+														data-testid="quick-update-button"
+														@click="openQuickUpdate(app.id, quickUpdateTargetFor(app.id) ?? '')">
+														{{ t('versioniq', 'Update to {version}', { version: quickUpdateTargetFor(app.id) ?? '' }) }}
+													</button>
+													<button
+														v-if="offersEnable(app)"
+														type="button"
+														:class="$style.appCardButton"
+														data-testid="app-enable-button"
+														:disabled="isInstallingVersion || isEnablingApp"
+														@click="openEnableDialog(app.id)">
+														{{ t('versioniq', 'Enable') }}
+													</button>
+													<button
+														v-if="app.state === 'disabled' && app.serverTooNew"
+														type="button"
+														:class="$style.appCardButton"
+														data-testid="app-enable-anyway-button"
+														:disabled="isInstallingVersion || isEnablingApp"
+														@click="enableAnyway(app)">
+														{{ t('versioniq', 'Enable anyway') }}
+													</button>
+													<template v-if="!app.isCore">
 														<button
-															v-if="safeVersionFor(app)"
+															v-for="target in lkgRollbackTargets(app)"
+															:key="target.version"
 															type="button"
 															:class="$style.appCardButton"
+															data-testid="app-rollback-button"
 															:disabled="isCheckingVersions || isInstallingVersion"
-															data-testid="safe-version-button"
-															@click.stop="openQuickUpdate(app.id, safeVersionFor(app) ?? '', advisoryFor(app.id)?.advisories?.[0]?.id ?? null)">
-															{{ t('versioniq', 'Update to safe version {version}', { version: safeVersionFor(app) ?? '' }) }}
+															:title="t('versioniq', 'Roll back to the last version that finalized cleanly through Versioniq')"
+															@click="rollbackToLastKnownGood(app.id, target.version)">
+															{{ target.label }}
 														</button>
-														<button
-															v-if="pendingUpdates[app.id]?.successor"
-															type="button"
-															:class="$style.appCardButton"
-															:disabled="isCheckingVersions || isInstallingVersion"
-															data-testid="replace-successor-button"
-															@click.stop="replaceTarget = app.id">
-															{{ t('versioniq', 'Replace with {successor}', { successor: pendingUpdates[app.id]?.successor?.to ?? '' }) }}
-														</button>
-													</div>
-													<div :class="$style.appCardMedia">
-														<img
-															v-if="app.preview"
-															:src="app.preview"
-															:alt="`${app.label} icon`"
-															:class="$style.appCardIcon">
-														<div v-else :class="$style.appCardFallbackIcon" aria-hidden="true">
-															{{ appCardFallback(app) }}
-														</div>
-													</div>
-												</div>
-												<p :class="$style.appCardDescription">
-													{{ appCardDescription(app) }}
-												</p>
-												<p
-													v-if="app.warning"
-													:class="[$style.appCardWarning, { [$style.appCardWarningBlocking]: app.manageable === false }]">
-													⚠ {{ app.warning }}
-												</p>
-												<p
-													v-if="overrideNotice(app)"
-													:class="$style.appCardWarning"
-													data-testid="app-override-notice">
-													{{ overrideNotice(app) }}
-												</p>
-												<PolicySelector
-													v-if="!app.isCore"
-													:appId="app.id"
-													:level="policyLevelFor(app.id)"
-													:autoUpdateEnabled="autoUpdateEnabled"
-													:disabled="isSavingPolicy"
-													:blockedVersions="blockedVersionsFor(app.id)"
-													:minAgeDays="policies[app.id]?.minAgeDays ?? null"
-													:instanceMinAgeDays="savedAutoUpdateMinAge"
-													:source="policySourceFor(app.id)"
-													:readOnly="policyFile !== null"
-													:requireApproval="requireApprovalFor(app.id)"
-													:setBy="policies[app.id]?.setBy ?? ''"
-													:setAt="policies[app.id]?.setAt ?? ''"
-													:holdManual="holdManualFor(app.id)"
-													@holdManual="onHoldManualChange"
-													@change="onPolicyChange"
-													@approval="onApprovalChange"
-													@reset="onPolicyReset"
-													@retry="onRetryAttempt"
-													@minAge="onPolicyMinAge" />
-												<ChannelSelector
-													v-if="!app.isCore"
-													:appId="app.id"
-													:channel="channelState.apps[app.id] ?? null"
-													:defaultChannel="channelState.default"
-													:ltsLines="channelState.ltsLines[app.id] ?? []"
-													:disabled="isSavingChannel"
-													@change="onChannelChange"
-													@ltsLines="onLtsLinesChange" />
-											</div>
-											<button
-												v-if="!app.isCore"
-												type="button"
-												:class="$style.appCardButton"
-												:disabled="isCheckingVersions || isInstallingVersion"
-												@click="onPickApp(app.id)">
-												{{ selectedApp === app.id && isCheckingVersions ? t('versioniq', 'Loading…') : t('versioniq', 'Choose app') }}
-											</button>
-											<button
-												v-if="!app.isCore && quickUpdateTargetFor(app.id)"
-												type="button"
-												:class="$style.appCardButton"
-												:disabled="isCheckingVersions || isInstallingVersion"
-												data-testid="quick-update-button"
-												@click="openQuickUpdate(app.id, quickUpdateTargetFor(app.id) ?? '')">
-												{{ t('versioniq', 'Update to {version}', { version: quickUpdateTargetFor(app.id) ?? '' }) }}
-											</button>
-											<button
-												v-if="offersEnable(app)"
-												type="button"
-												:class="$style.appCardButton"
-												data-testid="app-enable-button"
-												:disabled="isInstallingVersion || isEnablingApp"
-												@click="openEnableDialog(app.id)">
-												{{ t('versioniq', 'Enable') }}
-											</button>
-											<button
-												v-if="app.state === 'disabled' && app.serverTooNew"
-												type="button"
-												:class="$style.appCardButton"
-												data-testid="app-enable-anyway-button"
-												:disabled="isInstallingVersion || isEnablingApp"
-												@click="enableAnyway(app)">
-												{{ t('versioniq', 'Enable anyway') }}
-											</button>
-											<template v-if="!app.isCore">
-												<button
-													v-for="target in lkgRollbackTargets(app)"
-													:key="target.version"
-													type="button"
-													:class="$style.appCardButton"
-													data-testid="app-rollback-button"
-													:disabled="isCheckingVersions || isInstallingVersion"
-													:title="t('versioniq', 'Roll back to the last version that finalized cleanly through Versioniq')"
-													@click="rollbackToLastKnownGood(app.id, target.version)">
-													{{ target.label }}
-												</button>
-											</template>
-										</article>
+													</template>
+												</article>
+										</div>
 									</div>
 									<p v-if="!selectedApp && filteredApps.length === 0" :class="$style.noFilterResult">
 										{{ t('versioniq', 'No apps match your filter.') }}
@@ -5089,6 +5133,10 @@ watch(dryRunEnabled, () => {
 	border: 1px solid var(--color-border-dark);
 	border-radius: 6px;
 	padding: 8px 10px;
+}
+
+.appCardChunk {
+	display: contents;
 }
 
 .appCardList {

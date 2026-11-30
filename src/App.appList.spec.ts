@@ -37,6 +37,7 @@ const stubs = Object.fromEntries([
 	'HistoryPanel', 'InstallResultNotices', 'InstanceSettingsPanel', 'IntegrationsPanel', 'PinDriftBanner', 'PolicySelector',
 	'ReleaseDate', 'ServerCompatBadge', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
 	'VersionChangelog', 'DowngradeConfirmDialog', 'EnableAppDialog', 'PinDialog', 'PinOverrideDialog', 'ShaMismatchDialog',
+	'AlertsPanel', 'PatchPolicyPanel', 'ReadinessPanel', 'SuccessorsPanel',
 ].map((name) => [name, true]))
 
 /**
@@ -137,6 +138,37 @@ describe('App card list', () => {
 		const list = wrapper.find('[class*="appCardList"]')
 		expect(list.exists()).toBe(true)
 		expect(list.findAll('[data-app-id]').map((element) => element.attributes('data-app-id'))).toEqual(cardIds(wrapper))
+		expect(cardIds(wrapper)).toHaveLength(APPS.length)
+	})
+})
+
+describe('App card list, first screen first', () => {
+	// admin-settings-tabs 2.3: the first screen of cards renders with the list,
+	// the rest once the browser is idle, in a wrapper of their own that is
+	// created with its cards (so they too are built before they are in the document).
+	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	it('renders the first twelve cards with the list and the rest, in order, once idle', async () => {
+		const many = Array.from({ length: 20 }, (_, index) => ({ ...APPS[0], id: `app${String(index).padStart(2, '0')}`, label: `App ${String(index).padStart(2, '0')}` }))
+		const idle: (() => void)[] = []
+		vi.stubGlobal('requestIdleCallback', (callback: () => void) => idle.push(callback))
+		const { wrapper } = await mountPage({ '/api/apps': { data: { apps: many } } })
+
+		const list = wrapper.find('[class*="appCardList"]')
+		expect(list.findAll('[data-chunk]').map((chunk) => chunk.attributes('data-chunk'))).toEqual(['first'])
+		expect(cardIds(wrapper)).toHaveLength(12)
+		expect(idle).toHaveLength(1)
+
+		idle[0]()
+		await flushPromises()
+
+		expect(list.findAll('[data-chunk]').map((chunk) => [chunk.attributes('data-chunk'), chunk.findAll('[data-app-id]').length])).toEqual([['first', 12], ['rest', 8]])
+		expect(cardIds(wrapper)).toEqual(many.map((app) => app.id))
+	})
+
+	it('has nothing to defer when the list fits on the first screen', async () => {
+		const { wrapper } = await mountPage({ '/api/apps': { data: { apps: APPS } } })
+
+		expect(wrapper.findAll('[data-chunk]').map((chunk) => chunk.attributes('data-chunk'))).toEqual(['first'])
 		expect(cardIds(wrapper)).toHaveLength(APPS.length)
 	})
 })

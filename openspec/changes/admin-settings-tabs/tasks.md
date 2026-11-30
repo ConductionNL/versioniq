@@ -234,3 +234,17 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqInstellingen.
       the task drops to ~180 ms. versioniq 894/744/763 ms vs floor 635/554/514 ms: floor + 190..260 ms (RED, allowance
       150); first content 424-460 ms vs floor 472-528 ms (GREEN). Left: module evaluation and render of ~50 cards
       (v8.evaluateModule 335 ms, style 173 ms vs 55 ms on the floor).
+
+  - 30 Nov 2026 (b-versioniq), measured, under the allowance at the median (not ticked: 2 of 6 rounds over, and
+    part of the card list is synthetic): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache, MariaDB
+    10.11, APCu, Redis locking + distributed, 4 cores, background jobs on cron), NC 34.0.6 from the server tag
+    (without the separately shipped apps, so 22 info.xml-only apps were enabled to give the Apps tab 50 cards as on
+    29 Nov), nc-vue `measurePage`, 7 warm loads per round, admin, 1440 x 900, rounds interleaved with the floor (core
+    Sharing) and between the two builds.
+    - The first screen of app cards (12) renders with the list; the rest follow once the browser is idle, in a
+      `display: contents` wrapper created with its cards, so they too are built before they are in the document
+      (#902's reason). Same grid, same order.
+    - development 8e87c65d: floor + 219, 240, 291, 280, 280, 304 ms (median 280, RED).
+    - this change: floor + 119, 190, 85, 47, 213, 103 ms (median 111, under the 150 ms allowance); first content at the
+      floor in both (464-596 ms vs floor 500-596 ms).
+    - With 28 cards (no synthetic apps): development + 86..233 (median ~133), this change + 25..123 (median ~96).
