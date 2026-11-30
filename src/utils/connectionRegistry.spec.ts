@@ -119,8 +119,8 @@ describe('the rows and the links', () => {
 			expect(tabForHash(anchor), anchor).not.toBeNull()
 		}
 		expect(tabForHash('#section-sources')).toEqual({ tab: 'sources', anchor: 'section-sources' })
-		expect(tabForHash('section-advisories')).toEqual({ tab: 'apps', anchor: 'section-advisories' })
-		expect(tabForHash('#section-integrations')).toEqual({ tab: 'integrations', anchor: 'section-integrations' })
+		expect(tabForHash('section-advisories')).toEqual({ tab: 'settings', anchor: 'section-advisories' })
+		expect(tabForHash('#section-integrations')).toEqual({ tab: 'sources', anchor: 'section-integrations' })
 		expect(tabForHash('#section-bundled-libraries')).toEqual({ tab: 'advisories', anchor: 'section-bundled-libraries' })
 		expect(tabForHash('#versioniq-main')).toBeNull()
 		expect(tabForHash('#toString')).toBeNull()
@@ -131,7 +131,7 @@ describe('the rows and the links', () => {
 		expect(tabForHash('#section-advisories-fixtureapp')).toEqual({ tab: 'advisories', anchor: 'section-advisories-fixtureapp' })
 		expect(tabForHash('section-advisories-:server')).toEqual({ tab: 'advisories', anchor: 'section-advisories-:server' })
 		// The bare connection anchor still opens the Apps tab, and the prefix alone names no app.
-		expect(tabForHash('#section-advisories')).toEqual({ tab: 'apps', anchor: 'section-advisories' })
+		expect(tabForHash('#section-advisories')).toEqual({ tab: 'settings', anchor: 'section-advisories' })
 		expect(tabForHash('#section-advisories-')).toBeNull()
 		expect(read('src', 'App.vue')).toMatch(/^\t'advisories',$/m)
 	})

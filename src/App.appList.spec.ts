@@ -37,6 +37,7 @@ const stubs = Object.fromEntries([
 	'HistoryPanel', 'InstallResultNotices', 'InstanceSettingsPanel', 'IntegrationsPanel', 'PinDriftBanner', 'PolicySelector',
 	'ReleaseDate', 'ServerCompatBadge', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
 	'VersionChangelog', 'DowngradeConfirmDialog', 'EnableAppDialog', 'PinDialog', 'PinOverrideDialog', 'ShaMismatchDialog',
+	'AlertsPanel', 'PatchPolicyPanel', 'ReadinessPanel', 'SuccessorsPanel',
 ].map((name) => [name, true]))
 
 /**
@@ -106,6 +107,70 @@ enableAutoUnmount(afterEach)
 afterEach(() => {
 	vi.unstubAllGlobals()
 	delete (window as Window & { OC?: unknown }).OC
+})
+
+
+/**
+ * Opens the Automatic updates tab (board VqAutomaticUpdates) the way the page does, through the fragment.
+ *
+ * @param vm the mounted page
+ */
+async function openAutoUpdates (vm: Record<string, any>): Promise<void> {
+	vm.openTab('autoupdates')
+	await new Promise((resolve) => setTimeout(resolve, 0))
+	await flushPromises()
+}
+
+describe('App card list', () => {
+	// admin-settings-tabs 2.3: the list is created together with its first cards,
+	// so the cards (and the NcSelects in them) are built before they are in the
+	// document instead of one by one into a list already on the page.
+	it('is not on the page until the apps arrive, and arrives with all of them', async () => {
+		let release: (answer: Answer) => void = () => undefined
+		const apps = new Promise<Answer>((resolve) => { release = resolve })
+		const { wrapper } = await mountPage({ '/api/apps': () => apps })
+
+		expect(wrapper.find('[class*="appCardList"]').exists()).toBe(false)
+
+		release({ data: { apps: APPS } })
+		await flushPromises()
+
+		const list = wrapper.find('[class*="appCardList"]')
+		expect(list.exists()).toBe(true)
+		expect(list.findAll('[data-app-id]').map((element) => element.attributes('data-app-id'))).toEqual(cardIds(wrapper))
+		expect(cardIds(wrapper)).toHaveLength(APPS.length)
+	})
+})
+
+describe('App card list, first screen first', () => {
+	// admin-settings-tabs 2.3: the first row of cards renders with the list,
+	// the rest once the browser is idle, in a wrapper of their own that is
+	// created with its cards (so they too are built before they are in the document).
+	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	it('renders the first row of four cards with the list and the rest, in order, once idle', async () => {
+		const many = Array.from({ length: 20 }, (_, index) => ({ ...APPS[0], id: `app${String(index).padStart(2, '0')}`, label: `App ${String(index).padStart(2, '0')}` }))
+		const idle: (() => void)[] = []
+		vi.stubGlobal('requestIdleCallback', (callback: () => void) => idle.push(callback))
+		const { wrapper } = await mountPage({ '/api/apps': { data: { apps: many } } })
+
+		const list = wrapper.find('[class*="appCardList"]')
+		expect(list.findAll('[data-chunk]').map((chunk) => chunk.attributes('data-chunk'))).toEqual(['first'])
+		expect(cardIds(wrapper)).toHaveLength(4)
+		expect(idle).toHaveLength(1)
+
+		idle[0]()
+		await flushPromises()
+
+		expect(list.findAll('[data-chunk]').map((chunk) => [chunk.attributes('data-chunk'), chunk.findAll('[data-app-id]').length])).toEqual([['first', 4], ['rest', 16]])
+		expect(cardIds(wrapper)).toEqual(many.map((app) => app.id))
+	})
+
+	it('has nothing to defer when the list fits on the first screen', async () => {
+		const { wrapper } = await mountPage({ '/api/apps': { data: { apps: APPS } } })
+
+		expect(wrapper.findAll('[data-chunk]').map((chunk) => chunk.attributes('data-chunk'))).toEqual(['first'])
+		expect(cardIds(wrapper)).toHaveLength(APPS.length)
+	})
 })
 
 describe('App card badges', () => {
@@ -291,6 +356,7 @@ describe('App card buttons', () => {
 
 	it('retries from the overview too, leaving the policies alone for an app without one', async () => {
 		const { wrapper, vm, calls } = await mountPage(LISTS)
+		await openAutoUpdates(vm)
 		const before = vm.policies
 		calls.length = 0
 
@@ -299,6 +365,7 @@ describe('App card buttons', () => {
 
 		expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual(['DELETE /api/app/mail/attempts/3.1.0'])
 		expect(vm.policies).toEqual(before)
+		window.history.replaceState(null, '', '#')
 	})
 
 	it('shows the refusal when clearing the attempt fails, and ignores a retry while saving', async () => {

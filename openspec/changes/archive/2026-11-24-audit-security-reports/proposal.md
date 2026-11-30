@@ -13,7 +13,7 @@ This change comes from the competitor parity matrix `openspec/parity/capabilitie
 | Row | Rating now | What is missing |
 |---|---|---|
 | `aud-security-update-report` | partial, built | The built half: the History tab lists every install, manual or automatic, with time and versions, newest first, filterable by app (`lib/Controller/ApiController.php:1258`, `src/components/HistoryPanel.vue:65-98`). The missing half: a period filter, a mark on installs that fixed an advisory, an export, and server updates. |
-| `aud-export` | partial, built | History is readable as paginated JSON through the admin API only (`lib/Controller/ApiController.php:1294`). The missing half: the export of the whole or filtered history to CSV and JSON that VqHistorie draws; task 2.2 builds it. |
+| `aud-export` | partial, built | History is readable as paginated JSON through the admin API only (`lib/Controller/ApiController.php:1294`). The missing half: the export of the whole or filtered history to CSV and JSON that VqHistory draws; task 2.2 builds it. |
 | `aud-remediation-kpi` | no | Advisory results are one snapshot that each check overwrites (`lib/Service/Advisory/AdvisoryResultStore.php:60`), so there is no history to measure time to fix or trends, and there are no deadlines per severity. |
 
 ### Demand

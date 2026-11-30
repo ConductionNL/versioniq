@@ -1,5 +1,5 @@
 # Screens
 
-- VqHistorie https://identity.conduction.nl/screens/board?id=versioniq/VqHistorie
-- VqOntdekken https://identity.conduction.nl/screens/board?id=versioniq/VqOntdekken
-- VqInstellingen https://identity.conduction.nl/screens/board?id=versioniq/VqInstellingen
+- VqHistory https://identity.conduction.nl/screens/board?id=versioniq/VqHistory
+- VqDiscover https://identity.conduction.nl/screens/board?id=versioniq/VqDiscover
+- VqSettings https://identity.conduction.nl/screens/board?id=versioniq/VqSettings

@@ -41,6 +41,19 @@ class AutoUpdateSettingsStore {
 	public const CONFIG_NOTICE_GROUP = 'auto_update.notice_group';
 	public const MAX_NOTICE_DAYS = 60;
 
+	/** Which kinds of automatic update wait for an admin's approval on every app (board VqAutomaticUpdates, Goedkeuring). */
+	public const CONFIG_APPROVAL_REQUIRED_FOR = 'auto_update.approval_required_for';
+	/** Whether patches skip the instance approval rule when every check passes. */
+	public const CONFIG_AUTO_APPLY_PATCHES = 'auto_update.auto_apply_patches';
+	public const APPROVAL_NONE = 'none';
+	public const APPROVAL_MAJOR = 'major';
+	public const APPROVAL_MINOR_AND_MAJOR = 'minor_major';
+	public const APPROVAL_ALL = 'all';
+	/** @var list<string> */
+	public const APPROVAL_VALUES = [self::APPROVAL_NONE, self::APPROVAL_MAJOR, self::APPROVAL_MINOR_AND_MAJOR, self::APPROVAL_ALL];
+	/** The last run's outcome ({@see recordLastRun()}), JSON; absent until a run with a due kind has run. */
+	public const CONFIG_LAST_RUN = 'auto_update.last_run';
+
 	/** Most updates one run may install; absent means no cap (autoupdate-run-batching D4). */
 	public const CONFIG_MAX_PER_RUN = 'auto_update.max_per_run';
 
@@ -260,6 +273,111 @@ class AutoUpdateSettingsStore {
 	 */
 	public function setNoticeGroup(string $groupId): void {
 		$this->config->setValueString(Application::APP_ID, self::CONFIG_NOTICE_GROUP, $groupId);
+	}
+
+	/**
+	 * Which kinds of update the instance holds for approval on every app: `none` (the
+	 * default, today's behaviour), `major`, `minor_major` or `all`; an unknown stored
+	 * value reads as `none`.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function getApprovalRequiredFor(): string {
+		$value = $this->config->getValueString(Application::APP_ID, self::CONFIG_APPROVAL_REQUIRED_FOR, self::APPROVAL_NONE);
+
+		return in_array($value, self::APPROVAL_VALUES, true) ? $value : self::APPROVAL_NONE;
+	}
+
+	/**
+	 * @throws \InvalidArgumentException When the value is not one of {@see APPROVAL_VALUES}.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function setApprovalRequiredFor(string $value): void {
+		if (!in_array($value, self::APPROVAL_VALUES, true)) {
+			throw new \InvalidArgumentException('approvalRequiredFor must be one of: ' . implode(', ', self::APPROVAL_VALUES));
+		}
+		$this->config->setValueString(Application::APP_ID, self::CONFIG_APPROVAL_REQUIRED_FOR, $value);
+	}
+
+	/**
+	 * Whether a patch skips the instance approval rule (never an app's own approval
+	 * flag); the patch still installs only when the install's dry run, signature and
+	 * checksum checks pass. Off by default.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function getAutoApplyPatches(): bool {
+		return $this->config->getValueBool(Application::APP_ID, self::CONFIG_AUTO_APPLY_PATCHES, false);
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function setAutoApplyPatches(bool $apply): void {
+		$this->config->setValueBool(Application::APP_ID, self::CONFIG_AUTO_APPLY_PATCHES, $apply);
+	}
+
+	/**
+	 * Whether the instance rule holds the step from `$installed` to `$candidate` for an
+	 * admin's approval; callers OR this with the app's own `requireApproval` flag.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function instanceRequiresApproval(?string $installed, string $candidate): bool {
+		$rule = $this->getApprovalRequiredFor();
+		if ($rule === self::APPROVAL_NONE) {
+			return false;
+		}
+		$kind = $installed === null ? UpdateType::MAJOR : UpdateType::classify($installed, $candidate);
+
+		return match ($rule) {
+			self::APPROVAL_MAJOR => $kind === UpdateType::MAJOR,
+			self::APPROVAL_MINOR_AND_MAJOR => $kind !== UpdateType::PATCH,
+			default => $kind !== UpdateType::PATCH || !$this->getAutoApplyPatches(),
+		};
+	}
+
+	/**
+	 * Records the outcome of a run with a due kind: when it ran and how many
+	 * versions it installed and how many failed, both 0 when there was nothing
+	 * to install (board
+	 * VqAutomaticUpdates, Uitkomsten).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function recordLastRun(string $at, int $installed, int $failed): void {
+		$this->config->setValueString(
+			Application::APP_ID,
+			self::CONFIG_LAST_RUN,
+			(string)json_encode(['at' => $at, 'installed' => max(0, $installed), 'failed' => max(0, $failed)])
+		);
+	}
+
+	/**
+	 * The last run's outcome, or null when none is recorded or the record cannot be read.
+	 *
+	 * @return array{at: string, installed: int, failed: int}|null
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function getLastRun(): ?array {
+		/** @var mixed $decoded */
+		$decoded = json_decode($this->config->getValueString(Application::APP_ID, self::CONFIG_LAST_RUN, ''), true);
+		if (!is_array($decoded)) {
+			return null;
+		}
+		/** @var mixed $at */
+		$at = $decoded['at'] ?? null;
+		/** @var mixed $installed */
+		$installed = $decoded['installed'] ?? null;
+		/** @var mixed $failed */
+		$failed = $decoded['failed'] ?? null;
+		if (!is_string($at) || !is_int($installed) || !is_int($failed)) {
+			return null;
+		}
+
+		return ['at' => $at, 'installed' => $installed, 'failed' => $failed];
 	}
 
 	/**

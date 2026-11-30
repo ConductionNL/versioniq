@@ -130,7 +130,10 @@ class ProposalService {
 	}
 
 	/**
-	 * The proposal with its announcement, planned time and status.
+	 * The proposal with its announcement, planned time and status; it awaits approval
+	 * when the app's flag or the instance rule asks for it.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
 	private function scheduled(ProposedUpdate $proposal, Policy $policy, \DateTimeImmutable $now): ProposedUpdate {
 		$decline = $this->proposals->declineOf($proposal->appId, $proposal->toVersion);
@@ -154,7 +157,8 @@ class ProposalService {
 		$approval = $this->proposals->approval($proposal->appId);
 		$status = match (true) {
 			($approval['version'] ?? null) === $proposal->toVersion => ProposedUpdate::STATUS_APPROVED,
-			$policy->requireApproval => ProposedUpdate::STATUS_AWAITING_APPROVAL,
+			$policy->requireApproval,
+			$this->stores->settingsStore->instanceRequiresApproval($proposal->fromVersion, $proposal->toVersion) => ProposedUpdate::STATUS_AWAITING_APPROVAL,
 			$earliest > $now => ProposedUpdate::STATUS_IN_NOTICE,
 			default => ProposedUpdate::STATUS_PLANNED,
 		};

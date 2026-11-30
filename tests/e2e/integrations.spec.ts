@@ -1,7 +1,7 @@
 import type { APIRequestContext } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
-import { openSettings, openTab, SETTINGS_URL, settingsTabs } from "./helpers.ts";
+import { openSettings, openTab, SETTINGS_URL, settingsTabs, tabName } from "./helpers.ts";
 
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -110,7 +110,7 @@ test.describe("Integrations over the connection registry", () => {
 
 		await page.goto(`${SETTINGS_URL}#section-sources`, { waitUntil: "domcontentloaded" });
 		const tablist = settingsTabs(page);
-		await expect(tablist.getByRole("tab", { name: "Sources", exact: true })).toHaveAttribute(
+		await expect(tablist.getByRole("tab", { name: tabName("Sources") })).toHaveAttribute(
 			"aria-selected",
 			"true",
 		);
@@ -122,7 +122,8 @@ test.describe("Integrations over the connection registry", () => {
 		await page.evaluate(() => {
 			window.location.hash = "section-advisories";
 		});
-		await expect(tablist.getByRole("tab", { name: "Apps", exact: true })).toHaveAttribute(
+		// The advisory check settings are a card of Settings (board VqSettings).
+		await expect(tablist.getByRole("tab", { name: tabName("Settings") })).toHaveAttribute(
 			"aria-selected",
 			"true",
 		);

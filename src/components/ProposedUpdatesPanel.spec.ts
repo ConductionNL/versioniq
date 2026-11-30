@@ -83,6 +83,23 @@ describe('ProposedUpdatesPanel', () => {
 		expect(wrapper.find('[data-testid="proposed-updates-computed"]').text()).toContain('Computed at the last update check')
 	})
 
+	// The Automatic updates tab's "Awaiting approval" tile counts from this listing.
+	it('tells the page how many proposals await approval each time it loads', async () => {
+		mockedGet.mockResolvedValue({ payload: listing })
+		const wrapper = mount(ProposedUpdatesPanel)
+		await flushPromises()
+
+		expect(wrapper.emitted('counted')).toEqual([[1]])
+	})
+
+	it('counts nothing when the listing cannot be read', async () => {
+		mockedGet.mockResolvedValue({ payload: null, error: 'Forbidden' })
+		const wrapper = mount(ProposedUpdatesPanel)
+		await flushPromises()
+
+		expect(wrapper.emitted('counted')).toBeUndefined()
+	})
+
 	it('shows the release notes behind a toggle', async () => {
 		mockedGet.mockResolvedValue({ payload: listing })
 		const wrapper = mount(ProposedUpdatesPanel)

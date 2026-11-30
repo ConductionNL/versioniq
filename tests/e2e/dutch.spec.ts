@@ -9,6 +9,7 @@ import {
 	resetFixtureApp,
 	SETTINGS_URL,
 	settingsTabs,
+	tabName,
 } from "./helpers.ts";
 
 /**
@@ -38,7 +39,7 @@ test.describe("the Apps tab in Dutch", () => {
 		await page.goto(SETTINGS_URL, { waitUntil: "domcontentloaded" });
 		const tabs = settingsTabs(page);
 		await expect(tabs).toBeVisible();
-		await tabs.getByRole("tab", { name: "Apps", exact: true }).click();
+		await tabs.getByRole("tab", { name: tabName("Apps") }).click();
 
 		await expect(page.getByPlaceholder("Apps zoeken")).toBeVisible();
 		const dryRun = page.getByRole("checkbox", {

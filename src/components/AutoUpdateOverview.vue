@@ -331,7 +331,11 @@ function levelLabel (level: PolicyLevel): string {
 
 <template>
 	<section :class="$style.overview" data-testid="auto-update-overview">
-		<h4>{{ t('versioniq', 'Scheduled and blocked updates') }}</h4>
+		<!-- Board VqAutomaticUpdates: the card's actions (Proefdraaien) sit beside its title. -->
+		<div :class="$style.header">
+			<h4>{{ t('versioniq', 'Scheduled and blocked updates') }}</h4>
+			<slot name="actions" />
+		</div>
 		<p v-if="!autoUpdateEnabled" :class="$style.hint" data-testid="overview-disabled">
 			{{ t('versioniq', 'Automatic updates are off, so nothing below runs until they are enabled.') }}
 		</p>
@@ -473,6 +477,18 @@ function levelLabel (level: PolicyLevel): string {
 	flex-direction: column;
 	gap: 4px;
 	margin-top: 12px;
+}
+
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px 16px;
+}
+
+.header h4 {
+	margin: 0;
 }
 
 .hint {

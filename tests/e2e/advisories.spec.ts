@@ -130,7 +130,8 @@ test.describe("security advisories", () => {
 		page,
 	}) => {
 		await openSettings(page);
-		await openTab(page, "Apps");
+		// Board VqSettings: how often advisories are checked is set on the Settings tab.
+		await openTab(page, "Settings");
 
 		const interval = page.getByTestId("advisory-interval");
 		await expect(

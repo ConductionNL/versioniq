@@ -1,4 +1,4 @@
 # Screens
 
-- VqHistorie https://identity.conduction.nl/screens/board?id=versioniq/VqHistorie
-- VqBeveiligingsadviezen https://identity.conduction.nl/screens/board?id=versioniq/VqBeveiligingsadviezen
+- VqHistory https://identity.conduction.nl/screens/board?id=versioniq/VqHistory
+- VqSecurityAdvisories https://identity.conduction.nl/screens/board?id=versioniq/VqSecurityAdvisories

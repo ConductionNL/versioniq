@@ -1,3 +1,3 @@
 # Screens
 
-- VqVersieTerugzetten https://identity.conduction.nl/screens/board?id=versioniq/VqVersieTerugzetten
+- VqRollBackVersion https://identity.conduction.nl/screens/board?id=versioniq/VqRollBackVersion

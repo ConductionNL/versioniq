@@ -54,10 +54,12 @@ export const ADVISORIES_APP_PREFIX = 'section-advisories-'
 
 export const SECTION_TABS: Readonly<Record<string, string>> = Object.freeze({
 	'section-sources': 'sources',
-	'section-advisories': 'apps',
+	// The advisory check settings are a card of the Settings tab (board VqSettings).
+	'section-advisories': 'settings',
 	// The Bundled libraries block, which the app-card badge links to.
 	'section-bundled-libraries': 'advisories',
-	'section-integrations': 'integrations',
+	// Integrations is a card of the Sources tab (board VqSources).
+	'section-integrations': 'sources',
 })
 
 export type ConnectionRow = {

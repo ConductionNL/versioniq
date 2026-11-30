@@ -8,7 +8,7 @@ kind: code
 
 Row `inv-app-metadata` of the competitor parity matrix (`openspec/parity/capabilities.json`, versioniq) reads "See an app's description, author, licence and links next to its versions." It is marked built, but only half is: the card shows icon, name, summary or description. Author, licence and links are not shown, and no requirement asks for them.
 
-The board VqAppVersies draws the whole row as an "Over <app>" card beside the version list: publisher, licence, installed version and state, links (website, source, report a problem) and the description. The board is the UI canon (decision 130), so this change specifies that card and plans its build.
+The board VqAppVersions draws the whole row as an "Over <app>" card beside the version list: publisher, licence, installed version and state, links (website, source, report a problem) and the description. The board is the UI canon (decision 130), so this change specifies that card and plans its build.
 
 | Row | Rating now | What is missing |
 |---|---|---|
@@ -19,7 +19,7 @@ Nextcloud's own app management shows author, website and docs links (`apps/appst
 ## What changes
 
 - `InstallerService::getInstalledApps()` adds `author`, `licence` and `links` (`website`, `repository`, `bugs`) to every app, read from the app's own `appinfo/info.xml` through `OC_App::listAllApps()`.
-- The version view gets an "About <app>" card as drawn on VqAppVersies: publisher, licence, installed version and enabled state, the three links, and the description.
+- The version view gets an "About <app>" card as drawn on VqAppVersions: publisher, licence, installed version and enabled state, the three links, and the description.
 - The publisher's verified mark is out of scope here: `inventory-verified-publisher` adds it to the same card.
 
 ## Scope

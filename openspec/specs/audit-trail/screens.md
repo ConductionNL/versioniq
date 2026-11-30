@@ -1,4 +1,4 @@
 # Screens
 
-- VqInstellingen https://identity.conduction.nl/screens/board?id=versioniq/VqInstellingen
-- VqHistorie https://identity.conduction.nl/screens/board?id=versioniq/VqHistorie
+- VqSettings https://identity.conduction.nl/screens/board?id=versioniq/VqSettings
+- VqHistory https://identity.conduction.nl/screens/board?id=versioniq/VqHistory

@@ -118,6 +118,63 @@ final class ApiProposalSettingsTest extends TestCase {
 	}
 
 	/**
+	 * Board VqAutomaticUpdates' Uitkomsten card reads the last run's outcome from the policies answer.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testThePoliciesAnswerCarriesTheLastRun(): void {
+		$this->policies->method('all')->willReturn([]);
+		$this->settings->method('getLastRun')->willReturn(['at' => '2026-11-30T01:00:00+00:00', 'installed' => 2, 'failed' => 1]);
+
+		$response = $this->controller()->policies();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['at' => '2026-11-30T01:00:00+00:00', 'installed' => 2, 'failed' => 1], $response->getData()['lastRun']);
+	}
+
+	/**
+	 * The Goedkeuring card's instance rule and patch exemption are stored when sent
+	 * (admin-settings-tabs 2.2).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheApprovalRuleAndPatchExemptionAreStored(): void {
+		$this->settings->expects($this->once())->method('setApprovalRequiredFor')->with('minor_major');
+		$this->settings->expects($this->once())->method('setAutoApplyPatches')->with(true);
+		$this->settings->method('getApprovalRequiredFor')->willReturn('minor_major');
+		$this->settings->method('getAutoApplyPatches')->willReturn(true);
+
+		$response = $this->controller(['approvalRequiredFor' => 'minor_major', 'autoApplyPatches' => '1'])->updateAutoUpdateSettings();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('minor_major', $response->getData()['approvalRequiredFor']);
+		$this->assertTrue($response->getData()['autoApplyPatches']);
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testAnUnknownApprovalRuleIsRefusedAndNothingStored(): void {
+		$this->settings->expects($this->never())->method('setApprovalRequiredFor');
+		$this->settings->expects($this->never())->method('setNoticeDays');
+
+		$response = $this->controller(['approvalRequiredFor' => 'sometimes'])->updateAutoUpdateSettings(null, '14');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('approvalRequiredFor must be one of: none, major, minor_major, all.', $response->getData()['message']);
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testOmittedApprovalFieldsAreLeftAlone(): void {
+		$this->settings->expects($this->never())->method('setApprovalRequiredFor');
+		$this->settings->expects($this->never())->method('setAutoApplyPatches');
+
+		$this->assertSame(200, $this->controller()->updateAutoUpdateSettings(null, '14')->getStatus());
+	}
+
+	/**
 	 * @param array<string, string> $params
 	 */
 	private function controller(array $params = []): ApiController {

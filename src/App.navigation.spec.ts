@@ -32,14 +32,13 @@ type Route = Answer | ((call: Call) => Answer | Promise<Answer>)
 // Child components fetch their own data and are not under test; each is a stub
 // whose events the page's handlers are driven through.
 const stubs = Object.fromEntries([
-	'AdvisoriesPanel', 'AppSourceBadges', 'AutoUpdateOverview', 'CachePanel', 'ChangelogRangePanel', 'DiscoverPanel',
+	'AdvisoriesPanel', 'AlertsPanel', 'AppSourceBadges', 'AutoUpdateOverview', 'AutoUpdateSchedule', 'CachePanel', 'ChangelogRangePanel', 'DiscoverPanel',
 	'HistoryPanel', 'InstallResultNotices', 'InstanceSettingsPanel', 'InstancesPanel', 'IntegrationsPanel', 'PinDriftBanner', 'PolicySelector',
-	'ReleaseDate', 'ServerCompatBadge', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
+	'PatchPolicyPanel', 'PolicyAsCodeCard', 'ApprovalCard', 'OutcomesCard', 'ProposedUpdatesPanel', 'ReadinessPanel', 'ReleaseDate', 'ServerCompatBadge', 'SuccessorsPanel', 'UpdateGroupsPanel', 'SourceOverrideField', 'SourcesPanel', 'TokensPanel', 'TrustedSourcesPanel',
 	'VersionChangelog', 'DowngradeConfirmDialog', 'EnableAppDialog', 'PinDialog', 'PinOverrideDialog', 'ShaMismatchDialog',
 ].map((name) => [name, true]))
-// The Sources panel loads with its tab (an async component), so its automatic
-// stub knows none of its props; this one declares what the page hands it.
-stubs.SourcesPanel = { name: 'SourcesPanel', props: ['apps', 'prefill'], emits: ['bound'], template: '<div />' }
+// The instance settings stub still draws the advisory check settings the page puts in its slot.
+stubs.InstanceSettingsPanel = { name: 'InstanceSettingsPanel', props: ['cardClass'], template: '<div><slot name="afterAdvisories" /></div>' } as never
 
 /**
  * Mounts the page with a fetch that records every call and answers the
@@ -73,9 +72,10 @@ async function mountPage (routes: Record<string, Route> = {}, options: { attach?
 }
 
 
-// The shell's tabs, in the order of board VqInstellingen's strip; Integrations
-// only with integriq, which the initial state here does not say.
-const TAB_IDS = ['apps', 'advisories', 'alerts', 'readiness', 'history', 'sources', 'tokens', 'trusted', 'discover', 'cache', 'instances', 'settings']
+// The shell's tabs, in the order of board VqSettings's strip; Integrations
+// only with integriq, which the initial state here does not say. Alerts,
+// Upgrade readiness and Artifact cache are cards of the Settings tab.
+const TAB_IDS = ['apps', 'advisories', 'autoupdates', 'history', 'sources', 'tokens', 'discover', 'instances', 'settings']
 
 /**
  * Opens a tab the way the page itself does (through the fragment) and waits
@@ -112,9 +112,42 @@ describe('App admin settings shell', () => {
 		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
 
 		expect(shell.props('tabs').map((tab: { id: string }) => tab.id)).toEqual(TAB_IDS)
-		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'Alerts', 'Upgrade readiness', 'History', 'Sources', 'Tokens', 'Trusted sources', 'Discover', 'Artifact cache', 'Instances', 'Settings'])
+		expect(shell.props('tabs').map((tab: { label: string }) => tab.label)).toEqual(['Apps', 'Advisories', 'Automatic updates', 'History', 'Sources', 'Tokens', 'Discover', 'Instances', 'Settings'])
 		expect([shell.props('look'), shell.props('tabsVariant'), shell.props('tabInFragment'), shell.props('lazyTabs'), shell.props('showReimport'), shell.props('appId')])
 			.toEqual(['board', 'underline', true, true, false, 'versioniq'])
+	})
+
+	// Board VqSettings draws a count behind Apps, Beveiligingsadviezen and Automatische updates; none for zero.
+	it('counts the installed apps, the apps with an open advisory and the planned updates on their tabs', async () => {
+		const { wrapper, vm } = await mountPage()
+		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
+		const counts = () => Object.fromEntries(shell.props('tabs').map((tab: { id: string, count: number | null }) => [tab.id, tab.count]))
+
+		expect(counts()).toMatchObject({ apps: null, advisories: null, autoupdates: null, history: null })
+
+		vm.apps = [{ id: 'deck', label: 'Deck' }, { id: 'mail', label: 'Mail' }, { id: 'forms', label: 'Forms' }]
+		vm.advisories = {
+			deck: { appId: 'deck', state: 'advisory-available' },
+			mail: { appId: 'mail', state: 'pinned-to-vulnerable' },
+			forms: { appId: 'forms', state: 'none' },
+		}
+		vm.policies = {
+			deck: { appId: 'deck', level: 'all', plan: { state: 'planned' } },
+			mail: { appId: 'mail', level: 'all', plan: { state: 'pinned' } },
+			forms: { appId: 'forms', level: 'none', plan: null },
+		}
+		await flushPromises()
+
+		expect(counts()).toMatchObject({ apps: 3, advisories: 2, autoupdates: 1, history: null, sources: null })
+	})
+
+	it('shows no counts while the page is still loading', async () => {
+		const { wrapper, vm } = await mountPage()
+		vm.isLoading = true
+		vm.apps = [{ id: 'deck', label: 'Deck' }]
+		await flushPromises()
+
+		expect(wrapper.findComponent({ name: 'CnAdminSettingsShell' }).props('tabs')[0].count).toBeNull()
 	})
 
 	it('follows a click in the strip, and the fragment names the tab', async () => {
@@ -152,12 +185,147 @@ describe('App admin settings shell', () => {
 		const { wrapper, vm } = await mountPage()
 		const before = window.history.length
 
-		await openTab(vm, 'cache')
+		await openTab(vm, 'instances')
 
-		expect(window.location.hash).toBe('#cache')
+		expect(window.location.hash).toBe('#instances')
 		expect(window.history.length).toBe(before + 1)
-		expect(wrapper.find('[role="tab"][data-tab="cache"]').attributes('aria-selected')).toBe('true')
-		expect(wrapper.findComponent({ name: 'CachePanel' }).exists()).toBe(true)
+		expect(wrapper.find('[role="tab"][data-tab="instances"]').attributes('aria-selected')).toBe('true')
+		expect(wrapper.findComponent({ name: 'InstancesPanel' }).exists()).toBe(true)
+	})
+
+	// Board VqAutomaticUpdates: the automatic updates are a tab of their own, not part of Apps.
+	it('holds the automatic updates on their own tab', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		expect(wrapper.find('[data-testid="auto-update-settings"]').exists()).toBe(false)
+
+		await openTab(vm, 'autoupdates')
+
+		expect(wrapper.find('#autoupdates-panel[data-testid="auto-update-settings"]').exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'AutoUpdateOverview' }).exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'UpdateGroupsPanel' }).exists()).toBe(true)
+	})
+
+	// Board VqAutomaticUpdates: four tiles, the updates card, then a wide column with the
+	// switch, the planning, the update groups and the proposals, and a narrow one with the minimum age
+	// the patch policy (board VqSettings draws no Patchbeleid card) and policy as code.
+	it('lays the Automatic updates tab out as the tiles and the two columns of cards the board draws', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'autoupdates')
+
+		const tab = wrapper.find('#autoupdates-panel')
+		const children = [...tab.element.children]
+		expect(children[0].getAttribute('data-testid')).toBe('auto-update-summary')
+		expect(children[1].tagName.toLowerCase()).toBe('auto-update-overview-stub')
+		const main = tab.find('[data-testid="auto-update-main"]')
+		const aside = tab.find('aside[data-testid="auto-update-aside"]')
+		expect(aside.attributes('aria-label')).toBe('Minimum age, patch policy, policy as code and outcomes')
+		expect([...main.element.children].map((card) => card.getAttribute('data-testid') ?? card.tagName.toLowerCase())).toEqual([
+			'auto-update-switch-card', 'auto-update-planning-card', 'update-groups-panel-stub', 'approval-card-stub', 'proposed-updates-panel-stub',
+		])
+		expect([...aside.element.children].map((card) => card.getAttribute('data-testid') ?? card.tagName.toLowerCase())).toEqual([
+			'auto-update-min-age-card', 'patch-policy-panel-stub', 'policy-as-code-card-stub', 'outcomes-card-stub',
+		])
+		const cardClass = main.element.firstElementChild?.classList[0]
+		expect(cardClass).toBeTruthy()
+		for (const card of [children[1], ...main.element.children, ...aside.element.children]) {
+			expect(card.classList.contains(cardClass as string)).toBe(true)
+		}
+		expect(main.find('[data-testid="auto-update-kill-switch"]').exists()).toBe(true)
+		expect(main.find('[data-testid="auto-update-window"]').exists()).toBe(true)
+		expect(aside.find('[data-testid="auto-update-min-age"]').exists()).toBe(true)
+	})
+
+	it('counts the proposals awaiting approval on the tile once the proposals card has them', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'autoupdates')
+		const tile = () => wrapper.find('[data-testid="auto-update-tile-approval"]').text()
+		expect(tile()).toContain('–')
+
+		wrapper.findComponent({ name: 'ProposedUpdatesPanel' }).vm.$emit('counted', 2)
+		await flushPromises()
+
+		expect(tile()).toContain('2')
+	})
+
+	// An edit made before the settings arrive would be overwritten by them, so the controls wait.
+	it('shows the automatic update controls only once their settings have loaded', async () => {
+		let answer: (value: unknown) => void = () => {}
+		const pending = new Promise((resolve) => { answer = resolve })
+		const { wrapper, vm } = await mountPage({ '/api/policies': () => pending as never })
+
+		await openTab(vm, 'autoupdates')
+		expect(wrapper.find('[data-testid="auto-update-loading"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="auto-update-settings"]').exists()).toBe(false)
+
+		answer({ data: { policies: [], autoUpdateEnabled: true } })
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="auto-update-loading"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="auto-update-kill-switch"]').exists()).toBe(true)
+	})
+
+	// Board VqSettings draws Meldingen, Artefactcache and Serverupgrade as cards of Instellingen.
+	it('holds the alerts, the artifact cache, export and monitoring and the upgrade readiness on the Settings tab', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'settings')
+
+		const panels = wrapper.findAll('#settings-panel [id$="-panel"]').map((panel) => panel.attributes('id'))
+		expect(panels).toEqual(['alerts-panel', 'cache-panel', 'export-monitoring-panel', 'readiness-panel'])
+	})
+
+	// Board VqSources: the linked sources (and integriq's connections, with integriq)
+	// in a wide column, Vertrouwde bronnen in a narrow one beside it.
+	it('lays the Sources tab out as the two columns of cards the board draws', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'sources')
+
+		const columns = wrapper.find('[data-testid="sources-columns"]')
+		const main = columns.find('[data-testid="sources-main"]')
+		const aside = columns.find('aside[data-testid="sources-aside"]')
+		expect(main.exists()).toBe(true)
+		expect(aside.exists()).toBe(true)
+		expect(aside.attributes('aria-label')).toBe('Trusted sources')
+		// Without integriq the wide column holds the linked sources only.
+		expect([...main.element.children].map((card) => card.id)).toEqual(['sources-panel'])
+		expect([...aside.element.children].map((card) => card.id)).toEqual(['trusted-panel'])
+		// The linked sources and Connect source are cards of their own; the page hands them its frame.
+		const cardClass = aside.element.firstElementChild?.classList[0]
+		expect(cardClass).toBeTruthy()
+		expect(wrapper.findComponent({ name: 'SourcesPanel' }).props('cardClass')).toBe(cardClass)
+	})
+
+	// Board VqSettings: a wide column of settings cards with Meldingen last,
+	// and a narrow column beside it with Artefactcache, Export en monitoring and Serverupgrade.
+	it('lays the Settings tab out as the two columns of cards the board draws', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'settings')
+
+		const main = wrapper.find('#settings-panel > [data-testid="settings-main"]')
+		const aside = wrapper.find('#settings-panel > aside[data-testid="settings-aside"]')
+		expect(main.exists()).toBe(true)
+		expect(aside.exists()).toBe(true)
+		expect(aside.attributes('aria-label')).toBe('Artifact cache, export and monitoring, and server upgrade')
+		expect(main.element.children).toHaveLength(4)
+		expect(main.findComponent({ name: 'PatchPolicyPanel' }).exists()).toBe(false)
+		expect(main.element.lastElementChild?.id).toBe('alerts-panel')
+		expect([...aside.element.children].map((card) => card.id)).toEqual(['cache-panel', 'export-monitoring-panel', 'readiness-panel'])
+		const cardClass = main.element.firstElementChild?.classList[0]
+		expect(cardClass).toBeTruthy()
+		// The instance settings draw several cards of their own; the page hands them its frame.
+		const settings = wrapper.findComponent({ name: 'InstanceSettingsPanel' })
+		expect(settings.props('cardClass')).toBe(cardClass)
+		for (const card of [...main.element.children, ...aside.element.children]) {
+			if (card === settings.element) {
+				continue
+			}
+			expect(card.classList.contains(cardClass as string)).toBe(true)
+		}
 	})
 
 	it('ignores a tab it does not have and the tab already open', async () => {
@@ -173,12 +341,38 @@ describe('App admin settings shell', () => {
 })
 
 describe('App location hash', () => {
+	it('opens Sources at the trusted sources card for an old #trusted link', async () => {
+		window.history.replaceState(null, '', '#trusted')
+		const { vm } = await mountPage({}, { attach: true })
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		await flushPromises()
+
+		expect(vm.currentTab).toBe('sources')
+		expect(window.location.hash).toBe('#sources')
+		expect((vi.mocked(Element.prototype.scrollIntoView).mock.instances.at(-1) as unknown as HTMLElement).id).toBe('trusted-panel')
+	})
+
+	it.each([['alerts', 'alerts-panel'], ['readiness', 'readiness-panel'], ['cache', 'cache-panel']])(
+		'opens Settings at the card for an old #%s link',
+		async (fragment, panel) => {
+			window.history.replaceState(null, '', `#${fragment}`)
+			const { vm } = await mountPage({}, { attach: true })
+			await new Promise((resolve) => setTimeout(resolve, 0))
+			await flushPromises()
+
+			expect(vm.currentTab).toBe('settings')
+			expect(window.location.hash).toBe('#settings')
+			expect((vi.mocked(Element.prototype.scrollIntoView).mock.instances.at(-1) as unknown as HTMLElement).id).toBe(panel)
+		},
+	)
+
 	it('opens the tab of a settings link on mount and scrolls to its anchor', async () => {
 		window.history.replaceState(null, '', '#section-advisories')
 		const { vm } = await mountPage({}, { attach: true })
 		await flushPromises()
 
-		expect(vm.currentTab).toBe('apps')
+		// The advisory check settings are a card of Settings (board VqSettings).
+		expect(vm.currentTab).toBe('settings')
 		expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1)
 		expect((vi.mocked(Element.prototype.scrollIntoView).mock.instances[0] as unknown as HTMLElement).id).toBe('section-advisories')
 	})
@@ -254,9 +448,13 @@ describe('App panel hand-overs', () => {
 		await openTab(vm, 'discover')
 
 		wrapper.findComponent({ name: 'DiscoverPanel' }).vm.$emit('openTrusted')
+		await new Promise((resolve) => setTimeout(resolve, 0))
 		await flushPromises()
 
-		expect(vm.currentTab).toBe('trusted')
+		// Trusted sources is a card of the Sources tab (board VqSources).
+		expect(vm.currentTab).toBe('sources')
+		expect(window.location.hash).toBe('#sources')
+		expect(wrapper.findComponent({ name: 'TrustedSourcesPanel' }).exists()).toBe(true)
 	})
 
 	it('reloads the versions when the selected app is bound, keeping the install result', async () => {

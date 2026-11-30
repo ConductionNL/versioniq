@@ -861,7 +861,7 @@
 				"spec": "openspec/specs/version-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-management :: Fetch Available Versions [MVP]"
 			},
@@ -1006,7 +1006,7 @@
 				"change": "inventory-upgrade-readiness",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/upgrade-readiness :: An admin checks every installed app against a target server major and PHP version"
 			},
@@ -1153,7 +1153,7 @@
 				"spec": "openspec/specs/version-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"change": "inventory-app-details-card",
 				"requirement": "openspec/changes/inventory-app-details-card/specs/version-management :: The version view shows an About card with publisher, licence and links"
@@ -1162,7 +1162,7 @@
 			"providerHow": "read-from-code",
 			"feature": "app-inventory",
 			"featureConfidence": "high",
-			"note": "Cards show icon, name, summary or description. Author, licence and links are not shown; Discover hits carry homepageUrl but the template does not render it. Building (30 Oct): change inventory-app-details-card plans the About card drawn on VqAppVersies; the verified publisher mark comes from inventory-verified-publisher.",
+			"note": "Cards show icon, name, summary or description. Author, licence and links are not shown; Discover hits carry homepageUrl but the template does not render it. Building (30 Oct): change inventory-app-details-card plans the About card drawn on VqAppVersions; the verified publisher mark comes from inventory-verified-publisher.",
 			"evidence": {
 				"nextcloud": "apps/appstore/src/components/AppstoreSidebar/AppDetailsTab.vue:171-205 shows author, categories, website and docs links; licence and description come from apps/appstore/lib/Controller/ApiController.php:460-463.",
 				"renovate": "Datasources return homepage, sourceUrl and changelogUrl (lib/modules/datasource/nextcloud/index.ts:44-55) and PR bodies link them; licence and author are not surfaced.",
@@ -1226,7 +1226,7 @@
 				"spec": "openspec/specs/version-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-management :: Fetch Available Versions [MVP]"
 			},
@@ -1262,7 +1262,7 @@
 				"change": "add-changelog-visibility",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/changelog-visibility :: Per-version changelog display [MVP]"
 			},
@@ -1298,7 +1298,7 @@
 				"change": "add-changelog-visibility",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/changelog-visibility :: Aggregate range changelog on target selection [MVP]"
 			},
@@ -1334,7 +1334,7 @@
 				"change": "releases-channel-and-prereleases",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/changes/releases-channel-and-prereleases/specs/release-channels :: The version picker shows the app's channel and reveals the rest on request"
 			},
@@ -1407,7 +1407,7 @@
 				"readOn": "2026-10-07",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-management :: The app list and the version list can be filtered"
 			},
@@ -1443,7 +1443,7 @@
 				"change": "releases-version-facts",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-management :: Every version carries its release date"
 			},
@@ -1479,7 +1479,7 @@
 				"change": "releases-minimum-age",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: The nightly job waits until a release is old enough"
 			},
@@ -1515,7 +1515,7 @@
 				"change": "releases-version-facts",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-management :: Every version shows how widely it runs and how installs of it went"
 			},
@@ -1551,7 +1551,7 @@
 				"change": "releases-version-facts",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/changelog-visibility :: A version its publisher marks as breaking is flagged"
 			},
@@ -1587,7 +1587,7 @@
 				"change": "releases-new-release-alerts",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/release-alerts :: Admins are notified of new releases in the scope they choose"
 			},
@@ -1623,7 +1623,7 @@
 				"change": "releases-new-release-alerts",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": [
 					"openspec/specs/release-alerts :: New releases are available as an RSS feed for admins",
@@ -1663,7 +1663,7 @@
 				"change": "releases-notes-reach",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/changelog-visibility :: Users hear what changed after an update through Versioniq"
 			},
@@ -1700,7 +1700,7 @@
 				"change": "safety-withdrawn-and-revoked",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/withdrawn-and-revoked :: A withdrawn installed version is marked and never reinstalled by accident"
 			},
@@ -1737,7 +1737,7 @@
 				"change": "releases-channel-and-prereleases",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/changes/releases-channel-and-prereleases/specs/release-channels :: The long-term support channel offers only marked release lines"
 			},
@@ -1773,7 +1773,7 @@
 				"spec": "openspec/specs/version-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-management :: Install Specific Version [MVP]"
 			},
@@ -1809,7 +1809,7 @@
 				"change": "install-one-click-updates",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/changes/install-one-click-updates/specs/version-management :: An admin updates one app or all apps in one action"
 			},
@@ -1953,7 +1953,7 @@
 				"change": "add-migration-safety-guard",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqVersieTerugzetten"
+					"board": "VqRollBackVersion"
 				},
 				"requirement": [
 					"openspec/specs/migration-safety :: Server-side downgrade guard [MVP]",
@@ -2064,7 +2064,7 @@
 				"change": "add-discovery-search-ui",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqOntdekken"
+					"board": "VqDiscover"
 				},
 				"requirement": "openspec/specs/app-discovery :: Hits route into existing flows [MVP]"
 			},
@@ -2130,7 +2130,7 @@
 				"change": "add-release-artifact-cache",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/artifact-cache :: Cached fallback with full re-verification [MVP]"
 			},
@@ -2166,7 +2166,7 @@
 				"change": "add-release-artifact-cache",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/artifact-cache :: Cache visibility and management [MVP]"
 			},
@@ -2202,7 +2202,7 @@
 				"change": "install-manual-upload",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqOntdekken"
+					"board": "VqDiscover"
 				},
 				"requirement": "openspec/specs/external-sources :: An admin installs a version from an uploaded archive"
 			},
@@ -2238,7 +2238,7 @@
 				"change": "install-live-progress",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/version-management :: An admin sees each stage of an install while it runs"
 			},
@@ -2274,7 +2274,7 @@
 				"spec": "openspec/specs/version-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/version-management :: Debug Mode [MVP]"
 			},
@@ -2346,7 +2346,7 @@
 				"change": "improve-install-failure-diagnostics",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"spec": "openspec/specs/version-management",
 				"requirement": "openspec/changes/retro-enabled-state-and-unattended-tokens/specs/version-management :: Install Specific Version [MVP]",
@@ -2385,7 +2385,7 @@
 				"change": "install-force-incompatible",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-management :: An admin forces a version past its declared maximum, and Versioniq lifts it at the next major"
 			},
@@ -2458,7 +2458,7 @@
 				"change": "safety-rollback-backup-and-preflight",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/version-management :: The pre-flight check refuses an install that does not fit on disk"
 			},
@@ -2494,7 +2494,7 @@
 				"change": "add-migration-safety-guard",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqVersieTerugzetten"
+					"board": "VqRollBackVersion"
 				},
 				"requirement": "openspec/specs/migration-safety :: Server-side downgrade guard [MVP]"
 			},
@@ -2530,7 +2530,7 @@
 				"change": "add-migration-safety-guard",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqVersieTerugzetten"
+					"board": "VqRollBackVersion"
 				},
 				"requirement": "openspec/specs/migration-safety :: Migration diff on downgrade [MVP]"
 			},
@@ -2567,7 +2567,7 @@
 				"readOn": "2026-10-07",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/migration-safety :: An App Store package is verified against Nextcloud code signing before install [MVP]"
 			},
@@ -2603,7 +2603,7 @@
 				"change": "add-external-source-sha-pinning",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/external-sources :: SHA-256 recorded on first successful external install [Hardening]"
 			},
@@ -2639,7 +2639,7 @@
 				"change": "add-external-source-sha-pinning",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/external-sources :: Recorded SHA-256 enforced on reinstall [Hardening]"
 			},
@@ -2675,7 +2675,7 @@
 				"change": "improve-install-failure-diagnostics",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/version-management :: Install Specific Version [MVP]"
 			},
@@ -2711,7 +2711,7 @@
 				"change": "safety-rollback-backup-and-preflight",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/migration-safety :: Restoring a broken install puts back files and tables"
 			},
@@ -2747,7 +2747,7 @@
 				"change": "safety-rollback-backup-and-preflight",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/migration-safety :: A real install keeps a restorable backup of the app folder and its tables"
 			},
@@ -2784,7 +2784,7 @@
 				"readOn": "2026-10-07",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/migration-safety :: Maintenance mode is held around a real install [MVP]"
 			},
@@ -2850,7 +2850,7 @@
 				"change": "safety-update-checks",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": [
 					"openspec/specs/update-checks :: A dry run validates the package like a real install",
@@ -2919,7 +2919,7 @@
 				"change": "add-external-source-installs",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBronnen"
+					"board": "VqSources"
 				},
 				"requirement": "openspec/specs/external-sources :: Trusted-source allowlist [MVP]"
 			},
@@ -2955,7 +2955,7 @@
 				"spec": "openspec/specs/external-sources",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/external-sources :: Install provenance and a one-off source on the page"
 			},
@@ -3032,7 +3032,7 @@
 				"change": "safety-upgrade-migration-preview",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqVersieTerugzetten"
+					"board": "VqRollBackVersion"
 				},
 				"requirement": "openspec/specs/migration-safety :: A dry run of an upgrade previews the database changes"
 			},
@@ -3130,7 +3130,7 @@
 				"change": "audit-external-changes",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/changes/audit-external-changes/specs/version-management :: An app left disabled by an update is reported and, when it can run, re-enabled"
 			},
@@ -3166,7 +3166,7 @@
 				"change": "add-version-pinning",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-pinning :: Pin an installed app to its current version [MVP]"
 			},
@@ -3274,7 +3274,7 @@
 				"change": "add-version-pinning",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/version-pinning :: Pins are enforced on Versioniq's own install path [MVP]"
 			},
@@ -3412,7 +3412,7 @@
 				"change": "pinning-ranges-and-skips",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": [
 					"openspec/specs/auto-update-policies :: Nightly policy execution through the standard installer [MVP]",
@@ -3451,7 +3451,7 @@
 				"change": "pinning-ranges-and-skips",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-pinning :: An admin skips one version and keeps later ones"
 			},
@@ -3696,7 +3696,7 @@
 				"change": "autoupdate-default-and-config-file",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Per-app update policy [MVP]"
 			},
@@ -3732,7 +3732,7 @@
 				"change": "add-auto-update-policies",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Global kill switch and window [MVP]"
 			},
@@ -3768,7 +3768,7 @@
 				"change": "add-auto-update-policies",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Global kill switch and window [MVP]"
 			},
@@ -3804,7 +3804,7 @@
 				"change": "autoupdate-schedules",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates",
+					"board": "VqAutomaticUpdates",
 					"drawn": "redrawn to the spec in design-system #1180 (decision 405): weekdays per kind of update, no cron expression, one window"
 				},
 				"requirement": [
@@ -3844,7 +3844,7 @@
 				"change": "add-auto-update-policies",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Every auto-update outcome is reported [MVP]"
 			},
@@ -3880,7 +3880,7 @@
 				"change": "2026-07-23-add-auto-update-policies",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates",
+					"board": "VqAutomaticUpdates",
 					"drawn": "redrawn to the spec in design-system #1180 (decision 405): a failed update is tried once and waits for Retry"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Nightly policy execution through the standard installer [MVP]",
@@ -3918,7 +3918,7 @@
 				"change": "autoupdate-run-batching",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Apps in an update group are updated together or not at all"
 			},
@@ -3954,7 +3954,7 @@
 				"change": "autoupdate-security-first",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: The security level installs only advisory fixes, in the window"
 			},
@@ -3990,7 +3990,7 @@
 				"change": "autoupdate-proposed-updates",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: An admin can require approval, or decline a version, before an automatic update installs"
 			},
@@ -4026,7 +4026,7 @@
 				"change": "safety-update-checks",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: The nightly job installs only after the attached checks pass"
 			},
@@ -4062,7 +4062,7 @@
 				"change": "autoupdate-run-batching",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: An admin limits how many automatic updates run"
 			},
@@ -4128,7 +4128,7 @@
 				"change": "autoupdate-default-and-config-file",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates",
+					"board": "VqAutomaticUpdates",
 					"drawn": "redrawn to the spec in design-system #1180 (decision 405): occ versioniq:policies:export and import (JSON), read-only policy file from config.php"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Policies can be kept in a file"
@@ -4195,7 +4195,7 @@
 				"spec": "openspec/specs/auto-update-policies",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"change": "inventory-pins-checks-and-pending",
 				"requirement": "openspec/specs/auto-update-policies :: The overview lists the updates that are pending now"
@@ -4369,7 +4369,7 @@
 				"change": "autoupdate-schedules",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Each kind of update has its own schedule"
 			},
@@ -4503,7 +4503,7 @@
 				"change": "advisories-name-their-feeds",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": [
 					"openspec/changes/advisories-name-their-feeds/specs/security-advisory-correlation :: The installed/pinned version is correlated against known security advisories",
@@ -4542,7 +4542,7 @@
 				"change": "advisories-name-their-feeds",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/changes/advisories-name-their-feeds/specs/security-advisory-correlation :: The installed/pinned version is correlated against known security advisories"
 			},
@@ -4578,7 +4578,7 @@
 				"change": "advisories-bundled-libraries",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: Libraries bundled inside installed apps are checked against OSV"
 			},
@@ -4614,7 +4614,7 @@
 				"change": "security-advisory-correlation",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: Every stored advisory is reachable from a page, with its severity"
 			},
@@ -4650,7 +4650,7 @@
 				"change": "security-advisory-correlation",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: The installed/pinned version is correlated against known security advisories"
 			},
@@ -4686,7 +4686,7 @@
 				"change": "install-one-click-updates",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/changes/install-one-click-updates/specs/security-advisory-correlation :: An admin updates to the safe version straight from the advisory"
 			},
@@ -4722,7 +4722,7 @@
 				"change": "security-advisory-correlation",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/changes/write-guards-and-advisory-alerts/specs/security-advisory-correlation :: The admin is notified and stays in control",
 				"plan": "openspec/changes/write-guards-and-advisory-alerts"
@@ -4760,7 +4760,7 @@
 				"readOn": "2026-10-07",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: Non-urgent advisories arrive in a weekly digest"
 			},
@@ -4797,7 +4797,7 @@
 				"readOn": "2026-10-07",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen",
+					"board": "VqSettings",
 					"drawn": "redrawn to the spec in design-system #1180 (decision 405): advisory check interval of 1 to 24 hours"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: The admin sets how often advisories are checked"
@@ -4834,7 +4834,7 @@
 				"change": "advisories-triage",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: An admin dismisses an advisory with a recorded reason"
 			},
@@ -4871,7 +4871,7 @@
 				"readOn": "2026-10-07",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: Advisories are matched per release branch"
 			},
@@ -4909,7 +4909,7 @@
 				"change": "advisories-bundled-libraries",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: Libraries bundled inside installed apps are checked against OSV"
 			},
@@ -5006,7 +5006,7 @@
 				"readOn": "2026-11-14",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"change": "sources-trust-audit-and-offline-feed",
 				"requirement": "openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation :: An instance without internet imports a local copy of the advisory feed"
@@ -5181,7 +5181,7 @@
 				"change": "advisories-ncsc-feed",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: NCSC-NL advisories are matched to the installed server and apps"
 			},
@@ -5219,7 +5219,7 @@
 				"change": "advisories-per-app-detail",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: Each product lists its recent advisories with CVE ids and dates"
 			},
@@ -5255,7 +5255,7 @@
 				"spec": "openspec/specs/security-advisory-correlation",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: Every stored advisory is reachable from a page, with its severity"
 			},
@@ -5415,7 +5415,7 @@
 				"change": "advisories-per-app-detail",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: An affected version without an installable fix says why"
 			},
@@ -5483,7 +5483,7 @@
 				"change": "safety-withdrawn-and-revoked",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": [
 					"openspec/specs/withdrawn-and-revoked :: Installed apps are rechecked against a current revocation list",
@@ -5527,7 +5527,7 @@
 				"change": "advisories-triage",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: An admin assigns an advisory to an owner"
 			},
@@ -5563,7 +5563,7 @@
 				"spec": "openspec/specs/version-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/version-management :: Fetch Available Versions [MVP]"
 			},
@@ -5599,7 +5599,7 @@
 				"change": "add-external-source-installs",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBronnen"
+					"board": "VqSources"
 				},
 				"requirement": "openspec/specs/external-sources :: GitHub releases as a source [MVP]"
 			},
@@ -5635,7 +5635,7 @@
 				"change": "codeberg-forge-support",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBronnen"
+					"board": "VqSources"
 				},
 				"requirement": "openspec/changes/sources-gitlab-forge/specs/external-sources :: A self-hosted Forgejo or Gitea host is a release source",
 				"note": "decision 392 (12 Nov): Codeberg is removed from the specs (GitHub only); reworded. Before: Get versions from Codeberg or another Forgejo or Gitea forge. Existing codeberg bindings keep working (change codeberg-is-no-release-source).",
@@ -5673,7 +5673,7 @@
 				"change": "sources-gitlab-forge",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBronnen"
+					"board": "VqSources"
 				},
 				"requirement": "openspec/changes/sources-gitlab-forge/specs/external-sources :: GitLab releases as a source"
 			},
@@ -5709,7 +5709,7 @@
 				"change": "add-github-pat-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"spec": "openspec/specs/pat-management",
 				"requirement": "openspec/specs/pat-management :: Authenticated GitHub fetches [MVP]"
@@ -5746,7 +5746,7 @@
 				"change": "add-external-source-installs",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBronnen"
+					"board": "VqSources"
 				},
 				"requirement": "openspec/specs/external-sources :: Source binding UI surfacing [MVP]"
 			},
@@ -5782,7 +5782,7 @@
 				"spec": "openspec/specs/external-sources",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": [
 					"openspec/specs/version-management :: Explicit source override [MVP]",
@@ -5821,7 +5821,7 @@
 				"change": "surface-external-sources-ui",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBronnen"
+					"board": "VqSources"
 				},
 				"requirement": "openspec/specs/external-sources :: Trusted-allowlist management API [MVP]"
 			},
@@ -5857,7 +5857,7 @@
 				"spec": "openspec/specs/audit-trail",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/audit-trail :: Instance settings on a page [MVP]"
 			},
@@ -5893,7 +5893,7 @@
 				"change": "add-app-discovery-search",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqOntdekken"
+					"board": "VqDiscover"
 				},
 				"requirement": "openspec/specs/app-discovery :: App Store discovery [MVP]"
 			},
@@ -5929,7 +5929,7 @@
 				"change": "sources-trust-audit-and-offline-feed",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqOntdekken"
+					"board": "VqDiscover"
 				},
 				"requirement": "openspec/changes/sources-trust-audit-and-offline-feed/specs/app-discovery :: Public GitHub search is switched on and off on the page",
 				"readOn": "2026-11-14"
@@ -5966,7 +5966,7 @@
 				"change": "add-app-discovery-search",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqOntdekken"
+					"board": "VqDiscover"
 				},
 				"requirement": "openspec/specs/app-discovery :: GitHub private discovery [MVP]"
 			},
@@ -6002,7 +6002,7 @@
 				"change": "add-discovery-search-ui",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqOntdekken"
+					"board": "VqDiscover"
 				},
 				"requirement": "openspec/specs/app-discovery :: Hits route into existing flows [MVP]"
 			},
@@ -6039,7 +6039,7 @@
 				"readOn": "2026-10-07",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBronnen"
+					"board": "VqSources"
 				},
 				"requirement": [
 					"openspec/changes/adopt-connection-registry/specs/admin-integrations :: REQ-VERSIONIQ-CONN-002 Versioniq reports what a real request met",
@@ -6331,7 +6331,7 @@
 				"change": "add-version-audit-trail",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqHistorie"
+					"board": "VqHistory"
 				},
 				"requirement": [
 					"openspec/specs/audit-trail :: Version operations are recorded [MVP]",
@@ -6370,7 +6370,7 @@
 				"change": "sources-trust-audit-and-offline-feed",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqHistorie"
+					"board": "VqHistory"
 				},
 				"requirement": "openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail :: Trusted-source changes and cleared bindings are recorded",
 				"readOn": "2026-11-14"
@@ -6407,7 +6407,7 @@
 				"change": "add-version-audit-trail",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqHistorie"
+					"board": "VqHistory"
 				},
 				"requirement": [
 					"openspec/specs/audit-trail :: Audit history UI [MVP]",
@@ -6446,7 +6446,7 @@
 				"change": "add-version-audit-trail",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqHistorie"
+					"board": "VqHistory"
 				},
 				"requirement": "openspec/specs/audit-trail :: Audit entries are immutable and admin-readable [MVP]"
 			},
@@ -6482,7 +6482,7 @@
 				"change": "add-version-audit-trail",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/audit-trail :: Retention [MVP]"
 			},
@@ -6519,7 +6519,7 @@
 				"readOn": "2026-10-07",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqHistorie"
+					"board": "VqHistory"
 				},
 				"change": "audit-security-reports",
 				"requirement": "openspec/specs/audit-trail :: An admin reports on the security updates of a period"
@@ -6556,7 +6556,7 @@
 				"change": "audit-attribution-and-forwarding",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/audit-trail :: Audit rows reach the platform's audit log and activity stream"
 			},
@@ -6592,7 +6592,7 @@
 				"change": "audit-attribution-and-forwarding",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqHistorie"
+					"board": "VqHistory"
 				},
 				"requirement": "openspec/specs/audit-trail :: Every audit row says where it came from"
 			},
@@ -6628,7 +6628,7 @@
 				"change": "audit-attribution-and-forwarding",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/audit-trail :: Audit rows reach the platform's audit log and activity stream"
 			},
@@ -6704,7 +6704,7 @@
 				"change": "autoupdate-security-first",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: An admin records a patch policy and security fixes go first"
 			},
@@ -6742,7 +6742,7 @@
 				"change": "add-migration-safety-guard",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"spec": "openspec/specs/version-management",
 				"requirement": [
@@ -6851,7 +6851,7 @@
 				"spec": "openspec/specs/version-pinning",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqVersieTerugzetten"
+					"board": "VqRollBackVersion"
 				},
 				"requirement": "openspec/changes/write-guards-and-advisory-alerts/specs/version-management :: Every write action asks for the admin password",
 				"plan": "openspec/changes/write-guards-and-advisory-alerts"
@@ -6918,7 +6918,7 @@
 				"change": "add-auto-update-policies",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": [
 					"openspec/specs/auto-update-policies :: Every auto-update outcome is reported [MVP]",
@@ -6987,7 +6987,7 @@
 				"change": "releases-new-release-alerts",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/alert-webhooks :: An admin manages webhook targets"
 			},
@@ -7315,7 +7315,7 @@
 				"readOn": "2026-10-07",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBronnen"
+					"board": "VqSources"
 				},
 				"requirement": "openspec/changes/adopt-connection-registry/specs/admin-integrations :: REQ-VERSIONIQ-CONN-003 An admin reads the connections on an Integrations tab"
 			},
@@ -7390,7 +7390,7 @@
 				"change": "inventory-upgrade-readiness",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/upgrade-readiness :: An admin checks every installed app against a target server major and PHP version"
 			},
@@ -7460,7 +7460,7 @@
 				"change": "inventory-export-sbom-metrics",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen",
+					"board": "VqSettings",
 					"drawn": "redrawn to the spec in design-system #1180 (decision 405): the server's /metrics with versioniq_app_version"
 				},
 				"requirement": "openspec/specs/inventory-export :: Installed app versions are exposed as OpenMetrics"
@@ -7499,7 +7499,7 @@
 				"change": "safety-withdrawn-and-revoked",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstalleren"
+					"board": "VqInstall"
 				},
 				"requirement": "openspec/specs/withdrawn-and-revoked :: Installed apps are rechecked against a current revocation list"
 			},
@@ -7645,7 +7645,7 @@
 				"change": "releases-minimum-age",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: An admin sees what is held back and when it becomes eligible"
 			},
@@ -7683,7 +7683,7 @@
 				"change": "releases-minimum-age",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: An admin releases one held version early, and the exception clears itself"
 			},
@@ -7817,7 +7817,7 @@
 				"change": "releases-minimum-age",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: A security fix skips the minimum age"
 			},
@@ -7855,7 +7855,7 @@
 				"change": "autoupdate-proposed-updates",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Proposed updates are worked out ahead of the window and shown"
 			},
@@ -7925,7 +7925,7 @@
 				"change": "audit-attribution-and-forwarding",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqHistorie"
+					"board": "VqHistory"
 				},
 				"requirement": "openspec/specs/audit-trail :: Changes to the update rules are audited"
 			},
@@ -8187,7 +8187,7 @@
 				"change": "audit-external-changes",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqHistorie"
+					"board": "VqHistory"
 				},
 				"requirement": "openspec/changes/audit-external-changes/specs/audit-trail :: Version changes made outside Versioniq are recorded with their trigger"
 			},
@@ -8225,7 +8225,7 @@
 				"change": "inventory-export-sbom-metrics",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqInstellingen"
+					"board": "VqSettings"
 				},
 				"requirement": "openspec/specs/inventory-export :: Every update leaves an SBOM of the state it produced"
 			},
@@ -8263,7 +8263,7 @@
 				"change": "audit-security-reports",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqHistorie"
+					"board": "VqHistory"
 				},
 				"requirement": "openspec/specs/audit-trail :: An admin reports on the security updates of a period"
 			},
@@ -8342,7 +8342,7 @@
 				"change": "autoupdate-proposed-updates",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAutomatischeUpdates"
+					"board": "VqAutomaticUpdates"
 				},
 				"requirement": "openspec/specs/auto-update-policies :: Planned updates are announced a set number of days ahead with their release notes"
 			},
@@ -8380,7 +8380,7 @@
 				"change": "install-multi-instance-promotion",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/multi-instance :: An admin promotes the exact package an earlier stage runs"
 			},
@@ -8418,7 +8418,7 @@
 				"change": "releases-version-facts",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/changelog-visibility :: Known issues of a version are shown before and after installing it"
 			},
@@ -8456,7 +8456,7 @@
 				"change": "releases-notes-reach",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqAppVersies"
+					"board": "VqAppVersions"
 				},
 				"requirement": "openspec/specs/changelog-visibility :: An admin translates release notes into their language"
 			},
@@ -8557,7 +8557,7 @@
 				"change": "audit-security-reports",
 				"screen": {
 					"canvas": "design-system",
-					"board": "VqBeveiligingsadviezen"
+					"board": "VqSecurityAdvisories"
 				},
 				"requirement": "openspec/specs/security-advisory-correlation :: Remediation is measured per severity against the patch policy deadlines"
 			},
@@ -8585,7 +8585,7 @@
 		"pending-updates": {
 			"board": [
 				"VqApps",
-				"VqAutomatischeUpdates"
+				"VqAutomaticUpdates"
 			]
 		}
 	}

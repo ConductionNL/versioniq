@@ -287,4 +287,124 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 
 		$this->assertSame(AutoUpdateSchedule::everyDay()->toArray(), $store->getSchedule()->toArray());
 	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheLastRunIsStoredAsJsonAndReadBack(): void {
+		$stored = [];
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('setValueString')->willReturnCallback(function (string $app, string $key, string $value) use (&$stored): bool {
+			$stored[$key] = $value;
+			return true;
+		});
+		$config->method('getValueString')->willReturnCallback(function (string $app, string $key, string $default = '') use (&$stored): string {
+			return $stored[$key] ?? $default;
+		});
+		$store = new AutoUpdateSettingsStore($config);
+
+		$this->assertNull($store->getLastRun());
+		$store->recordLastRun('2026-11-30T01:00:00+00:00', 2, -1);
+
+		$this->assertSame(['at' => '2026-11-30T01:00:00+00:00', 'installed' => 2, 'failed' => 0], $store->getLastRun());
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testAnUnreadableLastRunReadsAsNone(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('{"at":"2026-11-30T01:00:00+00:00","installed":"2"}');
+
+		$this->assertNull((new AutoUpdateSettingsStore($config))->getLastRun());
+	}
+
+	/**
+	 * A store over an in-memory app config that also keeps booleans.
+	 */
+	private function memoryStore(): AutoUpdateSettingsStore {
+		$memory = new InMemoryAppConfig();
+		$config = $memory->mock($this, $this->createMock(...));
+		$config->method('getValueBool')->willReturnCallback(
+			static fn (string $app, string $key, bool $default = false): bool => array_key_exists($key, $memory->values) ? $memory->values[$key] === 1 : $default
+		);
+		$config->method('setValueBool')->willReturnCallback(
+			static function (string $app, string $key, bool $value) use ($memory): bool {
+				$memory->values[$key] = $value ? 1 : 0;
+
+				return true;
+			}
+		);
+
+		return new AutoUpdateSettingsStore($config);
+	}
+
+	/**
+	 * Nothing is held by the instance until an admin sets the rule (admin-settings-tabs 2.2).
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheApprovalRuleDefaultsToNoneAndHoldsNothing(): void {
+		$store = $this->memoryStore();
+
+		$this->assertSame('none', $store->getApprovalRequiredFor());
+		$this->assertFalse($store->getAutoApplyPatches());
+		$this->assertFalse($store->instanceRequiresApproval('1.0.0', '2.0.0'));
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: bool, 2: array{patch: bool, minor: bool, major: bool}}>
+	 */
+	public static function approvalRules(): array {
+		return [
+			'major' => ['major', false, ['patch' => false, 'minor' => false, 'major' => true]],
+			'minor and major' => ['minor_major', false, ['patch' => false, 'minor' => true, 'major' => true]],
+			'all' => ['all', false, ['patch' => true, 'minor' => true, 'major' => true]],
+			'all, patches applied automatically' => ['all', true, ['patch' => false, 'minor' => true, 'major' => true]],
+			'minor and major, patches applied automatically' => ['minor_major', true, ['patch' => false, 'minor' => true, 'major' => true]],
+		];
+	}
+
+	/**
+	 * @param array{patch: bool, minor: bool, major: bool} $expected
+	 *
+	 * @dataProvider approvalRules
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testTheRuleHoldsTheKindsItNames(string $rule, bool $applyPatches, array $expected): void {
+		$store = $this->memoryStore();
+		$store->setApprovalRequiredFor($rule);
+		$store->setAutoApplyPatches($applyPatches);
+
+		$this->assertSame($expected, [
+			'patch' => $store->instanceRequiresApproval('2.3.0', '2.3.4'),
+			'minor' => $store->instanceRequiresApproval('2.3.0', '2.4.0'),
+			'major' => $store->instanceRequiresApproval('2.3.0', '3.0.0'),
+		]);
+	}
+
+	/**
+	 * An app whose installed version is unknown counts the step as major.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testAnUnknownInstalledVersionCountsAsMajor(): void {
+		$store = $this->memoryStore();
+		$store->setApprovalRequiredFor('major');
+
+		$this->assertTrue($store->instanceRequiresApproval(null, '2.3.4'));
+	}
+
+	/**
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public function testAnUnknownRuleIsRefusedAndAnUnknownStoredRuleReadsAsNone(): void {
+		$memory = new InMemoryAppConfig();
+		$memory->values[AutoUpdateSettingsStore::CONFIG_APPROVAL_REQUIRED_FOR] = 'sometimes';
+		$store = new AutoUpdateSettingsStore($memory->mock($this, $this->createMock(...)));
+
+		$this->assertSame('none', $store->getApprovalRequiredFor());
+		$this->expectException(\InvalidArgumentException::class);
+		$store->setApprovalRequiredFor('sometimes');
+	}
 }

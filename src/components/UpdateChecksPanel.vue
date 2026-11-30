@@ -164,9 +164,9 @@ async function save (): Promise<void> {
 
 <template>
 	<section :class="$style.checks" data-testid="update-checks-panel" aria-labelledby="update-checks-heading">
-		<h4 id="update-checks-heading">
+		<h3 id="update-checks-heading">
 			{{ t('versioniq', 'Update checks') }}
-		</h4>
+		</h3>
 		<p :class="$style.hint">
 			{{ t('versioniq', 'Every dry run runs the checks that match the app. When a check matches, the nightly job installs a version only after a dry run with its checks passed.') }}
 		</p>

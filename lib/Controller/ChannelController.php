@@ -31,6 +31,8 @@ use OCP\IUserSession;
  * password-confirmed and audited as `settings` with the old and new value.
  *
  * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+ *
+ * @psalm-api
  */
 class ChannelController extends OCSController {
 	/** A Nextcloud app id; `default` is the key of the instance default. */

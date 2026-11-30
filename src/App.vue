@@ -1,9 +1,11 @@
 <!-- SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl> -->
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <script setup lang="ts">
+import type {ApprovalSettings} from './components/ApprovalCard.vue';
 import type {Provenance} from './components/AppSourceBadges.vue';
 import type {AutoUpdatePlanEntry, ManagedBy, MinAgeException} from './components/AutoUpdateOverview.vue';
 import type {PrefillBindPayload} from './components/DiscoverPanel.vue';
+import type { LastRun } from './components/OutcomesCard.vue'
 import type {BlockedVersion, PolicyLevel} from './components/PolicySelector.vue';
 import type { UpdateGroupView } from './components/UpdateGroupsPanel.vue'
 import type { PinRecord } from './dialogs/PinDialog.vue'
@@ -24,29 +26,51 @@ import type {AdminKnownIssue, InstanceOutcomesRead, VersionOutcomes} from './uti
 import { CnAdminSettingsShell } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { n, t } from '@nextcloud/l10n'
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import AdvisoriesPanel from './components/AdvisoriesPanel.vue'
+import AlertsPanel from './components/AlertsPanel.vue'
 import AppAboutCard from './components/AppAboutCard.vue'
+import ApprovalCard from './components/ApprovalCard.vue'
 import AppSourceBadges from './components/AppSourceBadges.vue'
 import AutoUpdateOverview from './components/AutoUpdateOverview.vue'
 import AutoUpdateSchedule from './components/AutoUpdateSchedule.vue'
+import AutoUpdateSummary from './components/AutoUpdateSummary.vue'
+import CachePanel from './components/CachePanel.vue'
 import ChangelogRangePanel from './components/ChangelogRangePanel.vue'
 import ChannelSelector from './components/ChannelSelector.vue'
+import DiscoverPanel from './components/DiscoverPanel.vue'
+import DryRunPanel from './components/DryRunPanel.vue'
+import ExportMonitoringCard from './components/ExportMonitoringCard.vue'
 import HistoryPanel from './components/HistoryPanel.vue'
 import InstallProgress from './components/InstallProgress.vue'
 import InstallResultNotices from './components/InstallResultNotices.vue'
+import InstanceSettingsPanel from './components/InstanceSettingsPanel.vue'
+import InstancesPanel from './components/InstancesPanel.vue'
+import IntegrationsPanel from './components/IntegrationsPanel.vue'
 import LifecycleBadge from './components/LifecycleBadge.vue'
 import MigrationPreviewPanel from './components/MigrationPreviewPanel.vue'
+import OutcomesCard from './components/OutcomesCard.vue'
+import PatchPolicyPanel from './components/PatchPolicyPanel.vue'
 import PinDriftBanner from './components/PinDriftBanner.vue'
+import PolicyAsCodeCard from './components/PolicyAsCodeCard.vue'
 import PolicySelector from './components/PolicySelector.vue'
 import ProposedUpdatesPanel from './components/ProposedUpdatesPanel.vue'
 import PublisherMark from './components/PublisherMark.vue'
+import ReadinessPanel from './components/ReadinessPanel.vue'
 import ReleaseDate from './components/ReleaseDate.vue'
+import RollbackPanel from './components/RollbackPanel.vue'
 import SafetyBadges from './components/SafetyBadges.vue'
+import SbomExportMenu from './components/SbomExportMenu.vue'
+import SecurityReportPanel from './components/SecurityReportPanel.vue'
 import ServerCompatBadge from './components/ServerCompatBadge.vue'
 import SourceOverrideField from './components/SourceOverrideField.vue'
+import SourcesPanel from './components/SourcesPanel.vue'
+import SuccessorsPanel from './components/SuccessorsPanel.vue'
+import TokensPanel from './components/TokensPanel.vue'
+import TrustedSourcesPanel from './components/TrustedSourcesPanel.vue'
 import UpdateBadgeSkip from './components/UpdateBadgeSkip.vue'
 import UpdateGroupsPanel from './components/UpdateGroupsPanel.vue'
 import VersionChangelog from './components/VersionChangelog.vue'
@@ -69,6 +93,7 @@ import { advisoryAnchor, advisoryBadgeText, applyTriage, complianceSentence } fr
 import { advisoryFreshnessLabel as advisoryFreshnessLabelFor } from './utils/advisoryFreshness.ts'
 import { defaultSchedule, scheduleFrom } from './utils/autoUpdateSchedule.ts'
 import { AUTO_UPDATE_WINDOW_DEFAULT, isValidAutoUpdateWindow } from './utils/autoUpdateWindow.ts'
+import { bootOrFetch } from './utils/bootReads.ts'
 import { BUNDLED_LIBRARIES_ANCHOR, hasLibraryFindings, librariesFreshnessLabel as librariesFreshnessLabelFor } from './utils/bundledLibraries.ts'
 import { buildChangelogRange } from './utils/changelog.ts'
 import { channelLabel, noLtsLinesMarked, offChannelTags, pickerVersions } from './utils/channelFilter.ts'
@@ -86,25 +111,6 @@ import { sweepStateOf } from './utils/sweepOutcome.ts'
 import { batchOutcome, quickUpdateTarget, runUpdateBatch, updateAllCandidates } from './utils/updateBatch.ts'
 import { compareVersions, parseVersionCore } from './utils/versionCompare.ts'
 import { breakingBetween, breakingSentence, unreadableInstancesText } from './utils/versionFacts.ts'
-
-// The panels of every tab but Apps: the shell mounts only the open tab
-// (lazyTabs), so each loads with its tab, not with the page (admin-settings-tabs 2.3).
-const AdvisoriesPanel = defineAsyncComponent(() => import('./components/AdvisoriesPanel.vue'))
-const AlertsPanel = defineAsyncComponent(() => import('./components/AlertsPanel.vue'))
-const ReadinessPanel = defineAsyncComponent(() => import('./components/ReadinessPanel.vue'))
-const RollbackPanel = defineAsyncComponent(() => import('./components/RollbackPanel.vue'))
-const SbomExportMenu = defineAsyncComponent(() => import('./components/SbomExportMenu.vue'))
-const SecurityReportPanel = defineAsyncComponent(() => import('./components/SecurityReportPanel.vue'))
-const SourcesPanel = defineAsyncComponent(() => import('./components/SourcesPanel.vue'))
-const TokensPanel = defineAsyncComponent(() => import('./components/TokensPanel.vue'))
-const TrustedSourcesPanel = defineAsyncComponent(() => import('./components/TrustedSourcesPanel.vue'))
-const DiscoverPanel = defineAsyncComponent(() => import('./components/DiscoverPanel.vue'))
-const CachePanel = defineAsyncComponent(() => import('./components/CachePanel.vue'))
-const InstancesPanel = defineAsyncComponent(() => import('./components/InstancesPanel.vue'))
-const InstanceSettingsPanel = defineAsyncComponent(() => import('./components/InstanceSettingsPanel.vue'))
-const PatchPolicyPanel = defineAsyncComponent(() => import('./components/PatchPolicyPanel.vue'))
-const SuccessorsPanel = defineAsyncComponent(() => import('./components/SuccessorsPanel.vue'))
-const IntegrationsPanel = defineAsyncComponent(() => import('./components/IntegrationsPanel.vue'))
 
 type AppOption = {
 	id: string
@@ -155,6 +161,9 @@ type AppVersion = {
 }
 
 const isLoading = ref(true)
+// Whether the policies answer arrived: the Automatic updates controls wait for it,
+// so an edit made before it is not overwritten by the loaded settings.
+const policiesLoaded = ref(false)
 const apps = ref<AppOption[]>([])
 // The app the replace dialog is open for; its successor offer comes from the
 // pending-updates snapshot (inventory-lifecycle-signals, design D4).
@@ -362,6 +371,14 @@ const maxPerWeek = ref<number | null>(null)
 const isSavingAutoUpdateSettings = ref(false)
 const autoUpdateSettingsError = ref('')
 const autoUpdateSettingsNotice = ref('')
+// Board VqAutomaticUpdates: the settings are three cards, each with its own
+// Save; the notice or error shows in the card whose Save was pressed (null: the
+// whole form was saved, shown in the first card).
+type AutoUpdateCard = 'switch' | 'planning' | 'minAge'
+const AUTO_UPDATE_CARDS: AutoUpdateCard[] = ['switch', 'planning', 'minAge']
+const autoUpdateSaveCard = ref<AutoUpdateCard | null>(null)
+// The proposals awaiting approval, counted by the proposals card for the tile.
+const awaitingApproval = ref<number | null>(null)
 
 // Whether integriq is installed, from Admin::getForm(). The Integrations tab
 // lists integriq's connection rows, so without integriq there is no tab and
@@ -373,22 +390,20 @@ const integriqInstalled = loadState<boolean>('versioniq', 'integriq-installed', 
 // (multi-source search over the previously-unreachable discovery backend).
 // Integrations comes last, and only with integriq. The ids are the address
 // fragment (`#sources`), so a link to a tab stays a plain fragment; keep them.
-// The order is board VqInstellingen's strip (Apps first, Settings last), with
-// the tabs the board folds elsewhere kept in their place.
+// The order is board VqSettings's strip (Apps first, Settings last), with
+// the tabs the board does not draw yet kept in their place. Alerts, Upgrade
+// readiness and Artifact cache are cards of the board's Settings tab, so they
+// are panels there; FOLDED_TABS keeps their old fragments working.
 const tabIds = [
 	'apps',
 	'advisories',
-	'alerts',
-	'readiness',
+	'autoupdates',
 	'history',
 	'sources',
 	'tokens',
-	'trusted',
 	'discover',
-	'cache',
 	'instances',
 	'settings',
-	...(integriqInstalled ? ['integrations'] : []),
 ]
 
 /**
@@ -397,6 +412,23 @@ const tabIds = [
  * through the fragment (`openTab`).
  */
 const currentTab = ref(tabIds.includes(window.location.hash.replace(/^#/, '')) ? window.location.hash.replace(/^#/, '') : 'apps')
+
+/**
+ * The former tabs the boards draw as cards of another tab, by their old
+ * fragment, with that tab and the id of their panel there: Alerts, Upgrade
+ * readiness and Artifact cache on Settings (VqSettings), Trusted sources
+ * and Integrations on Sources (VqSources). A link to the old fragment opens
+ * that tab at the panel.
+ *
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+const FOLDED_TABS: Readonly<Record<string, { tab: string, anchor: string }>> = Object.freeze({
+	alerts: { tab: 'settings', anchor: 'alerts-panel' },
+	readiness: { tab: 'settings', anchor: 'readiness-panel' },
+	cache: { tab: 'settings', anchor: 'cache-panel' },
+	trusted: { tab: 'sources', anchor: 'trusted-panel' },
+	...(integriqInstalled ? { integrations: { tab: 'sources', anchor: 'integrations-panel' } } : {}),
+})
 
 // Literal strings (not interpolated) so they remain extractable for translation.
 /**
@@ -407,17 +439,13 @@ function tabLabel (id: string): string {
   return {
 	apps: t('versioniq', 'Apps'),
 	advisories: t('versioniq', 'Advisories'),
-	alerts: t('versioniq', 'Alerts'),
-	readiness: t('versioniq', 'Upgrade readiness'),
+	autoupdates: t('versioniq', 'Automatic updates'),
 	history: t('versioniq', 'History'),
 	sources: t('versioniq', 'Sources'),
 	tokens: t('versioniq', 'Tokens'),
-	trusted: t('versioniq', 'Trusted sources'),
 	discover: t('versioniq', 'Discover'),
-	cache: t('versioniq', 'Artifact cache'),
 	instances: t('versioniq', 'Instances'),
 	settings: t('versioniq', 'Settings'),
-	integrations: t('versioniq', 'Integrations'),
 }[id] ?? id
 }
 
@@ -426,7 +454,30 @@ function tabLabel (id: string): string {
  *
  * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
  */
-const tabs = computed(() => tabIds.map((id) => ({ id, label: tabLabel(id) })))
+const tabs = computed(() => tabIds.map((id) => ({ id, label: tabLabel(id), count: tabCount(id) })))
+
+/**
+ * The number board VqSettings draws behind a tab's title: the installed
+ * apps, the apps with an open security advisory and the apps with a planned
+ * automatic update. Null (no count) for any other tab, while the page is
+ * still loading, and for zero, which the board leaves out.
+ *
+ * @param id The tab's id.
+ * @return The count, or null.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function tabCount (id: string): number | null {
+	if (isLoading.value) {
+		return null
+	}
+	const counts: Record<string, () => number> = {
+		apps: () => apps.value.length,
+		advisories: () => Object.values(advisories.value).filter((row) => row.state !== 'none').length,
+		autoupdates: () => Object.values(policies.value).filter((policy) => policy.plan?.state === 'planned').length,
+	}
+	const count = counts[id]?.() ?? 0
+	return count > 0 ? count : null
+}
 
 // The anchor a `#section-...` link asked for, scrolled to once its tab is open.
 let pendingAnchor = ''
@@ -491,7 +542,14 @@ function onTabChange (id: string): void {
  * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
  */
 function openSectionFromHash (): void {
-	const target = tabForHash(window.location.hash)
+	const fragment = window.location.hash.replace(/^#/, '')
+	const target = Object.hasOwn(FOLDED_TABS, fragment)
+		? FOLDED_TABS[fragment]
+		: tabForHash(window.location.hash)
+	// The Integrations card is on Sources only with integriq; without it its anchor leads nowhere.
+	if (target?.anchor === 'section-integrations' && !integriqInstalled) {
+		return
+	}
 	if (target === null || !tabIds.includes(target.tab)) {
 		return
 	}
@@ -541,7 +599,9 @@ function onDiscoverPrefillBind (payload: PrefillBindPayload): void {
  * @spec openspec/specs/app-discovery/spec.md
  */
 function onDiscoverOpenTrusted (): void {
-	openTab('trusted')
+	// Trusted sources is a card of the Sources tab (board VqSources).
+	pendingAnchor = 'trusted-panel'
+	openTab('sources')
 }
 
 // Per-app detail view within the "Apps" tab: the version picker (default) or
@@ -717,7 +777,7 @@ const installStatusLabel = computed(() => INSTALL_STATUS_LABELS.get(lastInstallR
  */
 async function checkUpdateChannel (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/update-channel')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
+		const response = await bootOrFetch('/api/update-channel', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/update-channel')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
 		const payload = await unwrapOcsResponse<{ updateChannel: string }>(response)
 		updateChannel.value = payload.updateChannel || ''
 	} catch {
@@ -786,7 +846,7 @@ function offersEnable (app: AppOption): boolean {
  */
 async function loadApps (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/apps')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
+		const response = await bootOrFetch('/api/apps', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/apps')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
 		const payload = await unwrapOcsResponse<{ apps: AppOption[], disabledByUpdate?: unknown }>(response)
 		apps.value = payload.apps || []
 		leftDisabled.value = leftDisabledMarks(payload.disabledByUpdate)
@@ -834,7 +894,7 @@ const advisoriesUnavailable = ref(false)
  */
 async function loadAdvisories (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/advisories')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const response = await bootOrFetch('/api/advisories', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/advisories')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
 		const payload = await unwrapOcsResponse<{ advisories: Record<string, AdvisoryCorrelation>, checkedAt: number | null, status?: SweepStatus | null, errors?: string[], compliance?: Compliance, triage?: AdvisoryTriageMap, libraries?: Record<string, LibraryCheck>, librariesCheckedAt?: number | null }>(response)
 		advisories.value = payload.advisories || {}
 		advisoryTriage.value = payload.triage && !Array.isArray(payload.triage) ? payload.triage : {}
@@ -877,7 +937,7 @@ const maxLinesBehind = ref<number | null>(null)
  */
 async function loadUpdates (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/updates')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const response = await bootOrFetch('/api/updates', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/updates')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
 		const payload = await unwrapOcsResponse<{ updates: Record<string, PendingUpdate>, checkedAt: number | null, status?: SweepStatus | null, errors?: string[], maxLinesBehind: number | null }>(response)
 		pendingUpdates.value = payload.updates || {}
 		updatesCheckedAt.value = payload.checkedAt ?? null
@@ -963,7 +1023,7 @@ function applyNcscSettings (payload: { ncscEnabled?: boolean, ncscStatus?: { rea
  */
 async function loadAdvisorySettings (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/advisory/settings')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const response = await bootOrFetch('/api/advisory/settings', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/advisory/settings')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
 		const payload = await unwrapOcsResponse<{ intervalHours: number, minIntervalHours: number, maxIntervalHours: number, digestEnabled: boolean, librariesEnabled?: boolean, ncscEnabled?: boolean, ncscStatus?: { readUpTo: string | null, caughtUp: boolean } }>(response)
 		applyNcscSettings(payload)
 		advisoryMinInterval.value = payload.minIntervalHours
@@ -1087,7 +1147,7 @@ function advisoryBadgeLabel (appId: string): string {
  */
 async function loadPins (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/pins')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const response = await bootOrFetch('/api/pins', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/pins')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
 		const payload = await unwrapOcsResponse<{ pins: PinRecord[] }>(response)
 		const map: Record<string, PinRecord> = {}
 		for (const pin of payload.pins || []) {
@@ -1160,8 +1220,8 @@ function settleDefaultLevel (level: PolicyLevel | undefined): void {
  */
 async function loadPolicies (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/policies')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
-		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null }>(response)
+		const response = await bootOrFetch('/api/policies', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/policies')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
+		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null, noticeDays?: number, approvalRequiredFor?: string, autoApplyPatches?: boolean, noticeGroup?: string, lastRun?: LastRun | null }>(response)
 		const map: Record<string, PolicyRecord> = {}
 		for (const policy of payload.policies || []) {
 			map[policy.appId] = policy
@@ -1175,6 +1235,8 @@ async function loadPolicies (): Promise<void> {
 		advisoriesFresh.value = payload.advisoriesFresh !== false
 		manualKinds.value = payload.manualKinds ?? []
 		applyRunBatching(payload)
+		applyNotice(payload.noticeDays, payload.noticeGroup, payload.approvalRequiredFor, payload.autoApplyPatches)
+		applyLastRun(payload.lastRun)
 		savedAutoUpdateWindow.value = autoUpdateWindowInput.value
 		savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? 0
 		autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
@@ -1186,6 +1248,8 @@ async function loadPolicies (): Promise<void> {
 	} catch {
 		// Non-fatal: the app list stays usable without policy badges.
 		policies.value = {}
+	} finally {
+		policiesLoaded.value = true
 	}
 }
 
@@ -1205,6 +1269,44 @@ function applyRunBatching (payload: { groups?: UpdateGroupView[], waiting?: Reco
 	waitingUnits.value = payload.waiting ?? {}
 	maxPerRun.value = payload.maxPerRun ?? null
 	maxPerWeek.value = payload.maxPerWeek ?? null
+}
+
+// Board VqAutomaticUpdates' Goedkeuring card: days a planned update is
+// announced before it installs, and the group told besides the admins.
+// With them the instance approval rule and its patch exemption.
+const noticeDays = ref(0)
+const noticeGroup = ref('')
+const approvalRequiredFor = ref('none')
+const autoApplyPatches = ref(false)
+
+/**
+ * Keeps the stored notice period, notice group, approval rule and patch
+ * exemption; absent reads as off, none, none and off.
+ *
+ * @param days The notice period in days.
+ * @param group The notice group's id.
+ * @param rule Which kinds of update wait for approval on every app.
+ * @param applyPatches Whether patches skip that rule when every check passes.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function applyNotice (days?: number, group?: string, rule?: string, applyPatches?: boolean): void {
+	noticeDays.value = days ?? 0
+	noticeGroup.value = group ?? ''
+	approvalRequiredFor.value = rule ?? 'none'
+	autoApplyPatches.value = applyPatches ?? false
+}
+
+// Board VqAutomaticUpdates' Uitkomsten card: the last run's tally.
+const lastRun = ref<LastRun | null>(null)
+
+/**
+ * Keeps the last run's outcome; absent reads as no run yet.
+ *
+ * @param run The last run's outcome.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function applyLastRun (run?: LastRun | null): void {
+	lastRun.value = run ?? null
 }
 
 // A group only plans apps with a policy, so those are the ones it can hold.
@@ -1518,21 +1620,89 @@ const isAutoUpdateWindowValid = computed(() => isValidAutoUpdateWindow(autoUpdat
 const autoUpdateMinAgeText = computed(() => String(autoUpdateMinAgeInput.value ?? '').trim())
 const isAutoUpdateMinAgeValid = computed(() => /^(\d|[1-8]\d|90)$/.test(autoUpdateMinAgeText.value))
 const isScheduleDirty = computed(() => JSON.stringify(autoUpdateSchedule.value) !== JSON.stringify(savedAutoUpdateSchedule.value))
-const isAutoUpdateSettingsDirty = computed(() => (
-	autoUpdateEnabled.value !== savedAutoUpdateEnabled.value
-	|| autoUpdateWindowInput.value.trim() !== savedAutoUpdateWindow.value
-	|| autoUpdateMinAgeText.value !== String(savedAutoUpdateMinAge.value)
-	|| autoUpdateDefaultLevel.value !== savedAutoUpdateDefaultLevel.value
-	|| isScheduleDirty.value
-))
+const isAutoUpdateCardDirty = computed((): Record<AutoUpdateCard, boolean> => ({
+	switch: autoUpdateEnabled.value !== savedAutoUpdateEnabled.value
+		|| autoUpdateDefaultLevel.value !== savedAutoUpdateDefaultLevel.value,
+	planning: autoUpdateWindowInput.value.trim() !== savedAutoUpdateWindow.value
+		|| isScheduleDirty.value,
+	minAge: autoUpdateMinAgeText.value !== String(savedAutoUpdateMinAge.value),
+}))
 
 /**
+ * Whether a card's notice and error show in that card: the card whose Save was
+ * pressed, or the first card after a save of the whole form.
  *
+ * @param card The card.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
  */
-async function saveAutoUpdateSettings (): Promise<void> {
+function showsAutoUpdateMessage (card: AutoUpdateCard): boolean {
+	return (autoUpdateSaveCard.value ?? 'switch') === card
+}
+
+/**
+ * The fields a save sends: the switch and the default level, the window (with
+ * the schedule in the body), or the minimum age; all of them when no card is
+ * named. A field left out keeps its stored value on the server, so one card's
+ * Save never stores what is typed, unsaved, in another card.
+ *
+ * @param parts The cards being saved.
+ * @param window The trimmed window.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function autoUpdateSettingsFields (parts: AutoUpdateCard[], window: string): Record<string, string> {
+	return {
+		...(parts.includes('switch') ? { enabled: autoUpdateEnabled.value ? '1' : '0' } : {}),
+		...(parts.includes('planning') ? { window } : {}),
+		...(parts.includes('minAge') ? { minAgeDays: autoUpdateMinAgeText.value } : {}),
+		...(parts.includes('switch') ? changedDefaultLevel() : {}),
+	}
+}
+
+type AutoUpdateSettingsAnswer = { autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateDefaultLevel?: PolicyLevel, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, autoUpdateMinAgeDays?: number }
+
+/**
+ * Keep what the server stored as saved, for the saved cards only: another card
+ * keeps what is typed in it.
+ *
+ * @param parts The cards that were saved.
+ * @param payload The server's answer.
+ * @param window The window that was sent.
+ * @param fields The fields that were sent.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function settleAutoUpdateAnswer (parts: AutoUpdateCard[], payload: AutoUpdateSettingsAnswer, window: string, fields: Record<string, string>): void {
+	if (parts.includes('switch')) {
+		autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
+		savedAutoUpdateEnabled.value = autoUpdateEnabled.value
+		settleDefaultLevel(payload.autoUpdateDefaultLevel)
+	}
+	if (parts.includes('planning')) {
+		autoUpdateWindowInput.value = payload.autoUpdateWindow || window
+		savedAutoUpdateWindow.value = autoUpdateWindowInput.value
+		if (payload.autoUpdateSchedule !== undefined) {
+			autoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
+		}
+		savedAutoUpdateSchedule.value = scheduleFrom(autoUpdateSchedule.value)
+	}
+	if (parts.includes('minAge')) {
+		savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? Number(fields.minAgeDays)
+		autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
+	}
+	autoUpdateNextRuns.value = payload.nextRuns ?? autoUpdateNextRuns.value
+}
+
+/**
+ * Save the automatic update settings of one card, or of the whole form when no card is named.
+ *
+ * @param card The card whose Save was pressed.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+async function saveAutoUpdateSettings (card?: AutoUpdateCard): Promise<void> {
+	const parts = card === undefined ? AUTO_UPDATE_CARDS : [card]
+	autoUpdateSaveCard.value = card ?? null
 	autoUpdateSettingsError.value = ''
 	autoUpdateSettingsNotice.value = ''
-	if (!isAutoUpdateWindowValid.value) {
+	if (parts.includes('planning') && !isAutoUpdateWindowValid.value) {
 		autoUpdateSettingsError.value = t('versioniq', 'Window must be in HH:MM-HH:MM format.')
 		return
 	}
@@ -1541,14 +1711,9 @@ async function saveAutoUpdateSettings (): Promise<void> {
 	try {
 		await ensurePasswordConfirmation()
 		const window = autoUpdateWindowInput.value.trim()
-		const minAgeDays = autoUpdateMinAgeText.value
-		const defaultLevel = changedDefaultLevel()
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/auto-update/settings', {
-			enabled: autoUpdateEnabled.value ? '1' : '0',
-			window,
-			minAgeDays,
-			...defaultLevel,
-		})), {
+		const fields = autoUpdateSettingsFields(parts, window)
+		const sendSchedule = parts.includes('planning') && isScheduleDirty.value
+		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/auto-update/settings', fields)), {
 			method: 'PUT',
 			headers: { ...ocsHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
 			// '1'/'0', NOT a JSON boolean — and this is load-bearing.
@@ -1565,21 +1730,10 @@ async function saveAutoUpdateSettings (): Promise<void> {
 			// agree with it so the value cannot depend on which one wins.
 			// The schedule travels in the body only (an object, which a query string cannot
 			// carry), and only when it changed, so a save that leaves it alone stores nothing.
-			body: JSON.stringify({ enabled: autoUpdateEnabled.value ? '1' : '0', window, minAgeDays, ...defaultLevel, ...(isScheduleDirty.value ? { schedule: autoUpdateSchedule.value } : {}) }),
+			body: JSON.stringify({ ...fields, ...(sendSchedule ? { schedule: autoUpdateSchedule.value } : {}) }),
 		})
-		const payload = await unwrapOcsResponse<{ autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateDefaultLevel?: PolicyLevel, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, autoUpdateMinAgeDays?: number }>(response)
-		autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
-		autoUpdateWindowInput.value = payload.autoUpdateWindow || window
-		savedAutoUpdateEnabled.value = autoUpdateEnabled.value
-		savedAutoUpdateWindow.value = autoUpdateWindowInput.value
-		savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? Number(minAgeDays)
-		autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
-		settleDefaultLevel(payload.autoUpdateDefaultLevel)
-		if (payload.autoUpdateSchedule !== undefined) {
-			autoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
-		}
-		savedAutoUpdateSchedule.value = scheduleFrom(autoUpdateSchedule.value)
-		autoUpdateNextRuns.value = payload.nextRuns ?? autoUpdateNextRuns.value
+		const payload = await unwrapOcsResponse<AutoUpdateSettingsAnswer>(response)
+		settleAutoUpdateAnswer(parts, payload, window, fields)
 		autoUpdateSettingsNotice.value = t('versioniq', 'Automatic update settings saved.')
 	} catch (e) {
 		autoUpdateSettingsError.value = e instanceof Error ? e.message : t('versioniq', 'Could not save automatic update settings.')
@@ -1816,7 +1970,7 @@ const ltsLinesMissing = computed(() => noLtsLinesMarked(
  */
 async function loadChannels (): Promise<void> {
 	try {
-		const response = await fetch(apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/channels')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
+		const response = await bootOrFetch('/api/channels', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/channels')), { headers: { ...ocsHeaders, Accept: 'application/json' } })
 		channelState.value = normaliseChannelState(await unwrapOcsResponse<Partial<ChannelState>>(response))
 	} catch {
 		// Not an admin, or an older server: the selectors keep their defaults.
@@ -2012,6 +2166,43 @@ const filteredApps = computed(() => {
 	return visibleApps.filter((app) => {
 		return app.label.toLowerCase().includes(filter) || app.id.toLowerCase().includes(filter)
 	})
+})
+
+// The first row of app cards renders with the list (at 1440 x 900 no card is
+// above the fold: the version card and the settings strip come first); the rest follow
+// once the browser is idle, in a wrapper created with its cards so they too are
+// built before they are in the document (admin-settings-tabs 2.3; #902 is why).
+const FIRST_SCREEN_CARDS = 4
+const restOfCardsShown = ref(false)
+type AppCardChunk = { key: 'first' | 'rest', apps: AppOption[] }
+const appCardChunks = computed((): AppCardChunk[] => {
+	const all = filteredApps.value
+	const first: AppCardChunk = { key: 'first', apps: all.slice(0, FIRST_SCREEN_CARDS) }
+
+	return restOfCardsShown.value && all.length > FIRST_SCREEN_CARDS ? [first, { key: 'rest', apps: all.slice(FIRST_SCREEN_CARDS) }] : [first]
+})
+
+/**
+ * Shows the cards after the first screen once the browser is idle.
+ *
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+function showRestOfCardsWhenIdle (): void {
+	const idle = (window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }).requestIdleCallback
+	const show = (): void => {
+		restOfCardsShown.value = true
+	}
+	if (typeof idle === 'function') {
+		idle(show, { timeout: 1000 })
+	} else {
+		window.setTimeout(show, 0)
+	}
+}
+
+watch(() => apps.value.length > 0, (listed) => {
+	if (listed && !restOfCardsShown.value) {
+		showRestOfCardsWhenIdle()
+	}
 })
 
 const selectedAppOption = computed(() => {
@@ -3590,7 +3781,7 @@ watch(dryRunEnabled, () => {
 				@resolve="onShaMismatchResolve" />
 			<!--
 				The fleet admin page (hydra ADR-004 Settings): one admin settings
-				shell with a tab strip, board VqInstellingen. The tab is the address
+				shell with a tab strip, board VqSettings. The tab is the address
 				fragment (`#sources`), and only the open tab's panel is mounted.
 				The Apps tab is first, as the board draws it, so it holds the version
 				card and the default slot; every other tab is its own `tab-<id>` slot.
@@ -3662,164 +3853,6 @@ watch(dryRunEnabled, () => {
 									<span>{{ t('versioniq', 'Show install debug output') }}</span>
 								</label>
 							</div>
-							<div :class="$style.autoUpdateSettings" data-testid="auto-update-settings">
-								<h3>{{ t('versioniq', 'Automatic updates') }}</h3>
-								<p :class="$style.hint">
-									{{ t('versioniq', 'When enabled, Versioniq installs qualifying newer versions per app policy during the nightly window, honoring pins and reporting every outcome.') }}
-								</p>
-								<label :class="$style.safeMode">
-									<input
-										v-model="autoUpdateEnabled"
-										type="checkbox"
-										:class="$style.safeModeCheckbox"
-										data-testid="auto-update-kill-switch"
-										:disabled="isSavingAutoUpdateSettings || policyFile !== null">
-									<span>{{ t('versioniq', 'Enable automatic updates') }}</span>
-								</label>
-								<label :class="$style.filterField" for="auto-update-window">
-									<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Update window (HH:MM-HH:MM, time zone {timeZone})', { timeZone: autoUpdateTimeZone }) }}</span>
-									<input
-										id="auto-update-window"
-										v-model="autoUpdateWindowInput"
-										type="text"
-										data-testid="auto-update-window"
-										placeholder="01:00-05:00"
-										:class="$style.appFilterInput"
-										:disabled="isSavingAutoUpdateSettings || policyFile !== null">
-								</label>
-								<label :class="$style.filterField" for="auto-update-min-age">
-									<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Minimum age of a new version in days (0 to 90, 0 is off)') }}</span>
-									<input
-										id="auto-update-min-age"
-										v-model="autoUpdateMinAgeInput"
-										type="number"
-										min="0"
-										max="90"
-										data-testid="auto-update-min-age"
-										:class="$style.appFilterInput"
-										:disabled="isSavingAutoUpdateSettings">
-								</label>
-								<p v-if="!isAutoUpdateMinAgeValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-min-age-error">
-									{{ t('versioniq', 'Use a whole number of days from 0 to 90.') }}
-								</p>
-								<NcSelect
-									v-model="defaultLevelOption"
-									data-testid="auto-update-default-level"
-									:inputLabel="t('versioniq', 'Default level for apps without their own policy')"
-									:options="defaultLevelOptions"
-									:clearable="false"
-									:disabled="isSavingAutoUpdateSettings || policyFile !== null"
-									label="label" />
-								<AutoUpdateSchedule
-									v-model="autoUpdateSchedule"
-									:disabled="isSavingAutoUpdateSettings" />
-								<p v-if="autoUpdateWindowInput.trim() !== '' && !isAutoUpdateWindowValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-window-error">
-									{{ t('versioniq', 'Use the HH:MM-HH:MM format, e.g. 01:00-05:00.') }}
-								</p>
-								<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
-									{{ autoUpdateSettingsError }}
-								</p>
-								<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
-									{{ autoUpdateSettingsNotice }}
-								</p>
-								<NcButton
-									variant="primary"
-									data-testid="auto-update-settings-save"
-									:disabled="isSavingAutoUpdateSettings || !isAutoUpdateSettingsDirty || !isAutoUpdateWindowValid || !isAutoUpdateMinAgeValid || policyFile !== null"
-									@click="saveAutoUpdateSettings">
-									{{ t('versioniq', 'Save') }}
-								</NcButton>
-								<AutoUpdateOverview
-									:policies="policies"
-									:labels="appLabels"
-									:autoUpdateEnabled="autoUpdateEnabled"
-									:window="savedAutoUpdateWindow"
-									:timeZone="autoUpdateTimeZone"
-									:schedule="savedAutoUpdateSchedule"
-									:nextRuns="autoUpdateNextRuns"
-									:securityHolds="securityHolds"
-									:advisoriesFresh="advisoriesFresh"
-									:manualKinds="manualKinds"
-									:disabled="isSavingPolicy"
-									:defaultLevel="savedAutoUpdateDefaultLevel"
-									:followingDefault="appsFollowingDefault"
-									:managedBy="policyFile"
-									:updates="pendingUpdates"
-									:updatesCheckedLabel="updatesFreshnessLabel"
-									:groups="updateGroups"
-									:waiting="waitingUnits"
-									:planCheckedAt="planCheckedAt"
-									@retry="onRetryAttempt"
-									@release="(appId, version) => onMinAgeException(appId, version, true)"
-									@withdraw="(appId, version) => onMinAgeException(appId, version, false)" />
-								<UpdateGroupsPanel
-									:apps="groupableApps"
-									:labels="appLabels"
-									:groups="updateGroups"
-									:maxPerRun="maxPerRun"
-									:maxPerWeek="maxPerWeek"
-									@saved="loadPolicies" />
-								<ProposedUpdatesPanel :labels="appLabels" />
-
-								<h3 id="section-advisories" :class="$style.advisorySettingsHeading">{{ t('versioniq', 'Security advisory checks') }}</h3>
-								<p :class="$style.hint">
-									{{ t('versioniq', 'Versioniq checks published Nextcloud security advisories against your installed versions and notifies administrators immediately when an installed version is affected.') }}
-								</p>
-								<label :class="$style.filterField" for="advisory-interval">
-									<span :class="$style.filterFieldLabel">
-										{{ t('versioniq', 'Check every (hours, {min}-{max})', { min: advisoryMinInterval, max: advisoryMaxInterval }) }}
-									</span>
-									<input
-										id="advisory-interval"
-										v-model="advisoryIntervalInput"
-										type="number"
-										:min="advisoryMinInterval"
-										:max="advisoryMaxInterval"
-										data-testid="advisory-interval"
-										:class="$style.appFilterInput"
-										:disabled="isSavingAdvisorySettings">
-								</label>
-								<p v-if="!isAdvisoryIntervalValid" :class="$style.autoUpdateWindowError" data-testid="advisory-interval-error">
-									{{ t('versioniq', 'Enter a whole number of hours between {min} and {max}.', { min: advisoryMinInterval, max: advisoryMaxInterval }) }}
-								</p>
-								<label :class="$style.safeMode">
-									<input
-										v-model="advisoryDigestEnabled"
-										type="checkbox"
-										data-testid="advisory-digest-enabled"
-										:disabled="isSavingAdvisorySettings">
-									<span>{{ t('versioniq', 'Send a weekly digest of non-urgent advisories') }}</span>
-								</label>
-								<label :class="$style.safeMode">
-									<input
-										v-model="advisoryLibrariesEnabled"
-										type="checkbox"
-										data-testid="advisory-libraries-enabled"
-										:disabled="isSavingAdvisorySettings">
-									<span>{{ t('versioniq', 'Check libraries bundled in apps against OSV (sends library names and versions to osv.dev)') }}</span>
-								</label>
-								<label :class="$style.safeMode">
-									<input
-										v-model="advisoryNcscEnabled"
-										type="checkbox"
-										data-testid="advisory-ncsc-enabled"
-										:disabled="isSavingAdvisorySettings">
-									<span>{{ t('versioniq', 'Also check the advisories of the Dutch NCSC (NCSC-NL) about Nextcloud products') }}</span>
-								</label>
-								<p v-if="advisorySettingsError" :class="$style.autoUpdateWindowError" data-testid="advisory-settings-error">
-									{{ advisorySettingsError }}
-								</p>
-								<p v-if="advisorySettingsNotice" :class="$style.autoUpdateSettingsNotice" data-testid="advisory-settings-notice">
-									{{ advisorySettingsNotice }}
-								</p>
-								<NcButton
-									variant="primary"
-									data-testid="advisory-settings-save"
-									:disabled="isSavingAdvisorySettings || !isAdvisorySettingsDirty || !isAdvisoryIntervalValid"
-									@click="saveAdvisorySettings">
-									{{ t('versioniq', 'Save') }}
-								</NcButton>
-							</div>
 						</div>
 						<div :class="[$style.contentRow, { [$style.contentRowSplit]: hasSplitLayout }]">
 							<div :class="[$style.leftColumn, { [$style.leftColumnFull]: !hasSplitLayout }]">
@@ -3867,245 +3900,257 @@ watch(dryRunEnabled, () => {
 										:class="$style.appFilterInput"
 										:disabled="!hasSidebarSelect || isLoading || apps.length === 0 || isCheckingVersions || isInstallingVersion"
 										:aria-label="sidebarLabel">
+									<!-- Created with its first cards, so every card is built before it is in
+										the document: NcSelect reads the body's computed style in its setup, and
+										cards added one by one to a list already on the page forced a style
+										recalculation each (~700 ms on the reference stack, admin-settings-tabs 2.3). -->
 									<div
-										v-if="!selectedApp"
+										v-if="!selectedApp && apps.length > 0"
 										:class="[$style.appCardList, { [$style.appCardListSplit]: hasSplitLayout }]">
-										<article
-											v-for="app in filteredApps"
-											:key="app.id"
-											:data-app-id="app.id"
-											:class="[$style.appCard, { [$style.appCardSelected]: selectedApp === app.id, [$style.appCardCore]: app.isCore }]">
-											<div :class="$style.appCardBody">
-												<div :class="$style.appCardHeader">
-													<div :class="$style.appCardTitleBlock">
-														<div :class="$style.appCardTitleRow">
-															<p :class="$style.appCardTitle">
-																{{ app.label }}
-															</p>
-															<span v-if="app.isCore" :class="$style.appCardCoreFlag">{{ t('versioniq', 'Core') }}</span>
-															<span
-																v-if="app.state === 'disabled' || app.state === 'notInstalled'"
-																:class="$style.appCardStateFlag"
-																data-testid="app-state-badge">
-																{{ appStateLabel(app.state) }}
-															</span>
-															<span
-																v-if="app.state === 'disabled' && leftDisabled[app.id]"
-																:class="$style.appCardStateFlag"
-																data-testid="app-left-disabled">
-																{{ leftDisabledNotice(leftDisabled[app.id]) }}
-															</span>
-															<span
-																v-if="pinFor(app.id)"
-																:class="$style.pinBadge"
-																data-testid="pin-badge"
-																:title="pinTooltip(pinFor(app.id))">
-																📌 {{ t('versioniq', 'Pinned {version}', { version: pinFor(app.id)?.version ?? '' }) }}
-															</span>
-															<a
-																v-if="advisoryFor(app.id)?.state && advisoryFor(app.id)?.state !== 'none'"
-																:href="'#' + advisoryAnchor(app.id)"
-																:class="[$style.advisoryBadge, { [$style.advisoryBadgeVulnerable]: advisoryFor(app.id)?.state === 'pinned-to-vulnerable' }]"
-																data-testid="advisory-badge"
-																:title="t('versioniq', 'Show the advisories for this app')">
-																⚠ {{ advisoryBadgeLabel(app.id) }}
-															</a>
-															<span
-																v-if="advisoryFor(app.id)?.state === 'none' && advisoryFor(app.id)?.error"
-																:class="$style.advisoryBadge"
-																data-testid="advisory-unchecked-badge"
-																:title="advisoryFor(app.id)?.error ?? ''">
-																{{ t('versioniq', 'Advisories not checked') }}
-															</span>
-															<a
-																v-if="hasLibraryAdvisory(app.id)"
-																:href="libraryAdvisoryHref"
-																:class="$style.advisoryBadge"
-																data-testid="library-advisory-badge"
-																@click.stop>
-																{{ t('versioniq', 'Library advisory') }}
-															</a>
+										<!-- The first screen of cards, then (once idle) the rest in a wrapper
+											created with its cards; both wrappers are display: contents, so the
+											cards stay items of the one grid. -->
+										<div v-for="chunk in appCardChunks"
+											:key="chunk.key"
+											:class="$style.appCardChunk"
+											:data-chunk="chunk.key">
+												<article
+													v-for="app in chunk.apps"
+													:key="app.id"
+													:data-app-id="app.id"
+													:class="[$style.appCard, { [$style.appCardSelected]: selectedApp === app.id, [$style.appCardCore]: app.isCore }]">
+													<div :class="$style.appCardBody">
+														<div :class="$style.appCardHeader">
+															<div :class="$style.appCardTitleBlock">
+																<div :class="$style.appCardTitleRow">
+																	<p :class="$style.appCardTitle">
+																		{{ app.label }}
+																	</p>
+																	<span v-if="app.isCore" :class="$style.appCardCoreFlag">{{ t('versioniq', 'Core') }}</span>
+																	<span
+																		v-if="app.state === 'disabled' || app.state === 'notInstalled'"
+																		:class="$style.appCardStateFlag"
+																		data-testid="app-state-badge">
+																		{{ appStateLabel(app.state) }}
+																	</span>
+																	<span
+																		v-if="app.state === 'disabled' && leftDisabled[app.id]"
+																		:class="$style.appCardStateFlag"
+																		data-testid="app-left-disabled">
+																		{{ leftDisabledNotice(leftDisabled[app.id]) }}
+																	</span>
+																	<span
+																		v-if="pinFor(app.id)"
+																		:class="$style.pinBadge"
+																		data-testid="pin-badge"
+																		:title="pinTooltip(pinFor(app.id))">
+																		📌 {{ t('versioniq', 'Pinned {version}', { version: pinFor(app.id)?.version ?? '' }) }}
+																	</span>
+																	<a
+																		v-if="advisoryFor(app.id)?.state && advisoryFor(app.id)?.state !== 'none'"
+																		:href="'#' + advisoryAnchor(app.id)"
+																		:class="[$style.advisoryBadge, { [$style.advisoryBadgeVulnerable]: advisoryFor(app.id)?.state === 'pinned-to-vulnerable' }]"
+																		data-testid="advisory-badge"
+																		:title="t('versioniq', 'Show the advisories for this app')">
+																		⚠ {{ advisoryBadgeLabel(app.id) }}
+																	</a>
+																	<span
+																		v-if="advisoryFor(app.id)?.state === 'none' && advisoryFor(app.id)?.error"
+																		:class="$style.advisoryBadge"
+																		data-testid="advisory-unchecked-badge"
+																		:title="advisoryFor(app.id)?.error ?? ''">
+																		{{ t('versioniq', 'Advisories not checked') }}
+																	</span>
+																	<a
+																		v-if="hasLibraryAdvisory(app.id)"
+																		:href="libraryAdvisoryHref"
+																		:class="$style.advisoryBadge"
+																		data-testid="library-advisory-badge"
+																		@click.stop>
+																		{{ t('versioniq', 'Library advisory') }}
+																	</a>
+																</div>
+																<p :class="$style.appCardMeta">
+																	{{ app.id }}
+																</p>
+																<PublisherMark :publisher="app.publisher ?? null" :marks="app.marks ?? []" />
+																<p
+																	v-if="app.installedVersion"
+																	:class="$style.appCardMeta"
+																	data-testid="app-installed-version">
+																	{{ t('versioniq', 'Installed {version}', { version: app.installedVersion }) }}
+																</p>
+																<p
+																	v-if="(app.installedKnownIssues ?? []).length > 0"
+																	:class="$style.appCardMeta"
+																	data-testid="app-known-issue"
+																	:title="installedIssuesTitle(app.installedKnownIssues ?? [])">
+																	{{ t('versioniq', 'Known issue in the installed version') }}
+																</p>
+																<p
+																	v-if="updateBadgeFor(app.id) || outsidePolicyFor(app.id)"
+																	:class="$style.updateFlags">
+																	<span
+																		v-if="updateBadgeFor(app.id)"
+																		:class="updateBadgeFor(app.id)?.kind === 'notChecked' ? $style.appCardStateFlag : $style.updateBadge"
+																		:title="updateBadgeFor(app.id)?.title ?? ''"
+																		data-testid="update-badge">
+																		{{ updateBadgeFor(app.id)?.label }}
+																	</span>
+																	<span
+																		v-if="outsidePolicyFor(app.id)"
+																		:class="$style.advisoryBadge"
+																		data-testid="update-policy-flag">
+																		{{ outsidePolicyLabel(pendingUpdates[app.id]?.linesBehind ?? 0) }}
+																	</span>
+																</p>
+																<UpdateBadgeSkip
+																	v-if="updateBadgeFor(app.id)?.kind === 'update' || updateBadgeFor(app.id)?.kind === 'pinned'"
+																	:appId="app.id"
+																	:version="pendingUpdates[app.id]?.newestCompatibleVersion ?? ''"
+																	:disabled="isInstallingVersion"
+																	@changed="onCardSkipChanged"
+																	@error="(message: string) => { errorMessage = message }" />
+																<LifecycleBadge :lifecycle="pendingUpdates[app.id]?.lifecycle ?? null" />
+																<SafetyBadges :certificateRevoked="app.certificateRevoked === true" :installedWithdrawn="pendingUpdates[app.id]?.installedWithdrawn ?? null" />
+																<AppSourceBadges
+																	:isShipped="app.isShipped === true"
+																	:isCore="app.isCore"
+																	:boundSourceId="app.boundSourceId ?? null"
+																	:provenance="app.provenance ?? null" />
+																<p
+																	v-if="advisoryFor(app.id)?.state === 'pinned-to-vulnerable'"
+																	:class="$style.advisoryDetail">
+																	{{ advisoryFor(app.id)?.advisories?.[0]?.id ?? '' }}
+																	<template v-if="advisoryFor(app.id)?.recommendedVersion">
+																		· {{ t('versioniq', 'safe version: {version}', { version: advisoryFor(app.id)?.recommendedVersion ?? '' }) }}
+																	</template>
+																</p>
+																<button
+																	v-if="safeVersionFor(app)"
+																	type="button"
+																	:class="$style.appCardButton"
+																	:disabled="isCheckingVersions || isInstallingVersion"
+																	data-testid="safe-version-button"
+																	@click.stop="openQuickUpdate(app.id, safeVersionFor(app) ?? '', advisoryFor(app.id)?.advisories?.[0]?.id ?? null)">
+																	{{ t('versioniq', 'Update to safe version {version}', { version: safeVersionFor(app) ?? '' }) }}
+																</button>
+																<button
+																	v-if="pendingUpdates[app.id]?.successor"
+																	type="button"
+																	:class="$style.appCardButton"
+																	:disabled="isCheckingVersions || isInstallingVersion"
+																	data-testid="replace-successor-button"
+																	@click.stop="replaceTarget = app.id">
+																	{{ t('versioniq', 'Replace with {successor}', { successor: pendingUpdates[app.id]?.successor?.to ?? '' }) }}
+																</button>
+															</div>
+															<div :class="$style.appCardMedia">
+																<img
+																	v-if="app.preview"
+																	:src="app.preview"
+																	:alt="`${app.label} icon`"
+																	:class="$style.appCardIcon">
+																<div v-else :class="$style.appCardFallbackIcon" aria-hidden="true">
+																	{{ appCardFallback(app) }}
+																</div>
+															</div>
 														</div>
-														<p :class="$style.appCardMeta">
-															{{ app.id }}
-														</p>
-														<PublisherMark :publisher="app.publisher ?? null" :marks="app.marks ?? []" />
-														<p
-															v-if="app.installedVersion"
-															:class="$style.appCardMeta"
-															data-testid="app-installed-version">
-															{{ t('versioniq', 'Installed {version}', { version: app.installedVersion }) }}
+														<p :class="$style.appCardDescription">
+															{{ appCardDescription(app) }}
 														</p>
 														<p
-															v-if="(app.installedKnownIssues ?? []).length > 0"
-															:class="$style.appCardMeta"
-															data-testid="app-known-issue"
-															:title="installedIssuesTitle(app.installedKnownIssues ?? [])">
-															{{ t('versioniq', 'Known issue in the installed version') }}
+															v-if="app.warning"
+															:class="[$style.appCardWarning, { [$style.appCardWarningBlocking]: app.manageable === false }]">
+															⚠ {{ app.warning }}
 														</p>
 														<p
-															v-if="updateBadgeFor(app.id) || outsidePolicyFor(app.id)"
-															:class="$style.updateFlags">
-															<span
-																v-if="updateBadgeFor(app.id)"
-																:class="updateBadgeFor(app.id)?.kind === 'notChecked' ? $style.appCardStateFlag : $style.updateBadge"
-																:title="updateBadgeFor(app.id)?.title ?? ''"
-																data-testid="update-badge">
-																{{ updateBadgeFor(app.id)?.label }}
-															</span>
-															<span
-																v-if="outsidePolicyFor(app.id)"
-																:class="$style.advisoryBadge"
-																data-testid="update-policy-flag">
-																{{ outsidePolicyLabel(pendingUpdates[app.id]?.linesBehind ?? 0) }}
-															</span>
+															v-if="overrideNotice(app)"
+															:class="$style.appCardWarning"
+															data-testid="app-override-notice">
+															{{ overrideNotice(app) }}
 														</p>
-														<UpdateBadgeSkip
-															v-if="updateBadgeFor(app.id)?.kind === 'update' || updateBadgeFor(app.id)?.kind === 'pinned'"
+														<PolicySelector
+															v-if="!app.isCore"
 															:appId="app.id"
-															:version="pendingUpdates[app.id]?.newestCompatibleVersion ?? ''"
-															:disabled="isInstallingVersion"
-															@changed="onCardSkipChanged"
-															@error="(message: string) => { errorMessage = message }" />
-														<LifecycleBadge :lifecycle="pendingUpdates[app.id]?.lifecycle ?? null" />
-														<SafetyBadges :certificateRevoked="app.certificateRevoked === true" :installedWithdrawn="pendingUpdates[app.id]?.installedWithdrawn ?? null" />
-														<AppSourceBadges
-															:isShipped="app.isShipped === true"
-															:isCore="app.isCore"
-															:boundSourceId="app.boundSourceId ?? null"
-															:provenance="app.provenance ?? null" />
-														<p
-															v-if="advisoryFor(app.id)?.state === 'pinned-to-vulnerable'"
-															:class="$style.advisoryDetail">
-															{{ advisoryFor(app.id)?.advisories?.[0]?.id ?? '' }}
-															<template v-if="advisoryFor(app.id)?.recommendedVersion">
-																· {{ t('versioniq', 'safe version: {version}', { version: advisoryFor(app.id)?.recommendedVersion ?? '' }) }}
-															</template>
-														</p>
+															:level="policyLevelFor(app.id)"
+															:autoUpdateEnabled="autoUpdateEnabled"
+															:disabled="isSavingPolicy"
+															:blockedVersions="blockedVersionsFor(app.id)"
+															:minAgeDays="policies[app.id]?.minAgeDays ?? null"
+															:instanceMinAgeDays="savedAutoUpdateMinAge"
+															:source="policySourceFor(app.id)"
+															:readOnly="policyFile !== null"
+															:requireApproval="requireApprovalFor(app.id)"
+															:setBy="policies[app.id]?.setBy ?? ''"
+															:setAt="policies[app.id]?.setAt ?? ''"
+															:holdManual="holdManualFor(app.id)"
+															@holdManual="onHoldManualChange"
+															@change="onPolicyChange"
+															@approval="onApprovalChange"
+															@reset="onPolicyReset"
+															@retry="onRetryAttempt"
+															@minAge="onPolicyMinAge" />
+														<ChannelSelector
+															v-if="!app.isCore"
+															:appId="app.id"
+															:channel="channelState.apps[app.id] ?? null"
+															:defaultChannel="channelState.default"
+															:ltsLines="channelState.ltsLines[app.id] ?? []"
+															:disabled="isSavingChannel"
+															@change="onChannelChange"
+															@ltsLines="onLtsLinesChange" />
+													</div>
+													<button
+														v-if="!app.isCore"
+														type="button"
+														:class="$style.appCardButton"
+														:disabled="isCheckingVersions || isInstallingVersion"
+														@click="onPickApp(app.id)">
+														{{ selectedApp === app.id && isCheckingVersions ? t('versioniq', 'Loading…') : t('versioniq', 'Choose app') }}
+													</button>
+													<button
+														v-if="!app.isCore && quickUpdateTargetFor(app.id)"
+														type="button"
+														:class="$style.appCardButton"
+														:disabled="isCheckingVersions || isInstallingVersion"
+														data-testid="quick-update-button"
+														@click="openQuickUpdate(app.id, quickUpdateTargetFor(app.id) ?? '')">
+														{{ t('versioniq', 'Update to {version}', { version: quickUpdateTargetFor(app.id) ?? '' }) }}
+													</button>
+													<button
+														v-if="offersEnable(app)"
+														type="button"
+														:class="$style.appCardButton"
+														data-testid="app-enable-button"
+														:disabled="isInstallingVersion || isEnablingApp"
+														@click="openEnableDialog(app.id)">
+														{{ t('versioniq', 'Enable') }}
+													</button>
+													<button
+														v-if="app.state === 'disabled' && app.serverTooNew"
+														type="button"
+														:class="$style.appCardButton"
+														data-testid="app-enable-anyway-button"
+														:disabled="isInstallingVersion || isEnablingApp"
+														@click="enableAnyway(app)">
+														{{ t('versioniq', 'Enable anyway') }}
+													</button>
+													<template v-if="!app.isCore">
 														<button
-															v-if="safeVersionFor(app)"
+															v-for="target in lkgRollbackTargets(app)"
+															:key="target.version"
 															type="button"
 															:class="$style.appCardButton"
+															data-testid="app-rollback-button"
 															:disabled="isCheckingVersions || isInstallingVersion"
-															data-testid="safe-version-button"
-															@click.stop="openQuickUpdate(app.id, safeVersionFor(app) ?? '', advisoryFor(app.id)?.advisories?.[0]?.id ?? null)">
-															{{ t('versioniq', 'Update to safe version {version}', { version: safeVersionFor(app) ?? '' }) }}
+															:title="t('versioniq', 'Roll back to the last version that finalized cleanly through Versioniq')"
+															@click="rollbackToLastKnownGood(app.id, target.version)">
+															{{ target.label }}
 														</button>
-														<button
-															v-if="pendingUpdates[app.id]?.successor"
-															type="button"
-															:class="$style.appCardButton"
-															:disabled="isCheckingVersions || isInstallingVersion"
-															data-testid="replace-successor-button"
-															@click.stop="replaceTarget = app.id">
-															{{ t('versioniq', 'Replace with {successor}', { successor: pendingUpdates[app.id]?.successor?.to ?? '' }) }}
-														</button>
-													</div>
-													<div :class="$style.appCardMedia">
-														<img
-															v-if="app.preview"
-															:src="app.preview"
-															:alt="`${app.label} icon`"
-															:class="$style.appCardIcon">
-														<div v-else :class="$style.appCardFallbackIcon" aria-hidden="true">
-															{{ appCardFallback(app) }}
-														</div>
-													</div>
-												</div>
-												<p :class="$style.appCardDescription">
-													{{ appCardDescription(app) }}
-												</p>
-												<p
-													v-if="app.warning"
-													:class="[$style.appCardWarning, { [$style.appCardWarningBlocking]: app.manageable === false }]">
-													⚠ {{ app.warning }}
-												</p>
-												<p
-													v-if="overrideNotice(app)"
-													:class="$style.appCardWarning"
-													data-testid="app-override-notice">
-													{{ overrideNotice(app) }}
-												</p>
-												<PolicySelector
-													v-if="!app.isCore"
-													:appId="app.id"
-													:level="policyLevelFor(app.id)"
-													:autoUpdateEnabled="autoUpdateEnabled"
-													:disabled="isSavingPolicy"
-													:blockedVersions="blockedVersionsFor(app.id)"
-													:minAgeDays="policies[app.id]?.minAgeDays ?? null"
-													:instanceMinAgeDays="savedAutoUpdateMinAge"
-													:source="policySourceFor(app.id)"
-													:readOnly="policyFile !== null"
-													:requireApproval="requireApprovalFor(app.id)"
-													:setBy="policies[app.id]?.setBy ?? ''"
-													:setAt="policies[app.id]?.setAt ?? ''"
-													:holdManual="holdManualFor(app.id)"
-													@holdManual="onHoldManualChange"
-													@change="onPolicyChange"
-													@approval="onApprovalChange"
-													@reset="onPolicyReset"
-													@retry="onRetryAttempt"
-													@minAge="onPolicyMinAge" />
-												<ChannelSelector
-													v-if="!app.isCore"
-													:appId="app.id"
-													:channel="channelState.apps[app.id] ?? null"
-													:defaultChannel="channelState.default"
-													:ltsLines="channelState.ltsLines[app.id] ?? []"
-													:disabled="isSavingChannel"
-													@change="onChannelChange"
-													@ltsLines="onLtsLinesChange" />
-											</div>
-											<button
-												v-if="!app.isCore"
-												type="button"
-												:class="$style.appCardButton"
-												:disabled="isCheckingVersions || isInstallingVersion"
-												@click="onPickApp(app.id)">
-												{{ selectedApp === app.id && isCheckingVersions ? t('versioniq', 'Loading…') : t('versioniq', 'Choose app') }}
-											</button>
-											<button
-												v-if="!app.isCore && quickUpdateTargetFor(app.id)"
-												type="button"
-												:class="$style.appCardButton"
-												:disabled="isCheckingVersions || isInstallingVersion"
-												data-testid="quick-update-button"
-												@click="openQuickUpdate(app.id, quickUpdateTargetFor(app.id) ?? '')">
-												{{ t('versioniq', 'Update to {version}', { version: quickUpdateTargetFor(app.id) ?? '' }) }}
-											</button>
-											<button
-												v-if="offersEnable(app)"
-												type="button"
-												:class="$style.appCardButton"
-												data-testid="app-enable-button"
-												:disabled="isInstallingVersion || isEnablingApp"
-												@click="openEnableDialog(app.id)">
-												{{ t('versioniq', 'Enable') }}
-											</button>
-											<button
-												v-if="app.state === 'disabled' && app.serverTooNew"
-												type="button"
-												:class="$style.appCardButton"
-												data-testid="app-enable-anyway-button"
-												:disabled="isInstallingVersion || isEnablingApp"
-												@click="enableAnyway(app)">
-												{{ t('versioniq', 'Enable anyway') }}
-											</button>
-											<template v-if="!app.isCore">
-												<button
-													v-for="target in lkgRollbackTargets(app)"
-													:key="target.version"
-													type="button"
-													:class="$style.appCardButton"
-													data-testid="app-rollback-button"
-													:disabled="isCheckingVersions || isInstallingVersion"
-													:title="t('versioniq', 'Roll back to the last version that finalized cleanly through Versioniq')"
-													@click="rollbackToLastKnownGood(app.id, target.version)">
-													{{ target.label }}
-												</button>
-											</template>
-										</article>
+													</template>
+												</article>
+										</div>
 									</div>
 									<p v-if="!selectedApp && filteredApps.length === 0" :class="$style.noFilterResult">
 										{{ t('versioniq', 'No apps match your filter.') }}
@@ -4505,8 +4550,187 @@ watch(dryRunEnabled, () => {
 						</div>
 					</main>
 				</div>
-				<template #tab-readiness>
-					<ReadinessPanel id="readiness-panel" />
+				<template #tab-autoupdates>
+					<!-- Board VqAutomaticUpdates: the automatic updates are a tab of their own. -->
+					<NcLoadingIcon v-if="!policiesLoaded" :size="32" data-testid="auto-update-loading" />
+					<div v-else id="autoupdates-panel" :class="$style.autoUpdateTab" data-testid="auto-update-settings">
+						<!-- Board VqAutomaticUpdates: four tiles, the updates card, then two
+							columns of cards: the switch, the planning, the update groups and the
+							proposals in the wide column, the minimum age in the narrow one. -->
+						<AutoUpdateSummary
+							:policies="policies"
+							:updates="pendingUpdates"
+							:labels="appLabels"
+							:window="savedAutoUpdateWindow"
+							:awaitingApproval="awaitingApproval" />
+						<AutoUpdateOverview
+							:class="$style.settingsCard"
+							:policies="policies"
+							:labels="appLabels"
+							:autoUpdateEnabled="autoUpdateEnabled"
+							:window="savedAutoUpdateWindow"
+							:timeZone="autoUpdateTimeZone"
+							:schedule="savedAutoUpdateSchedule"
+							:nextRuns="autoUpdateNextRuns"
+							:securityHolds="securityHolds"
+							:advisoriesFresh="advisoriesFresh"
+							:manualKinds="manualKinds"
+							:disabled="isSavingPolicy"
+							:defaultLevel="savedAutoUpdateDefaultLevel"
+							:followingDefault="appsFollowingDefault"
+							:managedBy="policyFile"
+							:updates="pendingUpdates"
+							:updatesCheckedLabel="updatesFreshnessLabel"
+							:groups="updateGroups"
+							:waiting="waitingUnits"
+							:planCheckedAt="planCheckedAt"
+							@retry="onRetryAttempt"
+							@release="(appId, version) => onMinAgeException(appId, version, true)"
+							@withdraw="(appId, version) => onMinAgeException(appId, version, false)">
+							<template #actions>
+								<DryRunPanel :labels="appLabels" />
+							</template>
+						</AutoUpdateOverview>
+						<div :class="$style.settingsColumns">
+							<div :class="$style.settingsMain" data-testid="auto-update-main">
+								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-switch-card">
+									<h3>{{ t('versioniq', 'Automatic updates') }}</h3>
+									<p :class="$style.hint">
+										{{ t('versioniq', 'When enabled, Versioniq installs qualifying newer versions per app policy during the nightly window, honoring pins and reporting every outcome.') }}
+									</p>
+									<label :class="$style.safeMode">
+										<input
+											v-model="autoUpdateEnabled"
+											type="checkbox"
+											:class="$style.safeModeCheckbox"
+											data-testid="auto-update-kill-switch"
+											:disabled="isSavingAutoUpdateSettings || policyFile !== null">
+										<span>{{ t('versioniq', 'Enable automatic updates') }}</span>
+									</label>
+									<NcSelect
+										v-model="defaultLevelOption"
+										data-testid="auto-update-default-level"
+										:inputLabel="t('versioniq', 'Default level for apps without their own policy')"
+										:options="defaultLevelOptions"
+										:clearable="false"
+										:disabled="isSavingAutoUpdateSettings || policyFile !== null"
+										label="label" />
+									<template v-if="showsAutoUpdateMessage('switch')">
+										<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
+											{{ autoUpdateSettingsError }}
+										</p>
+										<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
+											{{ autoUpdateSettingsNotice }}
+										</p>
+									</template>
+									<NcButton
+										variant="primary"
+										data-testid="auto-update-switch-save"
+										:disabled="isSavingAutoUpdateSettings || !isAutoUpdateCardDirty.switch || policyFile !== null"
+										@click="saveAutoUpdateSettings('switch')">
+										{{ t('versioniq', 'Save') }}
+									</NcButton>
+								</section>
+								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-planning-card">
+									<h3>{{ t('versioniq', 'Planning') }}</h3>
+									<label :class="$style.filterField" for="auto-update-window">
+										<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Update window (HH:MM-HH:MM, time zone {timeZone})', { timeZone: autoUpdateTimeZone }) }}</span>
+										<input
+											id="auto-update-window"
+											v-model="autoUpdateWindowInput"
+											type="text"
+											data-testid="auto-update-window"
+											placeholder="01:00-05:00"
+											:class="$style.appFilterInput"
+											:disabled="isSavingAutoUpdateSettings || policyFile !== null">
+									</label>
+									<p v-if="autoUpdateWindowInput.trim() !== '' && !isAutoUpdateWindowValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-window-error">
+										{{ t('versioniq', 'Use the HH:MM-HH:MM format, e.g. 01:00-05:00.') }}
+									</p>
+									<AutoUpdateSchedule
+										v-model="autoUpdateSchedule"
+										:disabled="isSavingAutoUpdateSettings" />
+									<template v-if="showsAutoUpdateMessage('planning')">
+										<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
+											{{ autoUpdateSettingsError }}
+										</p>
+										<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
+											{{ autoUpdateSettingsNotice }}
+										</p>
+									</template>
+									<NcButton
+										variant="primary"
+										data-testid="auto-update-planning-save"
+										:disabled="isSavingAutoUpdateSettings || !isAutoUpdateCardDirty.planning || !isAutoUpdateWindowValid || policyFile !== null"
+										@click="saveAutoUpdateSettings('planning')">
+										{{ t('versioniq', 'Save') }}
+									</NcButton>
+								</section>
+								<UpdateGroupsPanel
+									:class="$style.settingsCard"
+									:apps="groupableApps"
+									:labels="appLabels"
+									:groups="updateGroups"
+									:maxPerRun="maxPerRun"
+									:maxPerWeek="maxPerWeek"
+									@saved="loadPolicies" />
+								<ApprovalCard
+									:class="$style.settingsCard"
+									:noticeDays="noticeDays"
+									:noticeGroup="noticeGroup"
+									:approvalRequiredFor="approvalRequiredFor"
+									:autoApplyPatches="autoApplyPatches"
+									:readOnly="policyFile !== null"
+									@saved="(saved: ApprovalSettings) => applyNotice(saved.noticeDays, saved.noticeGroup, saved.approvalRequiredFor, saved.autoApplyPatches)" />
+								<ProposedUpdatesPanel
+									:class="$style.settingsCard"
+									:labels="appLabels"
+									@counted="(count: number) => (awaitingApproval = count)" />
+							</div>
+							<aside :class="$style.settingsAside"
+								:aria-label="t('versioniq', 'Minimum age, patch policy, policy as code and outcomes')"
+								data-testid="auto-update-aside">
+								<section :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="auto-update-min-age-card">
+									<h3>{{ t('versioniq', 'Minimum age') }}</h3>
+									<label :class="$style.filterField" for="auto-update-min-age">
+										<span :class="$style.filterFieldLabel">{{ t('versioniq', 'Minimum age of a new version in days (0 to 90, 0 is off)') }}</span>
+										<input
+											id="auto-update-min-age"
+											v-model="autoUpdateMinAgeInput"
+											type="number"
+											min="0"
+											max="90"
+											data-testid="auto-update-min-age"
+											:class="$style.appFilterInput"
+											:disabled="isSavingAutoUpdateSettings">
+									</label>
+									<p v-if="!isAutoUpdateMinAgeValid" :class="$style.autoUpdateWindowError" data-testid="auto-update-min-age-error">
+										{{ t('versioniq', 'Use a whole number of days from 0 to 90.') }}
+									</p>
+									<template v-if="showsAutoUpdateMessage('minAge')">
+										<p v-if="autoUpdateSettingsError" :class="$style.autoUpdateWindowError">
+											{{ autoUpdateSettingsError }}
+										</p>
+										<p v-if="autoUpdateSettingsNotice" :class="$style.autoUpdateSettingsNotice">
+											{{ autoUpdateSettingsNotice }}
+										</p>
+									</template>
+									<NcButton
+										variant="primary"
+										data-testid="auto-update-min-age-save"
+										:disabled="isSavingAutoUpdateSettings || !isAutoUpdateCardDirty.minAge || !isAutoUpdateMinAgeValid"
+										@click="saveAutoUpdateSettings('minAge')">
+										{{ t('versioniq', 'Save') }}
+									</NcButton>
+								</section>
+								<!-- Board VqAutomaticUpdates draws Patchbeleid in this narrow
+									column; board VqSettings draws no Patchbeleid card. -->
+								<PatchPolicyPanel :class="$style.settingsCard" />
+								<PolicyAsCodeCard :class="$style.settingsCard" :managedBy="policyFile" />
+								<OutcomesCard :class="$style.settingsCard" :lastRun="lastRun" />
+							</aside>
+						</div>
+					</div>
 				</template>
 				<template #tab-advisories>
 					<AdvisoriesPanel id="advisories-panel"
@@ -4519,9 +4743,6 @@ watch(dryRunEnabled, () => {
 					:librariesFreshnessLabel="librariesFreshnessLabel"
 					@update:triage="(triage: AdvisoryTriageMap) => (advisoryTriage = triage)" />
 				</template>
-				<template #tab-alerts>
-					<AlertsPanel id="alerts-panel" />
-				</template>
 				<template #tab-history>
 					<div id="history-panel">
 						<RollbackPanel />
@@ -4532,16 +4753,30 @@ watch(dryRunEnabled, () => {
 					</div>
 				</template>
 				<template #tab-sources>
-					<SourcesPanel id="sources-panel"
-						:apps="apps"
-						:prefill="sourcesPrefill"
-						@bound="onPanelBound" />
+					<!-- Board VqSources: two columns of cards. The linked sources and
+						Verbindingen (integriq's connections) are the wide column;
+						Vertrouwde bronnen sits in the narrow column beside it, which
+						wraps under the wide one on a narrow screen. -->
+					<div :class="$style.settingsColumns" data-testid="sources-columns">
+						<div :class="$style.settingsMain" data-testid="sources-main">
+							<SourcesPanel id="sources-panel"
+								:cardClass="$style.settingsCard"
+								:updates="pendingUpdates"
+								:checkedAt="updatesCheckedAt"
+								:apps="apps"
+								:prefill="sourcesPrefill"
+								@bound="onPanelBound" />
+							<IntegrationsPanel v-if="integriqInstalled" id="integrations-panel" :class="$style.settingsCard" />
+						</div>
+						<aside :class="$style.settingsAside"
+							:aria-label="t('versioniq', 'Trusted sources')"
+							data-testid="sources-aside">
+							<TrustedSourcesPanel id="trusted-panel" :class="$style.settingsCard" />
+						</aside>
+					</div>
 				</template>
 				<template #tab-tokens>
 					<TokensPanel id="tokens-panel" />
-				</template>
-				<template #tab-trusted>
-					<TrustedSourcesPanel id="trusted-panel" />
 				</template>
 				<template #tab-discover>
 					<DiscoverPanel id="discover-panel"
@@ -4549,28 +4784,98 @@ watch(dryRunEnabled, () => {
 						@prefillBind="onDiscoverPrefillBind"
 						@openTrusted="onDiscoverOpenTrusted" />
 				</template>
-				<template #tab-cache>
-					<CachePanel id="cache-panel" />
-				</template>
 				<template #tab-instances>
 					<InstancesPanel id="instances-panel"
 						@rollback="rollbackFromPromotion" />
 				</template>
 				<template #tab-settings>
-					<div id="settings-panel">
-						<div :class="$style.defaultChannel" data-testid="default-channel">
-							<ChannelSelector
-								:channel="channelState.default"
-								:disabled="isSavingChannel"
-								@change="onDefaultChannelChange" />
+					<!-- Board VqSettings: the tab is two columns of cards. The settings
+						are the main column, Meldingen its last card; Artefactcache, Export en
+						monitoring and Serverupgrade sit in the narrow column beside it, which
+						wraps under the main one on a narrow screen. -->
+					<div id="settings-panel" :class="$style.settingsColumns">
+						<div :class="$style.settingsMain" data-testid="settings-main">
+							<div :class="[$style.settingsCard, $style.defaultChannel]" data-testid="default-channel">
+								<ChannelSelector
+									:channel="channelState.default"
+									:disabled="isSavingChannel"
+									@change="onDefaultChannelChange" />
+							</div>
+							<InstanceSettingsPanel :cardClass="$style.settingsCard">
+								<template #afterAdvisories>
+									<div :class="[$style.settingsCard, $style.autoUpdateSettings]" data-testid="advisory-check-settings">
+										<h3 id="section-advisories">{{ t('versioniq', 'Security advisory checks') }}</h3>
+										<p :class="$style.hint">
+											{{ t('versioniq', 'Versioniq checks published Nextcloud security advisories against your installed versions and notifies administrators immediately when an installed version is affected.') }}
+										</p>
+										<label :class="$style.filterField" for="advisory-interval">
+											<span :class="$style.filterFieldLabel">
+												{{ t('versioniq', 'Check every (hours, {min}-{max})', { min: advisoryMinInterval, max: advisoryMaxInterval }) }}
+											</span>
+											<input
+												id="advisory-interval"
+												v-model="advisoryIntervalInput"
+												type="number"
+												:min="advisoryMinInterval"
+												:max="advisoryMaxInterval"
+												data-testid="advisory-interval"
+												:class="$style.appFilterInput"
+												:disabled="isSavingAdvisorySettings">
+										</label>
+										<p v-if="!isAdvisoryIntervalValid" :class="$style.autoUpdateWindowError" data-testid="advisory-interval-error">
+											{{ t('versioniq', 'Enter a whole number of hours between {min} and {max}.', { min: advisoryMinInterval, max: advisoryMaxInterval }) }}
+										</p>
+										<label :class="$style.safeMode">
+											<input
+												v-model="advisoryDigestEnabled"
+												type="checkbox"
+												data-testid="advisory-digest-enabled"
+												:disabled="isSavingAdvisorySettings">
+											<span>{{ t('versioniq', 'Send a weekly digest of non-urgent advisories') }}</span>
+										</label>
+										<label :class="$style.safeMode">
+											<input
+												v-model="advisoryLibrariesEnabled"
+												type="checkbox"
+												data-testid="advisory-libraries-enabled"
+												:disabled="isSavingAdvisorySettings">
+											<span>{{ t('versioniq', 'Check libraries bundled in apps against OSV (sends library names and versions to osv.dev)') }}</span>
+										</label>
+										<label :class="$style.safeMode">
+											<input
+												v-model="advisoryNcscEnabled"
+												type="checkbox"
+												data-testid="advisory-ncsc-enabled"
+												:disabled="isSavingAdvisorySettings">
+											<span>{{ t('versioniq', 'Also check the advisories of the Dutch NCSC (NCSC-NL) about Nextcloud products') }}</span>
+										</label>
+										<p v-if="advisorySettingsError" :class="$style.autoUpdateWindowError" data-testid="advisory-settings-error">
+											{{ advisorySettingsError }}
+										</p>
+										<p v-if="advisorySettingsNotice" :class="$style.autoUpdateSettingsNotice" data-testid="advisory-settings-notice">
+											{{ advisorySettingsNotice }}
+										</p>
+										<NcButton
+											variant="primary"
+											data-testid="advisory-settings-save"
+											:disabled="isSavingAdvisorySettings || !isAdvisorySettingsDirty || !isAdvisoryIntervalValid"
+											@click="saveAdvisorySettings">
+											{{ t('versioniq', 'Save') }}
+										</NcButton>
+									</div>
+								</template>
+							</InstanceSettingsPanel>
+							<SuccessorsPanel :class="$style.settingsCard" />
+							<AlertsPanel id="alerts-panel" :class="$style.settingsCard" />
 						</div>
-						<InstanceSettingsPanel />
-						<PatchPolicyPanel />
-						<SuccessorsPanel />
+						<aside :class="$style.settingsAside"
+							:aria-label="t('versioniq', 'Artifact cache, export and monitoring, and server upgrade')"
+							data-testid="settings-aside">
+							<CachePanel id="cache-panel" :class="$style.settingsCard" />
+							<ExportMonitoringCard id="export-monitoring-panel" :class="$style.settingsCard" />
+							<ReadinessPanel id="readiness-panel" :class="$style.settingsCard" />
+						</aside>
 					</div>
-				</template>
-				<template #tab-integrations>
-					<IntegrationsPanel id="integrations-panel" />
 				</template>
 			</CnAdminSettingsShell>
 		</div>
@@ -4614,10 +4919,6 @@ watch(dryRunEnabled, () => {
 
 /* Separates the advisory settings from the auto-update block above, which is
    a different subject sharing the same panel. */
-.advisorySettingsHeading {
-	margin-top: 24px;
-}
-
 /* Freshness line for the advisory snapshot. Muted, because it is context for
    the badges rather than a finding of its own — but always present, since the
    age of a security answer is part of the answer. */
@@ -4662,9 +4963,54 @@ watch(dryRunEnabled, () => {
 	color: var(--color-main-text);
 }
 
-.defaultChannel {
+/*
+ * Board VqSettings: a wide settings column and a narrow column of
+ * 420-460 px beside it; the narrow one wraps under the wide one once both no
+ * longer fit (the wide column's basis is 560 px).
+ */
+.settingsColumns {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px;
+}
+
+.settingsMain {
+	display: flex;
+	flex: 999 1 560px;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+
+.settingsAside {
+	display: flex;
+	flex: 1 1 420px;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+	max-width: 460px;
+}
+
+/* The board's card: a framed block on the page ground. `.settingsCard` comes
+   after a panel's own root class, so its padding and margin win. */
+.settingsMain .settingsCard,
+.settingsAside .settingsCard {
+	box-sizing: border-box;
+	max-width: none;
+	margin: 0;
+	padding: 22px 24px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-container-large, 12px);
+	background: var(--color-main-background);
+}
+
+.settingsCard :is(h3:first-child, h3:first-of-type) {
+	margin-top: 0;
+}
+
+.defaultChannel > * {
 	max-width: 400px;
-	padding: 16px;
 }
 
 .updateChannel {
@@ -4693,12 +5039,28 @@ watch(dryRunEnabled, () => {
 	gap: 12px;
 }
 
+.autoUpdateTab {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+/* A settings card of the Automatic updates tab: its controls stacked, the Save last. */
 .autoUpdateSettings {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 10px;
-	max-width: 420px;
+}
+
+/* The updates card is the board's full-width card above the two columns. */
+.autoUpdateTab > .settingsCard {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 22px 24px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-container-large, 12px);
+	background: var(--color-main-background);
 }
 
 .autoUpdateSettings h3 {
@@ -4783,6 +5145,10 @@ watch(dryRunEnabled, () => {
 	border: 1px solid var(--color-border-dark);
 	border-radius: 6px;
 	padding: 8px 10px;
+}
+
+.appCardChunk {
+	display: contents;
 }
 
 .appCardList {

@@ -55,6 +55,7 @@ class Admin implements ISettings {
 		private IInitialState $initialState,
 		private IAppManager $appManager,
 		private NotesTranslator $notesTranslator,
+		private AdminBootReads $bootReads,
 	) {
 	}
 
@@ -72,6 +73,11 @@ class Admin implements ISettings {
 		$this->initialState->provideInitialState(
 			self::STATE_VERSION,
 			$this->appManager->getAppVersion(Application::APP_ID),
+		);
+		// The reads the page makes as it opens, answered with the page (admin-settings-tabs 2.3).
+		$this->initialState->provideLazyInitialState(
+			AdminBootReads::STATE,
+			fn (): array => $this->bootReads->read(),
 		);
 		$this->initialState->provideLazyInitialState(
 			self::STATE_NOTES_TRANSLATION,

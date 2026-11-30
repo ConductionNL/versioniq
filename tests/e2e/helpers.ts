@@ -16,6 +16,7 @@ export const SETTINGS_URL = "/index.php/settings/admin/versioniq";
 export type TabName =
 	| "Apps"
 	| "Advisories"
+	| "Automatic updates"
 	| "Alerts"
 	| "Upgrade readiness"
 	| "History"
@@ -56,6 +57,14 @@ export async function openSettings(page: Page): Promise<void> {
 }
 
 /**
+ * A tab's accessible name: its label, followed by its count when it has one
+ * (board VqSettings draws "Apps 42"), so a lookup does not depend on the data.
+ */
+export function tabName(label: string): RegExp {
+	return new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( \\d+)?$`);
+}
+
+/**
  * The admin settings shell's tab strip; its name is the page title
  * (admin-settings-tabs).
  */
@@ -67,6 +76,7 @@ export function settingsTabs(page: Page) {
 const PANEL_IDS: Record<TabName, string> = {
 	Apps: "#apps-panel",
 	Advisories: "#advisories-panel",
+	"Automatic updates": "#autoupdates-panel",
 	Alerts: "#alerts-panel",
 	"Upgrade readiness": "#readiness-panel",
 	History: "#history-panel",
@@ -81,13 +91,27 @@ const PANEL_IDS: Record<TabName, string> = {
 };
 
 /**
+ * The panels the boards draw as cards of another tab: Alerts, Upgrade
+ * readiness and Artifact cache on Settings (VqSettings), Trusted sources
+ * and Integrations on Sources (VqSources). Opening one opens that tab and
+ * returns the card's panel.
+ */
+const FOLDED_INTO: Partial<Record<TabName, TabName>> = {
+	Alerts: "Settings",
+	"Upgrade readiness": "Settings",
+	"Artifact cache": "Settings",
+	"Trusted sources": "Sources",
+	Integrations: "Sources",
+};
+
+/**
  * Switches to a top-level tab and returns its panel locator. The Apps tab is
  * the shell's first tab: its content sits under the version card, outside the
  * strip's own (empty) panel, so the panel is found by its id.
  */
 export async function openTab(page: Page, tab: TabName) {
 	await settingsTabs(page)
-		.getByRole("tab", { name: tab, exact: true })
+		.getByRole("tab", { name: tabName(FOLDED_INTO[tab] ?? tab) })
 		.click();
 	const panel = page.locator(PANEL_IDS[tab]);
 	await expect(panel).toBeVisible();

@@ -98,6 +98,16 @@ final class AutoUpdateWindow {
 	}
 
 	/**
+	 * When the next run happens: `$now` inside the window, else the next
+	 * opening; null for a window that never opens. The dry runs plan for it.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	public static function nextRunAt(string $window, \DateTimeImmutable $now): ?\DateTimeImmutable {
+		return self::isWithin($window, $now) ? $now : self::nextOpening($window, $now);
+	}
+
+	/**
 	 * The first opening of the window at or after `$from`, in `$from`'s time
 	 * zone; null for a malformed or zero-width window, which never opens.
 	 *
