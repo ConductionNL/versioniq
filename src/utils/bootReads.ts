@@ -26,7 +26,7 @@ export function bootResponse (path: string): Response | null {
 	}
 	handedOut.add(path)
 
-	let reads: Record<string, unknown> = {}
+	let reads: Record<string, unknown>
 	try {
 		reads = loadState<Record<string, unknown>>('versioniq', BOOT_READS_STATE, {}) ?? {}
 	} catch {
