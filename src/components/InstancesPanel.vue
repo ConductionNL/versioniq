@@ -23,6 +23,7 @@ import {
  *
  * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
  * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+ * @spec openspec/changes/admin-settings-tabs/tasks.md (2.2: laid out as board VqEnvironments)
  */
 
 type InstancesPayload = { self: SelfInstance, instances: InstanceConnection[] }
@@ -191,8 +192,15 @@ onMounted(load)
 
 <template>
 	<section :class="$style.panel" data-testid="instances-panel">
+		<!-- Board VqEnvironments: the title and its hint on the left, Refresh and
+			Add connection on the right. -->
 		<div :class="$style.header">
-			<h3>{{ t('versioniq', 'Instances') }}</h3>
+			<div :class="$style.heading">
+				<h3>{{ t('versioniq', 'Instances') }}</h3>
+				<p :class="$style.hint">
+					{{ t('versioniq', 'The app versions of every connected instance beside this one, in the order of the release chain. Versions are read from each instance\'s last answer; Refresh reads them again.') }}
+				</p>
+			</div>
 			<div :class="$style.actions">
 				<NcButton
 					:disabled="refreshing || loading"
@@ -208,9 +216,6 @@ onMounted(load)
 				</NcButton>
 			</div>
 		</div>
-		<p :class="$style.hint">
-			{{ t('versioniq', 'The app versions of every connected instance beside this one, in the order of the release chain. Versions are read from each instance\'s last answer; Refresh reads them again.') }}
-		</p>
 
 		<NcNoteCard v-if="error" type="error">
 			<span data-testid="instances-error">{{ error }}</span>
@@ -221,7 +226,7 @@ onMounted(load)
 		</p>
 
 		<template v-else-if="self">
-			<NcCheckboxRadioSwitch v-model="differsOnly" data-testid="instances-differs-only">
+			<NcCheckboxRadioSwitch v-model="differsOnly" type="switch" data-testid="instances-differs-only">
 				{{ t('versioniq', 'Show only apps whose versions differ') }}
 			</NcCheckboxRadioSwitch>
 
@@ -278,8 +283,10 @@ onMounted(load)
 							:data-testid="`instances-row-${row.appId}`"
 							:data-differs="row.differs ? 'true' : 'false'">
 							<th scope="row">
-								<span>{{ row.appId }}</span>
-								<span v-if="row.differs" :class="$style.differs" data-testid="instances-differs">{{ t('versioniq', 'Differs') }}</span>
+								<div :class="$style.rowHead">
+									<span :class="$style.appId">{{ row.appId }}</span>
+									<span v-if="row.differs" :class="$style.differs" data-testid="instances-differs">{{ t('versioniq', 'Differs') }}</span>
+								</div>
 							</th>
 							<td v-for="(cell, index) in row.cells" :key="columns[index].id ?? 'self'">
 								<template v-if="!columns[index].hasManifest">
@@ -306,6 +313,10 @@ onMounted(load)
 					</tbody>
 				</table>
 			</div>
+
+			<p :class="$style.hint" data-testid="instances-promote-note">
+				{{ t('versioniq', 'Promoting installs exactly the package the earlier instance runs, after reading it again and with the same checks as every install. How many days a version must run there first is set on the Settings tab.') }}
+			</p>
 		</template>
 
 		<InstanceConnectionDialog
@@ -335,9 +346,22 @@ onMounted(load)
 .header {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
-	gap: 8px;
+	gap: 10px 16px;
+}
+
+.heading {
+	flex: 1 1 260px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.heading h3,
+.heading .hint {
+	margin: 0;
 }
 
 .actions,
@@ -347,9 +371,15 @@ onMounted(load)
 	gap: 4px;
 }
 
-.hint,
+.hint {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--color-text-maxcontrast);
+}
+
 .stage {
-	font-size: 12px;
+	font-size: 13px;
 	color: var(--color-text-maxcontrast);
 }
 
@@ -384,9 +414,27 @@ onMounted(load)
 	color: var(--color-text-error, var(--color-error));
 }
 
-.differs {
+/* Board VqEnvironments: the app id with a "Differs" chip beside it. */
+.table .rowHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.table .rowHead > .appId {
+	font-weight: 600;
+}
+
+.table .rowHead > .differs {
+	display: inline-flex;
+	align-items: center;
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 11px;
+	background: color-mix(in srgb, var(--color-warning) 18%, var(--color-main-background));
+	color: var(--color-warning-text, var(--color-main-text));
 	font-size: 12px;
-	font-weight: bold;
-	color: var(--color-warning-text, var(--color-warning));
+	font-weight: 600;
 }
 </style>

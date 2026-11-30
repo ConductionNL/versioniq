@@ -4785,8 +4785,12 @@ watch(dryRunEnabled, () => {
 						@openTrusted="onDiscoverOpenTrusted" />
 				</template>
 				<template #tab-instances>
-					<InstancesPanel id="instances-panel"
-						@rollback="rollbackFromPromotion" />
+					<!-- Board VqEnvironments: one full-width card. -->
+					<div :class="$style.instancesTab" data-testid="instances-tab">
+						<InstancesPanel id="instances-panel"
+							:class="$style.settingsCard"
+							@rollback="rollbackFromPromotion" />
+					</div>
 				</template>
 				<template #tab-settings>
 					<!-- Board VqSettings: the tab is two columns of cards. The settings
@@ -5053,8 +5057,10 @@ watch(dryRunEnabled, () => {
 	gap: 10px;
 }
 
-/* The updates card is the board's full-width card above the two columns. */
-.autoUpdateTab > .settingsCard {
+/* The updates card is the board's full-width card above the two columns;
+   the Instances tab is one such card (board VqEnvironments). */
+.autoUpdateTab > .settingsCard,
+.instancesTab > .settingsCard {
 	box-sizing: border-box;
 	margin: 0;
 	padding: 22px 24px;

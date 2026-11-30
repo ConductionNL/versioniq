@@ -1026,6 +1026,7 @@ OC.L10N.register(
         "Differs": "Verschilt",
         "since {date}": "sinds {date}",
         "Promote from {stage}": "Promoveren vanaf {stage}",
+        "Promoting installs exactly the package the earlier instance runs, after reading it again and with the same checks as every install. How many days a version must run there first is set on the Settings tab.": "Promoveren installeert precies het pakket dat de eerdere omgeving draait, na een nieuwe lezing en met dezelfde controles als elke installatie. Hoeveel dagen een versie daar eerst moet draaien stel je in op het tabblad Instellingen.",
         "Every app runs the same version on every instance.": "Elke app draait op elke omgeving dezelfde versie.",
         "No apps to show.": "Geen apps om te tonen.",
         "Could not save the connection.": "De verbinding kon niet worden opgeslagen.",

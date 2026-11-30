@@ -193,6 +193,24 @@ describe('App admin settings shell', () => {
 		expect(wrapper.findComponent({ name: 'InstancesPanel' }).exists()).toBe(true)
 	})
 
+	// Board VqEnvironments: the Instances tab is one full-width card with the page's card frame.
+	it('draws the Instances tab as one card with the frame of the other tabs\' cards', async () => {
+		const { wrapper, vm } = await mountPage()
+
+		await openTab(vm, 'instances')
+
+		const tab = wrapper.find('[data-testid="instances-tab"]')
+		expect(tab.exists()).toBe(true)
+		expect([...tab.element.children].map((card) => card.id)).toEqual(['instances-panel'])
+		const classes = [...(tab.element.firstElementChild?.classList ?? [])]
+
+		// The same frame the Sources tab hands its cards.
+		await openTab(vm, 'sources')
+		const cardClass = wrapper.findComponent({ name: 'SourcesPanel' }).props('cardClass')
+		expect(cardClass).toBeTruthy()
+		expect(classes).toContain(cardClass)
+	})
+
 	// Board VqAutomaticUpdates: the automatic updates are a tab of their own, not part of Apps.
 	it('holds the automatic updates on their own tab', async () => {
 		const { wrapper, vm } = await mountPage()
