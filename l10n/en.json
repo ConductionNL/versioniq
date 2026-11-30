@@ -257,6 +257,7 @@
         "Reason (optional)": "Reason (optional)",
         "Recorded at first install": "Recorded at first install",
         "Release artifact cache": "Release artifact cache",
+        "Artifact cache and server upgrade": "Artifact cache and server upgrade",
         "Release notes": "Release notes",
         "Released {date}": "Released {date}",
         "Remove": "Remove",

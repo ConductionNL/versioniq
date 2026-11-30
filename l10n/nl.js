@@ -271,6 +271,7 @@ OC.L10N.register(
         "Pinned by {user} on {date}": "Vastgezet door {user} op {date}",
         "Please confirm you trust this source before adding it.": "Bevestig dat je deze bron vertrouwt voordat je hem toevoegt.",
         "Release artifact cache": "Cache met release-artefacten",
+        "Artifact cache and server upgrade": "Artefactcache en serverupgrade",
         "A file downloaded from the feed address, for an instance without internet access.": "Een bestand dat van het feedadres is gedownload, voor een instantie zonder internettoegang.",
         "Advisory feed copy imported.": "Kopie van de adviezenfeed geïmporteerd.",
         "Import a local copy of the advisory feed": "Een lokale kopie van de adviezenfeed importeren",
