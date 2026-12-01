@@ -11,6 +11,7 @@ Decisions this app has already made, written down in a short MADR-style format (
 | [0005](0005-pins-are-self-enforced-and-monitored.md) | Version pins are enforced by Versioniq and monitored elsewhere | Accepted |
 | [0006](0006-audit-trail-in-its-own-table.md) | The audit trail is its own table, written best effort and never edited | Accepted |
 | [0007](0007-slow-lookups-are-background-sweeps.md) | Lookups across all apps run as background sweeps that store a snapshot | Accepted |
+| [0008](https://github.com/ConductionNL/versioniq/blob/development/openspec/architecture/adr-008-local-tables-for-tokens-and-the-audit-trail.md) | Local tables for tokens and the audit trail, an exception to the OpenRegister data rule | Proposed |
 
 ## Adding a record
 
