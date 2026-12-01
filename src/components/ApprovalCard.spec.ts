@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Board VqAutomaticUpdates' Goedkeuring card: the notice period and group, the
 // instance approval rule and its patch exemption.
-// @spec openspec/changes/admin-settings-tabs/tasks.md
+// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 import type { VueWrapper } from '@vue/test-utils'
 
 import { flushPromises, mount } from '@vue/test-utils'

@@ -146,7 +146,7 @@ describe('App card list, first screen first', () => {
 	// admin-settings-tabs 2.3: the first row of cards renders with the list,
 	// the rest once the browser is idle, in a wrapper of their own that is
 	// created with its cards (so they too are built before they are in the document).
-	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	it('renders the first row of four cards with the list and the rest, in order, once idle', async () => {
 		const many = Array.from({ length: 20 }, (_, index) => ({ ...APPS[0], id: `app${String(index).padStart(2, '0')}`, label: `App ${String(index).padStart(2, '0')}` }))
 		const idle: (() => void)[] = []

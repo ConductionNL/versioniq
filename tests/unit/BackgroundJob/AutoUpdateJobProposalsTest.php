@@ -129,7 +129,7 @@ final class AutoUpdateJobProposalsTest extends TestCase {
 	 * The instance rule holds an app whose own policy does not ask for approval
 	 * (admin-settings-tabs 2.2, Goedkeuring).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheInstanceRuleHoldsAnUnapprovedVersion(): void {
 		$this->givenPolicy(false, '2.3.4');
@@ -141,7 +141,7 @@ final class AutoUpdateJobProposalsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheInstanceRuleLetsAnApprovedVersionInstall(): void {
 		$this->givenPolicy(false, '2.3.4');

@@ -133,7 +133,7 @@ class ProposalService {
 	 * The proposal with its announcement, planned time and status; it awaits approval
 	 * when the app's flag or the instance rule asks for it.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function scheduled(ProposedUpdate $proposal, Policy $policy, \DateTimeImmutable $now): ProposedUpdate {
 		$decline = $this->proposals->declineOf($proposal->appId, $proposal->toVersion);

@@ -47,7 +47,7 @@ class AutoUpdateDryRunController extends OCSController {
 	 * 200: The plan, per app with an automatic update policy
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/auto-update/dry-run')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/auto-update/dry-run', postfix: 'v1')]

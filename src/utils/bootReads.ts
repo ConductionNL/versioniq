@@ -18,7 +18,7 @@ const handedOut = new Set<string>()
  *
  * @param path The endpoint path after the app's OCS base, e.g. `/api/apps`.
  * @return A 200 OCS response, or null.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 export function bootResponse (path: string): Response | null {
 	if (handedOut.has(path)) {
@@ -49,7 +49,7 @@ export function bootResponse (path: string): Response | null {
  * @param url The URL the loader fetches when the page did not bring the read.
  * @param init The loader's fetch options.
  * @return The brought OCS response, or the fetch's.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 export async function bootOrFetch (path: string, url: string, init?: RequestInit): Promise<Response> {
 	return bootResponse(path) ?? fetch(url, init)
@@ -58,7 +58,7 @@ export async function bootOrFetch (path: string, url: string, init?: RequestInit
 /**
  * Forgets which reads were handed out, for tests that mount the page more than once.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 export function resetBootReads (): void {
 	handedOut.clear()

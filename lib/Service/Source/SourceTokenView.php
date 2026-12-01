@@ -22,7 +22,7 @@ use OCA\Versioniq\Service\Pat\PatResolver;
  * admin shared with all admins ({@see PatResolver::findFor()} with no uid).
  * Only the token's id and label leave the server, never the token.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  * @psalm-api
  */
 class SourceTokenView {
@@ -37,7 +37,7 @@ class SourceTokenView {
 	 *
 	 * @return array<string, array{id: int, label: string}|null>
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function tokens(): array {
 		$tokens = [];

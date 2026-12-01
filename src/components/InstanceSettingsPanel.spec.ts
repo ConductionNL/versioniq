@@ -295,7 +295,7 @@ describe('InstanceSettingsPanel', () => {
 	})
 
 	// admin-settings-tabs 2.2: board VqSettings draws each group as a card with its own Save.
-	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	describe('cards', () => {
 		it('draws the board\'s cards first, in its order, each with a heading, and lays the page\'s frame on each', async () => {
 			mockedGet.mockResolvedValue({ payload: { ...settings, updateChecks: { verdicts: [], commands: [] } } })
@@ -324,7 +324,7 @@ describe('InstanceSettingsPanel', () => {
 		})
 
 		// Board VqSettings's Historie card draws the activity stream and SIEM forwarding.
-		// @spec openspec/changes/admin-settings-tabs/tasks.md
+		// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 		it('says in the History card where the activity stream and the audit log forwarding are set', async () => {
 			mockedGet.mockResolvedValue({ payload: settings })
 

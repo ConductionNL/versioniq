@@ -91,7 +91,7 @@ const readAt = computed(() => (props.checkedAt ? new Date(props.checkedAt * 1000
  * Opens the Connect source card on an app of the Linked sources table.
  *
  * @param appId The app whose source is changed.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function editSource (appId: string): void {
 	selectedAppId.value = appId
@@ -222,7 +222,7 @@ const tokens = ref<Record<string, TokenRef> | null>(null)
 /**
  * Loads the token each bound app's background reads use.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 async function loadTokens (): Promise<void> {
 	try {
@@ -239,7 +239,7 @@ onMounted(loadTokens)
  * The Token cell of a row: the token's label, none, or a dash while unknown.
  *
  * @param appId The row's app.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function tokenLabel (appId: string): string {
 	if (tokens.value === null) {

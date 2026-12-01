@@ -14,7 +14,7 @@ import { autoUpdateTally } from '../utils/autoUpdateTally.ts'
  * the stored availability sweep and the proposals), so it asks nothing of
  * the server.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 const props = defineProps<{
 	policies: Record<string, TallyPolicy>

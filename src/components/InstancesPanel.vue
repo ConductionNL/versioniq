@@ -23,7 +23,7 @@ import {
  *
  * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
  * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
- * @spec openspec/changes/admin-settings-tabs/tasks.md (2.2: laid out as board VqEnvironments)
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md (2.2: laid out as board VqEnvironments)
  */
 
 type InstancesPayload = { self: SelfInstance, instances: InstanceConnection[] }
@@ -188,7 +188,7 @@ function age (column: InstanceColumn): string {
  *
  * @param error The stored error.
  * @return The text to show.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function errorText (error: string): string {
 	const known: Record<string, string> = {

@@ -54,7 +54,7 @@ class AutoUpdateDryRunPlanner {
 	 *
 	 * @return array{autoUpdateEnabled: bool, plannedFor: ?string, apps: list<array{appId: string, level: string, fromVersion: ?string, toVersion: ?string, action: string, reason: ?string}>}
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function nextRun(\DateTimeImmutable $now): array {
 		$settings = $this->stores->settingsStore;
@@ -70,7 +70,7 @@ class AutoUpdateDryRunPlanner {
 	/**
 	 * The time zone the window is read in; '' for the server's default.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function timeZoneName(): string {
 		return $this->stores->settingsStore->getTimeZoneName();
@@ -139,7 +139,7 @@ class AutoUpdateDryRunPlanner {
 	/**
 	 * Why the job would hold this version back, in the job's order, or null.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function heldBackBecause(string $appId, string $candidate, bool $requiresApproval, \DateTimeInterface $at): ?string {
 		if ($this->stores->attemptLedger->hasAttempted($appId, $candidate)) {

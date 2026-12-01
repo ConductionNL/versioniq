@@ -105,7 +105,7 @@ afterEach(() => {
 
 // admin-settings-tabs: the page is one CnAdminSettingsShell; the strip, the
 // keys and the fragment are the shell's, the page follows them.
-// @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
+// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
 describe('App admin settings shell', () => {
 	it('hands the shell its tabs in the board order, with the fleet page props', async () => {
 		const { wrapper } = await mountPage()
@@ -180,7 +180,7 @@ describe('App admin settings shell', () => {
 		expect(wrapper.findComponent({ name: 'SourcesPanel' }).exists()).toBe(true)
 	})
 
-	// @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
+	// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
 	it('opens a tab of its own through the fragment, so Back returns to the tab before', async () => {
 		const { wrapper, vm } = await mountPage()
 		const before = window.history.length

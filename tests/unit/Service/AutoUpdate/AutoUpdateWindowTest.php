@@ -114,7 +114,7 @@ final class AutoUpdateWindowTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheNextRunIsNowInsideTheWindowAndTheNextOpeningOutsideIt(): void {
 		$utc = new \DateTimeZone('UTC');

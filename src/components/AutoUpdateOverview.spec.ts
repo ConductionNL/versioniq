@@ -42,7 +42,7 @@ describe('AutoUpdateOverview', () => {
 	})
 
 	// Board VqAutomaticUpdates: the card's actions (Proefdraaien) sit beside its title.
-	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	it('draws the actions slot beside the title', () => {
 		const wrapper = mount(AutoUpdateOverview, {
 			props: { policies, labels: {}, autoUpdateEnabled: true, window: '01:00-05:00', timeZone: 'UTC' },

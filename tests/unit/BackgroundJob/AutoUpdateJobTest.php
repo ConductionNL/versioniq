@@ -327,7 +327,7 @@ final class AutoUpdateJobTest extends TestCase {
 	/**
 	 * Board VqAutomaticUpdates' Uitkomsten card reads the last run's outcome.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testARunRecordsHowManyVersionsItInstalledAndHowManyFailed(): void {
 		$mocks = $this->mocks();
@@ -364,7 +364,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testARunWithNothingToInstallRecordsNoneInstalledAndNoneFailed(): void {
 		$mocks = $this->mocks();
@@ -384,7 +384,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testARunOutsideTheWindowRecordsNoOutcome(): void {
 		$mocks = $this->mocks();

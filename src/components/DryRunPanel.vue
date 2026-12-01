@@ -7,7 +7,7 @@ next automatic update run live against the sources, as
 `occ versioniq:auto-update --dry-run` does, and lists what it would install
 and what it holds back, with the reason. It installs nothing. Asked only on
 the press, so the page load makes no source query.
-@spec openspec/changes/admin-settings-tabs/tasks.md
+@spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 -->
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
@@ -41,7 +41,7 @@ const REASONS: Record<string, () => string> = {
  * What a row does: the version it would install, or why it is held back.
  *
  * @param row A row of the plan.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function outcome (row: DryRunRow): string {
 	if (row.action === 'install') {
@@ -67,7 +67,7 @@ function when (plannedFor: string | null): string {
 /**
  * Plans the next run live.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 async function run (): Promise<void> {
 	running.value = true

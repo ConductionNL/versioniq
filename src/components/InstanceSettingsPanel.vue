@@ -208,7 +208,7 @@ async function load (): Promise<void> {
  *
  * @param card The card whose Save was pressed.
  * @spec openspec/specs/external-sources/spec.md
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 async function save (card: Card): Promise<void> {
 	notice.value = ''

@@ -9,7 +9,7 @@ more group, through the notification centre; which kinds of update wait for an
 admin's approval on every app (OR-ed with each app's own flag); and whether
 patches skip that rule when every check passes. Its Save sends only these four
 fields; the API leaves every other automatic update setting as stored.
-@spec openspec/changes/admin-settings-tabs/tasks.md
+@spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 -->
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
@@ -79,7 +79,7 @@ const isDirty = computed(() => daysInput.value.trim() !== String(savedDays.value
 /**
  * Stores the notice period, the notice group, the approval rule and the patch exemption.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 async function save (): Promise<void> {
 	error.value = ''

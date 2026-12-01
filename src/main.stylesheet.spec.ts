@@ -6,7 +6,7 @@
  * without it the shell's underline tab strip draws as filled buttons and the board cards have no frame
  * (found in the admin-settings-tabs 2.2 pixel pass, 29 Nov 2026).
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 
 import { readFileSync } from 'node:fs'

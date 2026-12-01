@@ -10,7 +10,7 @@ setting, so the card says what happens and where to find it. The SBOM row
 is the board's read-only "Altijd aan" status (decided 30 Nov 2026 09:50Z):
 spec inventory-export makes it a MUST after every successful install, so
 there is no switch.
-@spec openspec/changes/admin-settings-tabs/tasks.md
+@spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 -->
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'

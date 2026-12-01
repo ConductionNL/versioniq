@@ -234,7 +234,7 @@ describe('InstancesPanel', () => {
 
 	// Board VqEnvironments draws the unreachable column's error in the reader's
 	// language; the server stores the reader's fixed English sentence.
-	// @spec openspec/changes/admin-settings-tabs/tasks.md
+	// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	it('shows a known remote error through the translation and any other as it came', async () => {
 		answer([
 			acceptance({ manifest: null, fetchedAt: null, error: 'The instance could not be reached.', checkedAt: '2026-11-15T08:00:00+00:00' }),

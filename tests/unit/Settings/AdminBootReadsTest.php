@@ -20,7 +20,7 @@ use RuntimeException;
 /**
  * The admin page's opening reads, answered with the page (admin-settings-tabs 2.3).
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 final class AdminBootReadsTest extends TestCase {
 	/**

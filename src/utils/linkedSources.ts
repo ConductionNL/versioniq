@@ -5,7 +5,7 @@
  * per app the place versioniq reads its versions from. An app without a
  * stored binding reads from the App Store and has no row.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 import { forgeLabel, forgeOf } from './forges.ts'
 
@@ -39,7 +39,7 @@ export type LinkedSourcesSummary = { linked: number, unreachable: number }
  * @param changed Bindings changed on this page, by app id (null: removed).
  * @param appStoreLabel The App Store's display name, already translated.
  * @param swept The stored availability sweep, by app id.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 export function linkedSourceRows (apps: LinkedApp[], changed: Record<string, string | null>, appStoreLabel: string, swept: Record<string, SweptSource> = {}): LinkedSourceRow[] {
 	const rows: LinkedSourceRow[] = []
@@ -69,7 +69,7 @@ export function linkedSourceRows (apps: LinkedApp[], changed: Record<string, str
  *
  * @param sourceId The row's source.
  * @param entry The app's entry of the sweep, if any.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function reachability (sourceId: string, entry: SweptSource | undefined): { reachable: boolean | null, error: string | null } {
 	if (entry === undefined || (entry.sourceId ?? 'appstore') !== sourceId) {
@@ -83,7 +83,7 @@ function reachability (sourceId: string, entry: SweptSource | undefined): { reac
  * The card's summary line: how many sources are linked, and how many the last sweep could not read.
  *
  * @param rows The table's rows.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 export function linkedSourcesSummary (rows: LinkedSourceRow[]): LinkedSourcesSummary {
 	return { linked: rows.length, unreachable: rows.filter((row) => row.reachable === false).length }

@@ -88,7 +88,7 @@ class AutoUpdate extends Command {
 	/**
 	 * The opening the next run happens in: the current one when inside the window.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function nextOpening(): ?\DateTimeImmutable {
 		return AutoUpdateWindow::nextRunAt($this->settings->getWindow(), $this->now());

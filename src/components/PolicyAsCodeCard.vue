@@ -5,7 +5,7 @@ SPDX-License-Identifier: EUPL-1.2
 Board VqAutomaticUpdates' "Beleid als code" card: the whole policy as a
 file through occ (no upload on the page), and, when config.php names a policy
 file, where it is read from and that the page is read-only.
-@spec openspec/changes/admin-settings-tabs/tasks.md
+@spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 -->
 <script setup lang="ts">
 import type { ManagedBy } from './AutoUpdateOverview.vue'
