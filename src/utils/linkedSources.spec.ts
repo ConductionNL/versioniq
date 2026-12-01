@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
-// @spec openspec/changes/admin-settings-tabs/tasks.md
+// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', () => ({ t: (_app: string, text: string) => text }))

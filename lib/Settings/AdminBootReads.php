@@ -31,7 +31,7 @@ use Throwable;
  * then asks for it as before, through its route, where a throw is logged and
  * answered as usual.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  * @psalm-api
  */
 class AdminBootReads {
@@ -51,7 +51,7 @@ class AdminBootReads {
 	 *
 	 * @return array<string, mixed> The data per path; a path that did not answer 200 is absent.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function read(): array {
 		$reads = [

@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The Token column of board VqSources's linked sources.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 final class SourceTokenViewTest extends TestCase {
 	public function testEachBoundAppGetsTheSharedTokenItsBackgroundReadsUseOrNone(): void {

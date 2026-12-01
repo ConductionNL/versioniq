@@ -182,7 +182,7 @@ final class ProposalServiceTest extends TestCase {
 	 * The instance rule makes a proposal await approval although the app's own
 	 * policy does not ask for it (admin-settings-tabs 2.2, Goedkeuring).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheInstanceRuleMakesAProposalAwaitApproval(): void {
 		$this->policies([

@@ -253,7 +253,7 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     stage, read age, error and the action row; the closing note. Kept on purpose: underline tabs (ADR-004 fleet
     rule), the card radius from Nextcloud's container token. Counts on the other tabs and the Differs chips need data
     this fresh stack lacks (vitest covers them).
-- [ ] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
+- [x] 2.3 The settings-floor number on the reference stack (nginx, php-fpm, MariaDB, Redis; hydra admin-settings-tabs
       3.1). The main bundle grows from 771 kB to 3,302 kB (gzip 239 to 848 kB) with the shell's dependency chain.
   - 29 Nov 2026, measured, RED (not ticked): sandbox reference stack (nginx, php-fpm 8.3 static 12 with opcache,
     MariaDB, APCu, Redis, system cron), versioniq development 53d57dd4 (all five 2.2 steps in), nc-vue `measurePage`,
@@ -305,3 +305,18 @@ Hydra `admin-settings-tabs` row 19 (versioniq). Board VqSettings.
     51, 286, 552, 263, -369 and 88, 173, 389, 123, 639, -1733, -188, 261, 128, -1311 ms (medians 157 and 126 against
     the 150 ms allowance). The spread is the stack's (the floor itself moves by 2 s), so neither median is a verdict;
     a quieter stack (browser on another host, or more cores) is needed before 2.3 can be ticked.
+  - 1 Dec 2026 (b-versioniq), measured, GREEN (ticked): the quieter stack asked for above. Sandbox reference stack
+    (nginx with Nextcloud's `.mjs` type, php-fpm 8.3 static 12 + opcache, MariaDB 10.11, APCu, Redis locking +
+    distributed), NC 34.0.6 full release (51 apps enabled, Apps tab 50 cards, 5 advisories), versioniq development
+    8d6f8e85, nc-vue `measurePage`, 7 warm loads per page per round, admin, nl, 1440 x 900, NotificationsApp chunk
+    blocked for both pages, a fresh browser context per page per round (no drift within one session), rounds
+    interleaved with the floor (core Sharing), order alternating. The server and the browser run on separate cores
+    (`taskset`), in place of a second host:
+    - server on 3 cores, browser on 1: floor 2,426-2,590 ms; deltas -201, -157, -14, 44, -142, -86, 30, -51 ms
+      (median -68; all 8 rounds under the 150 ms allowance).
+    - server on 2 cores, browser on 2: floor 1,462-1,535 ms; deltas 231, 62, -3, 3, 29, 103, -3, 100 ms (median 46;
+      7 of 8 under, the first round over).
+    First content at or under the floor in both (1,520-1,668 vs 1,684-1,788 ms; 1,092-1,176 vs 1,120-1,204 ms). The
+    page makes no versioniq request on open (initial state, #900); the slowest requests are core's `contactsmenu/teams`
+    and `user_status` (100-280 ms). With the floor steady to ~160 ms per setup, the medians are a verdict: total -
+    floor is inside the allowance.

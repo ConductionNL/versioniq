@@ -420,7 +420,7 @@ const currentTab = ref(tabIds.includes(window.location.hash.replace(/^#/, '')) ?
  * and Integrations on Sources (VqSources). A link to the old fragment opens
  * that tab at the panel.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 const FOLDED_TABS: Readonly<Record<string, { tab: string, anchor: string }>> = Object.freeze({
 	alerts: { tab: 'settings', anchor: 'alerts-panel' },
@@ -452,7 +452,7 @@ function tabLabel (id: string): string {
 /**
  * The shell's tab list, `[{ id, label }]`.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
  */
 const tabs = computed(() => tabIds.map((id) => ({ id, label: tabLabel(id), count: tabCount(id) })))
 
@@ -464,7 +464,7 @@ const tabs = computed(() => tabIds.map((id) => ({ id, label: tabLabel(id), count
  *
  * @param id The tab's id.
  * @return The count, or null.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function tabCount (id: string): number | null {
 	if (isLoading.value) {
@@ -490,7 +490,7 @@ let pendingAnchor = ''
  *
  * @param id The tab's id.
  * @param replace Replace the history entry instead of adding one.
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
  */
 function openTab (id: string, replace = false): void {
 	if (!tabIds.includes(id) || currentTab.value === id) {
@@ -527,7 +527,7 @@ function scrollToPendingAnchor (): void {
  * panel has mounted.
  *
  * @param id The tab's id.
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
  */
 function onTabChange (id: string): void {
 	currentTab.value = id
@@ -1287,7 +1287,7 @@ const autoApplyPatches = ref(false)
  * @param group The notice group's id.
  * @param rule Which kinds of update wait for approval on every app.
  * @param applyPatches Whether patches skip that rule when every check passes.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function applyNotice (days?: number, group?: string, rule?: string, applyPatches?: boolean): void {
 	noticeDays.value = days ?? 0
@@ -1303,7 +1303,7 @@ const lastRun = ref<LastRun | null>(null)
  * Keeps the last run's outcome; absent reads as no run yet.
  *
  * @param run The last run's outcome.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function applyLastRun (run?: LastRun | null): void {
 	lastRun.value = run ?? null
@@ -1633,7 +1633,7 @@ const isAutoUpdateCardDirty = computed((): Record<AutoUpdateCard, boolean> => ({
  * pressed, or the first card after a save of the whole form.
  *
  * @param card The card.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function showsAutoUpdateMessage (card: AutoUpdateCard): boolean {
 	return (autoUpdateSaveCard.value ?? 'switch') === card
@@ -1647,7 +1647,7 @@ function showsAutoUpdateMessage (card: AutoUpdateCard): boolean {
  *
  * @param parts The cards being saved.
  * @param window The trimmed window.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function autoUpdateSettingsFields (parts: AutoUpdateCard[], window: string): Record<string, string> {
 	return {
@@ -1668,7 +1668,7 @@ type AutoUpdateSettingsAnswer = { autoUpdateEnabled?: boolean, autoUpdateWindow?
  * @param payload The server's answer.
  * @param window The window that was sent.
  * @param fields The fields that were sent.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function settleAutoUpdateAnswer (parts: AutoUpdateCard[], payload: AutoUpdateSettingsAnswer, window: string, fields: Record<string, string>): void {
 	if (parts.includes('switch')) {
@@ -1695,7 +1695,7 @@ function settleAutoUpdateAnswer (parts: AutoUpdateCard[], payload: AutoUpdateSet
  * Save the automatic update settings of one card, or of the whole form when no card is named.
  *
  * @param card The card whose Save was pressed.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 async function saveAutoUpdateSettings (card?: AutoUpdateCard): Promise<void> {
 	const parts = card === undefined ? AUTO_UPDATE_CARDS : [card]
@@ -2185,7 +2185,7 @@ const appCardChunks = computed((): AppCardChunk[] => {
 /**
  * Shows the cards after the first screen once the browser is idle.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 function showRestOfCardsWhenIdle (): void {
 	const idle = (window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }).requestIdleCallback

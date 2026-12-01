@@ -63,7 +63,7 @@ class Admin implements ISettings {
 	 * @spec openspec/specs/version-management/spec.md
 	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
 	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
-	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
 	 */
 	public function getForm(): TemplateResponse {
 		$this->initialState->provideInitialState(

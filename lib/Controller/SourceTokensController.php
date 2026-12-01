@@ -46,7 +46,7 @@ class SourceTokensController extends OCSController {
 	 * 200: Per bound app the token, or null when its reads use none
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/sources/tokens')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/sources/tokens', postfix: 'v1')]

@@ -11,7 +11,7 @@
 // mounted (`lazyTabs`), the first tab shows the default slot, and every
 // change is told through `tab-change`.
 //
-// @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
+// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
 import { vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 

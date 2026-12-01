@@ -280,7 +280,7 @@ class AutoUpdateSettingsStore {
 	 * default, today's behaviour), `major`, `minor_major` or `all`; an unknown stored
 	 * value reads as `none`.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function getApprovalRequiredFor(): string {
 		$value = $this->config->getValueString(Application::APP_ID, self::CONFIG_APPROVAL_REQUIRED_FOR, self::APPROVAL_NONE);
@@ -291,7 +291,7 @@ class AutoUpdateSettingsStore {
 	/**
 	 * @throws \InvalidArgumentException When the value is not one of {@see APPROVAL_VALUES}.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function setApprovalRequiredFor(string $value): void {
 		if (!in_array($value, self::APPROVAL_VALUES, true)) {
@@ -305,14 +305,14 @@ class AutoUpdateSettingsStore {
 	 * flag); the patch still installs only when the install's dry run, signature and
 	 * checksum checks pass. Off by default.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function getAutoApplyPatches(): bool {
 		return $this->config->getValueBool(Application::APP_ID, self::CONFIG_AUTO_APPLY_PATCHES, false);
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function setAutoApplyPatches(bool $apply): void {
 		$this->config->setValueBool(Application::APP_ID, self::CONFIG_AUTO_APPLY_PATCHES, $apply);
@@ -322,7 +322,7 @@ class AutoUpdateSettingsStore {
 	 * Whether the instance rule holds the step from `$installed` to `$candidate` for an
 	 * admin's approval; callers OR this with the app's own `requireApproval` flag.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function instanceRequiresApproval(?string $installed, string $candidate): bool {
 		$rule = $this->getApprovalRequiredFor();
@@ -344,7 +344,7 @@ class AutoUpdateSettingsStore {
 	 * to install (board
 	 * VqAutomaticUpdates, Uitkomsten).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function recordLastRun(string $at, int $installed, int $failed): void {
 		$this->config->setValueString(
@@ -359,7 +359,7 @@ class AutoUpdateSettingsStore {
 	 *
 	 * @return array{at: string, installed: int, failed: int}|null
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function getLastRun(): ?array {
 		/** @var mixed $decoded */

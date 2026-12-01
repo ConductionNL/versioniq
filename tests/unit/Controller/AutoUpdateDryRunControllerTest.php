@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The Dry run button's endpoint (board VqAutomaticUpdates).
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 final class AutoUpdateDryRunControllerTest extends TestCase {
 	private AutoUpdateDryRunPlanner&MockObject $planner;

@@ -5,7 +5,7 @@ SPDX-License-Identifier: EUPL-1.2
 Board VqAutomaticUpdates' "Uitkomsten" card: every outcome goes to the
 administrators' notification centre, and the last run's tally (when it ran,
 how many versions it installed and how many failed).
-@spec openspec/changes/admin-settings-tabs/tasks.md
+@spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 -->
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'

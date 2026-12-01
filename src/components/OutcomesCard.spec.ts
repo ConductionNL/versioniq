@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 // Board VqAutomaticUpdates' Uitkomsten card.
-// @spec openspec/changes/admin-settings-tabs/tasks.md
+// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import OutcomesCard from './OutcomesCard.vue'

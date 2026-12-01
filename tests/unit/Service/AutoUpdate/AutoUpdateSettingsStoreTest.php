@@ -289,7 +289,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheLastRunIsStoredAsJsonAndReadBack(): void {
 		$stored = [];
@@ -310,7 +310,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testAnUnreadableLastRunReadsAsNone(): void {
 		$config = $this->createMock(IAppConfig::class);
@@ -342,7 +342,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	/**
 	 * Nothing is held by the instance until an admin sets the rule (admin-settings-tabs 2.2).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheApprovalRuleDefaultsToNoneAndHoldsNothing(): void {
 		$store = $this->memoryStore();
@@ -369,7 +369,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	 * @param array{patch: bool, minor: bool, major: bool} $expected
 	 *
 	 * @dataProvider approvalRules
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheRuleHoldsTheKindsItNames(string $rule, bool $applyPatches, array $expected): void {
 		$store = $this->memoryStore();
@@ -386,7 +386,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	/**
 	 * An app whose installed version is unknown counts the step as major.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testAnUnknownInstalledVersionCountsAsMajor(): void {
 		$store = $this->memoryStore();
@@ -396,7 +396,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testAnUnknownRuleIsRefusedAndAnUnknownStoredRuleReadsAsNone(): void {
 		$memory = new InMemoryAppConfig();

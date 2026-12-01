@@ -1,10 +1,18 @@
-# admin-settings-tabs Specification Delta
+---
+status: implemented
+---
 
-**Status**: proposed
+# admin-settings-tabs Specification
+
+**Status**: implemented
 **Scope**: versioniq
-**OpenSpec changes**: [admin-settings-tabs](../../)
+**OpenSpec changes**: [admin-settings-tabs](../../changes/archive/2026-12-01-admin-settings-tabs/)
 
-## ADDED Requirements
+## Purpose
+
+The versioniq admin page is the fleet's one `CnAdminSettingsShell` with a tab strip (hydra admin-settings-tabs, ADR-004 Settings): the board look, the underline strip, the open tab in the address fragment, one tab mounted at a time and the version card on the first tab.
+
+## Requirements
 
 ### Requirement: REQ-VERSIONIQ-AST-001 The admin page is one admin settings shell with tabs
 

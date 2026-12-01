@@ -82,7 +82,7 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 	/**
 	 * The Dry run button's answer (board VqAutomaticUpdates).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheNextRunIsPlannedForTheNextOpeningOfTheWindow(): void {
 		$this->proposals->method('declineOf')->willReturn(null);
@@ -100,7 +100,7 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testAWindowThatNeverOpensPlansForNow(): void {
 		$this->settings->method('getWindow')->willReturn('01:00-01:00');
@@ -194,7 +194,7 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 	 * The instance rule (major only) holds the major step and lets the patch through
 	 * (admin-settings-tabs 2.2, Goedkeuring).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheInstanceRuleHoldsTheKindsItNames(): void {
 		$this->settings->method('instanceRequiresApproval')->willReturnCallback(

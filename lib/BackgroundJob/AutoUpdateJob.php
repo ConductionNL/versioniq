@@ -191,7 +191,7 @@ class AutoUpdateJob extends TimedJob {
 	 * declines nothing is held back.
 	 *
 	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function isHeldBack(AutoUpdateMember $member, \DateTimeInterface $now): bool {
 		$appId = $member->appId;
@@ -260,7 +260,7 @@ class AutoUpdateJob extends TimedJob {
 	 * one notification per group instead of one per app.
 	 *
 	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function installPlanned(AutoUpdatePlan $plan, \DateTimeInterface $now): void {
 		/** @var array<string, list<array{appId: string, version: string, outcome: string}>> $groupOutcomes */
@@ -329,7 +329,7 @@ class AutoUpdateJob extends TimedJob {
 	 * Installs one member; whether it installed. An error is logged and
 	 * counts as a failure, and the run moves on.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function installMember(AutoUpdateMember $member): bool {
 		try {
@@ -354,7 +354,7 @@ class AutoUpdateJob extends TimedJob {
 	/**
 	 * Counts one install attempt of this run and passes its result on.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function counted(bool $installed): bool {
 		$this->tally[$installed ? 'installed' : 'failed']++;

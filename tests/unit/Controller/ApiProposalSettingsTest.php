@@ -120,7 +120,7 @@ final class ApiProposalSettingsTest extends TestCase {
 	/**
 	 * Board VqAutomaticUpdates' Uitkomsten card reads the last run's outcome from the policies answer.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testThePoliciesAnswerCarriesTheLastRun(): void {
 		$this->policies->method('all')->willReturn([]);
@@ -136,7 +136,7 @@ final class ApiProposalSettingsTest extends TestCase {
 	 * The Goedkeuring card's instance rule and patch exemption are stored when sent
 	 * (admin-settings-tabs 2.2).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheApprovalRuleAndPatchExemptionAreStored(): void {
 		$this->settings->expects($this->once())->method('setApprovalRequiredFor')->with('minor_major');
@@ -152,7 +152,7 @@ final class ApiProposalSettingsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testAnUnknownApprovalRuleIsRefusedAndNothingStored(): void {
 		$this->settings->expects($this->never())->method('setApprovalRequiredFor');
@@ -165,7 +165,7 @@ final class ApiProposalSettingsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testOmittedApprovalFieldsAreLeftAlone(): void {
 		$this->settings->expects($this->never())->method('setApprovalRequiredFor');

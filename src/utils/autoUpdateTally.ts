@@ -5,7 +5,7 @@
  * back by a pin or the minimum age, and versions an earlier attempt failed
  * on, with the first of those for the tile's line.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 import type { PolicyLevel } from './pendingAutoUpdates.ts'
 import type { PendingUpdate } from './pendingUpdates.ts'
@@ -32,7 +32,7 @@ export type AutoUpdateTally = {
  *
  * @param policies The policies, by app id.
  * @param updates The stored availability sweep, by app id.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 export function autoUpdateTally (policies: Record<string, TallyPolicy>, updates: Record<string, PendingUpdate>): AutoUpdateTally {
 	const pending = pendingAutoUpdates(policies as Parameters<typeof pendingAutoUpdates>[0], updates)

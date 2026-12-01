@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // The four tiles above the updates table on the Automatic updates tab (board VqAutomaticUpdates).
-// @spec openspec/changes/admin-settings-tabs/tasks.md
+// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import AutoUpdateSummary from './AutoUpdateSummary.vue'

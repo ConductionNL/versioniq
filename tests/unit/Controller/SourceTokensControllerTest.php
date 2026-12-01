@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The Token column's endpoint (board VqSources).
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
  */
 final class SourceTokensControllerTest extends TestCase {
 	public function testANonAdminGetsForbiddenAndNoTokenIsLookedUp(): void {

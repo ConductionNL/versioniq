@@ -1156,7 +1156,7 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/policies')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/policies', postfix: 'v1')]
@@ -1226,7 +1226,7 @@ class ApiController extends OCSController {
 	 * was read and why it cannot be used, if it cannot.
 	 *
 	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 * @return array<string, mixed>
 	 */
 	private function filePolicies(): array {
@@ -1648,7 +1648,7 @@ class ApiController extends OCSController {
 	 * Store the instance approval rule and the patch exemption when the request
 	 * carries them; one left out keeps its stored value (admin-settings-tabs 2.2).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function storeApprovalRule(): void {
 		$settings = $this->autoUpdate->settingsStore;
@@ -1766,7 +1766,7 @@ class ApiController extends OCSController {
 	 * fields); null when all are acceptable or omitted. Nothing is stored
 	 * when one is refused.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 *
 	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
@@ -1789,7 +1789,7 @@ class ApiController extends OCSController {
 	 *
 	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function approvalRuleRefusal(): ?DataResponse {
 		$rule = $this->stringParam('approvalRequiredFor', '');

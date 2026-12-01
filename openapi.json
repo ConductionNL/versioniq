@@ -2955,7 +2955,7 @@
             "get": {
                 "operationId": "source_tokens-tokens-v1",
                 "summary": "Lists per bound app the token its background reads use, by id and label only",
-                "description": "openspec/changes/admin-settings-tabs/tasks.md\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md\nThis endpoint requires admin access",
                 "tags": [
                     "source_tokens"
                 ],
@@ -8684,7 +8684,7 @@
             "get": {
                 "operationId": "auto_update_dry_run-dry-run-v1",
                 "summary": "Plans the next automatic update run live, without installing anything",
-                "description": "openspec/changes/admin-settings-tabs/tasks.md\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md\nThis endpoint requires admin access",
                 "tags": [
                     "auto_update_dry_run"
                 ],

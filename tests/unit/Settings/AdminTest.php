@@ -72,7 +72,7 @@ final class AdminTest extends TestCase {
 	 * The admin settings shell draws the version card on the first tab from
 	 * this key; without it the card says "Unknown" (admin-settings-tabs).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
 	 */
 	public function testTheFormTellsTheShellTheInstalledVersion(): void {
 		self::assertSame(['integriq-installed' => false, 'version' => '1.6.16'], $this->providedState(false));
@@ -123,7 +123,7 @@ final class AdminTest extends TestCase {
 	 * The reads the page makes as it opens come with the page, lazily, so they
 	 * are only run when the page is rendered (admin-settings-tabs 2.3).
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	public function testTheFormHandsThePageItsOpeningReads(): void {
 		$provided = [];
