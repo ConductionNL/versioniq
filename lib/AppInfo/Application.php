@@ -12,18 +12,18 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\AppInfo;
 
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCA\Versioniq\Listener\AppDisabledListener;
 use OCA\Versioniq\Listener\AppUpdatedListener;
 use OCA\Versioniq\Listener\McpToolProvidersListener;
 use OCA\Versioniq\Listener\UserDeletedListener;
 use OCA\Versioniq\Middleware\ApiContractMiddleware;
 use OCA\Versioniq\Notification\Notifier;
-use OCP\App\Events\AppDisableEvent;
 use OCA\Versioniq\Service\Audit\AdminChangeAuditInterface;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\ContractBindings;
+use OCP\App\Events\AppDisableEvent;
 use OCP\App\Events\AppUpdateEvent;
-use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;

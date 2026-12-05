@@ -20,9 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCA\Versioniq\Listener\McpToolProvidersListener;
 use OCA\Versioniq\Mcp\VersioniqToolProvider;
-use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 
@@ -46,7 +46,7 @@ class McpToolProvidersListenerTest extends TestCase {
 	 */
 	public function testTheProviderIsRegisteredOnTheEvent(): void {
 		$provider = $this->createMock(VersioniqToolProvider::class);
-		$event    = new RegisterMcpToolProvidersEvent();
+		$event = new RegisterMcpToolProvidersEvent();
 
 		(new McpToolProvidersListener($provider))->handle($event);
 

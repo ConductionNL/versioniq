@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Listener;
 
-use OCA\Versioniq\Mcp\VersioniqToolProvider;
 use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
+use OCA\Versioniq\Mcp\VersioniqToolProvider;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -33,6 +33,8 @@ use OCP\EventDispatcher\IEventListener;
  * never fires and this listener does nothing.
  *
  * @implements IEventListener<Event>
+ *
+ * @psalm-api Built by the DI container when the event is dispatched.
  */
 class McpToolProvidersListener implements IEventListener {
 	/**
