@@ -14,6 +14,7 @@ namespace OCA\Versioniq\AppInfo;
 
 use OCA\Versioniq\Listener\AppDisabledListener;
 use OCA\Versioniq\Listener\AppUpdatedListener;
+use OCA\Versioniq\Listener\McpToolProvidersListener;
 use OCA\Versioniq\Listener\UserDeletedListener;
 use OCA\Versioniq\Middleware\ApiContractMiddleware;
 use OCA\Versioniq\Notification\Notifier;
@@ -22,6 +23,7 @@ use OCA\Versioniq\Service\Audit\AdminChangeAuditInterface;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\ContractBindings;
 use OCP\App\Events\AppUpdateEvent;
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -50,6 +52,8 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedListener::class);
 		$context->registerEventListener(AppUpdateEvent::class, AppUpdatedListener::class);
 		$context->registerEventListener(AppDisableEvent::class, AppDisabledListener::class);
+		// OpenRegister collects MCP tool providers through this event (only named, never autoloaded).
+		$context->registerEventListener(RegisterMcpToolProvidersEvent::class, McpToolProvidersListener::class);
 		$context->registerNotifierService(Notifier::class);
 
 		// API-Version header and problem details on the JSON API (spec api-contract).
