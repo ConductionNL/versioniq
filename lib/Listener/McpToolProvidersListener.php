@@ -53,6 +53,8 @@ class McpToolProvidersListener implements IEventListener {
 	 * @param Event $event The event to handle.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assistant-tools/spec.md
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof RegisterMcpToolProvidersEvent === false) {
