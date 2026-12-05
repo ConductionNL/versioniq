@@ -32,6 +32,8 @@ use OCP\IUserSession;
  * installs, pins or changes anything.
  *
  * @spec openspec/changes/admin-mcp-assistant/specs/assistant-tools/spec.md
+ *
+ * @psalm-api OpenRegister calls the provider through IMcpToolProvider.
  */
 class VersioniqToolProvider implements IMcpToolProvider {
 
