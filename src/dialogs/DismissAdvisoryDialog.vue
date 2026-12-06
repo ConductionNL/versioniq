@@ -13,7 +13,7 @@ import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import { ocsWrite } from '../ocs.ts'
 import { DISMISS_REASONS, dismissReasonLabel } from '../utils/advisories.ts'
@@ -108,7 +108,7 @@ const buttons = computed(() => [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Dismiss {advisory}', { advisory: advisoryId })"
 		:buttons="buttons"
@@ -150,7 +150,7 @@ const buttons = computed(() => [
 				{{ error }}
 			</p>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

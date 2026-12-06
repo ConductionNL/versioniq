@@ -9,7 +9,7 @@ dialog only decides which override to send.
 -->
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
+import { CnDialog } from '@conduction/nextcloud-vue'
 
 defineProps<{
 	open: boolean
@@ -52,7 +52,7 @@ const buttons = [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', '{appId} is pinned', { appId })"
 		:buttons="buttons"
@@ -63,7 +63,7 @@ const buttons = [
 		<p :class="$style.text">
 			{{ t('versioniq', 'Move pin and install will install {targetVersion} and move the pin there. Unpin and install will remove the pin entirely before installing.', { targetVersion }) }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

@@ -9,7 +9,7 @@ or enable through the standard path.
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
 import { computed } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
+import { CnDialog } from '@conduction/nextcloud-vue'
 
 const props = defineProps<{
 	open: boolean
@@ -48,7 +48,7 @@ const buttons = computed(() => [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Run {appId} {version} on a Nextcloud it does not declare', { appId, version })"
 		:buttons="buttons"
@@ -62,7 +62,7 @@ const buttons = computed(() => [
 		<p :class="$style.text" data-testid="force-password-step">
 			{{ t('versioniq', 'You will be asked for your password before anything changes.') }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

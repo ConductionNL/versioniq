@@ -14,7 +14,7 @@ import { n, t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { ocsGet, ocsWrite } from '../ocs.ts'
 import { errorMessage } from '../utils/errorMessage.ts'
@@ -217,7 +217,7 @@ const buttons = computed(() => promoted.value !== null
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Promote {appId} from {name}', { appId, name: connection.name })"
 		:buttons="buttons"
@@ -275,7 +275,7 @@ const buttons = computed(() => promoted.value !== null
 				{{ error }}
 			</p>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

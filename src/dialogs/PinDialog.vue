@@ -9,7 +9,7 @@ version" and "Honest pin presentation".
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
 import { ref, watch } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { ocsWrite } from '../ocs.ts'
@@ -91,7 +91,7 @@ const buttons = [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Pin {appId} at {version}', { appId, version })"
 		:buttons="buttons"
@@ -110,7 +110,7 @@ const buttons = [
 				{{ error }}
 			</p>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

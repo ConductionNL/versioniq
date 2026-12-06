@@ -8,7 +8,7 @@ Replaces the link to the apps page for a disabled or just-installed app (#433).
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import NcPasswordField from '@nextcloud/vue/components/NcPasswordField'
 
 const props = defineProps<{
@@ -51,7 +51,7 @@ const buttons = computed(() => [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Enable {appId}', { appId })"
 		:buttons="buttons"
@@ -64,7 +64,7 @@ const buttons = computed(() => [
 			:label="t('versioniq', 'Password')"
 			autocomplete="current-password" />
 		<p v-if="error" :class="$style.error" data-testid="enable-app-error">{{ error }}</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

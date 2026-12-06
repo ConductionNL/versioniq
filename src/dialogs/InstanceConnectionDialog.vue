@@ -11,7 +11,7 @@ import type { InstanceConnection } from '../utils/instanceMatrix.ts'
 
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { ocsWrite } from '../ocs.ts'
@@ -125,7 +125,7 @@ function set (field: keyof typeof form.value, value: string): void {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="editing ? t('versioniq', 'Edit the connection to {name}', { name: connection?.name ?? '' }) : t('versioniq', 'Add connection')"
 		:buttons="buttons"
@@ -183,7 +183,7 @@ function set (field: keyof typeof form.value, value: string): void {
 				{{ error }}
 			</p>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

@@ -14,7 +14,7 @@ the caller awaiting forever.
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
 import { computed } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { orphanedMigrationsSummary } from '../utils/migrationSafety.ts'
 
 const props = defineProps<{
@@ -62,7 +62,7 @@ const buttons = computed(() => [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Confirm downgrade')"
 		:buttons="buttons"
@@ -95,7 +95,7 @@ const buttons = computed(() => [
 		<p v-else :class="$style.versionItemDegradeMessage">
 			{{ orphanedMigrationsSummary(orphanedMigrations) }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module src="../styles/versionChip.module.css"></style>

@@ -9,7 +9,7 @@ the install; this dialog only answers yes or no.
 -->
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
+import { CnDialog } from '@conduction/nextcloud-vue'
 
 defineProps<{
 	open: boolean
@@ -47,7 +47,7 @@ const buttons = [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="title"
 		:buttons="buttons"
@@ -56,7 +56,7 @@ const buttons = [
 		<p :class="$style.text">
 			{{ message }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>
