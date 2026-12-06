@@ -1,7 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <script setup lang="ts">
-import { t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import { computed, onMounted, ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -87,7 +87,7 @@ onMounted(loadSummary)
 	<div :class="$style.panel">
 		<h3>{{ t('versioniq', 'Release artifact cache') }}</h3>
 		<p :class="$style.hint">
-			{{ t('versioniq', 'Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} versions per app are retained; installs re-verify the cached artifact before use.', { keep: summary.keep }) }}
+			{{ n('versioniq', 'Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} version per app is retained; installs re-verify the cached artifact before use.', 'Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} versions per app are retained; installs re-verify the cached artifact before use.', summary.keep, { keep: summary.keep }) }}
 		</p>
 
 		<NcNoteCard v-if="error" type="error">

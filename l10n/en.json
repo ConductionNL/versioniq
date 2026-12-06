@@ -228,7 +228,10 @@
         "Every install and source-binding change Versioniq has performed, across all apps, newest first.": "Every install and source-binding change Versioniq has performed, across all apps, newest first.",
         "Every install and source-binding change recorded for this app, newest first.": "Every install and source-binding change recorded for this app, newest first.",
         "Expired": "Expired",
-        "Expires in {days} days": "Expires in {days} days",
+        "_Expires in {days} day_::_Expires in {days} days_": [
+            "Expires in {days} day",
+            "Expires in {days} days"
+        ],
         "Expiry unknown": "Expiry unknown",
         "Failed": "Failed",
         "Failed at stage": "Failed at stage",
@@ -365,7 +368,10 @@
         "Unshare": "Unshare",
         "Update": "Update",
         "Use the HH:MM-HH:MM format, e.g. 01:00-05:00.": "Use the HH:MM-HH:MM format, e.g. 01:00-05:00.",
-        "Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} versions per app are retained; installs re-verify the cached artifact before use.": "Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} versions per app are retained; installs re-verify the cached artifact before use.",
+        "_Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} version per app is retained; installs re-verify the cached artifact before use._::_Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} versions per app are retained; installs re-verify the cached artifact before use._": [
+            "Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} version per app is retained; installs re-verify the cached artifact before use.",
+            "Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} versions per app are retained; installs re-verify the cached artifact before use."
+        ],
         "Versioniq": "Versioniq",
         "Versioniq checks published Nextcloud security advisories against your installed versions and notifies administrators immediately when an installed version is affected.": "Versioniq checks published Nextcloud security advisories against your installed versions and notifies administrators immediately when an installed version is affected.",
         "Versioniq sections": "Versioniq sections",
@@ -604,7 +610,10 @@
         "This step does not describe what it changes.": "This step does not describe what it changes.",
         "Repair steps after the migrations": "Repair steps after the migrations",
         "Database changes": "Database changes",
-        "{rows} rows": "{rows} rows",
+        "_{rows} row_::_{rows} rows_": [
+            "{rows} row",
+            "{rows} rows"
+        ],
         "Preview database changes": "Preview database changes",
         "Previewing database changes…": "Previewing database changes…",
         "Pre-release": "Pre-release",
@@ -723,8 +732,14 @@
         "Security report": "Security report",
         "How fast advisories that affected this instance were fixed, per severity, against the patch policy deadlines.": "How fast advisories that affected this instance were fixed, per severity, against the patch policy deadlines.",
         "Loading the security report…": "Loading the security report…",
-        "Tracking since {date}. The history keeps {days} days.": "Tracking since {date}. The history keeps {days} days.",
-        "No advisory has been tracked yet. The history keeps {days} days.": "No advisory has been tracked yet. The history keeps {days} days.",
+        "_Tracking since {date}. The history keeps {days} day._::_Tracking since {date}. The history keeps {days} days._": [
+            "Tracking since {date}. The history keeps {days} day.",
+            "Tracking since {date}. The history keeps {days} days."
+        ],
+        "_No advisory has been tracked yet. The history keeps {days} day._::_No advisory has been tracked yet. The history keeps {days} days._": [
+            "No advisory has been tracked yet. The history keeps {days} day.",
+            "No advisory has been tracked yet. The history keeps {days} days."
+        ],
         "No deadline is set for {severities}, so the share fixed within the deadline is unavailable. Set deadlines in the patch policy.": "No deadline is set for {severities}, so the share fixed within the deadline is unavailable. Set deadlines in the patch policy.",
         "Per severity": "Per severity",
         "Severity": "Severity",
@@ -1163,7 +1178,10 @@
         "Next updates worked out at {time}.": "Next updates worked out at {time}.",
         "No update qualifies": "No update qualifies",
         "Next update: {version}": "Next update: {version}",
-        "{version} held back until {date} (minimum age {days} days)": "{version} held back until {date} (minimum age {days} days)",
+        "_{version} held back until {date} (minimum age {days} day)_::_{version} held back until {date} (minimum age {days} days)_": [
+            "{version} held back until {date} (minimum age {days} day)",
+            "{version} held back until {date} (minimum age {days} days)"
+        ],
         "Security fix {version} is outside the update policy, so it is not installed automatically.": "Security fix {version} is outside the update policy, so it is not installed automatically.",
         "Security fix {version} skips the minimum age.": "Security fix {version} skips the minimum age.",
         "Release now": "Release now",

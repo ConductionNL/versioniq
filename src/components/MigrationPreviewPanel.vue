@@ -8,7 +8,7 @@ import type { MigrationPreview } from '../utils/migrationSafety.ts'
 // page fetched; issues no requests of its own. Every value renders as text.
 //
 // @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
-import { t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import { migrationActionText, migrationPreviewTexts, sizeClassAdvice } from '../utils/migrationSafety.ts'
 
 defineProps<{
@@ -62,7 +62,7 @@ function formatRows (rows: number | null): string {
 							data-testid="migration-preview-table">
 							<span :class="$style.step">{{ table.name }}</span>
 							<span v-if="table.rows !== null" data-testid="migration-preview-rows">
-								{{ t('versioniq', '{rows} rows', { rows: formatRows(table.rows) }) }}
+								{{ n('versioniq', '{rows} row', '{rows} rows', table.rows, { rows: formatRows(table.rows) }) }}
 							</span>
 							<span data-testid="migration-preview-advice">{{ sizeClassAdvice(table.sizeClass) }}</span>
 						</li>

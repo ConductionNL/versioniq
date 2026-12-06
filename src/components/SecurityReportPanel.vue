@@ -3,7 +3,7 @@
 <script setup lang="ts">
 import type { SecurityReport } from '../utils/securityReport.ts'
 
-import { t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -138,8 +138,8 @@ watch([fromDate, toDate], () => {
 		<template v-else-if="report">
 			<p :class="$style.hint" data-testid="report-coverage">
 				{{ report.trackingSince
-					? t('versioniq', 'Tracking since {date}. The history keeps {days} days.', { date: report.trackingSince.slice(0, 10), days: report.retentionDays })
-					: t('versioniq', 'No advisory has been tracked yet. The history keeps {days} days.', { days: report.retentionDays }) }}
+					? n('versioniq', 'Tracking since {date}. The history keeps {days} day.', 'Tracking since {date}. The history keeps {days} days.', report.retentionDays, { date: report.trackingSince.slice(0, 10), days: report.retentionDays })
+					: n('versioniq', 'No advisory has been tracked yet. The history keeps {days} day.', 'No advisory has been tracked yet. The history keeps {days} days.', report.retentionDays, { days: report.retentionDays }) }}
 			</p>
 			<NcNoteCard v-if="missingDeadlines.length > 0" type="info" data-testid="report-deadline-hint">
 				{{ t('versioniq', 'No deadline is set for {severities}, so the share fixed within the deadline is unavailable. Set deadlines in the patch policy.', { severities: missingDeadlines.map((severity) => severityLabels[severity]).join(', ') }) }}
