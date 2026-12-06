@@ -115,7 +115,7 @@ function nextLine (plan: AutoUpdatePlanEntry): string {
  * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
  */
 function heldLine (held: HeldVersion, days: number): string {
-	return t('versioniq', '{version} held back until {date} (minimum age {days} days)', {
+	return n('versioniq', '{version} held back until {date} (minimum age {days} day)', '{version} held back until {date} (minimum age {days} days)', days, {
 		version: held.version,
 		date: new Date(held.eligibleAt).toLocaleDateString(),
 		days,

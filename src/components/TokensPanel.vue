@@ -1,7 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <script setup lang="ts">
-import { t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import { onMounted, ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
@@ -62,7 +62,7 @@ async function loadPats (): Promise<void> {
 function expiryBadgeLabel (pat: Pat): string {
 	if (pat.expiryState === 'expiring') {
 		const days = pat.daysRemaining ?? 0
-		return t('versioniq', 'Expires in {days} days', { days })
+		return n('versioniq', 'Expires in {days} day', 'Expires in {days} days', days, { days })
 	}
 	if (pat.expiryState === 'expired') {
 		return t('versioniq', 'Expired')

@@ -282,7 +282,10 @@
         "Every install and source-binding change Versioniq has performed, across all apps, newest first.": "Elke installatie en elke wijziging van een bronkoppeling die Versioniq heeft uitgevoerd, over alle apps, nieuwste eerst.",
         "Every install and source-binding change recorded for this app, newest first.": "Elke installatie en elke wijziging van een bronkoppeling die voor deze app is vastgelegd, nieuwste eerst.",
         "Expired": "Verlopen",
-        "Expires in {days} days": "Verloopt over {days} dagen",
+        "_Expires in {days} day_::_Expires in {days} days_": [
+            "Verloopt over {days} dag",
+            "Verloopt over {days} dagen"
+        ],
         "Expiry unknown": "Vervaldatum onbekend",
         "Fetching available versions from the source — this can take a few seconds…": "Beschikbare versies ophalen bij de bron. Dit kan een paar seconden duren…",
         "Filter versions": "Versies filteren",
@@ -372,7 +375,10 @@
         "Type at least {min} characters to search.": "Typ minstens {min} tekens om te zoeken.",
         "Unshare": "Delen stoppen",
         "Use the HH:MM-HH:MM format, e.g. 01:00-05:00.": "Gebruik de notatie UU:MM-UU:MM, bijvoorbeeld 01:00-05:00.",
-        "Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} versions per app are retained; installs re-verify the cached artifact before use.": "Geverifieerde archieven blijven na een geslaagde installatie lokaal bewaard, zodat terugrollen blijft werken als de bron de release verwijdert of verplaatst. Er worden hoogstens {keep} versies per app bewaard; installaties verifiëren het artefact uit de cache opnieuw voor gebruik.",
+        "_Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} version per app is retained; installs re-verify the cached artifact before use._::_Verified archives are kept locally after a successful install so rollback still works if the source deletes or moves the release. At most {keep} versions per app are retained; installs re-verify the cached artifact before use._": [
+            "Geverifieerde archieven blijven na een geslaagde installatie lokaal bewaard, zodat terugrollen blijft werken als de bron de release verwijdert of verplaatst. Er wordt hoogstens {keep} versie per app bewaard; installaties verifiëren het artefact uit de cache opnieuw voor gebruik.",
+            "Geverifieerde archieven blijven na een geslaagde installatie lokaal bewaard, zodat terugrollen blijft werken als de bron de release verwijdert of verplaatst. Er worden hoogstens {keep} versies per app bewaard; installaties verifiëren het artefact uit de cache opnieuw voor gebruik."
+        ],
         "Versioniq": "Versioniq",
         "Versioniq checks published Nextcloud security advisories against your installed versions and notifies administrators immediately when an installed version is affected.": "Versioniq controleert gepubliceerde Nextcloud-beveiligingsadviezen tegen je geïnstalleerde versies en waarschuwt beheerders meteen als een geïnstalleerde versie geraakt wordt.",
         "Versioniq sections": "Versioniq-secties",
@@ -606,7 +612,10 @@
         "This step does not describe what it changes.": "Deze stap beschrijft niet wat hij wijzigt.",
         "Repair steps after the migrations": "Herstelstappen na de migraties",
         "Database changes": "Databasewijzigingen",
-        "{rows} rows": "{rows} rijen",
+        "_{rows} row_::_{rows} rows_": [
+            "{rows} rij",
+            "{rows} rijen"
+        ],
         "Preview database changes": "Databasewijzigingen bekijken",
         "Previewing database changes…": "Databasewijzigingen worden bekeken…",
         "Pre-release": "Pre-release",
@@ -725,8 +734,14 @@
         "Security report": "Beveiligingsrapport",
         "How fast advisories that affected this instance were fixed, per severity, against the patch policy deadlines.": "Hoe snel meldingen die deze installatie raakten zijn opgelost, per ernst, afgezet tegen de termijnen uit het patchbeleid.",
         "Loading the security report…": "Beveiligingsrapport laden…",
-        "Tracking since {date}. The history keeps {days} days.": "Gevolgd sinds {date}. De historie bewaart {days} dagen.",
-        "No advisory has been tracked yet. The history keeps {days} days.": "Er is nog geen melding gevolgd. De historie bewaart {days} dagen.",
+        "_Tracking since {date}. The history keeps {days} day._::_Tracking since {date}. The history keeps {days} days._": [
+            "Gevolgd sinds {date}. De historie bewaart {days} dag.",
+            "Gevolgd sinds {date}. De historie bewaart {days} dagen."
+        ],
+        "_No advisory has been tracked yet. The history keeps {days} day._::_No advisory has been tracked yet. The history keeps {days} days._": [
+            "Er is nog geen melding gevolgd. De historie bewaart {days} dag.",
+            "Er is nog geen melding gevolgd. De historie bewaart {days} dagen."
+        ],
         "No deadline is set for {severities}, so the share fixed within the deadline is unavailable. Set deadlines in the patch policy.": "Er is geen termijn ingesteld voor {severities}, dus het aandeel dat binnen de termijn is opgelost is niet beschikbaar. Stel termijnen in het patchbeleid in.",
         "Per severity": "Per ernst",
         "Severity": "Ernst",
@@ -1165,7 +1180,10 @@
         "Next updates worked out at {time}.": "Volgende updates bepaald op {time}.",
         "No update qualifies": "Geen update komt in aanmerking",
         "Next update: {version}": "Volgende update: {version}",
-        "{version} held back until {date} (minimum age {days} days)": "{version} wacht tot {date} (minimumleeftijd {days} dagen)",
+        "_{version} held back until {date} (minimum age {days} day)_::_{version} held back until {date} (minimum age {days} days)_": [
+            "{version} wacht tot {date} (minimumleeftijd {days} dag)",
+            "{version} wacht tot {date} (minimumleeftijd {days} dagen)"
+        ],
         "Security fix {version} is outside the update policy, so it is not installed automatically.": "Beveiligingsupdate {version} valt buiten het updatebeleid en wordt daarom niet automatisch geïnstalleerd.",
         "Security fix {version} skips the minimum age.": "Beveiligingsupdate {version} hoeft de minimumleeftijd niet af te wachten.",
         "Release now": "Nu vrijgeven",
