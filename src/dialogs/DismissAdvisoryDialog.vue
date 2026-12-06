@@ -9,11 +9,11 @@ Owns its write call; the parent opens it and takes the triage map from the
 <script setup lang="ts">
 import type { AdvisoryTriageMap } from '../utils/advisories.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
-import { CnDialog } from '@conduction/nextcloud-vue'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import { ocsWrite } from '../ocs.ts'
 import { DISMISS_REASONS, dismissReasonLabel } from '../utils/advisories.ts'

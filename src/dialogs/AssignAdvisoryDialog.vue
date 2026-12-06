@@ -8,10 +8,10 @@ its write call; the parent opens it and takes the triage map from the
 <script setup lang="ts">
 import type { AdvisoryAssignee, AdvisoryTriageMap } from '../utils/advisories.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import { CnDialog } from '@conduction/nextcloud-vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { ocsWrite } from '../ocs.ts'

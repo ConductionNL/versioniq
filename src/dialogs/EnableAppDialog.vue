@@ -6,9 +6,9 @@ Replaces the link to the apps page for a disabled or just-installed app (#433).
 @spec openspec/specs/version-management/spec.md
 -->
 <script setup lang="ts">
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
-import { CnDialog } from '@conduction/nextcloud-vue'
 import NcPasswordField from '@nextcloud/vue/components/NcPasswordField'
 
 const props = defineProps<{

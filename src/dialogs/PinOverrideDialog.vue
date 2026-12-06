@@ -8,8 +8,8 @@ dialog only decides which override to send.
 @spec openspec/specs/version-pinning/spec.md
 -->
 <script setup lang="ts">
-import { t } from '@nextcloud/l10n'
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { t } from '@nextcloud/l10n'
 
 defineProps<{
 	open: boolean

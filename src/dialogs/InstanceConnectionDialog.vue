@@ -9,9 +9,9 @@ server reads the remote manifest on save, so the table shows the result.
 <script setup lang="ts">
 import type { InstanceConnection } from '../utils/instanceMatrix.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
-import { CnDialog } from '@conduction/nextcloud-vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { ocsWrite } from '../ocs.ts'

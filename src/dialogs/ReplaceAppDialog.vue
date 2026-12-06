@@ -10,9 +10,9 @@ succeeded. A failed install is shown here and the old app stays enabled.
 <script setup lang="ts">
 import type { SuccessorOffer } from '../utils/pendingUpdates.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
-import { CnDialog } from '@conduction/nextcloud-vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { ocsWrite } from '../ocs.ts'
 import { errorMessage } from '../utils/errorMessage.ts'

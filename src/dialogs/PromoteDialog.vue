@@ -10,11 +10,11 @@ offers the last-known-good rollback to the version this instance ran before.
 @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 -->
 <script setup lang="ts">
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import { CnDialog } from '@conduction/nextcloud-vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { ocsGet, ocsWrite } from '../ocs.ts'
 import { errorMessage } from '../utils/errorMessage.ts'

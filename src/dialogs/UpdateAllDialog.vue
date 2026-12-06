@@ -9,9 +9,9 @@ this dialog only picks the apps, starts and stops it.
 <script setup lang="ts">
 import type { BatchCandidate, BatchRow } from '../utils/updateBatch.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
-import { CnDialog } from '@conduction/nextcloud-vue'
 
 const props = defineProps<{
 	open: boolean

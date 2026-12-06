@@ -8,8 +8,8 @@ the install; this dialog only answers yes or no.
 @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 -->
 <script setup lang="ts">
-import { t } from '@nextcloud/l10n'
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { t } from '@nextcloud/l10n'
 
 defineProps<{
 	open: boolean

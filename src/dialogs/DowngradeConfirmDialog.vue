@@ -12,9 +12,9 @@ the caller awaiting forever.
 @spec openspec/specs/migration-safety/spec.md
 -->
 <script setup lang="ts">
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed } from 'vue'
-import { CnDialog } from '@conduction/nextcloud-vue'
 import { orphanedMigrationsSummary } from '../utils/migrationSafety.ts'
 
 const props = defineProps<{

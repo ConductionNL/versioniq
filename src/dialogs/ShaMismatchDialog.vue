@@ -10,8 +10,8 @@ accept.
 @spec openspec/specs/external-sources/spec.md
 -->
 <script setup lang="ts">
-import { t } from '@nextcloud/l10n'
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { t } from '@nextcloud/l10n'
 
 defineProps<{
 	open: boolean

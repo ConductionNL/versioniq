@@ -10,9 +10,9 @@ path, with every guard of the install endpoint in place.
 <script setup lang="ts">
 import type { ChangelogRangeEntry } from '../utils/changelog.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed } from 'vue'
-import { CnDialog } from '@conduction/nextcloud-vue'
 import ChangelogRangePanel from '../components/ChangelogRangePanel.vue'
 
 const props = defineProps<{
