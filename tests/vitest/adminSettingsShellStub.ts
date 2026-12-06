@@ -95,4 +95,9 @@ export const CnAdminSettingsShellStub = defineComponent({
 	},
 })
 
-vi.mock('@conduction/nextcloud-vue', () => ({ CnAdminSettingsShell: CnAdminSettingsShellStub }))
+// The dialogs mount CnDialog, which renders NcDialog: serve whatever NcDialog the spec
+// mocks (or the real one), so the specs keep reading the dialog as before.
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnAdminSettingsShell: CnAdminSettingsShellStub,
+	CnDialog: (await import('@nextcloud/vue/components/NcDialog')).default,
+}))

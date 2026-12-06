@@ -12,10 +12,10 @@ password travels with them as Basic credentials.
 <script setup lang="ts">
 import type { InspectedUpload } from '../utils/uploadInstall.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcPasswordField from '@nextcloud/vue/components/NcPasswordField'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
@@ -140,7 +140,7 @@ const buttons = computed(() => [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Install from a file')"
 		:buttons="buttons"
@@ -195,7 +195,7 @@ const buttons = computed(() => [
 			</template>
 		</template>
 		<p v-if="error" :class="$style.error" data-testid="upload-error">{{ error }}</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

@@ -8,10 +8,10 @@ its write call; the parent opens it and takes the triage map from the
 <script setup lang="ts">
 import type { AdvisoryAssignee, AdvisoryTriageMap } from '../utils/advisories.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { ocsWrite } from '../ocs.ts'
@@ -89,7 +89,7 @@ const buttons = computed((): DialogButton[] => {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Assign {advisory}', { advisory: advisoryId })"
 		:buttons="buttons"
@@ -129,7 +129,7 @@ const buttons = computed((): DialogButton[] => {
 				{{ error }}
 			</p>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

@@ -9,9 +9,9 @@ like PinDialog, so App.vue only opens it and stores the returned list from the
 <script setup lang="ts">
 import type { AdminKnownIssue } from '../utils/versionFacts.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { ocsWrite } from '../ocs.ts'
@@ -111,7 +111,7 @@ const buttons = computed(() => [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Known issue in {appId} {version}', { appId, version })"
 		:buttons="buttons"
@@ -138,7 +138,7 @@ const buttons = computed(() => [
 				{{ error }}
 			</NcNoteCard>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

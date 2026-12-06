@@ -9,9 +9,9 @@ this dialog only picks the apps, starts and stops it.
 <script setup lang="ts">
 import type { BatchCandidate, BatchRow } from '../utils/updateBatch.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 
 const props = defineProps<{
 	open: boolean
@@ -126,7 +126,7 @@ const buttons = computed(() => [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Update all apps')"
 		:buttons="buttons"
@@ -154,7 +154,7 @@ const buttons = computed(() => [
 		<p v-if="stopping && running" :class="$style.text" data-testid="update-all-stopping">
 			{{ t('versioniq', 'The run stops after the current install.') }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

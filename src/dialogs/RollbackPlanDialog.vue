@@ -13,10 +13,10 @@ the rest; closing the dialog stops after the current install.
 <script setup lang="ts">
 import type { InstallStep, RollbackStep, StepOutcome } from '../utils/rollbackRun.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { ensurePasswordConfirmation, ocsWrite } from '../ocs.ts'
 import { errorMessage } from '../utils/errorMessage.ts'
@@ -222,7 +222,7 @@ const buttons = computed(() => failedAt.value !== null
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Roll back to a snapshot')"
 		size="large"
@@ -281,7 +281,7 @@ const buttons = computed(() => failedAt.value !== null
 		<NcNoteCard v-if="error" type="error">
 			{{ error }}
 		</NcNoteCard>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

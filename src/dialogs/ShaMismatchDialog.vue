@@ -10,8 +10,8 @@ accept.
 @spec openspec/specs/external-sources/spec.md
 -->
 <script setup lang="ts">
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 
 defineProps<{
 	open: boolean
@@ -50,7 +50,7 @@ const buttons = [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Checksum does not match first install')"
 		:buttons="buttons"
@@ -71,7 +71,7 @@ const buttons = [
 		<p :class="$style.text">
 			{{ t('versioniq', 'Only accept if you are certain this change is legitimate — for example the maintainer re-tagged the release to fix a packaging error.') }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

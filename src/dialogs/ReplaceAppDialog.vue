@@ -10,9 +10,9 @@ succeeded. A failed install is shown here and the old app stays enabled.
 <script setup lang="ts">
 import type { SuccessorOffer } from '../utils/pendingUpdates.ts'
 
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { ocsWrite } from '../ocs.ts'
 import { errorMessage } from '../utils/errorMessage.ts'
@@ -85,7 +85,7 @@ const buttons = computed(() => [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Replace {app}', { app: appId })"
 		:buttons="buttons"
@@ -99,5 +99,5 @@ const buttons = computed(() => [
 		<NcNoteCard v-if="error" type="error" data-testid="replace-error">
 			{{ error }}
 		</NcNoteCard>
-	</NcDialog>
+	</CnDialog>
 </template>
