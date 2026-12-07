@@ -354,7 +354,8 @@ test.describe("advisory triage", () => {
 		// a click at the input lands on that label, as a user's would.
 		await dialog.getByTestId("dismiss-reason-not_used").check({ force: true });
 		await expect(dialog.getByTestId("dismiss-reason-not_used")).toBeChecked();
-		await dialog.getByTestId("dismiss-comment").locator("textarea").fill("We do not use this component.");
+		// The field by its label: nextcloud-vue puts the test id on the textarea itself.
+		await dialog.getByRole("textbox", { name: "Comment (optional)" }).fill("We do not use this component.");
 		await page.getByRole("button", { name: "Dismiss advisory" }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
 		await expect(dialog).toBeHidden();
@@ -420,7 +421,7 @@ test.describe("advisory triage", () => {
 		await item(row, APP_ADVISORY).getByTestId("advisory-assign").click();
 		const assign = page.getByTestId("assign-advisory-dialog");
 		await expect(assign).toBeVisible();
-		await assign.getByTestId("assign-id").locator("input").fill(SECOND_ADMIN);
+		await assign.getByRole("textbox", { name: "User ID of an admin" }).fill(SECOND_ADMIN);
 		await page.getByRole("button", { name: "Assign", exact: true }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
 		await expect(assign).toBeHidden();
@@ -448,7 +449,8 @@ test.describe("advisory triage", () => {
 
 			await openSettings(theirs);
 			const mine = await openTab(theirs, "Advisories");
-			await mine.getByTestId("advisories-only-mine").locator("input").check({ force: true });
+			// The test id sits on the switch's input, under its label.
+			await mine.getByTestId("advisories-only-mine").check({ force: true });
 			const theirRow = mine.getByTestId("advisories-app-row").filter({ hasText: FIXTURE_APP });
 			await expect(theirRow).toHaveCount(1);
 			await expect(item(theirRow, APP_ADVISORY)).toBeVisible();
