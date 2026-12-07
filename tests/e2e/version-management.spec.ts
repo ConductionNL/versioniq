@@ -454,6 +454,10 @@ test.describe("update checks in the dry run", () => {
 		await expect(failed).toHaveAttribute("data-outcome", "failed");
 		await expect(failed).toContainText("HTTP 404");
 
+		// A finished install, dry runs included, returns the page to the app
+		// list with its result; choose the app again for the next version.
+		await chooseApp(page, FIXTURE_APP);
+		expect(await versionsLoaded(page), "the fixture versions load").toBe(true);
 		const passed = await dryRunCheck(page, "1.0.1");
 		await expect(passed).toHaveAttribute("data-outcome", "passed");
 		await expect(passed).toContainText("HTTP 200");
