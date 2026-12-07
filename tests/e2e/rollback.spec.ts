@@ -68,6 +68,8 @@ test.describe("roll back to a snapshot", () => {
 	test("an admin takes a snapshot between two installs and rolls back to it", async ({
 		page,
 	}) => {
+		// Two installs and a rollback run; the result alone may take 120 s.
+		test.setTimeout(240_000);
 		const first = await installFixture(page, "1.0.1");
 		expect(first.status, JSON.stringify(first.body)).toBe(0);
 		expect(await installed()).toBe("1.0.1");

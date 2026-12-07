@@ -17,6 +17,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createServer as createTlsServer } from "node:https";
 import { dirname, join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -479,6 +480,41 @@ const REPO_ROUTES = [
 	},
 ];
 
+// One file of a release archive (`<appid>/<path>` inside the .tar.gz), or null.
+// Ustar headers are 512 bytes: the name at 0 (100 bytes), the octal size at 124.
+async function fileInArchive(asset, path) {
+	const bytes = await readFile(join(ARTIFACTS, asset)).catch(() => null);
+	if (!bytes) return null;
+	const tar = gunzipSync(bytes);
+	for (let at = 0; at + 512 <= tar.length; ) {
+		const name = tar.toString("utf8", at, at + 100).replace(/\0.*$/s, "");
+		if (name === "") return null;
+		const size = parseInt(tar.toString("utf8", at + 124, at + 136).trim() || "0", 8);
+		if (name.endsWith(`/${path}`) && name.split("/").length === path.split("/").length + 1) {
+			return tar.subarray(at + 512, at + 512 + size);
+		}
+		at += 512 + Math.ceil(size / 512) * 512;
+	}
+	return null;
+}
+
+// GitHub and Forgejo `contents/{path}?ref={tag}`: the file as the release's own
+// archive holds it, base64 like the real API. Versioniq reads
+// `appinfo/info.xml` there for a forge version's Nextcloud and PHP range
+// (inventory-upgrade-readiness D2); without it every forge version's range was
+// unknown, so nothing could be offered as a successor that runs here.
+async function forgeContents(res, repo, path, ref) {
+	const release = (repo?.releases ?? []).find((r) => r.tag === ref);
+	const file = release ? await fileInArchive(release.asset, path) : null;
+	if (!file) return json(res, 404, { message: "Not Found" });
+	return json(res, 200, {
+		type: "file",
+		path,
+		encoding: "base64",
+		content: file.toString("base64"),
+	});
+}
+
 // GitHub base is `https://api.github.com` (no `/api/v1`); a Forgejo host is
 // `https://<host>/api/v1`. Accept an optional `/api/v1` prefix so one fixture
 // serves both when the github and forgejo base URLs point here. Returns false
@@ -488,6 +524,18 @@ function forgeApi(req, res, path) {
 	const auth = req.headers.authorization ?? "";
 	if (api === "/user") {
 		forgeUser(res, auth);
+		return true;
+	}
+	const contents = api.match(/^\/repos\/([^/]+)\/([^/]+)\/contents\/(.+)$/);
+	if (contents) {
+		const repo = state.repos[`${contents[1]}/${contents[2]}`];
+		const error = repoError(repo, { checkAuth: true, auth });
+		if (error) {
+			json(res, ...error);
+			return true;
+		}
+		const ref = new URL(req.url, "http://fixture").searchParams.get("ref") ?? "";
+		forgeContents(res, repo, decodeURIComponent(contents[3]), ref);
 		return true;
 	}
 	for (const route of REPO_ROUTES) {
