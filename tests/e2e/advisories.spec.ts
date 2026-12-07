@@ -350,7 +350,10 @@ test.describe("advisory triage", () => {
 
 		const dialog = page.getByTestId("dismiss-advisory-dialog");
 		await expect(dialog).toBeVisible();
-		await dialog.getByTestId("dismiss-reason-not_used").click();
+		// The test id sits on the radio input, which the switch's label covers;
+		// a click at the input lands on that label, as a user's would.
+		await dialog.getByTestId("dismiss-reason-not_used").check({ force: true });
+		await expect(dialog.getByTestId("dismiss-reason-not_used")).toBeChecked();
 		await dialog.getByTestId("dismiss-comment").locator("textarea").fill("We do not use this component.");
 		await page.getByRole("button", { name: "Dismiss advisory" }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
@@ -380,7 +383,10 @@ test.describe("advisory triage", () => {
 		let row = panel.getByTestId("advisories-app-row").filter({ hasText: FIXTURE_APP });
 		await item(row, APP_ADVISORY).getByTestId("advisory-dismiss").click();
 		const dialog = page.getByTestId("dismiss-advisory-dialog");
-		await dialog.getByTestId("dismiss-reason-tolerable_risk").click();
+		// The test id sits on the radio input, which the switch's label covers;
+		// a click at the input lands on that label, as a user's would.
+		await dialog.getByTestId("dismiss-reason-tolerable_risk").check({ force: true });
+		await expect(dialog.getByTestId("dismiss-reason-tolerable_risk")).toBeChecked();
 		await page.getByRole("button", { name: "Dismiss advisory" }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
 		await expect(dialog).toBeHidden();
@@ -405,7 +411,11 @@ test.describe("advisory triage", () => {
 			{ env: { OC_PASS: SECOND_PASS } },
 		);
 		await occ("group:adduser", "admin", SECOND_ADMIN);
-		await sqlExec(`DELETE FROM oc_notifications WHERE app='versioniq' AND user='${SECOND_ADMIN}'`);
+		// `n.user` is qualified because a bare `user` is the current_user keyword on
+		// PostgreSQL; the derived table keeps the DELETE valid on MySQL and SQLite too.
+		await sqlExec(
+			`DELETE FROM oc_notifications WHERE app='versioniq' AND notification_id IN (SELECT id FROM (SELECT n.notification_id AS id FROM oc_notifications n WHERE n.user='${SECOND_ADMIN}') t)`,
+		);
 
 		await item(row, APP_ADVISORY).getByTestId("advisory-assign").click();
 		const assign = page.getByTestId("assign-advisory-dialog");
@@ -418,7 +428,7 @@ test.describe("advisory triage", () => {
 
 		await expect
 			.poll(async () =>
-				sql(`SELECT subject FROM oc_notifications WHERE app='versioniq' AND user='${SECOND_ADMIN}'`),
+				sql(`SELECT n.subject FROM oc_notifications n WHERE n.app='versioniq' AND n.user='${SECOND_ADMIN}'`),
 			)
 			.toContain("advisory_assigned");
 

@@ -904,7 +904,8 @@ test.describe("background jobs: proposed updates", () => {
 		await runJob("AvailabilityRefreshJob");
 
 		const planned = await sql(
-			"SELECT user FROM oc_notifications WHERE app='versioniq' AND subject='auto_update_planned'",
+			// `n.user`: a bare `user` is the current_user keyword on PostgreSQL.
+			"SELECT n.user FROM oc_notifications n WHERE n.app='versioniq' AND n.subject='auto_update_planned'",
 		);
 		expect(planned).toContain("admin");
 		expect(planned).toContain(NOTICE_USER);
