@@ -363,7 +363,8 @@ test.describe("update groups and run limits", () => {
 		const group = reloaded.getByTestId("update-group");
 		await expect(group).toHaveCount(1);
 		await expect(group.getByTestId("update-group-name")).toHaveText("Fixture pair");
-		const members = group.getByTestId("update-group-app").locator("span");
+		// The name is the row's own first span; the move buttons hold spans too.
+		const members = group.getByTestId("update-group-app").locator(":scope > span");
 		await expect(members).toHaveText(["Forge Fixture App", "Forge Fixture App Two"]);
 		await expect(reloaded.getByTestId("update-limit-run")).toHaveValue("3");
 	});

@@ -52,11 +52,19 @@ manifest() { # appdir
 JSON
 }
 
+# The platform tells users about an app update only when the app ships a
+# CHANGELOG.en.md (updatenotification's AppUpdatedNotifications skips an app
+# without one), so the fixture carries one like a real app does (whats-new).
+changelog() { # appdir version
+  printf '# Changelog\n\n## %s\n\n- Fixture release.\n' "$2" > "$1/CHANGELOG.en.md"
+}
+
 make() { # filename appid infoversion [extrabyte]
   local file="$1" appid="$2" ver="$3" extra="${4:-}"
   rm -rf "$tmp/build"; mkdir -p "$tmp/build/$appid/appinfo"
   infoxml "$appid" "$ver" > "$tmp/build/$appid/appinfo/info.xml"
   [ "$appid" = fixtureapp ] && manifest "$tmp/build/$appid"
+  changelog "$tmp/build/$appid" "$ver"
   # optional extra byte to make otherwise-identical archives differ (TOFU tamper)
   [ -n "$extra" ] && printf '%s' "$extra" > "$tmp/build/$appid/appinfo/.variant"
   tar -C "$tmp/build" -czf "$OUT/$file" "$appid"
