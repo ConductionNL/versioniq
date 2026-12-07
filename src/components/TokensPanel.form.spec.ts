@@ -68,7 +68,7 @@ describe('TokensPanel form', () => {
 		forge.vm.$emit('update:modelValue', 'gitlab')
 		await field(wrapper, 'Label').setValue('CI')
 		await field(wrapper, 'Owner').setValue('acme')
-		await field(wrapper, 'Repository (optional — blank covers the whole owner)').setValue('app')
+		await field(wrapper, 'Repository (optional; blank covers the whole owner)').setValue('app')
 		await field(wrapper, 'Token').setValue('glpat-1')
 		await wrapper.get('form').trigger('submit')
 		await flushPromises()

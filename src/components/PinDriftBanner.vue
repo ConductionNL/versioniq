@@ -91,7 +91,7 @@ async function acceptRemove (): Promise<void> {
 <template>
 	<NcNoteCard type="warning" data-testid="pin-drift-banner">
 		<p :class="$style.text">
-			{{ t('versioniq', '{appId} is pinned to {pinnedVersion} but is now running {observedVersion} — something other than Versioniq changed it.', { appId, pinnedVersion: pin.version, observedVersion: pin.driftedTo ?? '' }) }}
+			{{ t('versioniq', '{appId} is pinned to {pinnedVersion} but is now running {observedVersion}. Something other than Versioniq changed it.', { appId, pinnedVersion: pin.version, observedVersion: pin.driftedTo ?? '' }) }}
 		</p>
 		<div :class="$style.actions">
 			<NcButton variant="primary" :disabled="busy" @click="requestRepin">

@@ -4428,7 +4428,7 @@ watch(dryRunEnabled, () => {
 											role="status"
 											aria-live="polite">
 											<NcLoadingIcon :size="20" />
-											<span>{{ t('versioniq', 'Fetching available versions from the source — this can take a few seconds…') }}</span>
+											<span>{{ t('versioniq', 'Fetching available versions from the source. This can take a few seconds…') }}</span>
 										</p>
 										<p v-if="availableSource" :class="$style.note">
 											{{ t('versioniq', 'Versions source: {source}', { source: availableSource }) }}
