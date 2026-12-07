@@ -66,6 +66,102 @@
 			"budgetMs": 110,
 			"expires": "2027-03-01",
 			"reason": "Measured 251 ms on a clean NC34+PG16 php -S stack with the CI fixture forge (7 Dec 2026, max of four Newman runs as admin, non-admin and anonymous), at or near the 300 ms PR budget. Needs a speed pass."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/app/*/channel",
+			"budgetMs": 280,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 522 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/app/*/pin",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 566 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/app/*/policy",
+			"budgetMs": 330,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 611 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/app/*/skip/*",
+			"budgetMs": 280,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 517 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/follow/*",
+			"budgetMs": 350,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 642 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/snapshots/*",
+			"budgetMs": 400,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 746 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/webhooks/*",
+			"budgetMs": 320,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 585 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/follow",
+			"budgetMs": 330,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 601 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/snapshots",
+			"budgetMs": 350,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 640 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/webhooks",
+			"budgetMs": 350,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 639 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/webhooks/*/test",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 581 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/app/*/channel",
+			"budgetMs": 350,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 652 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/app/*/pin",
+			"budgetMs": 370,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 686 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/app/*/policy",
+			"budgetMs": 360,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 664 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/app/*/skip/*",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 577 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/webhooks/*",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 575 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
 		}
 	]
 }

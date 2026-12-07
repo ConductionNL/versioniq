@@ -41,3 +41,26 @@ install, roll back or reconfigure an app for real.
 
 Success paths against the fixture forge (`fixtureapp` resolves to versions
 1.0.0 and newer): list versions, pin, a dry-run install, with body assertions.
+
+## Seeded success paths: `versioniq-api-flows`
+
+`versioniq-api-flows.postman_collection.json` (62 requests, 118 assertions) creates its own objects, reads each back
+after every write, changes it and removes it again, and leaves the instance as it found it:
+
+- **10 webhook target**: https-only, at least one event kind, the secret is write-only (`hasSecret`, never echoed),
+  disable + change events, a test delivery records `last.status: failed` for an unreachable host, delete, 404 after.
+- **20 snapshot**: unknown reason 400, a manual snapshot lists every installed app, delete, 404 after.
+- **30 per-app settings on Versioniq itself**: pin the installed version (another version 400, an app that is not
+  installed 400), skip a version, a patch-level policy held for manual review, the beta channel, follow; each read back
+  through `pins`, `skips`, `policies`, `channels` and `release-alerts`, then cleared.
+
+Every refusal is asserted on the real object: non-admin 403 with no data, anonymous 401.
+
+Every Versioniq write is `#[PasswordConfirmationRequired]`. Nextcloud accepts that only from a login with the account
+password, never from an app password, so the writes authenticate with `admin_password` / `user_password` and pay the
+login password hash per call (450-750 ms here); `tests/performance/budget.json` carries a dated exception per write
+route that says so. Reads use the app password.
+
+Found while writing it (7 Dec 2026, NC 34.0.6 + PostgreSQL 16): `PUT /api/app/{appId}/pin` pinned an app that is not
+installed, at version "0" (Nextcloud's `getAppVersion()` answers `'0'`, not `''`, for an unknown app). It now answers
+400 "App is not installed.".
