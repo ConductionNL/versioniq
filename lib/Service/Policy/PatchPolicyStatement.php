@@ -59,7 +59,10 @@ class PatchPolicyStatement {
 	private function securityLine(string $severity, array $row): string {
 		$line = $this->l->t('%1$s: %2$s', [$this->severityLabel($severity), $this->securityHandlingText($row['handling'])]);
 		if ($row['deadlineDays'] !== null) {
-			$line .= ' ' . $this->l->n('Deadline: %n day.', 'Deadline: %n days.', $row['deadlineDays']);
+			// The label stays outside the plural: the platform's plural formatter
+			// (Symfony's) reads a leading "Word:" as a rule name and drops it, so
+			// n('Deadline: %n days.') rendered as "3 days.".
+			$line .= ' ' . $this->l->t('Deadline: %s', [$this->l->n('%n day.', '%n days.', $row['deadlineDays'])]);
 		}
 
 		return $line;

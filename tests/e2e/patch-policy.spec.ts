@@ -70,7 +70,9 @@ test.describe("patch policy", () => {
 			.filter({ has: page.getByText(APP, { exact: true }) })
 			.first();
 		await card.getByTestId("policy-select").click();
-		await page.getByRole("option", { name: "Security fixes only", exact: true }).click();
+		// The ellipsised option splits its text ("Security f" + "ixes only"), so its
+		// accessible name has a space in it; the full label is its title.
+		await page.getByRole("listbox").getByTitle("Security fixes only", { exact: true }).click();
 
 		await expect
 			.poll(async () => appConfigValue(page, `policy.${APP}`), { timeout: 20_000 })
