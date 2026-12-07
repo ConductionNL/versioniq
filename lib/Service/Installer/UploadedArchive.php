@@ -84,7 +84,11 @@ class UploadedArchive {
 		try {
 			$folder->newFile($token . '.tar.gz', $handle);
 		} finally {
-			fclose($handle);
+			// Nextcloud 34 closes a stream it was given to write; closing it
+			// again is a TypeError, which failed every upload with a 500.
+			if (is_resource($handle)) {
+				fclose($handle);
+			}
 		}
 
 		$record = ['appId' => $appId, 'version' => $version, 'sha256' => $sha256, 'created' => $this->time->getTime()];

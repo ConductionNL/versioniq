@@ -408,10 +408,15 @@ export async function execInInstance(
 	}
 
 	try {
-		const { stdout, stderr } = await execFileAsync(cmd, args, {
+		const run = execFileAsync(cmd, args, {
 			maxBuffer: 8 * 1024 * 1024,
 			...spawnOpts,
 		});
+		// Nothing is ever typed into a command: close its stdin, or an occ
+		// command that may ask a question (user:auth-tokens:add asks for the
+		// login password) waits on the open pipe until the test times out.
+		run.child.stdin?.end();
+		const { stdout, stderr } = await run;
 		return { code: 0, stdout, stderr };
 	} catch (err) {
 		const e = err as {
