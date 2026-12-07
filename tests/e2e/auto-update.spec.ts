@@ -341,7 +341,9 @@ test.describe("update groups and run limits", () => {
 		for (const label of ["Forge Fixture App", "Forge Fixture App Two"]) {
 			await select.locator("input").click();
 			await select.locator("input").fill(label);
-			await page.getByRole("option", { name: label, exact: true }).click();
+			// NcSelect's app options carry their name as the title of the
+			// ellipsised label, not as the option's accessible name.
+			await page.getByRole("listbox").getByTitle(label, { exact: true }).click();
 		}
 		await panel.getByTestId("update-group-add").click();
 		await panel.getByTestId("update-groups-save").click();

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Service;
 
 use Exception;
+use OC\App\DependencyAnalyzer;
 use OC\Archive\TAR;
 use OC\Archive\ZIP;
 use OCA\Versioniq\Service\Audit\AuditedVersions;
@@ -951,9 +952,54 @@ class ExternalReleaseInstallerService {
 		/** @var array<string, mixed> $info */
 
 		$ignoreMax = $this->assertCompatible($info, $request->appId);
-		\OC_App::checkAppDependencies($this->configs->config, $l, $info, $ignoreMax);
+		$this->assertDependenciesMet($info, $request->appId, $ignoreMax);
 
 		return $info;
+	}
+
+	/**
+	 * Refuses an archive whose own info.xml declares a dependency this server
+	 * does not meet (PHP version or extension, database, command, library,
+	 * Nextcloud range).
+	 *
+	 * The archive's info is analysed, not the installed copy's. On Nextcloud
+	 * 34 `OC_App::checkAppDependencies()` ignores the info it is given and
+	 * checks the app as installed, so an app on a forced version past its
+	 * maximum could never move to any other version (every attempt was
+	 * refused with the installed copy's "Server version 30 or lower"), and an
+	 * archive with a dependency the server lacks passed whenever the installed
+	 * copy had none. The message stays the platform's own, so
+	 * FailureClassifier still reads it as incompatible.
+	 *
+	 * @param array<string, mixed> $info
+	 */
+	private function assertDependenciesMet(array $info, string $appId, bool $ignoreMax): void {
+		$missing = $this->dependencyAnalyzer()->analyze($info, $ignoreMax);
+		if ($missing === []) {
+			return;
+		}
+
+		$appName = isset($info['name']) && is_string($info['name']) ? $info['name'] : $appId;
+		throw new Exception(sprintf(
+			'App "%s" cannot be installed because the following dependencies are not fulfilled: %s',
+			$appName,
+			implode(PHP_EOL, $missing)
+		));
+	}
+
+	/**
+	 * The platform's analyzer. From Nextcloud 33 the container builds it (its
+	 * only argument is the Platform); where the container cannot build it (an
+	 * older constructor that also takes an IL10N), it is built by hand.
+	 */
+	private function dependencyAnalyzer(): DependencyAnalyzer {
+		try {
+			return Server::get(DependencyAnalyzer::class);
+		} catch (\Throwable) {
+			$l = Server::get(IFactory::class)->get('lib');
+			/** @psalm-suppress TooManyArguments The Nextcloud 32 signature. */
+			return new DependencyAnalyzer(new \OC\App\Platform($this->configs->config), $l);
+		}
 	}
 
 	/**

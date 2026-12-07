@@ -86,7 +86,7 @@ test.describe("admin settings shell", () => {
 			tablist.getByRole("tab", { name: tabName("Advisories") }),
 		).toHaveAttribute("aria-selected", "true");
 		await expect(
-			page.getByRole("tabpanel", { name: "Advisories" }),
+			page.getByRole("tabpanel", { name: "Security advisories" }),
 		).toBeVisible();
 		// The open tab is the address fragment (admin-settings-tabs).
 		await expect(page).toHaveURL(/#advisories$/);

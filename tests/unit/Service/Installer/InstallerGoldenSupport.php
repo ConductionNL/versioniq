@@ -33,6 +33,9 @@ final class InstallerGoldenSupport {
 	 * @param array<string, object> $services
 	 */
 	public static function useServices(array $services): void {
+		// The installer analyses an archive's dependencies through the
+		// platform's analyzer (stubbed: nothing missing unless a test says so).
+		$services += [\OC\App\DependencyAnalyzer::class => new \OC\App\DependencyAnalyzer()];
 		\OC::$server = new class($services) {
 			/** @param array<string, object> $services */
 			public function __construct(

@@ -65,7 +65,7 @@ test.describe("instances", () => {
 		const context = await playwrightRequest.newContext({
 			baseURL,
 			storageState: undefined,
-			httpCredentials: { username: USER, password: PASS },
+			httpCredentials: { username: USER, password: PASS, send: "always" },
 		});
 		try {
 			const response = await context.get(MANIFEST, { headers: { "OCS-APIRequest": "true" } });

@@ -98,7 +98,7 @@ test.describe("SBOM downloads", () => {
 		const context = await playwrightRequest.newContext({
 			baseURL,
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: "sbom-e2e-user", password: "sbomUserPass123" },
+			httpCredentials: { username: "sbom-e2e-user", password: "sbomUserPass123", send: "always" },
 		});
 		try {
 			const response = await context.get("/ocs/v2.php/apps/versioniq/api/sbom?format=cyclonedx", {

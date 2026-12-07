@@ -153,6 +153,9 @@ test.describe("security updates in the history and the report", () => {
 			httpCredentials: {
 				username: "report-e2e-user",
 				password: "reportUserPass123",
+				// Nextcloud answers an unauthenticated OCS call with a 401 that
+				// carries no Basic challenge, so the credentials must go up front.
+				send: "always",
 			},
 		});
 		try {
