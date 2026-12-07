@@ -103,20 +103,16 @@ jobs:
       enable-eslint: true
       enable-phpunit: true
 
-      # ── Integration tests: OFF, and this is a correction ──────────────────
-      # This was `true`, but there is no `tests/integration/` directory in this
-      # repository and no *.postman_collection.json anywhere in it. The shared
-      # workflow's "Validate Newman collections" step hard-fails on exactly
-      # that ("collection directory 'tests/integration' does not exist"), so
-      # the input could only ever have produced a guaranteed red that measures
-      # nothing. It has never actually surfaced, because the Newman job also
-      # carries `needs.security.result != 'failure'` and Security (npm) has
-      # been failing here — so a broken input has been hiding behind an
-      # unrelated failure.
-      # This is not a gate being switched off because it failed. It is a gate
-      # being switched off because the repository has nothing for it to run.
-      # Flip it back to `true` in the same commit that adds a collection.
-      enable-newman: false
+      # ── Integration tests (Newman): ON since 7 Dec 2026 ──────────────────
+      # tests/postman/ holds the collections: every route in lib/Controller
+      # called as admin, as a non-admin and anonymously, with their own test
+      # user (tests/postman/README.md). The seed is the Playwright bootstrap: it
+      # starts the local fixture forge and points versioniq's App Store and
+      # forge bases at it, so no request leaves the runner. cwd is the server
+      # root.
+      enable-newman: true
+      newman-collection-path: "tests/postman"
+      newman-seed-command: "bash apps/versioniq/tests/e2e/fixtures/forge/bootstrap-ci.sh"
 
       # ── notifications, because four e2e specs assert on its table ─────────
       #
