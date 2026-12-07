@@ -287,6 +287,15 @@ export default [
 	},
 
 	{
+		// The PHP unit tests' fixtures are data, not code, and some are broken on
+		// purpose: tests/unit/Service/Advisory/fixtures/bundled/broken/ ships an
+		// installed.json that is not JSON so BundledLibraryScannerTest can prove
+		// the scanner skips it. v9 lints `.json`, so without this `npm run lint`
+		// fails on that file with a parse error.
+		ignores: ['tests/unit/**/fixtures/**'],
+	},
+
+	{
 		// Test globals. Several apps keep their spec files INSIDE `src/`, which the
 		// lint script scans, and neither `@nextcloud/eslint-config` nor the runner
 		// declares the framework globals. Without this, `no-undef` reports every
