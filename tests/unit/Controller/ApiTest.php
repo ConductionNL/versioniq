@@ -459,6 +459,26 @@ final class ApiTest extends TestCase {
 		$this->assertSame(403, $response->getStatus());
 	}
 
+	public function testPinAppRejectsAnAppNextcloudReportsAsVersionZero(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default = null): mixed => $default
+		);
+
+		// IAppManager::getAppVersion() answers '0' for an app without an info.xml.
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn('0');
+
+		$pinStore = $this->createMock(PinStore::class);
+		$pinStore->expects($this->never())->method('set');
+
+		$installer = $this->createMock(InstallerService::class);
+		$response = $this->buildAdminController($installer, $request, null, $pinStore, $appManager)->pinApp('newman-missing-app');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['message' => 'App is not installed.'], $response->getData());
+	}
+
 	public function testUnpinAppForbiddenForNonAdmin(): void {
 		$response = $this->buildController()->unpinApp('openregister');
 

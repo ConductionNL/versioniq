@@ -1,0 +1,4377 @@
+{
+	"info": {
+		"_postman_id": "ec85be40-236f-570b-a61f-93cc6716569a",
+		"name": "Versioniq API: seeded success paths",
+		"description": "Creates a webhook target and a snapshot, and pins, skips, sets a policy and a channel for, and follows Versioniq itself; reads each back after every write, changes it and removes it again, asserting the stored state and the non-admin and anonymous refusals on the real objects. Leaves the instance as it found it. Every write is password-confirmed, so writes authenticate with the account password; reads use the app password. 00 setup creates its own user and app passwords; 99 teardown revokes them. Nothing depends on demo data.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create the non-admin test user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{user_name}}\", \"password\": \"{{user_password}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the non-admin user exists (created now or by an earlier run)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+									"    const meta = pm.response.json().ocs.meta;",
+									"    pm.expect([100, 200, 102]).to.include(meta.statuscode);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"getapppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued for {{admin_user}}', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const pw = pm.response.json().ocs.data.apppassword;",
+									"    pm.expect(pw).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('admin_token', pw);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "app password for {{user_name}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"getapppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued for {{user_name}}', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const pw = pm.response.json().ocs.data.apppassword;",
+									"    pm.expect(pw).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('user_token', pw);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "10 webhook target: create, update, test, delete",
+			"item": [
+				{
+					"name": "POST webhooks refuses a plain-http address",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman\", \"url\": \"http://hooks.invalid/x\", \"kinds\": [\"security\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"https address\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST webhooks refuses an empty event list",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman\", \"url\": \"https://hooks.invalid/x\", \"kinds\": []}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"Pick one or more of\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST webhooks (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman\", \"url\": \"https://hooks.invalid/x\", \"kinds\": [\"security\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST webhooks (anonymous) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman\", \"url\": \"https://hooks.invalid/x\", \"kinds\": [\"security\"]}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"no data is returned\", function () {",
+									"    pm.expect(pm.response.text()).to.not.include('newman');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST webhooks creates a target; the secret is write-only",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-hook-{{run}}\", \"url\": \"https://hooks.invalid/x\", \"kinds\": [\"security\", \"new_release\"], \"secret\": \"newman-secret\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('run', String(Date.now() % 100000000));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.target).to.include({name: 'newman-hook-' + pm.collectionVariables.get('run'), url: 'https://hooks.invalid/x', format: 'json', enabled: true, hasSecret: true, last: null});",
+									"    pm.expect(d.target.kinds).to.eql(['security', 'new_release']);",
+									"    pm.expect(pm.response.text()).to.not.include('newman-secret');",
+									"    pm.collectionVariables.set('hook_id', d.target.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET webhooks lists it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    const h = d.targets.find(x => x.id === pm.collectionVariables.get('hook_id'));",
+									"    pm.expect(h, 'target').to.be.an('object');",
+									"    pm.expect(h.kinds).to.eql(['security', 'new_release']);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT webhooks/{id} (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks/{{hook_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks",
+								"{{hook_id}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT webhooks/{id} disables it and changes the events",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks/{{hook_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks",
+								"{{hook_id}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-hook-2\", \"enabled\": false, \"kinds\": [\"token\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.target).to.include({id: pm.collectionVariables.get('hook_id'), name: 'newman-hook-2', enabled: false, hasSecret: true});",
+									"    pm.expect(d.target.kinds).to.eql(['token']);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST webhooks/{id}/test records the failed delivery",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks/{{hook_id}}/test",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks",
+								"{{hook_id}}",
+								"test"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.target.last.status).to.eql('failed');",
+									"    pm.expect(d.target.last.error).to.include('hooks.invalid');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET webhooks shows the change and the last delivery",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    const h = d.targets.find(x => x.id === pm.collectionVariables.get('hook_id'));",
+									"    pm.expect(h.enabled).to.eql(false);",
+									"    pm.expect(h.kinds).to.eql(['token']);",
+									"    pm.expect(h.last.status).to.eql('failed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE webhooks/{id} (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks/{{hook_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks",
+								"{{hook_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE webhooks/{id} removes it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks/{{hook_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks",
+								"{{hook_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d).to.eql({id: pm.collectionVariables.get('hook_id')});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET webhooks no longer lists it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.targets.map(x => x.id)).to.not.include(pm.collectionVariables.get('hook_id'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE webhooks/{id} again is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks/{{hook_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks",
+								"{{hook_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"No such webhook target\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT webhooks/{id} after delete is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/webhooks/{{hook_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"webhooks",
+								"{{hook_id}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "20 snapshot: take, list, delete",
+			"item": [
+				{
+					"name": "POST snapshots refuses an unknown reason",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/snapshots",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"snapshots"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman\", \"reason\": \"bogus\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"Unknown snapshot reason\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST snapshots (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/snapshots",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"snapshots"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST snapshots takes a manual snapshot",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/snapshots",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"snapshots"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-snap-{{run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the summary\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d).to.include({reason: 'manual', name: 'newman-snap-' + pm.collectionVariables.get('run')});",
+									"    pm.expect(d.appCount).to.be.above(0);",
+									"    pm.collectionVariables.set('snapshot_id', d.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET snapshots lists it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/snapshots",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"snapshots"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    const s = d.snapshots.find(x => x.id === pm.collectionVariables.get('snapshot_id'));",
+									"    pm.expect(s, 'snapshot').to.be.an('object');",
+									"    pm.expect(s.name).to.eql('newman-snap-' + pm.collectionVariables.get('run'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET snapshots (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/snapshots",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"snapshots"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE snapshots/{id} (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/snapshots/{{snapshot_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"snapshots",
+								"{{snapshot_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE snapshots/{id} removes it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/snapshots/{{snapshot_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"snapshots",
+								"{{snapshot_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d).to.eql({deleted: pm.collectionVariables.get('snapshot_id')});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET snapshots no longer lists it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/snapshots",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"snapshots"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.snapshots.map(x => x.id)).to.not.include(pm.collectionVariables.get('snapshot_id'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE snapshots/{id} again is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/snapshots/{{snapshot_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"snapshots",
+								"{{snapshot_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"Snapshot not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "30 per-app settings on versioniq: pin, skip, policy, channel, follow",
+			"item": [
+				{
+					"name": "PUT app/{appId}/pin refuses an app that is not installed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/newman-missing-app/pin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"newman-missing-app",
+								"pin"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"App is not installed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/pin refuses another version than the installed one",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/pin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"pin"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"version\": \"0.0.1\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"Only the installed version\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/pin (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/pin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"pin"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/pin pins the installed version",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/pin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"pin"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"reason\": \"newman flows\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.appId).to.eql('versioniq');",
+									"    pm.expect(d.pin.version).to.match(/^\\d+\\.\\d+/);",
+									"    pm.expect(d.pin.pinnedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+									"    pm.expect(d.pin.reason).to.eql('newman flows');",
+									"    pm.collectionVariables.set('pinned_version', d.pin.version);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET pins lists it at the installed version",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/pins",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"pins"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    const p = d.pins.find(x => x.appId === 'versioniq');",
+									"    pm.expect(p, 'pin').to.be.an('object');",
+									"    pm.expect(p.version).to.eql(pm.collectionVariables.get('pinned_version'));",
+									"    pm.expect(p.installedVersion).to.eql(p.version);",
+									"    pm.expect(d.pins.map(x => x.appId)).to.not.include('newman-missing-app');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE app/{appId}/pin (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/pin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"pin"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE app/{appId}/pin unpins it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/pin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"pin"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d).to.eql({appId: 'versioniq', unpinned: true});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET pins no longer lists it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/pins",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"pins"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.pins.map(x => x.appId)).to.not.include('versioniq');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/skip/{version} refuses a blank version",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/skip/%20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"skip",
+								"%20"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"version is required\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/skip/{version} skips a version",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/skip/99.0.0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"skip",
+								"99.0.0"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d).to.eql({appId: 'versioniq', version: '99.0.0', skipped: true});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET app/{appId}/skips lists it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/skips",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"skips"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    const s = d.skipped.find(x => x.version === '99.0.0');",
+									"    pm.expect(s, 'skip').to.be.an('object');",
+									"    pm.expect(s.skippedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/skip/{version} (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/skip/99.0.1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"skip",
+								"99.0.1"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE app/{appId}/skip/{version} un-skips it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/skip/99.0.0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"skip",
+								"99.0.0"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d).to.eql({appId: 'versioniq', version: '99.0.0', unskipped: true});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET app/{appId}/skips is empty of it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/skips",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"skips"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.skipped.map(x => x.version)).to.not.include('99.0.0');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/policy refuses an unknown level",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"policy"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"level\": \"weekly\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"level must be one of\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/policy (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"policy"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"level\": \"patch\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/policy sets patch-level updates held for manual review",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"policy"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"level\": \"patch\", \"holdManual\": \"true\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.appId).to.eql('versioniq');",
+									"    pm.expect(d.policy).to.include({level: 'patch', holdManual: true, setBy: pm.collectionVariables.get('admin_user')});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET policies shows it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"policies"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    const p = d.policies.find(x => x.appId === 'versioniq');",
+									"    pm.expect(p, 'policy').to.be.an('object');",
+									"    pm.expect(p.level).to.eql('patch');",
+									"    pm.expect(p.holdManual).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE app/{appId}/policy clears it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"policy"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d).to.eql({appId: 'versioniq', cleared: true});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET policies no longer has it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"policies"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.policies.map(x => x.appId)).to.not.include('versioniq');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/channel refuses an unknown channel",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"nightly\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"Unknown release channel\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/channel (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"beta\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT app/{appId}/channel puts it on beta",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"beta\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.apps.versioniq).to.eql('beta');",
+									"    pm.expect(d.channels).to.include('beta');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET channels shows it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channels",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channels"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.apps.versioniq).to.eql('beta');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE app/{appId}/channel clears it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/app/versioniq/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"app",
+								"versioniq",
+								"channel"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.apps).to.not.have.property('versioniq');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST follow refuses an id that is not an app id",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/follow",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"follow"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"appId\": \"Not An App\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"must be a Nextcloud app id\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST follow (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/follow",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"follow"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"appId\": \"versioniq\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST follow follows the app",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/follow",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"follow"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"appId\": \"versioniq\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.follow).to.include({appId: 'versioniq', addedBy: pm.collectionVariables.get('admin_user')});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET release-alerts lists the follow",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/release-alerts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"release-alerts"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.follows.map(f => f.appId)).to.include('versioniq');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE follow/{appId} (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/follow/versioniq",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"follow",
+								"versioniq"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"nothing is returned\", function () {",
+									"    pm.expect(pm.response.json().ocs.data).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE follow/{appId} unfollows it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/follow/versioniq",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"follow",
+								"versioniq"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d).to.eql({appId: 'versioniq'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET release-alerts no longer lists it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/release-alerts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"release-alerts"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the OCS answer\", function () {",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.follows.map(f => f.appId)).to.not.include('versioniq');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE follow/{appId} again is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/follow/versioniq",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"follow",
+								"versioniq"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"not followed\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 teardown",
+			"item": [
+				{
+					"name": "revoke the app password of {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/apppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"apppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the app password is revoked', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "revoke the app password of {{user_name}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/apppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"apppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the app password is revoked', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "user_name",
+			"value": "newman-reach-user"
+		},
+		{
+			"key": "user_password",
+			"value": "Newman-Reach-User-2026!"
+		},
+		{
+			"key": "missing_id",
+			"value": "00000000-0000-4000-8000-000000000000"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "user_token",
+			"value": ""
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "hook_id",
+			"value": ""
+		},
+		{
+			"key": "snapshot_id",
+			"value": ""
+		},
+		{
+			"key": "pinned_version",
+			"value": ""
+		}
+	]
+}

@@ -1054,7 +1054,8 @@ class ApiController extends OCSController {
 		} catch (\Exception) {
 			$installedVersion = '';
 		}
-		if ($installedVersion === '') {
+		// Nextcloud answers '0' for an app it has no info.xml for, so '0' is "not installed" too.
+		if ($installedVersion === '' || $installedVersion === '0') {
 			return new DataResponse(['message' => 'App is not installed.'], Http::STATUS_BAD_REQUEST);
 		}
 
