@@ -49,10 +49,13 @@ final class ForceOverrideReconcilerTest extends TestCase {
 	 * @param array<string, array<string, string>> $declared Per app, its info.xml nextcloud attributes.
 	 * @param list<string> $enabled
 	 */
-	private function reconciler(array $records, array $declared, array $enabled, string $server = '34.0.1'): ForceOverrideReconciler {
+	private function reconciler(array $records, array $declared, array $enabled, string $server = '34.0.1', ?LoggerInterface $logger = null): ForceOverrideReconciler {
 		$overrides = $this->createMock(ForceOverrideStore::class);
 		$overrides->method('all')->willReturn($records);
 		$overrides->method('remove')->willReturnCallback(function (string $appId): void {
+			if ($appId === 'broken') {
+				throw new \RuntimeException('config is read-only');
+			}
 			$this->calls[] = 'remove ' . $appId;
 		});
 		$overrides->method('forget')->willReturnCallback(function (string $appId): void {
@@ -100,7 +103,7 @@ final class ForceOverrideReconcilerTest extends TestCase {
 			ForceEnablerTest::serverVersion($server),
 			$audit,
 			new AdminNotificationServices($notifications, $groups, $time, $this->createMock(IURLGenerator::class)),
-			$this->createMock(LoggerInterface::class),
+			$logger ?? $this->createMock(LoggerInterface::class),
 		);
 	}
 
@@ -142,6 +145,25 @@ final class ForceOverrideReconcilerTest extends TestCase {
 		// `calendar` was forced through Nextcloud's own force enable: Versioniq holds no record of it.
 		$this->assertSame([], $this->reconciler([], ['calendar' => ['max-version' => '33']], ['calendar'])->reconcile());
 		$this->assertSame([], $this->calls);
+	}
+
+	public function testADisabledAppIsLiftedWithoutBeingDisabledAgain(): void {
+		$lifted = $this->reconciler(['hermiq' => self::record(33)], ['hermiq' => ['max-version' => '33']], [])->reconcile();
+
+		$this->assertSame(['hermiq'], $lifted);
+		$this->assertSame(['remove hermiq', 'forget hermiq'], $this->calls);
+		$this->assertSame(['force_incompatible hermiq 1.4.0: Lifted after the upgrade to Nextcloud 34.'], $this->audited);
+		$this->assertSame('0', $this->notified[0]['disabled']);
+	}
+
+	public function testAFailedLiftIsLoggedAndTheOtherAppsAreStillLifted(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('ForceOverrideReconciler: failed to lift an override', ['appId' => 'broken', 'message' => 'config is read-only']);
+
+		$lifted = $this->reconciler(['broken' => self::record(33), 'hermiq' => self::record(33)], [], [], logger: $logger)->reconcile();
+
+		$this->assertSame(['hermiq'], $lifted);
+		$this->assertSame(['remove hermiq', 'forget hermiq'], $this->calls);
 	}
 
 	public function testTheHourlyJobRunsTheReconciler(): void {

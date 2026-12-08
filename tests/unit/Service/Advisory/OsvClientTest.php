@@ -221,6 +221,31 @@ final class OsvClientTest extends TestCase {
 		$this->assertSame('OSV returned an unexpected batch answer.', $this->client([['body' => ['nothing' => true]]])->check([['name' => 'a/b', 'version' => '1']])['error']);
 	}
 
+	public function testAnUnreachableServiceIsAnErrorWithEveryLibraryUnchecked(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('post')->willThrowException(new \RuntimeException('connection refused'));
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+		$osv = new OsvClient($clientService, $this->createMock(IConfig::class), $this->createMock(IAppConfig::class));
+
+		$result = $osv->check([['name' => 'vendor/a', 'version' => '1.0.0']]);
+
+		$this->assertSame('Could not reach OSV: connection refused', $result['error']);
+		$this->assertSame(['vendor/a@1.0.0'], $result['unchecked']);
+		$this->assertSame([], $result['findings']);
+	}
+
+	public function testWhenNoFixIsAboveTheBundledVersionTheLowestFixIsNamed(): void {
+		$osv = $this->client(
+			[['body' => ['results' => [['vulns' => [['id' => 'GHSA-old']]]]]]],
+			['GHSA-old' => ['body' => self::record('GHSA-old', 'vendor/library', ['2.1.0', '1.9.0'])]],
+		);
+
+		$finding = $osv->check([['name' => 'vendor/library', 'version' => '2.4.3']])['findings']['vendor/library@2.4.3'][0];
+
+		$this->assertSame('1.9.0', $finding['fixedIn']);
+	}
+
 	public function testTheBaseIsTheHttpsOverrideOnly(): void {
 		$this->assertSame('https://osv.mirror.example', $this->client([], [], 'https://osv.mirror.example/')->apiBase());
 		$this->assertSame(OsvClient::DEFAULT_API_BASE, $this->client([], [], 'http://osv.mirror.example')->apiBase());

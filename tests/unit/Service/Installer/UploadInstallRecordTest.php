@@ -19,6 +19,7 @@ use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
+use OCA\Versioniq\Service\Checks\CheckRunner;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
 use OCA\Versioniq\Service\Installer\LocalArchive;
@@ -173,6 +174,60 @@ final class UploadInstallRecordTest extends TestCase {
 		self::assertSame('Installed from an uploaded archive, signed by the App Store, SHA-256 ' . hash('sha256', $bytes) . '.', $this->audits[0][3]);
 	}
 
+	public function testAnUploadThatIsGoneIsRefusedAndAuditedAsAFailure(): void {
+		try {
+			$this->quietly(fn (): array => $this->externalInstaller()->installLocalArchive('myapp', '2.0.0', new LocalArchive($this->root . '/gone.tar.gz', str_repeat('0', 64)), SourceBinding::appStore()));
+			self::fail('An archive that cannot be read was installed.');
+		} catch (Exception $error) {
+			self::assertSame('Could not read the uploaded archive.', $error->getMessage());
+		}
+
+		self::assertFileDoesNotExist($this->root . '/apps/myapp');
+		self::assertCount(1, $this->audits);
+		self::assertSame(AuditLogger::STATUS_FAILURE, $this->audits[0][2]);
+		self::assertSame([], $this->cached);
+	}
+
+	public function testADryRunOfAnUploadRunsTheChecksOnTheUnpackedPackage(): void {
+		$archive = $this->archive();
+		$checks = [['name' => 'lint', 'kind' => 'command', 'outcome' => 'failed', 'passed' => false, 'detail' => 'syntax error']];
+		$runner = $this->createMock(CheckRunner::class);
+		$runner->expects($this->once())->method('run')->with(
+			'myapp',
+			'',
+			'2.0.0',
+			$this->callback(fn (string $root): bool => is_file($root . '/lib/Plugin.php')),
+			CheckRunner::CONTEXT_CLI,
+		)->willReturn($checks);
+		$installer = $this->externalInstaller($runner);
+		(new ReflectionProperty($installer, 'localArchive'))->setValue($installer, new LocalArchive($archive, (string)hash_file('sha256', $archive)));
+
+		$result = $this->quietly(fn (): array => $installer->installFromExternalRelease('myapp', '2.0.0', [], SourceBinding::appStore(), dryRun: true, checkContext: CheckRunner::CONTEXT_CLI));
+
+		self::assertTrue($result['dryRun']);
+		self::assertSame($checks, $result['checks']);
+		self::assertContains(['stage' => 'checks', 'data' => ['count' => 1, 'failed' => 'lint']], $result['debug']);
+		self::assertFileDoesNotExist($this->root . '/apps/myapp');
+		self::assertSame([], $this->audits, 'a dry run is not audited');
+	}
+
+	public function testAnAppFolderThatCannotBeCreatedIsAFailedInstall(): void {
+		$archive = $this->archive();
+		// A file where the app folder goes: mkdir fails and no folder is there.
+		file_put_contents($this->root . '/apps/myapp', 'not a folder');
+
+		try {
+			$this->quietly(fn (): array => $this->externalInstaller()->installLocalArchive('myapp', '2.0.0', new LocalArchive($archive, (string)hash_file('sha256', $archive)), SourceBinding::appStore()));
+			self::fail('The install should have failed.');
+		} catch (Exception $error) {
+			self::assertStringContainsString('Could not create app destination folder.', $error->getMessage());
+		}
+
+		self::assertCount(1, $this->audits);
+		self::assertSame(AuditLogger::STATUS_FAILURE, $this->audits[0][2]);
+		self::assertSame([], $this->cached);
+	}
+
 	/**
 	 * Runs an install with PHP warnings collected, as the installer golden tests
 	 * do: copying into the fresh app folder re-creates it (`mkdir(): File
@@ -200,7 +255,7 @@ final class UploadInstallRecordTest extends TestCase {
 		return $path;
 	}
 
-	private function externalInstaller(): ExternalReleaseInstallerService {
+	private function externalInstaller(?CheckRunner $checkRunner = null): ExternalReleaseInstallerService {
 		$l = $this->createMock(IL10N::class);
 		$l->method('getLanguageCode')->willReturn('en');
 		$factory = $this->createMock(IFactory::class);
@@ -245,6 +300,7 @@ final class UploadInstallRecordTest extends TestCase {
 			'migrationDiffer' => $this->createMock(MigrationDiffer::class),
 			'artifactCache' => $this->artifactCache(),
 			'forgeRegistry' => new ForgeRegistry($this->createMock(IAppConfig::class)),
+			'checkRunner' => $checkRunner,
 		]);
 	}
 

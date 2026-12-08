@@ -83,5 +83,8 @@ final class AutoUpdateScheduleTest extends TestCase {
 		$this->assertStringContainsString('schedule.minor.monthly', (string)AutoUpdateSchedule::invalidReason(['minor' => ['days' => [1], 'monthly' => 'yes']]));
 		$this->assertStringContainsString('twice', (string)AutoUpdateSchedule::invalidReason(['minor' => ['days' => [1, 1]]]));
 		$this->assertNotNull(AutoUpdateSchedule::invalidReason('everyday'));
+		$this->assertSame('schedule.patch.days must be a list of weekdays', AutoUpdateSchedule::invalidReason(['patch' => ['days' => ['mon' => 1]]]));
+		$this->assertSame('schedule.minor.days must be a list of weekdays', AutoUpdateSchedule::invalidReason(['minor' => ['monthly' => true]]));
+		$this->assertFalse(AutoUpdateSchedule::isValidArray(['major' => 'weekly']));
 	}
 }

@@ -47,5 +47,6 @@ final class ForgeDialectTest extends TestCase {
 		self::assertSame('https://api.github.com/repos/acme/app/releases?per_page=100', $forge->releasesEndpoint('acme/app'));
 		self::assertSame('https://api.github.com/repos/acme/app/security-advisories?per_page=100', $forge->advisoriesEndpoint('acme/app'));
 		self::assertNull($forge->tokenInfoEndpoint());
+		self::assertSame('https://api.github.com/repos/acme/app', $forge->repositoryEndpoint('acme/app'));
 	}
 }
