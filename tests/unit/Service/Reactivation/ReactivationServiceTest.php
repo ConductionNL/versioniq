@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Versioniq\Service\Audit\SeenStateStore
  * @uses \OCA\Versioniq\Service\Audit\AppVersionChange
  * @uses \OCA\Versioniq\Service\Audit\ChangeOrigin
- * @uses \OCA\Versioniq\Service\Reactivation\DisabledApp
+ * @covers \OCA\Versioniq\Service\Reactivation\DisabledApp
  * @uses \OCA\Versioniq\Service\Reactivation\ReactivationReporter
  * @uses \OCA\Versioniq\Service\Reactivation\ReactivationServices
  * @uses \OCA\Versioniq\Service\AdminNotice
@@ -241,5 +241,32 @@ final class ReactivationServiceTest extends TestCase {
 		$this->recorder->expects($this->never())->method('recordDisable');
 
 		$this->assertNull($this->service('33.0.2', '4.3.0', true)->disabledNow('forms'));
+	}
+
+	public function testAnAppWithoutAppInfoCountsAsNotRunningHere(): void {
+		$this->automatic = true;
+		$this->appManager->method('getAppInfo')->willReturn(null);
+		$this->appManager->expects($this->never())->method('isAppCompatible');
+		$this->appManager->expects($this->never())->method('enableApp');
+
+		$outcome = $this->service('34.0.0', '4.3.0', true, ['forms' => 'not an entry'])
+			->appDisabled(new DisabledApp('forms', $this->seen(), '33.0.2'), new ChangeOrigin('hourly', 'system'));
+
+		$this->assertSame(ReactivationService::NOTIFIED, $outcome);
+		$this->assertSame('0', $this->notified[0]['parameters']['compatible']);
+		$this->assertSame('', $this->notified[0]['parameters']['compatibleVersion']);
+		$this->assertSame(['toVersion' => 'Nextcloud 34', 'compatible' => false, 'compatibleVersion' => null], $this->storedState()['disabledByUpdate']['forms']);
+	}
+
+	public function testACompatibilityCheckThatThrowsCountsAsNotRunningHere(): void {
+		$this->automatic = true;
+		$this->appManager->method('isAppCompatible')->willThrowException(new \RuntimeException('bad info.xml'));
+		$this->appManager->expects($this->never())->method('enableApp');
+
+		$outcome = $this->service('34.0.0', '4.3.0', true)
+			->appDisabled(new DisabledApp('forms', $this->seen(), '33.0.2'), new ChangeOrigin('hourly', 'system'));
+
+		$this->assertSame(ReactivationService::NOTIFIED, $outcome);
+		$this->assertSame('0', $this->notified[0]['parameters']['compatible']);
 	}
 }
