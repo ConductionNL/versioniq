@@ -15,11 +15,13 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IMigrationStep;
+use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @spec openspec/specs/migration-safety/spec.md#requirement-a-real-install-keeps-a-restorable-backup-of-the-app-folder-and-its-tables
+ * @covers \OCA\Versioniq\Service\Installer\AppTableDumper
  */
 final class AppTableDumperTest extends TestCase {
 	/** @var list<string> */
@@ -156,6 +158,48 @@ final class AppTableDumperTest extends TestCase {
 		$this->expectExceptionMessage('locked');
 
 		$this->dumper($db, $this->createMock(LoggerInterface::class))->restore(['notes_items' => []]);
+	}
+
+	public function testAStepThatWritesOutputIsReadSilently(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$returned = [];
+		$step = $this->createMock(IMigrationStep::class);
+		$step->method('changeSchema')->willReturnCallback(static function (IOutput $output, \Closure $schemaClosure) use (&$returned): ISchemaWrapper {
+			$returned[] = $output->debug('debug');
+			$returned[] = $output->info('info');
+			$returned[] = $output->warning('warning');
+			$returned[] = $output->startProgress(3);
+			$returned[] = $output->advance(1, 'step');
+			$returned[] = $output->finishProgress();
+			$schema = $schemaClosure();
+			$schema->createTable('notes_items');
+
+			return $schema;
+		});
+
+		$tables = $this->dumper($this->createMock(IDBConnection::class), $logger)->tablesCreatedBy([$step], $this->recordingSchema());
+
+		$this->assertSame(['notes_items'], $tables);
+		$this->assertSame([null, null, null, null, null, null], $returned);
+	}
+
+	public function testDumpReadsAStreamValueAsItsContent(): void {
+		$stream = fopen('php://memory', 'r+b');
+		fwrite($stream, 'blob text');
+		rewind($stream);
+		$result = $this->createMock(IResult::class);
+		$result->method('fetch')->willReturnOnConsecutiveCalls(['id' => 1, 'data' => $stream], false);
+		$query = $this->createMock(IQueryBuilder::class);
+		$query->method('select')->willReturnSelf();
+		$query->method('from')->willReturnSelf();
+		$query->method('executeQuery')->willReturn($result);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($query);
+
+		$dump = $this->dumper($db, $this->createMock(LoggerInterface::class))->dumpTables(['notes_items']);
+
+		$this->assertSame(['notes_items' => [['id' => 1, 'data' => 'blob text']]], $dump);
 	}
 
 	private function dumper(IDBConnection $db, LoggerInterface $logger): AppTableDumper {

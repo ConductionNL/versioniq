@@ -18,6 +18,9 @@ use OCA\Versioniq\Service\Installer\BackupSource;
 use OCA\Versioniq\Tests\Unit\Service\Cache\FakeAppData;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
+use OCP\Files\IAppData;
+use OCP\Files\SimpleFS\ISimpleFile;
+use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
 use OCP\ITempManager;
 use PHPUnit\Framework\TestCase;
@@ -25,6 +28,9 @@ use RuntimeException;
 
 /**
  * @spec openspec/specs/migration-safety/spec.md#requirement-a-real-install-keeps-a-restorable-backup-of-the-app-folder-and-its-tables
+ * @covers \OCA\Versioniq\Service\Installer\AppBackupStore
+ * @covers \OCA\Versioniq\Service\Installer\BackupSource
+ * @covers \OCA\Versioniq\Service\Installer\AppIdFormat
  */
 final class AppBackupStoreTest extends TestCase {
 	private const OCT_1 = 1_759_276_800;
@@ -139,15 +145,156 @@ final class AppBackupStoreTest extends TestCase {
 		$this->assertSame('<?php // new', file_get_contents($appPath . '/lib/Plugin.php'));
 	}
 
-	private function store(int $keepDays): AppBackupStore {
+	public function testAFailedFileWriteRemovesTheHalfWrittenFolder(): void {
+		$folder = $this->createMock(ISimpleFolder::class);
+		$folder->method('newFile')->willThrowException(new \RuntimeException('disk full'));
+		$folder->expects($this->once())->method('delete');
+		$appData = $this->createMock(IAppData::class);
+		$appData->expects($this->once())->method('newFolder')->with('backup-' . self::OCT_1 . '-notes')->willReturn($folder);
+
+		try {
+			$this->store(14, $appData)->create(new BackupSource('notes', $this->root . '/apps/notes', '1.0.0', 'yes'), []);
+			$this->fail('A failed write must be reported.');
+		} catch (RuntimeException $error) {
+			$this->assertSame('Could not write the backup: disk full', $error->getMessage());
+			$this->assertInstanceOf(\RuntimeException::class, $error->getPrevious());
+		}
+		$this->assertSame([], glob($this->root . '/zip*'));
+	}
+
+	public function testNoTemporaryFileForTheZipIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not create the app folder backup.');
+
+		$this->store(14, null, false)->create(new BackupSource('notes', $this->root . '/apps/notes', '1.0.0', 'yes'), []);
+	}
+
+	public function testAZipThatCannotBeClosedIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not create the app folder backup.');
+
+		@$this->store(14, null, $this->root . '/no-such-dir/backup.zip')->create(new BackupSource('notes', $this->root . '/apps/notes', '1.0.0', 'yes'), []);
+	}
+
+	public function testRestoreWithoutATemporaryFileIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not create a temporary file.');
+
+		$this->store(14, null, false)->restoreFolder(['appId' => 'notes', 'createdAt' => self::OCT_1], $this->root . '/apps/notes');
+	}
+
+	public function testAnUnreadableZipIsRefusedAndTheTemporaryFileRemoved(): void {
+		$file = $this->createMock(ISimpleFile::class);
+		$file->method('read')->willReturn(false);
+		$folder = $this->createMock(ISimpleFolder::class);
+		$folder->method('getFile')->with('app.zip')->willReturn($file);
+		$appData = $this->createMock(IAppData::class);
+		$appData->method('getFolder')->with('backup-' . self::OCT_1 . '-notes')->willReturn($folder);
+
+		try {
+			$this->store(14, $appData)->restoreFolder(['appId' => 'notes', 'createdAt' => self::OCT_1], $this->root . '/apps/notes');
+			$this->fail('An unreadable backup must be refused.');
+		} catch (RuntimeException $error) {
+			$this->assertSame('Could not read the app folder backup.', $error->getMessage());
+		}
+		$this->assertSame([], glob($this->root . '/zip*'));
+		$this->assertSame('<?php // old', file_get_contents($this->root . '/apps/notes/lib/Plugin.php'));
+	}
+
+	public function testATableBackupThatIsNotAnObjectIsRefused(): void {
+		$this->appData->newFolder('backup-' . self::OCT_1 . '-notes')->newFile('tables.json', '5');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The table backup is unreadable.');
+
+		$this->store(14)->tables(['appId' => 'notes', 'createdAt' => self::OCT_1]);
+	}
+
+	public function testAFolderThatCannotBeMovedAsideIsKeptAndTheStagingRemoved(): void {
+		$appPath = $this->root . '/apps/notes';
+		$store = $this->store(14);
+		$backup = $store->create(new BackupSource('notes', $appPath, '1.0.0', 'yes'), []);
+		$this->assertNotNull($backup);
+		file_put_contents($appPath . '/lib/Plugin.php', '<?php // new');
+		// A file where the aside folder goes: removeTree() leaves it, rename() onto it fails.
+		file_put_contents($appPath . '.versioniq-restore-old', 'blocker');
+
+		try {
+			@$store->restoreFolder($backup, $appPath);
+			$this->fail('A folder that cannot be moved aside must be refused.');
+		} catch (RuntimeException $error) {
+			$this->assertSame('Could not move the current app folder aside.', $error->getMessage());
+		}
+		$this->assertSame('<?php // new', file_get_contents($appPath . '/lib/Plugin.php'));
+		$this->assertDirectoryDoesNotExist($appPath . '.versioniq-restore');
+	}
+
+	public function testAStagedFolderThatCannotBePutInPlaceIsRemoved(): void {
+		$appPath = $this->root . '/apps/notes';
+		$store = $this->store(14);
+		$backup = $store->create(new BackupSource('notes', $appPath, '1.0.0', 'yes'), []);
+		$this->assertNotNull($backup);
+		// The app path is a file: nothing is moved aside and the staged folder cannot replace it.
+		exec('rm -rf ' . escapeshellarg($appPath));
+		file_put_contents($appPath, 'a file');
+
+		try {
+			@$store->restoreFolder($backup, $appPath);
+			$this->fail('A staged folder that cannot be put in place must be refused.');
+		} catch (RuntimeException $error) {
+			$this->assertSame('Could not put the backed-up app folder in place.', $error->getMessage());
+		}
+		$this->assertSame('a file', file_get_contents($appPath));
+		$this->assertDirectoryDoesNotExist($appPath . '.versioniq-restore');
+	}
+
+	public function testAFailedPutInPlaceMovesTheAsideFolderBack(): void {
+		$appPath = $this->root . '/apps/notes';
+		$store = $this->store(14);
+		$backup = $store->create(new BackupSource('notes', $appPath, '1.0.0', 'yes'), []);
+		$this->assertNotNull($backup);
+		exec('rm -rf ' . escapeshellarg($appPath));
+		file_put_contents($appPath, 'a file');
+		// The aside path is a link to a folder: removeTree() cannot rmdir a link, so it stays a "folder".
+		mkdir($this->root . '/elsewhere');
+		symlink($this->root . '/elsewhere', $appPath . '.versioniq-restore-old');
+
+		try {
+			@$store->restoreFolder($backup, $appPath);
+			$this->fail('A staged folder that cannot be put in place must be refused.');
+		} catch (RuntimeException $error) {
+			$this->assertSame('Could not put the backed-up app folder in place.', $error->getMessage());
+		}
+		$this->assertTrue(is_link($appPath), 'The aside folder is moved back to the app path.');
+		$this->assertFalse(file_exists($appPath . '.versioniq-restore-old') || is_link($appPath . '.versioniq-restore-old'));
+		$this->assertDirectoryDoesNotExist($appPath . '.versioniq-restore');
+	}
+
+	public function testBackupsWithMissingOrBrokenMetaAreIgnoredAndPrunedByTheirFolderTime(): void {
+		$this->appData->newFolder('backup-' . self::OCT_1 . '-notes');
+		$this->appData->newFolder('backup-' . (self::OCT_1 + 1) . '-notes')->newFile('meta.json', '{not json');
+		$this->appData->newFolder('backup-' . (self::OCT_1 + 2) . '-notes')->newFile('meta.json', '{"appId":"notes"}');
+		$this->appData->newFolder('unrelated');
+		$store = $this->store(14);
+
+		$this->assertNull($store->latest('notes'));
+		$this->assertSame(0, $store->prune());
+
+		$this->now = self::OCT_1 + 14 * 86400 + 2;
+		$this->assertSame(2, $store->prune());
+		$names = array_map(static fn ($folder): string => $folder->getName(), $this->appData->getDirectoryListing());
+		$this->assertSame(['backup-' . (self::OCT_1 + 2) . '-notes', 'unrelated'], $names);
+	}
+
+	private function store(int $keepDays, ?IAppData $appData = null, string|false|null $tempFile = null): AppBackupStore {
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('versioniq')->willReturn($this->appData);
+		$factory->method('get')->with('versioniq')->willReturn($appData ?? $this->appData);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->with('versioniq', 'backup.keep_days', 14)->willReturn($keepDays);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$temp = $this->createMock(ITempManager::class);
-		$temp->method('getTemporaryFile')->willReturnCallback(fn (): string => tempnam($this->root, 'zip'));
+		$temp->method('getTemporaryFile')->willReturnCallback(fn (): string|false => $tempFile ?? tempnam($this->root, 'zip'));
 
 		return new AppBackupStore($factory, $config, $time, $temp);
 	}

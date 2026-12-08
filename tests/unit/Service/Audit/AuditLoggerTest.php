@@ -13,6 +13,7 @@ require_once __DIR__ . '/../../Support/AuditArgs.php';
 
 use OCA\Versioniq\Db\AuditEntry;
 use OCA\Versioniq\Db\AuditEntryMapper;
+use OCA\Versioniq\Service\Audit\ActivityPublisher;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditNote;
 use OCA\Versioniq\Tests\Unit\Support\AuditArgs;
@@ -20,6 +21,9 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+/**
+ * @covers \OCA\Versioniq\Service\Audit\AuditLogger
+ */
 final class AuditLoggerTest extends TestCase {
 	private function timeFactory(): ITimeFactory {
 		$time = $this->createMock(ITimeFactory::class);
@@ -284,5 +288,21 @@ final class AuditLoggerTest extends TestCase {
 		$this->assertSame([['id' => 'GHSA-xxxx-0001', 'severity' => 'high']], $captured[0]->jsonSerialize()['advisories']);
 		$this->assertNull($captured[1]->getAdvisories());
 		$this->assertNull($captured[1]->jsonSerialize()['advisories']);
+	}
+
+	public function testAFailedActivityPublishIsLoggedAndTheRowIsStillWritten(): void {
+		$mapper = $this->createMock(AuditEntryMapper::class);
+		$mapper->expects($this->once())->method('insert');
+		$failure = new \RuntimeException('activity app gone');
+		$activity = $this->createMock(ActivityPublisher::class);
+		$activity->expects($this->once())->method('publish')
+			->with($this->callback(static fn (AuditEntry $entry): bool => $entry->getAppId() === 'openregister'))
+			->willThrowException($failure);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Versioniq: publishing an audit entry to the activity stream failed', ['exception' => $failure]);
+
+		$auditLogger = new AuditLogger($mapper, $this->timeFactory(), $logger, null, $activity);
+		AuditArgs::call($auditLogger, 'alice', 'openregister', AuditLogger::OPERATION_INSTALL, null, '2.3.0', 'appstore', AuditLogger::STATUS_SUCCESS);
 	}
 }

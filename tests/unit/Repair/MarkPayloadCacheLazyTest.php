@@ -36,6 +36,12 @@ use RuntimeException;
  */
 final class MarkPayloadCacheLazyTest extends TestCase {
 
+	public function testTheNameSaysWhatTheStepDoes(): void {
+		$step = new MarkPayloadCacheLazy($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame('Mark the App Store payload cache as lazy app config', $step->getName());
+	}
+
 	/**
 	 * Only payload cache keys are flipped, and each one is flipped TO lazy.
 	 *

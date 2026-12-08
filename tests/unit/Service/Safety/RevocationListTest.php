@@ -198,6 +198,14 @@ final class RevocationListTest extends TestCase {
 		$this->list()->current();
 	}
 
+	public function testAShippedListThatIsNoListIsAnError(): void {
+		file_put_contents($this->dir . '/root.crl', 'not a revocation list');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Unable to read Nextcloud certificate revocation list: ');
+		$this->list()->current();
+	}
+
 	public function testAnRsaSignedListInDerValidates(): void {
 		$authority = CodeSigningFixtures::authority('RSA Authority', true);
 		$pem = CodeSigningFixtures::revocationList($authority, 4232, [0x1002]);
@@ -248,6 +256,38 @@ final class RevocationListTest extends TestCase {
 		}
 		self::assertSame([$this->list()->current()->pem], $loaded);
 		self::assertSame('B', CrlDocument::parse($loaded[0])->number);
+	}
+
+	public function testAnInstallTrustsACertificateTheListDoesNotRevoke(): void {
+		if (!InstallerGoldenSupport::isUnitOnly() || !property_exists(X509::class, 'handler')) {
+			$this->markTestSkipped('Runs on the unit-only bootstrap, whose X509 class it scripts.');
+		}
+		X509::$handler = static fn (X509 $x509, string $method, array $args): mixed => match ($method) {
+			'loadX509' => ['tbsCertificate' => ['serialNumber' => new class {
+				public function toString(): string {
+					return '43';
+				}
+			}]],
+			'getRevoked' => false,
+			default => true,
+		};
+		$installer = new SelectedReleaseInstallerService(
+			$this->createMock(InstallFinalizer::class),
+			$this->createMock(AuditLogger::class),
+			$this->createMock(IUserSession::class),
+			$this->createMock(MigrationDiffer::class),
+			$this->createMock(ArtifactCache::class),
+		);
+		InstallerGoldenSupport::useServices([RevocationList::class => $this->list()]);
+
+		try {
+			$certificate = CodeSigningFixtures::appCertificate(self::$authority, 'goodapp', 43);
+			self::assertTrue($installer->trustsCertificate('goodapp', $certificate));
+			self::assertFalse($installer->trustsCertificate('otherapp', $certificate), 'a certificate issued to another app is not trusted');
+		} finally {
+			X509::$handler = null;
+			InstallerGoldenSupport::resetServices();
+		}
 	}
 
 	public function testTextThatIsNoListIsRefused(): void {

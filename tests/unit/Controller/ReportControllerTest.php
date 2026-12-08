@@ -77,4 +77,19 @@ final class ReportControllerTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['severities' => []], $response->getData());
 	}
+
+	public function testWithoutASessionUserTheReportIsForbidden(): void {
+		$reports = $this->createMock(SecurityReportService::class);
+		$reports->expects($this->never())->method('report');
+		$request = $this->createMock(IRequest::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->expects($this->never())->method('isAdmin');
+
+		$response = (new ReportController('versioniq', $request, $reports, $groups, $session, $this->createMock(ITimeFactory::class)))->security();
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['message' => 'Forbidden'], $response->getData());
+	}
 }
