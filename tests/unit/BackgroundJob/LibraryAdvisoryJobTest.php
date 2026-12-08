@@ -120,4 +120,15 @@ final class LibraryAdvisoryJobTest extends TestCase {
 
 		$this->runJob($this->job());
 	}
+	public function testAFailingCheckIsLoggedAndNotThrown(): void {
+		$this->settings->method('isLibraryCheckEnabled')->willReturn(true);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn(1700000000);
+		$check = $this->createMock(LibraryAdvisoryCheck::class);
+		$check->expects($this->once())->method('checkAll')->with(1700000000)->willThrowException(new \RuntimeException('disk full'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('LibraryAdvisoryJob: check failed', ['message' => 'disk full']);
+
+		$this->runJob(new LibraryAdvisoryJob($time, $this->settings, $check, $logger));
+	}
 }

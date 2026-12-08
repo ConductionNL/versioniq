@@ -338,4 +338,30 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 		self::assertNull($bare['publishedAt']);
 		self::assertNull($bare['url']);
 	}
+
+	public function testRecordsWithoutUsableVulnerabilitiesAddNoTarget(): void {
+		$body = json_encode([
+			['ghsa_id' => 'GHSA-none', 'severity' => 'high', 'summary' => 'No list', 'vulnerabilities' => 'n/a'],
+			['ghsa_id' => 'GHSA-bad', 'severity' => 'high', 'summary' => 'Odd entries', 'vulnerabilities' => ['text', ['package' => 'Mail'], ['package' => ['name' => 5]]]],
+			$this->advisory('GHSA-good', [['package' => 'Mail', 'patched' => '1.0.1']]),
+		], JSON_THROW_ON_ERROR);
+
+		$result = $this->feed([['body' => $body]])->fetchAll();
+
+		self::assertNull($result['error']);
+		self::assertSame(['mail'], array_keys($result['advisories']));
+		self::assertSame(['GHSA-good'], array_column($result['advisories']['mail'], 'id'));
+	}
+
+	public function testALinkHeaderWithoutANextRelationIsTheLastPage(): void {
+		$page = json_encode([$this->advisory('GHSA-aaaa', [['package' => 'Mail', 'patched' => '1.0.1']])], JSON_THROW_ON_ERROR);
+
+		// Only one response is provisioned: following a link would get null and error.
+		$result = $this->feed([
+			['body' => $page, 'link' => '<https://api.github.com/x?before=A>; rel="prev", <https://api.github.com/x?after=Z>; rel="last"'],
+		])->fetchAll();
+
+		self::assertNull($result['error']);
+		self::assertSame(['mail'], array_keys($result['advisories']));
+	}
 }

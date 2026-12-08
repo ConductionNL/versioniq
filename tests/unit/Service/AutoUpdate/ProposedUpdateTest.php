@@ -75,4 +75,20 @@ final class ProposedUpdateTest extends TestCase {
 		$this->expectExceptionMessage('Proposed update payload is missing toVersion');
 		ProposedUpdate::fromArray(['appId' => 'deck', 'fromVersion' => '1.9.0', 'kind' => 'patch', 'status' => 'planned', 'proposedAt' => 'x']);
 	}
+
+	public function testAProposalWithoutAnAppIdIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A proposed update needs an app id and a target version');
+		new ProposedUpdate('', '1.9.0', '1.9.3', 'patch', ProposedUpdate::STATUS_IN_NOTICE, '2026-07-01T00:00:00+00:00');
+	}
+
+	public function testADecisionWithoutItsTimeIsDropped(): void {
+		$proposal = ProposedUpdate::fromArray([
+			'appId' => 'deck', 'fromVersion' => '1.9.0', 'toVersion' => '1.9.3', 'kind' => 'patch',
+			'status' => ProposedUpdate::STATUS_IN_NOTICE, 'proposedAt' => '2026-07-01T00:00:00+00:00',
+			'approvedBy' => 'admin',
+		]);
+
+		$this->assertNull($proposal->decision);
+	}
 }

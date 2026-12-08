@@ -951,6 +951,55 @@ final class AutoUpdateJobTest extends TestCase {
 		$this->runJob($this->buildJob($mocks, $this->timeFactory()));
 	}
 
+	public function testAMemberWhoseInstallThrowsIsLoggedCountedAsFailedAndStopsItsGroup(): void {
+		$mocks = $this->groupRun(['first', 'second']);
+		$mocks['installerService']->expects($this->once())->method('installAppVersion')
+			->willThrowException(new \RuntimeException('disk full'));
+		$mocks['logger']->expects($this->once())->method('warning')
+			->with('AutoUpdateJob: failed to process an app', ['appId' => 'first', 'message' => 'disk full']);
+		$mocks['notifier']->expects($this->once())->method('notifyGroup')->with('Registers', [
+			['appId' => 'first', 'version' => '1.0.1', 'outcome' => AutoUpdateNotifier::OUTCOME_FAILED],
+			['appId' => 'second', 'version' => '1.0.1', 'outcome' => AutoUpdateNotifier::OUTCOME_NOT_ATTEMPTED],
+		]);
+		$mocks['settingsStore']->expects($this->once())->method('recordLastRun')
+			->with($this->matchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/'), 0, 1);
+
+		$this->runJob($this->buildJob($mocks, $this->timeFactory()));
+	}
+
+	public function testAHeldBackFirstMemberStopsItsGroupWithoutAnInstall(): void {
+		$mocks = $this->groupRun(['first', 'second']);
+		$proposals = $this->createMock(\OCA\Versioniq\Service\AutoUpdate\ProposalStore::class);
+		$proposals->method('declineOf')->willReturnCallback(
+			static fn (string $appId): ?array => $appId === 'first' ? ['by' => 'admin', 'at' => '2026-07-20T00:00:00+00:00', 'reason' => 'no'] : null
+		);
+		$mocks['installerService']->expects($this->never())->method('installAppVersion');
+		$mocks['notifier']->expects($this->once())->method('notifyGroup')->with('Registers', [
+			['appId' => 'first', 'version' => '1.0.1', 'outcome' => AutoUpdateNotifier::OUTCOME_NOT_ATTEMPTED],
+			['appId' => 'second', 'version' => '1.0.1', 'outcome' => AutoUpdateNotifier::OUTCOME_NOT_ATTEMPTED],
+		]);
+		$mocks['settingsStore']->expects($this->once())->method('recordLastRun')
+			->with($this->anything(), 0, 0);
+		$this->planThroughTheSelector($mocks);
+
+		$job = $this->buildByName(AutoUpdateJob::class, [
+			'time' => $this->timeFactory(),
+			'policyStore' => $mocks['policyStore'],
+			'pinStore' => $mocks['pinStore'],
+			'installerService' => $mocks['installerService'],
+			'appManager' => $mocks['appManager'],
+			'candidateSelector' => $mocks['candidateSelector'],
+			'attemptLedger' => $mocks['attemptLedger'],
+			'settingsStore' => $mocks['settingsStore'],
+			'notifier' => $mocks['notifier'],
+			'logger' => $mocks['logger'],
+			'groupStore' => $mocks['groupStore'],
+			'planner' => $mocks['planner'],
+			'proposalStore' => $proposals,
+		]);
+		$this->runJob($job);
+	}
+
 	public function testADayWithNoDueKindSweepsNothing(): void {
 		$mocks = $this->mocks();
 		$mocks['settingsStore'] = $this->createMock(AutoUpdateSettingsStore::class);
