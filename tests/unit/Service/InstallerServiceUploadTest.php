@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Versioniq\Service\Installer\FailureClassifier
  * @uses \OCA\Versioniq\Service\Installer\InstallRequest
  * @uses \OCA\Versioniq\Service\Installer\InstallRun
+ * @covers \OCA\Versioniq\Service\Installer\PendingUpload
  * @uses \OCA\Versioniq\Service\Installer\InstallTarget
  * @uses \OCA\Versioniq\Service\Installer\InstallOptions
  * @uses \OCA\Versioniq\Service\Installer\PinChoice
