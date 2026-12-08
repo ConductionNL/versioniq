@@ -105,6 +105,15 @@ final class PolicyFileCommandsTest extends TestCase {
 		$this->assertSame(['enabled' => true, 'window' => '01:00-05:00', 'defaultLevel' => 'none'], $data['autoUpdate']);
 	}
 
+	public function testExportToAFileThatCannotBeWrittenFails(): void {
+		$export = new CommandTester(new ExportPolicies($this->sync));
+		$target = sys_get_temp_dir() . '/vq-no-such-dir-' . bin2hex(random_bytes(4)) . '/policies.json';
+
+		$this->assertSame(1, $export->execute(['file' => $target]));
+		$this->assertStringContainsString('Cannot write ' . $target . '.', $export->getDisplay());
+		$this->assertFileDoesNotExist($target);
+	}
+
 	public function testADryRunPrintsTheDifferenceAndWritesNothing(): void {
 		$this->exportAndEdit();
 		$this->policies->expects($this->never())->method('set');

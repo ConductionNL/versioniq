@@ -86,4 +86,12 @@ final class FixStatusTest extends TestCase {
 		self::assertFalse($held['notes']['heldByPin'], 'no installable fix to be held from');
 		self::assertFalse($held['deck']['heldByPin']);
 	}
+
+	public function testAMalformedStoredRowIsPassedOnUntouched(): void {
+		$held = FixStatus::withPins(['broken' => 'not a row', 'calendar' => self::affected('4.8.0') + ['fixStatus' => FixStatus::INSTALLABLE]], []);
+
+		self::assertSame('not a row', $held['broken']);
+		self::assertSame(['broken', 'calendar'], array_keys($held));
+		self::assertFalse($held['calendar']['heldByPin']);
+	}
 }

@@ -40,7 +40,7 @@ use ReflectionMethod;
  * @covers \OCA\Versioniq\Controller\PatchPolicyController
  * @uses \OCA\Versioniq\Service\Policy\PatchPolicy
  * @uses \OCA\Versioniq\Service\Policy\PatchPolicyStore
- * @uses \OCA\Versioniq\Service\Policy\PatchPolicyServices
+ * @covers \OCA\Versioniq\Service\Policy\PatchPolicyServices
  * @uses \OCA\Versioniq\Service\Api\ApiCaller
  * @uses \OCA\Versioniq\Service\Policy\PatchPolicyStatement
  * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
