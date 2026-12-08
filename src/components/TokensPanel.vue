@@ -275,7 +275,7 @@ onMounted(loadPats)
 			</NcNoteCard>
 			<NcTextField v-model="label" :label="t('versioniq', 'Label')" placeholder="Conduction private repos" />
 			<NcTextField v-model="owner" :label="t('versioniq', 'Owner')" placeholder="ConductionNL" />
-			<NcTextField v-model="repo" :label="t('versioniq', 'Repository (optional — blank covers the whole owner)')" placeholder="openregister" />
+			<NcTextField v-model="repo" :label="t('versioniq', 'Repository (optional; blank covers the whole owner)')" placeholder="openregister" />
 			<NcTextField v-model="token"
 				type="password"
 				:label="t('versioniq', 'Token')"

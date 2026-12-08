@@ -131,7 +131,7 @@ onMounted(loadPatterns)
 	<div :class="$style.panel">
 		<h3>{{ t('versioniq', 'Trusted sources') }}</h3>
 		<p :class="$style.hint">
-			{{ t('versioniq', 'Only repositories matching these forge-qualified patterns may be installed from external sources. Widening this list extends trust — add concrete owners only.') }}
+			{{ t('versioniq', 'Only repositories matching these forge-qualified patterns may be installed from external sources. Widening this list extends trust: add concrete owners only.') }}
 		</p>
 
 		<NcNoteCard v-if="error" type="error">
@@ -167,7 +167,7 @@ onMounted(loadPatterns)
 				:clearable="false"
 				label="label" />
 			<NcTextField v-model="owner" :label="t('versioniq', 'Owner / organisation')" placeholder="ConductionNL" />
-			<NcTextField v-model="repo" :label="t('versioniq', 'Repository (optional — blank trusts the whole owner)')" placeholder="openregister" />
+			<NcTextField v-model="repo" :label="t('versioniq', 'Repository (optional; blank trusts the whole owner)')" placeholder="openregister" />
 			<NcCheckboxRadioSwitch v-model="confirmTrust">
 				{{ t('versioniq', 'I trust this source and understand apps will be installed from it.') }}
 			</NcCheckboxRadioSwitch>
