@@ -356,4 +356,51 @@ final class SourceBindingStoreTest extends TestCase {
 
 		$this->makeStore($config, $auditLogger)->clear('openregister');
 	}
+	/**
+	 * A trusted-source pattern added is audited as Versioniq's own entry by
+	 * the acting admin, with the pattern as the message.
+	 *
+	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+	 */
+	public function testTrustingAPatternIsAuditedByTheActingAdmin(): void {
+		$auditLogger = $this->createMock(AuditLogger::class);
+		$auditLogger->expects($this->once())
+			->method('record')
+			->with(...AuditArgs::expected(
+				'alice',
+				Application::APP_ID,
+				AuditLogger::OPERATION_TRUST_SOURCE,
+				null,
+				null,
+				null,
+				AuditLogger::STATUS_SUCCESS,
+				'github:ConductionNL/*',
+			));
+
+		$this->makeStore($this->createMock(IAppConfig::class), $auditLogger)->recordTrustChange('github:ConductionNL/*', true);
+	}
+
+	/**
+	 * Without a signed-in user (occ, a job) the untrust entry's actor is `system`.
+	 */
+	public function testUntrustingWithoutAUserIsAuditedAsSystem(): void {
+		$auditLogger = $this->createMock(AuditLogger::class);
+		$auditLogger->expects($this->once())
+			->method('record')
+			->with(...AuditArgs::expected(
+				'system',
+				Application::APP_ID,
+				AuditLogger::OPERATION_UNTRUST_SOURCE,
+				null,
+				null,
+				null,
+				AuditLogger::STATUS_SUCCESS,
+				'gitlab:gemeente/*',
+			));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+
+		(new SourceBindingStore($this->createMock(IAppConfig::class), $auditLogger, $session, $this->logger()))
+			->recordTrustChange('gitlab:gemeente/*', false);
+	}
 }

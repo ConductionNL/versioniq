@@ -153,6 +153,38 @@ final class CheckStoreTest extends TestCase {
 		self::assertSame(['a', 'b'], $store->saveVerdictChecks([self::verdict() + ['apps' => 'a, b a']])[0]['apps']);
 	}
 
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function refusedTokens(): array {
+		return [
+			'a space inside' => ['ghp_abc def'],
+			'a line break inside' => ["ghp_abc\nX-Injected: 1"],
+			'too long' => [str_repeat('t', 4097)],
+		];
+	}
+
+	/**
+	 * @dataProvider refusedTokens
+	 */
+	public function testATokenThatIsNotOneLineWithoutSpacesIsRefused(string $token): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The token of check "Staging tests" must be one line without spaces.');
+
+		try {
+			$this->store()->saveVerdictChecks([self::verdict() + ['token' => $token]]);
+		} finally {
+			self::assertArrayNotHasKey(CheckStore::KEY, $this->appValues);
+		}
+	}
+
+	public function testAppsThatAreNeitherAListNorATextAreRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The apps of check "Staging tests" must be app ids.');
+
+		$this->store()->saveVerdictChecks([self::verdict() + ['apps' => 42]]);
+	}
+
 	public function testCommandChecksAreReadFromConfigPhp(): void {
 		$this->systemValues[CheckStore::SYSTEM_KEY] = [
 			['name' => 'Lint', 'command' => ['/opt/checks/lint.sh', '{path}'], 'timeout' => 30, 'apps' => ['openregister']],

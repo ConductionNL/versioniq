@@ -297,4 +297,22 @@ final class AdvisoryNotifierTest extends TestCase {
 		$this->assertSame(0, $this->countingNotifier($notified)->notifyNewAdvisories($this->vulnerableCorrelation()));
 		$this->assertSame(0, $notified);
 	}
+
+	public function testAStoredListThatIsNotJsonIsReadAsNothingNotified(): void {
+		$this->store['advisory.notified'] = '{not json';
+		$manager = $this->createMock(IManager::class);
+		$manager->method('createNotification')->willReturn($this->fluentNotification());
+		$manager->expects($this->once())->method('notify');
+
+		$notifier = $this->buildByName(AdvisoryNotifier::class, [
+			'notificationManager' => $manager,
+			'appConfig' => $this->appConfig(),
+			'groupManager' => $this->groupManagerWithAdmin(),
+			'timeFactory' => $this->timeFactory(),
+			'logger' => $this->createMock(LoggerInterface::class),
+		]);
+
+		$this->assertSame(1, $notifier->notifyNewAdvisories($this->vulnerableCorrelation()));
+		$this->assertStringContainsString('GHSA-xxxx', $this->store['advisory.notified']);
+	}
 }

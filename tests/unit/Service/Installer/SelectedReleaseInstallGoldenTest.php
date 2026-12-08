@@ -16,9 +16,13 @@ use Exception;
 use OC\Files\FilenameValidator;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
+use OCA\Versioniq\Service\Installer\InstallBackup;
 use OCA\Versioniq\Service\Installer\InstallFailure;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
+use OCA\Versioniq\Service\Installer\InstallProgress;
+use OCA\Versioniq\Service\Installer\LocalArchive;
 use OCA\Versioniq\Service\Installer\MigrationDiffer;
+use OCA\Versioniq\Service\Installer\MigrationPreview;
 use OCA\Versioniq\Service\SelectedReleaseInstallerService;
 use OCA\Versioniq\Tests\Unit\Support\AuditArgs;
 use OCP\App\AppPathNotFoundException;
@@ -67,6 +71,7 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  * @uses \OCA\Versioniq\Service\Installer\AppIdFormat
  * @uses \OCA\Versioniq\Service\Installer\AppsRoot
+ * @uses \OCA\Versioniq\Service\Installer\LocalArchive
  */
 final class SelectedReleaseInstallGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/../fixtures/selected-release-install.golden.json';
@@ -342,6 +347,100 @@ final class SelectedReleaseInstallGoldenTest extends TestCase {
 	}
 
 	/**
+	 * An uploaded archive is installed in place of a download: no request is
+	 * made, the archive is copied to the temp file and every check still runs
+	 * (install-manual-upload task 2.1).
+	 *
+	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 */
+	public function testAnUploadedArchiveIsInstalledWithoutADownload(): void {
+		if (!InstallerGoldenSupport::isUnitOnly()) {
+			$this->markTestSkipped('The golden runs on the unit-only bootstrap, whose archive, X509 classes and server container it controls.');
+		}
+
+		$case = $this->runScenario(array_replace(self::BASE, ['entry' => 'local']));
+
+		self::assertArrayNotHasKey('error', $case);
+		$methods = array_column($case['calls'], 0);
+		self::assertNotContains('http.get', $methods);
+		self::assertNotContains('http.newClient', $methods);
+		self::assertContains(['stage' => 'downloaded', 'data' => ['tempFile' => '<root>/tmp/archive.tar.gz', 'source' => 'upload']], $case['debug']);
+		self::assertSame("<?php // new\n", $case['apps']['someapp/lib/Plugin.php']);
+	}
+
+	/**
+	 * An uploaded archive that is gone by the time it is installed stops the
+	 * install before anything is replaced.
+	 *
+	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 */
+	public function testAnUploadedArchiveThatCannotBeReadStopsTheInstall(): void {
+		if (!InstallerGoldenSupport::isUnitOnly()) {
+			$this->markTestSkipped('The golden runs on the unit-only bootstrap, whose archive, X509 classes and server container it controls.');
+		}
+
+		$case = $this->runScenario(array_replace(self::BASE, ['entry' => 'local', 'localPath' => '/nonexistent/upload.tar.gz']));
+
+		self::assertSame('Could not read the uploaded archive.', $case['error']['message'] ?? null);
+		self::assertSame("<?php // old\n", $case['apps']['someapp/lib/Plugin.php']);
+		self::assertNotContains('http.get', array_column($case['calls'], 0));
+	}
+
+	/**
+	 * With live progress the download reports its bytes through the progress callback.
+	 */
+	public function testADownloadReportsItsProgressWhenProgressIsTracked(): void {
+		if (!InstallerGoldenSupport::isUnitOnly()) {
+			$this->markTestSkipped('The golden runs on the unit-only bootstrap, whose archive, X509 classes and server container it controls.');
+		}
+
+		$case = $this->runScenario(array_replace(self::BASE, ['progress' => true]));
+
+		self::assertArrayNotHasKey('error', $case);
+		$gets = array_values(array_filter($case['calls'], static fn (array $call): bool => $call[0] === 'http.get'));
+		self::assertCount(1, $gets);
+		self::assertSame('object Closure', $gets[0][2]['progress'] ?? null);
+		self::assertContains(['progress.stage', 'downloaded'], $case['calls']);
+	}
+
+	/**
+	 * The backup is kept with an empty version when the installed version can
+	 * no longer be read at that point.
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md#requirement-a-real-install-keeps-a-restorable-backup-of-the-app-folder-and-its-tables
+	 */
+	public function testABackupWhoseVersionCannotBeReadIsKeptWithoutOne(): void {
+		if (!InstallerGoldenSupport::isUnitOnly()) {
+			$this->markTestSkipped('The golden runs on the unit-only bootstrap, whose archive, X509 classes and server container it controls.');
+		}
+
+		$case = $this->runScenario(array_replace(self::BASE, ['installBackup' => true, 'installed' => 'second-throw']));
+
+		self::assertArrayNotHasKey('error', $case);
+		self::assertContains(['backup.make', 'someapp', '<root>/apps/someapp', '', 'yes'], $case['calls']);
+		self::assertContains(['stage' => 'backup', 'data' => ['made' => true]], $case['debug']);
+	}
+
+	/**
+	 * An upgrade dry run builds no migration preview when the installed
+	 * version cannot be read at that point.
+	 *
+	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 */
+	public function testNoPreviewIsBuiltWhenTheInstalledVersionCannotBeRead(): void {
+		if (!InstallerGoldenSupport::isUnitOnly()) {
+			$this->markTestSkipped('The golden runs on the unit-only bootstrap, whose archive, X509 classes and server container it controls.');
+		}
+
+		$unreadable = $this->runScenario(array_replace(self::BASE, ['preview' => true, 'installed' => 'second-throw', 'dryRun' => true]));
+		self::assertArrayNotHasKey('error', $unreadable);
+		self::assertNotContains('preview.build', array_column($unreadable['calls'], 0));
+
+		$readable = $this->runScenario(array_replace(self::BASE, ['preview' => true, 'dryRun' => true]));
+		self::assertContains('preview.build', array_column($readable['calls'], 0));
+	}
+
+	/**
 	 * @param array<string, mixed> $s
 	 * @return array<string, mixed>
 	 */
@@ -377,9 +476,15 @@ final class SelectedReleaseInstallGoldenTest extends TestCase {
 			});
 
 			try {
-				$result = $s['entry'] === 'replace'
-					? ['backup' => $installer->replaceWithSelectedRelease((string)$s['appId'], (array)$s['release'], (bool)$s['dryRun'])]
-					: $installer->installFromSelectedRelease((string)$s['appId'], (array)$s['release'], (bool)$s['dryRun']);
+				$result = match ($s['entry']) {
+					'replace' => ['backup' => $installer->replaceWithSelectedRelease((string)$s['appId'], (array)$s['release'], (bool)$s['dryRun'])],
+					'local' => $installer->installLocalArchive((string)$s['appId'], new LocalArchive(
+						(string)($s['localPath'] ?? $this->root . '/src/archive.tar.gz'),
+						'<upload sha>',
+						(array)$s['release'],
+					)),
+					default => $installer->installFromSelectedRelease((string)$s['appId'], (array)$s['release'], (bool)$s['dryRun']),
+				};
 				$outcome = ['result' => $this->normalize($result)];
 			} catch (Throwable $error) {
 				$outcome = ['error' => $this->describeError($error)];
@@ -760,7 +865,62 @@ final class SelectedReleaseInstallGoldenTest extends TestCase {
 			$this->record('cache.store', [$appId, $version, $path, $meta, is_file($path) ? hash_file('sha256', $path) : 'missing']);
 		});
 
-		return new SelectedReleaseInstallerService($this->finalizer($s), $audit, $userSession, $differ, $cache);
+		return new SelectedReleaseInstallerService(
+			$this->finalizer($s),
+			$audit,
+			$userSession,
+			$differ,
+			$cache,
+			($s['preview'] ?? false) ? $this->preview() : null,
+			($s['progress'] ?? false) ? $this->progress() : null,
+			null,
+			($s['installBackup'] ?? false) ? $this->installBackup() : null,
+		);
+	}
+
+	/**
+	 * A migration preview double that records what it is asked to build.
+	 * Opt-in through the `preview` key; no golden scenario sets it.
+	 */
+	private function preview(): MigrationPreview {
+		$preview = $this->createMock(MigrationPreview::class);
+		$preview->method('build')->willReturnCallback(function (string $appId, ?string $installed, ?string $target): array {
+			$this->record('preview.build', [$appId, $installed, $target]);
+
+			return ['steps' => []];
+		});
+
+		return $preview;
+	}
+
+	/**
+	 * An install progress double whose download callback is recognisable.
+	 * Opt-in through the `progress` key; no golden scenario sets it.
+	 */
+	private function progress(): InstallProgress {
+		$progress = $this->createMock(InstallProgress::class);
+		$progress->method('downloadProgress')->willReturn(static function (): void {
+		});
+		$progress->method('stage')->willReturnCallback(function (string $name): void {
+			$this->record('progress.stage', [$name]);
+		});
+
+		return $progress;
+	}
+
+	/**
+	 * A backup double that records the version and enabled value it is handed.
+	 * Opt-in through the `installBackup` key; no golden scenario sets it.
+	 */
+	private function installBackup(): InstallBackup {
+		$backup = $this->createMock(InstallBackup::class);
+		$backup->method('make')->willReturnCallback(function (string $appId, string $appPath, string $version, string $enabled): array {
+			$this->record('backup.make', [$appId, $appPath, $version, $enabled]);
+
+			return ['made' => true];
+		});
+
+		return $backup;
 	}
 
 	/**

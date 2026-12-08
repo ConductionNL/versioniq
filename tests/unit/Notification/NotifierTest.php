@@ -446,4 +446,11 @@ final class NotifierTest extends TestCase {
 
 		$this->assertSame($notification, $notifier->prepare($notification, 'en'));
 	}
+
+	public function testItIdentifiesAsVersioniq(): void {
+		$notifier = new Notifier($this->l10nFactory());
+
+		$this->assertSame('versioniq', $notifier->getID());
+		$this->assertSame('Versioniq', $notifier->getName());
+	}
 }

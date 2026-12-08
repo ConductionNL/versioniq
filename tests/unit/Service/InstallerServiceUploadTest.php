@@ -15,6 +15,7 @@ use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
 use OCA\Versioniq\Service\Installer\EnvironmentCheck;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
+use OCA\Versioniq\Service\Installer\InstallFailure;
 use OCA\Versioniq\Service\Installer\LocalArchive;
 use OCA\Versioniq\Service\Installer\StoreSignatureCheck;
 use OCA\Versioniq\Service\Installer\UploadedArchive;
@@ -54,8 +55,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Versioniq\Service\Installer\LocalArchive
  * @uses \OCA\Versioniq\Service\Installer\UploadSupport
  * @uses \OCA\Versioniq\Service\Installer\FailureClassifier
+ * @uses \OCA\Versioniq\Service\Installer\InstallFailure
  * @uses \OCA\Versioniq\Service\Installer\InstallRequest
  * @uses \OCA\Versioniq\Service\Installer\InstallRun
+ * @covers \OCA\Versioniq\Service\Installer\PendingUpload
  * @uses \OCA\Versioniq\Service\Installer\InstallTarget
  * @uses \OCA\Versioniq\Service\Installer\InstallOptions
  * @uses \OCA\Versioniq\Service\Installer\PinChoice
@@ -84,6 +87,7 @@ final class InstallerServiceUploadTest extends TestCase {
 	private string $dir;
 	private string $uploadVersion = '2.0.0';
 	private string $storedBytes = self::BYTES;
+	private bool $tempFileFails = false;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -254,6 +258,78 @@ final class InstallerServiceUploadTest extends TestCase {
 		self::assertSame('failed', $outcome['payload']['installStatus']);
 	}
 
+	public function testAPinOverrideOtherThanRepinOrUnpinIsRefusedBeforeAnythingIsRead(): void {
+		$this->archives->expects($this->never())->method('copyTo');
+		$this->bindingStore->expects($this->never())->method('get');
+
+		$outcome = $this->service()->installUploadedArchive(self::TOKEN, null, true, false, 'ignore');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $outcome['statusCode']);
+		self::assertSame(['appId' => 'myapp', 'toVersion' => '2.0.0', 'message' => 'overridePin must be "repin" or "unpin".'], $outcome['payload']);
+	}
+
+	public function testNoTemporaryFileIsA500AndTheUploadIsKept(): void {
+		$this->tempFileFails = true;
+		$this->archives->expects($this->never())->method('copyTo');
+		$this->archives->expects($this->never())->method('remove');
+
+		$outcome = $this->service()->installUploadedArchive(self::TOKEN, null, true);
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $outcome['statusCode']);
+		self::assertSame('Could not allocate a temporary file.', $outcome['payload']['message']);
+	}
+
+	public function testAnUploadThatVanishedBeforeTheCopyIs404(): void {
+		$archives = $this->createMock(UploadedArchive::class);
+		$archives->method('inspected')->willReturn(['appId' => 'myapp', 'version' => '2.0.0', 'sha256' => hash('sha256', self::BYTES), 'created' => 1]);
+		$archives->method('copyTo')->willThrowException(new \InvalidArgumentException('This upload is unknown or expired.'));
+		$archives->expects($this->never())->method('remove');
+		$this->archives = $archives;
+		$this->signedInstaller->expects($this->never())->method('installLocalArchive');
+
+		$outcome = $this->service()->installUploadedArchive(self::TOKEN, null, true);
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $outcome['statusCode']);
+		self::assertSame('This upload is unknown or expired.', $outcome['payload']['message']);
+		self::assertSame([], glob($this->dir . '/*'), 'the temporary file is removed');
+	}
+
+	/**
+	 * Outside maintenance mode the install runs inside it, and maintenance
+	 * is switched off again even when the install fails.
+	 */
+	public function testAFailedInstallOutsideMaintenanceLeavesMaintenanceOffAndReportsTheStage(): void {
+		$this->config = $this->createMock(IConfig::class);
+		$this->config->method('getSystemValueBool')->willReturnCallback(static fn (string $key, bool $default = false): bool => $key !== 'maintenance');
+		$switched = [];
+		$this->config->method('setSystemValue')->willReturnCallback(function (string $key, mixed $value) use (&$switched): void {
+			$switched[] = [$key, $value];
+		});
+		$release = ['version' => '2.0.0', 'signature' => 's', 'certificate' => 'c'];
+		$this->signatures->method('storeRelease')->willReturn($release);
+		$this->signedInstaller->method('installLocalArchive')->willThrowException(InstallFailure::reverted('Extracting the archive failed.', 'extract'));
+		$this->archives->expects($this->once())->method('remove');
+
+		$outcome = $this->service()->installUploadedArchive(self::TOKEN, null, true);
+
+		self::assertSame([['maintenance', true], ['maintenance', false]], $switched);
+		self::assertGreaterThanOrEqual(400, $outcome['statusCode']);
+		self::assertSame('Extracting the archive failed.', $outcome['payload']['message']);
+		self::assertSame('extract', $outcome['payload']['stage']);
+		self::assertSame(InstallFailure::OUTCOME_REVERTED, $outcome['payload']['installStatus']);
+		self::assertSame('upload', $outcome['payload']['sourceId']);
+	}
+
+	public function testTheMigrationsAnInstallOrphanedAreReported(): void {
+		$this->signatures->method('storeRelease')->willReturn(['version' => '2.0.0', 'signature' => 's', 'certificate' => 'c']);
+		$this->signedInstaller->method('installLocalArchive')->willReturn(['status' => 'installed', 'orphanedMigrations' => ['Version2003Date20260101000000']]);
+
+		$outcome = $this->service()->installUploadedArchive(self::TOKEN, null, true);
+
+		self::assertSame(Http::STATUS_OK, $outcome['statusCode']);
+		self::assertSame(['Version2003Date20260101000000'], $outcome['payload']['orphanedMigrations']);
+	}
+
 	private function service(): InstallerService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
@@ -266,7 +342,7 @@ final class InstallerServiceUploadTest extends TestCase {
 		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l);
 		$tempManager = $this->createMock(ITempManager::class);
-		$tempManager->method('getTemporaryFile')->willReturnCallback(fn (string $suffix): string => $this->dir . '/' . bin2hex(random_bytes(4)) . $suffix);
+		$tempManager->method('getTemporaryFile')->willReturnCallback(fn (string $suffix): string|false => $this->tempFileFails ? false : $this->dir . '/' . bin2hex(random_bytes(4)) . $suffix);
 
 		return $this->buildByName(InstallerService::class, [
 			'appManager' => $this->appManager,

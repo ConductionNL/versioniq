@@ -64,8 +64,9 @@ final class RollbackToSnapshotTest extends TestCase {
 
 	/**
 	 * @param array<string, int> $statusByApp
+	 * @param list<array<string, mixed>>|null $steps the plan, or null for the default four steps
 	 */
-	private function tester(array $statusByApp = []): CommandTester {
+	private function tester(array $statusByApp = [], ?array $steps = null): CommandTester {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = '', bool $lazy = false): string => $this->config[$key] ?? $default,
@@ -96,7 +97,7 @@ final class RollbackToSnapshotTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-09-26T12:00:00', new \DateTimeZone('UTC')));
 		$plans = $this->createMock(SnapshotPlans::class);
-		$plans->method('planFor')->willReturn([
+		$plans->method('planFor')->willReturn($steps ?? [
 			['appId' => 'opencatalogi', 'kind' => 'downgrade', 'from' => '1.8.2', 'to' => '1.8.0', 'sourceId' => 'github:c/oc', 'pinnedTo' => null],
 			['appId' => 'openregister', 'kind' => 'downgrade', 'from' => '2.3.4', 'to' => '2.3.0', 'sourceId' => 'github:c/or', 'pinnedTo' => null],
 			['appId' => 'mail', 'kind' => 'upgrade', 'from' => '3.0.0', 'to' => '3.1.0', 'sourceId' => null, 'pinnedTo' => null],
@@ -227,6 +228,30 @@ final class RollbackToSnapshotTest extends TestCase {
 
 		$this->assertStringContainsString($message, $tester->getDisplay());
 		$this->assertSame([], $this->installs);
+		$this->assertSame([], $this->audited);
+	}
+	public function testAPlanWithNothingRunnableExitsZeroWithoutAsking(): void {
+		$tester = $this->tester([], [
+			['appId' => 'calendar', 'kind' => 'pinned', 'from' => '4.2.0', 'to' => '4.0.0', 'sourceId' => null, 'pinnedTo' => '4.2.0'],
+		]);
+
+		$this->assertSame(0, $tester->execute(['snapshotId' => 's20'], ['interactive' => false]));
+
+		$this->assertStringContainsString('Nothing to roll back.', $tester->getDisplay());
+		$this->assertStringNotContainsString('Pass --yes', $tester->getDisplay());
+		$this->assertSame([], $this->installs);
+		$this->assertSame([], $this->audited);
+	}
+
+	public function testADryRunReportsAFailedCheckWithItsMessageAndExitCode(): void {
+		$tester = $this->tester(['opencatalogi' => 502]);
+
+		$this->assertSame(6, $tester->execute(['snapshotId' => 's20', '--dry-run' => true]));
+
+		$display = $tester->getDisplay();
+		$this->assertStringContainsString('opencatalogi 1.8.2 -> 1.8.0 failed: The checksum does not match', $display);
+		$this->assertStringNotContainsString('opencatalogi 1.8.2 -> 1.8.0: would orphan', $display);
+		$this->assertStringContainsString('openregister 2.3.4 -> 2.3.0: would orphan Version2003Date', $display);
 		$this->assertSame([], $this->audited);
 	}
 }

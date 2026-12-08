@@ -321,6 +321,17 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame(['code' => 'unknown_connection', 'message' => 'No connection named staging.'], $response->getData());
 	}
 
+	public function testThePlanIsAnsweredAsIs(): void {
+		$plan = ['appId' => 'openregister', 'version' => '2.4.1', 'direction' => 'upgrade', 'daysLeft' => 0, 'waitMet' => true];
+		$promotions = $this->createMock(PromotionService::class);
+		$promotions->expects(self::once())->method('plan')->with('acceptance', 'openregister')->willReturn($plan);
+
+		$response = $this->controller(promotions: $promotions)->promotionPlan('openregister', 'acceptance');
+
+		self::assertSame(200, $response->getStatus());
+		self::assertSame($plan, $response->getData());
+	}
+
 	public function testWithoutPromotionsBothRoutesAreUnavailable(): void {
 		$controller = $this->controller();
 

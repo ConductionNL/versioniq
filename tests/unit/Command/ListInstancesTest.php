@@ -31,7 +31,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 final class ListInstancesTest extends TestCase {
 	private int $fetches = 0;
 
-	private function tester(): CommandTester {
+	private function tester(bool $fetchFails = false): CommandTester {
 		$connection = new InstanceConnection([
 			'id' => 'acceptance', 'name' => 'Acceptance', 'stage' => 'acceptance', 'order' => 1,
 			'baseUrl' => 'https://acc.example.org', 'username' => 'reader', 'encryptedPassword' => 'x',
@@ -46,8 +46,11 @@ final class ListInstancesTest extends TestCase {
 		]], 'fetchedAt' => $at, 'error' => null, 'checkedAt' => $at];
 		$reader = $this->createMock(RemoteInstanceReader::class);
 		$reader->method('cached')->willReturn($read('2026-11-14T08:00:00+00:00'));
-		$reader->method('fetch')->willReturnCallback(function () use ($read): array {
+		$reader->method('fetch')->willReturnCallback(function () use ($read, $fetchFails): array {
 			$this->fetches++;
+			if ($fetchFails) {
+				throw new \RuntimeException('connection refused');
+			}
 			return $read('2026-11-15T08:00:00+00:00');
 		});
 
@@ -87,5 +90,17 @@ final class ListInstancesTest extends TestCase {
 		self::assertSame('2026-11-15T08:00:00+00:00', $data['instances'][1]['fetchedAt']);
 		self::assertSame(['openregister' => '2.4.1', 'opencatalogi' => '1.9.0'], $data['instances'][1]['apps']);
 		self::assertSame('2.3.0', $data['instances'][0]['apps']['openregister']);
+	}
+
+	public function testAReadThatFailsKeepsTheCachedVersionsAndSaysWhy(): void {
+		$tester = $this->tester(true);
+
+		self::assertSame(0, $tester->execute(['--refresh' => true]));
+
+		self::assertSame(1, $this->fetches);
+		$display = $tester->getDisplay();
+		self::assertMatchesRegularExpression('/openregister\s*\|\s*2\.3\.0\s*\|\s*2\.4\.1\s*\|\s*Differs/', $display);
+		self::assertStringContainsString('Acceptance: ' . RemoteInstanceReader::ERROR_UNREACHABLE . ' Last read: 2026-11-14T08:00:00+00:00.', $display);
+		self::assertStringNotContainsString('Production:', $display);
 	}
 }

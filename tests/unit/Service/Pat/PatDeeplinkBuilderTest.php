@@ -88,6 +88,13 @@ final class PatDeeplinkBuilderTest extends TestCase {
 		$this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_FORGEJO);
 	}
 
+	public function testAForgeTokenLinkForGithubIsRejected(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A forge-token link is for a Forgejo or Gitea forge, not GitHub.');
+
+		$this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITHUB);
+	}
+
 	/**
 	 * GitLab opens its token page with the name and read_api filled in, on gitlab.com by default.
 	 *
