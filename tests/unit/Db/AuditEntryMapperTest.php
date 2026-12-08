@@ -63,7 +63,7 @@ final class AuditEntryMapperTest extends TestCase {
 		});
 
 		$expr = $this->createMock(IExpressionBuilder::class);
-		foreach (['eq' => '=', 'lt' => '<', 'in' => 'IN'] as $method => $operator) {
+		foreach (['eq' => '=', 'lt' => '<', 'gte' => '>=', 'lte' => '<=', 'in' => 'IN'] as $method => $operator) {
 			$expr->method($method)->willReturnCallback(static fn (string $column, string $value): string => "$column $operator $value");
 		}
 		$expr->method('isNull')->willReturnCallback(static fn (string $column): string => "$column IS NULL");
@@ -252,5 +252,96 @@ final class AuditEntryMapperTest extends TestCase {
 		$this->assertSame(0, $mapper->deleteOlderThan(new DateTimeImmutable('2026-01-01 00:00:00'), 100));
 		$this->assertNotContains('delete', array_column($this->log, 0));
 		$this->assertSame(['closeCursor'], $this->log[array_key_last($this->log)]);
+	}
+	/**
+	 * The newest successful entry that brought the app to the version: one
+	 * row at most, newest first, filtered on app, target version and status.
+	 */
+	public function testTheNewestSuccessToAVersionIsOneNewestFirstRow(): void {
+		$qb = $this->queryBuilder([
+			['id' => 12, 'app_id' => 'mail', 'operation' => 'install', 'status' => 'success', 'to_version' => '2.0.0'],
+		]);
+		$mapper = new AuditEntryMapper($this->connection($qb));
+
+		$entry = $mapper->findNewestSuccessTo('mail', '2.0.0');
+
+		$this->assertInstanceOf(AuditEntry::class, $entry);
+		$this->assertSame(12, $entry->getId());
+		$this->assertSame([
+			['select', '*'],
+			['from', 'app_versions_audit'],
+			['param', ':p0', 'mail', IQueryBuilder::PARAM_STR],
+			['where', 'app_id = :p0'],
+			['param', ':p1', '2.0.0', IQueryBuilder::PARAM_STR],
+			['andWhere', 'to_version = :p1'],
+			['param', ':p2', 'success', IQueryBuilder::PARAM_STR],
+			['andWhere', 'status = :p2'],
+			['orderBy', 'created_at', 'DESC'],
+			['addOrderBy', 'id', 'DESC'],
+			['setMaxResults', 1],
+			['executeQuery'],
+			['closeCursor'],
+		], $this->log);
+	}
+
+	public function testNoSuccessToAVersionIsNull(): void {
+		$mapper = new AuditEntryMapper($this->connection($this->queryBuilder()));
+
+		$this->assertNull($mapper->findNewestSuccessTo('mail', '9.9.9'));
+	}
+
+	/**
+	 * Without an upper bound, app or operation only the lower bound filters,
+	 * oldest first.
+	 */
+	public function testBetweenWithOnlyALowerBoundIsOldestFirst(): void {
+		$qb = $this->queryBuilder([
+			['id' => 3, 'app_id' => 'deck', 'operation' => 'pin', 'status' => 'success'],
+		]);
+		$mapper = new AuditEntryMapper($this->connection($qb));
+
+		$entries = $mapper->findBetween('2026-11-01 00:00:00', null, null, '', 100);
+
+		$this->assertSame([3], array_map(static fn (AuditEntry $e): int => $e->getId(), $entries));
+		$this->assertSame([
+			['select', '*'],
+			['from', 'app_versions_audit'],
+			['param', ':p0', '2026-11-01 00:00:00', IQueryBuilder::PARAM_STR],
+			['where', 'created_at >= :p0'],
+			['orderBy', 'created_at', 'ASC'],
+			['addOrderBy', 'id', 'ASC'],
+			['setMaxResults', 100],
+			['setFirstResult', 0],
+			['executeQuery'],
+			['closeCursor'],
+		], $this->log);
+	}
+
+	/**
+	 * Every filter given, newest first, with the offset passed through.
+	 */
+	public function testBetweenWithEveryFilterIsNewestFirst(): void {
+		$mapper = new AuditEntryMapper($this->connection($this->queryBuilder()));
+
+		$this->assertSame([], $mapper->findBetween('2026-11-01 00:00:00', '2026-11-30 23:59:59', 'mail', 'install', 20, 40, true));
+
+		$this->assertSame([
+			['select', '*'],
+			['from', 'app_versions_audit'],
+			['param', ':p0', '2026-11-01 00:00:00', IQueryBuilder::PARAM_STR],
+			['where', 'created_at >= :p0'],
+			['orderBy', 'created_at', 'DESC'],
+			['addOrderBy', 'id', 'DESC'],
+			['setMaxResults', 20],
+			['setFirstResult', 40],
+			['param', ':p1', '2026-11-30 23:59:59', IQueryBuilder::PARAM_STR],
+			['andWhere', 'created_at <= :p1'],
+			['param', ':p2', 'mail', IQueryBuilder::PARAM_STR],
+			['andWhere', 'app_id = :p2'],
+			['param', ':p3', 'install', IQueryBuilder::PARAM_STR],
+			['andWhere', 'operation = :p3'],
+			['executeQuery'],
+			['closeCursor'],
+		], $this->log);
 	}
 }

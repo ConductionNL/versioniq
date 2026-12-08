@@ -315,4 +315,25 @@ final class AvailabilityServiceTest extends TestCase {
 		self::assertSame('The forge did not answer.', $results['broken']['error']);
 		self::assertNull($results['broken']['newestVersion']);
 	}
+
+	/**
+	 * A followed app whose source answers with an error carries that error
+	 * and no versions; without a message it says the source did not answer.
+	 *
+	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 */
+	public function testAFollowedAppWhoseSourceReportsAnErrorCarriesIt(): void {
+		$service = $this->service([], [
+			'forms@appstore' => ['hasError' => true, 'error' => 'The App Store returned HTTP 503.', 'availableVersions' => [['version' => '9.9.9']]],
+			'deck@appstore' => ['hasError' => true],
+		]);
+
+		$results = $service->sweep(60.0, [['appId' => 'forms', 'sourceId' => 'appstore'], ['appId' => 'deck', 'sourceId' => 'appstore']]);
+
+		self::assertSame('The App Store returned HTTP 503.', $results['forms']['error']);
+		self::assertNull($results['forms']['newestVersion']);
+		self::assertSame('appstore', $results['forms']['sourceId']);
+		self::assertTrue($results['forms']['followed']);
+		self::assertSame('The source did not answer.', $results['deck']['error']);
+	}
 }
