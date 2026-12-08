@@ -217,5 +217,9 @@ final class PatValidatorTest extends TestCase {
 		$this->assertFalse($this->buildValidator(200, [], '{"scopes":[]}')->validate('glpat-abc', 'gitlab')->ok);
 		$this->assertFalse($this->buildValidator(200, [], 'not json')->validate('glpat-abc', 'gitlab')->ok);
 		$this->assertSame('Token is invalid or revoked.', $this->buildValidator(401)->validate('glpat-abc', 'gitlab')->error);
+		$this->assertSame(
+			'GitLab reports no scopes for this token; create one with read_api.',
+			$this->buildValidator(200, [], '{"scopes":"read_api"}')->validate('glpat-abc', 'gitlab')->error,
+		);
 	}
 }

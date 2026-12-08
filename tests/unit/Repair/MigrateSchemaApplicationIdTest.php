@@ -184,6 +184,36 @@ final class MigrateSchemaApplicationIdTest extends TestCase {
 	}//end testAFailedReadIsNotTreatedAsAnEmptyResult()
 
 	/**
+	 * A failed read of the old application id is logged and moves nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReadOfTheOldAppIdMovesNothing(): void {
+		$taken = $this->createMock(IResult::class);
+		$taken->method('fetchAll')->willReturn([['slug' => 'case']]);
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects(self::exactly(2))->method('executeQuery')->willReturnCallback(
+			static function (string $sql, array $params) use ($taken): IResult {
+				if ($params === [MigrateSchemaApplicationId::OLD_APP_ID]) {
+					throw new \OCP\DB\Exception('read failed');
+				}
+
+				return $taken;
+			}
+		);
+		$db->expects(self::never())->method('executeStatement');
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with('MigrateSchemaApplicationId: could not read schemas on the old application id; skipping.');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects(self::once())->method('info')->with(self::stringContains('nothing to do'));
+
+		(new MigrateSchemaApplicationId($db, $logger))->run($output);
+
+	}//end testAFailedReadOfTheOldAppIdMovesNothing()
+
+	/**
 	 * A failing UPDATE is logged and counted as not moved — never thrown.
 	 *
 	 * @return void

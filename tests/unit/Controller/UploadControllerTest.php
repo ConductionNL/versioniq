@@ -111,6 +111,22 @@ final class UploadControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller(false)->inspect()->getStatus());
 	}
 
+	public function testTheRealUploadCheckRefusesAFilePhpDidNotReceive(): void {
+		$this->groups->method('isAdmin')->willReturn(true);
+		$path = (string)tempnam(sys_get_temp_dir(), 'versioniq-upload');
+		$this->request->method('getUploadedFile')->willReturn(['error' => UPLOAD_ERR_OK, 'tmp_name' => $path]);
+		$this->uploads->expects($this->never())->method('store');
+		$controller = new UploadController('versioniq', $this->request, $this->uploads, $this->groups, $this->session, $this->signatures, $this->installer);
+
+		try {
+			$response = $controller->inspect();
+		} finally {
+			unlink($path);
+		}
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}
+
 	public function testARefusedArchiveIs422WithTheReason(): void {
 		$this->groups->method('isAdmin')->willReturn(true);
 		$this->request->method('getUploadedFile')->willReturn(['error' => UPLOAD_ERR_OK, 'tmp_name' => '/tmp/phpUPLOAD']);

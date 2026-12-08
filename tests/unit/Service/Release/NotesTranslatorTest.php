@@ -181,6 +181,21 @@ final class NotesTranslatorTest extends TestCase {
 		self::assertSame([], $this->tasks);
 	}
 
+	public function testAListingWithoutAVersionListIs404(): void {
+		$this->installer = $this->createMock(InstallerService::class);
+		$this->installer->method('getAppVersions')->willReturn([
+			'installedVersion' => '1.9.0', 'availableVersions' => [], 'versions' => null,
+			'source' => 'appstore', 'sourceId' => 'appstore', 'statusCode' => 200, 'hasError' => false,
+		]);
+		$this->provider(true);
+
+		$result = $this->translator()->translate(new NotesTranslationRequest('deck', '2.0.0', 'nl', null, 'admin'));
+
+		self::assertSame(404, $result['statusCode']);
+		self::assertSame('This version has no release notes.', $result['payload']['message']);
+		self::assertSame([], $this->tasks);
+	}
+
 	public function testAnInvalidLanguageOrMissingVersionIs400(): void {
 		$this->provider(true);
 		$translator = $this->translator();
