@@ -55,6 +55,15 @@ final class AdminNoticeTest extends TestCase {
 		$this->assertSame('', (new AdminNotice())->logMessage());
 	}
 
+	public function testTheSubjectAndItsParametersAreReadBackForTheWebhook(): void {
+		$notice = (new AdminNotice())->withSubject('release_available', ['app' => 'mail', 'version' => '5.0.0']);
+
+		$this->assertSame('release_available', $notice->subject());
+		$this->assertSame(['app' => 'mail', 'version' => '5.0.0'], $notice->subjectParameters());
+		$this->assertSame('', (new AdminNotice())->subject());
+		$this->assertSame([], (new AdminNotice())->subjectParameters());
+	}
+
 	public function testApplyToWritesObjectSubjectAndLinkInOrder(): void {
 		$calls = [];
 		$notice = (new AdminNotice())

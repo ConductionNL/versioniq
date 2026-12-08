@@ -20,6 +20,7 @@ use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -39,7 +40,7 @@ final class AdvisoryExposureTrackerTest extends TestCase {
 
 	private string $serverVersion = '32.0.1';
 
-	private function tracker(): AdvisoryExposureTracker {
+	private function tracker(?LoggerInterface $logger = null): AdvisoryExposureTracker {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default);
 		$config->method('setValueString')->willReturnCallback(function (string $app, string $key, string $value): bool {
@@ -63,7 +64,7 @@ final class AdvisoryExposureTrackerTest extends TestCase {
 		$server = $this->createMock(ServerVersionProvider::class);
 		$server->method('current')->willReturnCallback(fn (): string => $this->serverVersion);
 
-		return new AdvisoryExposureTracker($config, $audit, $server, new NullLogger());
+		return new AdvisoryExposureTracker($config, $audit, $server, $logger ?? new NullLogger());
 	}
 
 	/**
@@ -151,5 +152,27 @@ final class AdvisoryExposureTrackerTest extends TestCase {
 
 		$this->assertCount(1, $this->entries);
 		$this->assertSame(['actor' => 'system', 'appId' => ':server', 'operation' => 'server_update', 'from' => '32.0.1', 'to' => '32.0.2', 'message' => 'Detected by the advisory check', 'advisories' => null], $this->entries[0]);
+	}
+
+	public function testAnAdvisoryWithoutAnIdIsNotTracked(): void {
+		$this->tracker()->track([], 1000);
+		$this->tracker()->track(['fixtureapp' => self::row('1.0.0', AdvisoryService::STATE_VULNERABLE, [['id' => '', 'severity' => 'high'], ['severity' => 'low']])], 2000);
+
+		$this->assertSame([], $this->entries);
+		$this->assertSame('{}', $this->config[AdvisoryExposureTracker::CONFIG_EXPOSURES]);
+	}
+
+	public function testUnreadableOpenExposuresAreLoggedAndTrackingStartsOver(): void {
+		$this->config[AdvisoryExposureTracker::CONFIG_EXPOSURES] = '{not json';
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'AdvisoryExposureTracker: the open exposures could not be read; starting over',
+			$this->callback(static fn (array $context): bool => is_string($context['message']) && $context['message'] !== ''),
+		);
+
+		$this->tracker($logger)->track(['fixtureapp' => self::vulnerable('1.0.0', 'GHSA-1')], 2000);
+
+		$this->assertSame(['advisory_open fixtureapp tracking started'], $this->operations());
+		$this->assertArrayHasKey('fixtureapp|GHSA-1', json_decode($this->config[AdvisoryExposureTracker::CONFIG_EXPOSURES], true));
 	}
 }

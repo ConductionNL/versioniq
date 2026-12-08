@@ -41,7 +41,13 @@ final class PublisherTrustTest extends TestCase {
 	 */
 	private function trust(array $github = [], array $shipped = [], array $trusted = []): PublisherTrust {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('isShipped')->willReturnCallback(static fn (string $id): bool => in_array($id, $shipped, true));
+		$appManager->method('isShipped')->willReturnCallback(static function (string $id) use ($shipped): bool {
+			if ($id === 'unreadable') {
+				throw new \RuntimeException('app info unreadable');
+			}
+
+			return in_array($id, $shipped, true);
+		});
 
 		$allow = $this->createMock(TrustedSourceList::class);
 		$allow->method('isAllowed')->willReturnCallback(static fn (string $id): bool => in_array($id, $trusted, true));
@@ -87,6 +93,10 @@ final class PublisherTrustTest extends TestCase {
 
 		$this->assertSame([PublisherTrust::MARK_SHIPPED], $marks);
 		$this->assertSame([], $this->requested, 'an App Store binding never asks GitHub');
+	}
+
+	public function testAnAppWhoseShippedStateCannotBeReadIsNotMarkedShipped(): void {
+		$this->assertSame([PublisherTrust::MARK_FEATURED], $this->trust(shipped: ['unreadable'])->marksFor('unreadable', ['kind' => 'appstore'], true));
 	}
 
 	public function testAFeaturedAppIsMarkedFeatured(): void {
