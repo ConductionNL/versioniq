@@ -24,7 +24,7 @@ final class SuccessorListTest extends TestCase {
 	private array $listed = [];
 
 	/**
-	 * @param array<string, array<string, mixed>> $listings Version listing per successor app id.
+	 * @param array<string, array<string, mixed>|\Throwable> $listings Version listing per successor app id, or what listing it throws.
 	 * @param array<string, string> $config
 	 */
 	private function successors(array $listings = [], array $config = []): SuccessorList {
@@ -33,7 +33,12 @@ final class SuccessorListTest extends TestCase {
 		$installer->method('getAppVersions')->willReturnCallback(function (string $appId, ?string $source) use ($listings): array {
 			$this->listed[] = [$appId, $source];
 
-			return $listings[$appId] ?? ['availableVersions' => [], 'hasError' => true, 'error' => 'not listed'];
+			$listing = $listings[$appId] ?? ['availableVersions' => [], 'hasError' => true, 'error' => 'not listed'];
+			if ($listing instanceof \Throwable) {
+				throw $listing;
+			}
+
+			return $listing;
 		});
 
 		return new SuccessorList($appConfig, $installer);
@@ -114,5 +119,15 @@ final class SuccessorListTest extends TestCase {
 
 		$this->assertSame(['app_versions', 'good'], array_column($entries, 'from'));
 		$this->assertSame([], array_slice($this->successors(config: ['successors.custom' => 'not json'])->entries(), 1));
+	}
+
+	public function testASuccessorWhoseListingThrowsIsNotOffered(): void {
+		$list = $this->successors(
+			['newname' => new \RuntimeException('source unreachable')],
+			['successors.custom' => '[{"from":"oldname","to":"newname","source":"appstore"}]'],
+		);
+
+		$this->assertNull($list->offerFor('oldname'));
+		$this->assertSame([['newname', 'appstore']], $this->listed);
 	}
 }

@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/specs/changelog-visibility/spec.md
+ * @covers \OCA\Versioniq\Service\Source\AppStoreSource
  */
 final class AppStoreSourceTest extends TestCase {
 	use BuildsByParameterName;
@@ -31,7 +32,7 @@ final class AppStoreSourceTest extends TestCase {
 	/**
 	 * @param array<string, mixed> $appPayload
 	 */
-	private function buildSource(array $appPayload, string $language = 'en'): AppStoreSource {
+	private function buildSource(array $appPayload, string $language = 'en', ?IAppConfig $appConfig = null, string $serverVersion = '28.0.0'): AppStoreSource {
 		$body = json_encode(['data' => [$appPayload]], JSON_THROW_ON_ERROR);
 
 		$response = $this->createMock(IResponse::class);
@@ -44,8 +45,8 @@ final class AppStoreSourceTest extends TestCase {
 		$clientService->method('newClient')->willReturn($client);
 
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->willReturn('28.0.0');
-		$appConfig = $this->createMock(IAppConfig::class);
+		$config->method('getSystemValueString')->willReturn($serverVersion);
+		$appConfig ??= $this->createMock(IAppConfig::class);
 
 		$l10nFactory = $this->createMock(IFactory::class);
 		$l10nFactory->method('findLanguage')->willReturn($language);
@@ -667,5 +668,97 @@ final class AppStoreSourceTest extends TestCase {
 			[['3.0.0', false, false], ['2.0.0', false, true], ['1.0.0', true, null]],
 			array_map(static fn (array $entry): array => [$entry['version'], $entry['serverCompatible'], $entry['serverTooNew'] ?? null], $entries)
 		);
+	}
+
+	public function testAFailingCacheReadIsReportedAsAListingError(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willThrowException(new \RuntimeException('database gone'));
+		$source = $this->buildSource(['id' => 'deck', 'releases' => []], 'en', $appConfig);
+
+		$this->assertSame(
+			['versions' => [], 'error' => 'Could not fetch versions from the app store: database gone'],
+			$source->listVersions('deck', $this->binding()),
+		);
+		$this->assertSame(
+			['advisories' => [], 'error' => 'Could not fetch advisories from the app store: database gone'],
+			$source->listAdvisories('deck', $this->binding()),
+		);
+	}
+
+	public function testAMalformedFreshCacheIsIgnoredAndAFailedCacheWriteIsHarmless(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				'appstore.payload_ts.deck' => (string)time(),
+				'appstore.payload.deck' => '{not json',
+				default => $default,
+			},
+		);
+		$appConfig->expects($this->atLeastOnce())->method('setValueString')->willThrowException(new \RuntimeException('read-only'));
+		$source = $this->buildSource(['id' => 'deck', 'releases' => [['version' => '1.0.0']]], 'en', $appConfig);
+
+		$result = $source->listVersions('deck', $this->binding());
+
+		$this->assertNull($result['error']);
+		$this->assertSame(['1.0.0'], array_column($result['versions'], 'version'));
+	}
+
+	public function testAVersionListedTwiceTakesTheTooNewFlagAndPreReleaseFromALaterEntry(): void {
+		$result = $this->buildSource([
+			'id' => 'deck',
+			'releases' => [
+				['version' => '2.0.0'],
+				['version' => '2.0.0', 'platformVersionSpec' => '>=20 <=27', 'isNightly' => true],
+			],
+		])->listVersions('deck', $this->binding());
+
+		$this->assertCount(1, $result['versions']);
+		$entry = $result['versions'][0];
+		$this->assertFalse($entry['serverCompatible']);
+		$this->assertTrue($entry['serverTooNew']);
+		$this->assertTrue($entry['sourcePreRelease']);
+		$this->assertSame('>=20 <=27', $entry['platformSpec']);
+	}
+
+	public function testAnUnreadableServerVersionLeavesCompatibilityUnknown(): void {
+		$result = $this->buildSource([
+			'id' => 'deck',
+			'releases' => [['version' => '1.0.0', 'platformVersionSpec' => '>=20']],
+		], 'en', null, '28.0.beta')->listVersions('deck', $this->binding());
+
+		$this->assertNull($result['versions'][0]['serverCompatible']);
+	}
+
+	public function testUnreadableNotesShapesYieldNoChangelog(): void {
+		$result = $this->buildSource([
+			'id' => 'deck',
+			'releases' => [
+				['version' => '1.4.0', 'translations' => ['en' => ['description' => 'no notes']]],
+				['version' => '1.3.0', 'translations' => ['en' => ['changelog' => ['not', 'text']]]],
+				['version' => '1.2.0', 'translations' => ['de' => ['changelog' => 'Nur Deutsch']]],
+				['version' => '1.1.0', 'translations' => ['en' => 'not an entry']],
+				['version' => '1.0.0', 'translations' => ['en' => ['changelog' => 'Kept']]],
+			],
+		], 'nl')->listVersions('deck', $this->binding());
+
+		$this->assertSame(
+			['1.4.0' => null, '1.3.0' => null, '1.2.0' => null, '1.1.0' => null, '1.0.0' => 'Kept'],
+			array_column($result['versions'], 'changelog', 'version'),
+		);
+	}
+
+	public function testAStrictLowerBoundIsHonoured(): void {
+		$this->assertTrue(AppStoreSource::satisfiesPlatformSpec('28.0.1', '>28.0.0'));
+		$this->assertFalse(AppStoreSource::satisfiesPlatformSpec('28.0.0', '>28.0.0'));
+		$this->assertFalse(AppStoreSource::satisfiesPlatformSpec('28.5.0', '>28'));
+	}
+
+	public function testServerAboveMaximumCannotReadAnUnknownFirstConstraint(): void {
+		$this->assertNull(AppStoreSource::serverAboveMaximum('33.0.0', '~32'));
+	}
+
+	public function testServerAboveMaximumHonoursAStrictLowerBound(): void {
+		$this->assertTrue(AppStoreSource::serverAboveMaximum('33.0.0', '>30 <=32'));
+		$this->assertFalse(AppStoreSource::serverAboveMaximum('33.0.0', '>33 <=32'));
 	}
 }

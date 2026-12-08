@@ -194,4 +194,14 @@ final class MinimumAgePlannerTest extends TestCase {
 		self::assertSame('1.2.0', $plan['next']);
 		self::assertNull($plan['securityBypass']);
 	}
+
+	public function testAVulnerableAppWithoutARecommendedFixGetsNoBypass(): void {
+		$this->vulnerable('');
+
+		$plan = $this->plan(['1.1.0' => 1, '1.2.0' => 30]);
+
+		self::assertSame('1.2.0', $plan['next']);
+		self::assertNull($plan['securityBypass']);
+		self::assertSame(['1.1.0'], array_column($plan['heldBack'], 'version'));
+	}
 }
