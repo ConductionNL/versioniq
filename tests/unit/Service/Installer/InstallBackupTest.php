@@ -64,6 +64,19 @@ final class InstallBackupTest extends TestCase {
 		$this->assertSame(['made' => false, 'reason' => 'failed', 'message' => 'disk full'], $result);
 	}
 
+	public function testAStoreThatMakesNoBackupSaysNoBackupWasMade(): void {
+		$store = $this->createMock(AppBackupStore::class);
+		$store->method('keepDays')->willReturn(14);
+		$store->expects($this->once())->method('create')->willReturn(null);
+		$dumper = $this->createMock(AppTableDumper::class);
+		$dumper->method('tablesOf')->willReturn([]);
+		$dumper->method('dumpTables')->willReturn([]);
+
+		$result = (new InstallBackup($store, $dumper, $this->appManager(), $this->createMock(LoggerInterface::class)))->make('notes', '/apps/notes', '1.0.0', 'yes');
+
+		$this->assertSame(['made' => false, 'reason' => 'disabled'], $result);
+	}
+
 	private function appManager(): IAppManager {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppNamespace')->willReturn('OCA\\Notes');
