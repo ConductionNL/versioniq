@@ -32,15 +32,13 @@ test.describe("app list filter and skip link", () => {
 
 		// Clear the search; Hide core apps drops every card marked Core.
 		await panel.getByPlaceholder("Search apps").fill("");
-		await expect(card("dashboard").first()).toBeVisible();
-		await expect(
-			panel.locator("article").filter({ hasText: "Core" }).first(),
-		).toBeVisible();
+		// `files` ships with every server and is marked Core on its card.
+		await expect(card("files").first()).toContainText("Core");
 		await panel.getByRole("button", { name: "Show filters" }).click();
 		await panel
 			.getByRole("combobox", { name: "Core apps" })
 			.selectOption("hide");
-		await expect(card("dashboard")).toHaveCount(0);
+		await expect(card("files")).toHaveCount(0);
 		await expect(card("openregister").first()).toBeVisible();
 		await expect(
 			panel.locator("article").filter({ hasText: /\bCore\b/ }),
