@@ -845,7 +845,7 @@ test.describe("background jobs: proposed updates", () => {
 	});
 
 	test("an approved 1.0.1 installs", async ({ page }) => {
-		// @e2e auto-update-policies::an-approved-version-installs
+		// @e2e auto-update-policies::an-approved-version-installs-a-newer-one-waits
 		await policy(page, true);
 		await runJob("AvailabilityRefreshJob");
 		await decide(page, "approve", "1.0.1");
@@ -857,7 +857,7 @@ test.describe("background jobs: proposed updates", () => {
 	});
 
 	test("after approving 1.0.1 a newer 1.0.2 installs nothing", async ({ page }) => {
-		// @e2e auto-update-policies::approval-is-for-the-exact-version
+		// @e2e auto-update-policies::an-approved-version-installs-a-newer-one-waits
 		await policy(page, true);
 		await runJob("AvailabilityRefreshJob");
 		await decide(page, "approve", "1.0.1");
