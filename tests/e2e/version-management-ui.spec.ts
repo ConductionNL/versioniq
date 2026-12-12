@@ -7,12 +7,14 @@ import { NC_ADMIN_PASS } from "../../playwright.config";
 import {
 	chooseApp,
 	FIXTURE_APP,
+	FIXTURE_APP2,
 	FIXTURE_SOURCE,
 	fixtureAvailable,
 	fixtureControl,
 	installFixture,
 	occ,
 	openSettings,
+	openTab,
 	resetFixtureApp,
 	versionsLoaded,
 } from "./helpers.ts";
@@ -188,5 +190,45 @@ test.describe("version management in the page", () => {
 		release();
 		await expect(resultPanel(page)).toContainText("Failed", { timeout: 30_000 });
 		expect(await installedVersion()).toBe("1.0.0");
+	});
+
+	// @e2e version-management::one-click-enable-through-nextclouds-own-endpoint
+	test("Enable on a disabled app's card calls Nextcloud's enable endpoint with the password and reloads the list", async ({ page }) => {
+		await occ("app:disable", FIXTURE_APP2);
+		try {
+			const card = page.locator("article").filter({ has: page.getByText(FIXTURE_APP2, { exact: true }) }).first();
+			// The web server caches app state for a few seconds after occ changes it.
+			await expect(async () => {
+				await openSettings(page);
+				await openTab(page, "Apps");
+				await expect(card.getByTestId("app-enable-button")).toBeVisible({ timeout: 3_000 });
+			}).toPass({ timeout: 45_000 });
+			await card.getByTestId("app-enable-button").click();
+
+			const dialog = page.getByRole("dialog", { name: `Enable ${FIXTURE_APP2}` });
+			await expect(dialog).toBeVisible();
+
+			// A wrong password: the dialog stays open and says why.
+			await dialog.getByLabel("Password", { exact: true }).fill("not-the-password");
+			await dialog.getByRole("button", { name: `Enable ${FIXTURE_APP2}`, exact: true }).click();
+			await expect(dialog.getByTestId("enable-app-error")).toBeVisible({ timeout: 30_000 });
+			await expect(dialog).toBeVisible();
+			expect(await occ("app:list", "--disabled")).toContain(FIXTURE_APP2);
+
+			// The right one goes to Nextcloud's provisioning endpoint as Basic credentials.
+			const request = page.waitForRequest((req) => req.method() === "POST" && req.url().includes(`/ocs/v2.php/cloud/apps/${FIXTURE_APP2}`));
+			await dialog.getByLabel("Password", { exact: true }).fill(NC_ADMIN_PASS);
+			await dialog.getByRole("button", { name: `Enable ${FIXTURE_APP2}`, exact: true }).click();
+			const sent = await request;
+			const auth = sent.headers().authorization ?? "";
+			expect(auth.startsWith("Basic ")).toBe(true);
+			expect(Buffer.from(auth.slice(6), "base64").toString("utf8")).toBe(`admin:${NC_ADMIN_PASS}`);
+
+			await expect(dialog).toBeHidden({ timeout: 30_000 });
+			await expect(card.getByTestId("app-enable-button")).toHaveCount(0, { timeout: 30_000 });
+			expect(await occ("app:list", "--enabled")).toContain(FIXTURE_APP2);
+		} finally {
+			await occ("app:enable", FIXTURE_APP2);
+		}
 	});
 });
