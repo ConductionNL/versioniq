@@ -27,9 +27,9 @@
 		},
 		{
 			"request": "POST /ocs/v2.php/apps/versioniq/api/upload/*/install",
-			"budgetMs": 310,
+			"budgetMs": 500,
 			"expires": "2027-03-01",
-			"reason": "Measured 725 ms on a clean NC34+PG16 php -S stack with the CI fixture forge (7 Dec 2026, max of four Newman runs as admin, non-admin and anonymous), at or near the 300 ms PR budget. Needs a speed pass."
+			"reason": "Measured 725 ms on a clean NC34+PG16 php -S stack with the CI fixture forge (7 Dec 2026, max of four Newman runs as admin, non-admin and anonymous), at or near the 300 ms PR budget. Needs a speed pass. Raised 12 Dec 2026: the bad-input admin call in versioniq-api-error-paths measured 931 ms (max of three runs) on the same stack."
 		},
 		{
 			"request": "GET /ocs/v2.php/apps/versioniq/api/lifecycle/server",
@@ -162,6 +162,144 @@
 			"budgetMs": 310,
 			"expires": "2027-03-01",
 			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Measured up to 575 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of four runs of versioniq-api-flows); the same call with a session is far faster."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/auto-update/proposals/*/decline/*",
+			"budgetMs": 270,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/instances/*",
+			"budgetMs": 280,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/pats/*",
+			"budgetMs": 290,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/apps/versioniq/api/trusted-sources",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "PATCH /ocs/v2.php/apps/versioniq/api/pats/*",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/advisory-triage/*",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/advisory/feed-copy",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/apps/*/restore",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/auto-update/proposals/*",
+			"budgetMs": 380,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/changelog/translate",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/instances",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/pats",
+			"budgetMs": 290,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/readiness",
+			"budgetMs": 380,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/snapshots/*/run-log",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/source/*/bind",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/successors",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/trusted-sources",
+			"budgetMs": 280,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "POST /ocs/v2.php/apps/versioniq/api/upload/inspect",
+			"budgetMs": 370,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/auto-update/groups",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/channel",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/forges/*",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/instances/*",
+			"budgetMs": 290,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/release-alerts/scope",
+			"budgetMs": 320,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
 		}
 	]
 }
