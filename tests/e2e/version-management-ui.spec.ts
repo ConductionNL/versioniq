@@ -322,4 +322,38 @@ test.describe("version management in the page", () => {
 		expect(await installedVersion()).toBe("1.0.0");
 		expect(await occ("app:list", "--enabled")).toContain(`${FIXTURE_APP}: 1.0.0`);
 	});
+
+	// @e2e version-management::an-admin-updates-one-app-from-its-card
+	test("Update to on the card installs the version the sweep recorded and History shows it", async ({ page }) => {
+		test.setTimeout(120_000);
+		// The sweep records 1.2.0 as the newest version this server can run.
+		await occ("versioniq:updates", "--refresh");
+		const installRows = () => page.getByTestId("history-table").locator("tbody tr").filter({ hasText: /1\.0\.0\s*→\s*1\.2\.0/ });
+		// How many such rows History holds before this update (earlier runs leave some).
+		await openSettings(page);
+		await chooseApp(page, FIXTURE_APP);
+		await page.getByRole("tablist", { name: "App detail sections" }).getByRole("tab", { name: "History" }).click();
+		await expect(page.getByTestId("history-table").or(page.getByTestId("history-empty"))).toBeVisible({ timeout: 30_000 });
+		const before = await installRows().count();
+
+		await openSettings(page);
+		await openTab(page, "Apps");
+		const card = page.locator("article").filter({ has: page.getByText(FIXTURE_APP, { exact: true }) }).first();
+		await card.getByTestId("quick-update-button").click();
+
+		const dialog = page.getByRole("dialog", { name: `Update ${FIXTURE_APP}` });
+		await expect(dialog.getByTestId("quick-update-move")).toHaveText(`${FIXTURE_APP} moves from 1.0.0 to 1.2.0.`);
+		await dialog.getByRole("button", { name: "Update", exact: true }).click();
+		await confirmPassword(page);
+
+		await expect.poll(installedVersion, { timeout: 60_000 }).toBe("1.2.0");
+		await expect(resultPanel(page)).toContainText("1.0.0 → 1.2.0", { timeout: 60_000 });
+
+		await page.getByRole("tab", { name: "History" }).click();
+		// The install writes its own row (next to the source binding it renews).
+		await expect(installRows()).toHaveCount(before + 1, { timeout: 30_000 });
+		// Newest first: the first such row is this install.
+		await expect(installRows().first()).toContainText("admin");
+		await expect(installRows().first()).toContainText("success");
+	});
 });
