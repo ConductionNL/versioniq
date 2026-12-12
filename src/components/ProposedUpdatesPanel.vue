@@ -79,7 +79,9 @@ function formatTime (iso: string | null): string {
 function statusText (proposal: Proposal): string {
 	switch (proposal.status) {
 	case 'approved':
-		return t('versioniq', 'Approved by {user}', { user: proposal.approvedBy ?? '' })
+		return proposal.approvedAt
+			? t('versioniq', 'Approved by {user} on {date}', { user: proposal.approvedBy ?? '', date: formatTime(proposal.approvedAt) })
+			: t('versioniq', 'Approved by {user}', { user: proposal.approvedBy ?? '' })
 	case 'declined':
 		return proposal.declineReason
 			? t('versioniq', 'Declined by {user}: {reason}', { user: proposal.declinedBy ?? '', reason: proposal.declineReason })
@@ -91,6 +93,18 @@ function statusText (proposal: Proposal): string {
 	default:
 		return t('versioniq', 'Planned')
 	}
+}
+
+/**
+ * @param kind The kind of update the proposal is (patch, minor or major).
+ * @spec openspec/specs/auto-update-policies/spec.md
+ */
+function kindText (kind: string): string {
+	return {
+		patch: t('versioniq', 'a patch update'),
+		minor: t('versioniq', 'a minor update'),
+		major: t('versioniq', 'a major update'),
+	}[kind] ?? ''
 }
 
 /**
@@ -182,6 +196,7 @@ onMounted(load)
 					<div>
 						<strong>{{ labelFor(proposal.appId) }}</strong>
 						{{ t('versioniq', '{from} to {to}', { from: proposal.fromVersion, to: proposal.toVersion }) }}
+						<span v-if="kindText(proposal.kind)" data-testid="proposal-kind">· {{ kindText(proposal.kind) }}</span>
 					</div>
 					<div :class="$style.hint" data-testid="proposal-status">
 						{{ statusText(proposal) }}
