@@ -210,6 +210,64 @@ test.describe("auto-update policies", () => {
 		}
 	});
 
+	// @e2e auto-update-policies::an-admin-sees-the-next-run-per-kind
+	test("patches Monday to Friday and majors never: the overview says so per kind", async ({
+		page,
+	}) => {
+		try {
+			await occ("config:app:set", "versioniq", "auto_update_enabled", "--value", "1");
+			await page.request.put(
+				`/ocs/v2.php/apps/versioniq/api/app/${APP}/policy?format=json`,
+				{
+					headers: {
+						"OCS-APIRequest": "true",
+						"Content-Type": "application/json",
+					},
+					data: { level: "all" },
+				},
+			);
+
+			await openSettings(page);
+			await openTab(page, "Automatic updates");
+			await page.getByTestId("schedule-mode-per-kind").check();
+			for (const day of [1, 2, 3, 4, 5, 6, 7]) {
+				const patch = page.getByTestId(`schedule-day-patch-${day}`);
+				if (day <= 5) {
+					await patch.check();
+				} else {
+					await patch.uncheck();
+				}
+				await page.getByTestId(`schedule-day-major-${day}`).uncheck();
+			}
+			await expect(page.getByTestId("schedule-never-major")).toBeVisible();
+			await page.getByTestId("auto-update-planning-save").click();
+			await expect
+				.poll(
+					async () =>
+						JSON.parse(
+							(await appConfigValue(page, "auto_update_schedule")) ?? "{}",
+						),
+					{ message: "schedule should persist", timeout: 20_000 },
+				)
+				.toMatchObject({ patch: { days: [1, 2, 3, 4, 5] }, major: { days: [] } });
+
+			await page.reload({ waitUntil: "domcontentloaded" });
+			await openTab(page, "Automatic updates");
+			const patchLine = page.getByTestId("overview-kind-patch");
+			await expect(patchLine).toContainText(/Mon.*to.*Fri/);
+			await expect(patchLine).toContainText(/next run \S+/);
+			await expect(page.getByTestId("overview-kind-major")).toContainText(
+				"never automatically",
+			);
+			await expect(page.getByTestId("overview-kind-major")).not.toContainText(
+				"next run",
+			);
+		} finally {
+			await occ("config:app:delete", "versioniq", "auto_update_schedule");
+			await occ("config:app:delete", "versioniq", "auto_update_enabled");
+		}
+	});
+
 	// @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
 	test("a group of two apps and a per-run limit persist across a reload", async ({
 		page,
@@ -326,7 +384,7 @@ test.describe("update groups and run limits", () => {
 		await policy(page, FIXTURE_APP2, null);
 	});
 
-	// @e2e auto-update-policies::an-admin-groups-two-apps-and-limits-a-run
+	// @e2e auto-update-policies::an-admin-sets-a-limit-and-a-group-on-the-page
 	test("an admin creates a group of two apps and a per-run limit of 3, and both survive a reload", async ({
 		page,
 	}) => {
@@ -341,7 +399,12 @@ test.describe("update groups and run limits", () => {
 		for (const label of ["Forge Fixture App", "Forge Fixture App Two"]) {
 			await select.locator("input").click();
 			await select.locator("input").fill(label);
-			await page.getByRole("option", { name: label, exact: true }).click();
+			// NcSelect splits an option's text around the typed highlight, so
+			// match the option's text content rather than its accessible name.
+			await page
+				.getByRole("option")
+				.filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) })
+				.click();
 		}
 		await panel.getByTestId("update-group-add").click();
 		await panel.getByTestId("update-groups-save").click();
@@ -361,8 +424,13 @@ test.describe("update groups and run limits", () => {
 		const group = reloaded.getByTestId("update-group");
 		await expect(group).toHaveCount(1);
 		await expect(group.getByTestId("update-group-name")).toHaveText("Fixture pair");
-		const members = group.getByTestId("update-group-app").locator("span");
-		await expect(members).toHaveText(["Forge Fixture App", "Forge Fixture App Two"]);
+		// Each member row is its label plus the keyboard move-up/move-down buttons;
+		// the order of the rows is the order the group installs in.
+		await expect(group.getByTestId("update-group-app")).toHaveText(
+			["Forge Fixture App", "Forge Fixture App Two"].map(
+				(label) => new RegExp(`^\\s*${label}\\s*↑\\s*↓\\s*$`),
+			),
+		);
 		await expect(reloaded.getByTestId("update-limit-run")).toHaveValue("3");
 	});
 });
