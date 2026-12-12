@@ -415,8 +415,6 @@ An admin MUST be able to set, through the Apps tab and `PUT /api/auto-update/set
 
 #### Scenario: A limit out of range is refused
 
-@e2e exclude covered by tests/unit/Controller/ApiTest.php.
-
 - **GIVEN** an admin enters 0 as the per-run limit
 - **WHEN** they save the automatic update settings
 - **THEN** the response MUST be 400 and the stored limit MUST NOT change
@@ -452,8 +450,6 @@ The system MUST classify each candidate version by the step from the installed v
 - **AND** no major update MUST run on 12 October
 
 #### Scenario: A bad schedule is refused whole
-
-@e2e exclude covered by tests/unit/Controller/ApiTest.php.
 
 - **GIVEN** an admin sends a schedule with day 8 for minors and a new window `02:00-04:00`
 - **WHEN** they call `PUT /ocs/v2.php/apps/versioniq/api/auto-update/settings`

@@ -338,8 +338,6 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 
 #### Scenario: An unreached app keeps its advisory open
 
-@e2e exclude covered by AdvisoryExposureTrackerTest.
-
 - **GIVEN** an advisory affects `deck` and the next check cannot reach the source of `deck`
 - **WHEN** the check completes
 - **THEN** no `advisory_resolved` entry MUST be written for `deck`
