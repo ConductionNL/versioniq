@@ -3,6 +3,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
+import { NC_ADMIN_PASS } from "../../playwright.config";
 import {
 	appConfigValue,
 	chooseApp,
@@ -491,5 +492,270 @@ test.describe("self-hosted forge host", () => {
 				.getByTestId("connect-source-card")
 				.getByLabel("Self-hosted Forgejo or Gitea host"),
 		).toHaveValue("https://git.example.org");
+	});
+});
+
+test.describe("app cards and the version picker", () => {
+	// integriq is installed on the e2e instance (CI's additional-apps) and is
+	// not shipped with Nextcloud, so its card and picker behave like any
+	// forge-released app.
+	const APP = "integriq";
+	const keys = [`lkg.${APP}`, `source.${APP}`];
+	const saved: Record<string, string> = {};
+
+	test.beforeEach(async () => {
+		for (const key of keys) {
+			saved[key] = await configGet(key);
+		}
+	});
+
+	test.afterEach(async () => {
+		for (const key of keys) {
+			await configSet(key, saved[key]);
+		}
+	});
+
+	/** The installed version of the app, as its Apps-tab card reads it. */
+	async function installedVersion(page: Page): Promise<string> {
+		const res = await page.request.get(
+			"/ocs/v2.php/apps/versioniq/api/apps?format=json",
+			{ headers: { "OCS-APIRequest": "true" } },
+		);
+		const body = await res.json();
+		const apps = body?.ocs?.data?.apps ?? body?.ocs?.data ?? [];
+		const card = (Array.isArray(apps) ? apps : Object.values(apps)).find(
+			(a: { id?: string; appId?: string }) => (a.id ?? a.appId) === APP,
+		) as { installedVersion?: string } | undefined;
+		expect(card?.installedVersion, `${APP} is installed`).toBeTruthy();
+		return String(card?.installedVersion);
+	}
+
+	test("a version changed outside Versioniq is named on the card", async ({
+		page,
+	}) => {
+		// @e2e external-sources::a-version-put-in-place-outside-versioniq
+		const installed = await installedVersion(page);
+		// Versioniq last finalized an older version; the instance now runs another.
+		await configSet(
+			`lkg.${APP}`,
+			JSON.stringify({
+				version: "0.0.1",
+				recordedAt: new Date().toISOString(),
+				sourceId: "appstore",
+			}),
+		);
+		await openSettings(page);
+
+		const card = page.locator(`[data-app-id="${APP}"]`);
+		await expect(card.getByTestId("app-provenance")).toHaveText(
+			`Set to ${installed} outside Versioniq`,
+		);
+	});
+
+	test("a version installed once from GitHub names GitHub and keeps the binding", async ({
+		page,
+	}) => {
+		// @e2e external-sources::a-version-installed-from-github-on-an-unbound-app
+		const installed = await installedVersion(page);
+		await configSet(`source.${APP}`, "");
+		await configSet(
+			`lkg.${APP}`,
+			JSON.stringify({
+				version: installed,
+				recordedAt: new Date().toISOString(),
+				sourceId: `github:ConductionNL/${APP}`,
+			}),
+		);
+		await openSettings(page);
+
+		const card = page.locator(`[data-app-id="${APP}"]`);
+		await expect(card.getByTestId("app-provenance")).toHaveText(
+			`${installed} installed from github:ConductionNL/${APP}`,
+		);
+		await expect(card.getByTestId("app-source")).toHaveText(
+			"Source: App Store",
+		);
+	});
+
+	test("a version with a recorded checksum is badged in the picker", async ({
+		page,
+	}) => {
+		// @e2e external-sources::digests-visible-in-version-list
+		test.setTimeout(120_000);
+		// Read the forge's release list once to pick a version to record.
+		await configSet(
+			`source.${APP}`,
+			JSON.stringify({
+				kind: "github-release",
+				forge: "github",
+				owner: "ConductionNL",
+				repo: APP,
+				assetPattern: "*.tar.gz",
+			}),
+		);
+		const listed = await (
+			await page.request.get(
+				`/ocs/v2.php/apps/versioniq/api/app/${APP}/versions?format=json`,
+				{ headers: { "OCS-APIRequest": "true" } },
+			)
+		).json();
+		const versions: { version: string }[] =
+			listed?.ocs?.data?.availableVersions ?? [];
+		expect(
+			versions.length,
+			"GitHub answered with releases",
+		).toBeGreaterThan(1);
+		const recorded = versions[0].version;
+		const other = versions[1].version;
+		const digest = "a".repeat(64);
+		await configSet(
+			`source.${APP}`,
+			JSON.stringify({
+				kind: "github-release",
+				forge: "github",
+				owner: "ConductionNL",
+				repo: APP,
+				assetPattern: "*.tar.gz",
+				sha256: { [recorded]: digest },
+			}),
+		);
+
+		// The version list carries the recorded digest...
+		const withDigest = await (
+			await page.request.get(
+				`/ocs/v2.php/apps/versioniq/api/app/${APP}/versions?format=json`,
+				{ headers: { "OCS-APIRequest": "true" } },
+			)
+		).json();
+		const entry = (withDigest?.ocs?.data?.availableVersions ?? []).find(
+			(v: { version: string }) => v.version === recorded,
+		);
+		expect(entry?.recordedSha).toBe(digest);
+
+		// ...and the picker badges that version, and only that one.
+		await openSettings(page);
+		await chooseApp(page, APP);
+		await versionsLoaded(page);
+		await page.getByText("Show all versions").click();
+		await page.getByRole("checkbox", { name: /Safe mode/ }).uncheck();
+		try {
+			const item = (version: string) =>
+				page.getByRole("listitem").filter({
+					has: page.getByRole("button", {
+						name: `Select version ${version}`,
+						exact: true,
+					}),
+				});
+			await expect(item(recorded)).toContainText("Checksum recorded", {
+				timeout: 30_000,
+			});
+			await expect(item(recorded).getByTitle(digest)).toBeVisible();
+			await expect(item(other)).not.toContainText("Checksum recorded");
+		} finally {
+			await page.getByRole("checkbox", { name: /Safe mode/ }).check();
+		}
+	});
+
+	test("a one-off source lists versions and installs once, the binding stays", async ({
+		page,
+	}) => {
+		// @e2e external-sources::a-one-off-source-from-the-picker
+		test.setTimeout(120_000);
+		const oneOff = `github:ConductionNL/${APP}`;
+		await configSet(`source.${APP}`, "");
+		// Dry-run mode as a second guard: should the install request ever slip
+		// past the route below, it still swaps no files.
+		await page.addInitScript(() => {
+			window.localStorage.setItem("versioniq_dry_run_mode", "true");
+		});
+		await openSettings(page);
+		await chooseApp(page, APP);
+		await versionsLoaded(page);
+
+		const override = page.getByTestId("source-override-input");
+		await override.fill(oneOff);
+		const listRequest = page.waitForRequest(
+			(req) =>
+				req.method() === "GET" &&
+				req.url().includes(`/api/app/${APP}/versions`) &&
+				new URL(req.url()).searchParams.get("source") === oneOff,
+		);
+		await page.getByTestId("source-override-apply").click();
+		await listRequest;
+		await versionsLoaded(page);
+		await expect(page.getByText(/Versions source:/)).toContainText(oneOff);
+		await expect(page.getByTestId("source-override")).toContainText(
+			"The binding stays appstore.",
+		);
+
+		// The next install carries the same one-off source. The request is
+		// caught before it reaches the server, so nothing is installed.
+		await page.getByText("Show all versions").click();
+		await page.getByRole("checkbox", { name: /Safe mode/ }).uncheck();
+		try {
+			const installUrl = new Promise<string>((resolve) => {
+				void page.route(
+					`**/api/app/${APP}/versions/*/install*`,
+					async (route) => {
+						resolve(route.request().url());
+						await route.abort();
+					},
+				);
+			});
+			await page
+				.getByRole("button", { name: /^Select version / })
+				.first()
+				.click();
+			await page
+				.getByRole("button", { name: /^(Update|Degrade|Install)$/ })
+				.first()
+				.click();
+			// An older release asks to confirm the downgrade first.
+			const confirm = page.getByRole("dialog", {
+				name: "Confirm downgrade",
+			});
+			if (
+				await confirm
+					.waitFor({ state: "visible", timeout: 5_000 })
+					.then(
+						() => true,
+						() => false,
+					)
+			) {
+				await confirm
+					.getByRole("button", { name: "Downgrade" })
+					.click();
+			}
+			const password = page
+				.locator('[role="dialog"] input[type="password"]')
+				.first();
+			if (
+				await password
+					.waitFor({ state: "visible", timeout: 3_000 })
+					.then(
+						() => true,
+						() => false,
+					)
+			) {
+				await password.fill(NC_ADMIN_PASS);
+				await password.press("Enter");
+			}
+			expect(new URL(await installUrl).searchParams.get("source")).toBe(
+				oneOff,
+			);
+		} finally {
+			await page.unrouteAll({ behavior: "ignoreErrors" });
+			await page.getByRole("checkbox", { name: /Safe mode/ }).check();
+		}
+
+		// The binding did not change.
+		expect(await configGet(`source.${APP}`)).toBe("");
+
+		// Picking another app clears the override.
+		await page.getByRole("button", { name: "Choose another app" }).click();
+		await chooseApp(page, "openregister");
+		await page.getByRole("button", { name: "Choose another app" }).click();
+		await chooseApp(page, APP);
+		await expect(page.getByTestId("source-override-input")).toHaveValue("");
 	});
 });
