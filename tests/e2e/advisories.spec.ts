@@ -334,13 +334,14 @@ test.describe("advisory triage", () => {
 		}).catch(() => undefined);
 	});
 
-	// @e2e advisories-triage::an-admin-dismisses-and-reopens-a-server-advisory
+	// @e2e security-advisory-correlation::a-dismissed-advisory-stops-counting-but-stays-visible
 	test("an admin dismisses a server advisory as not used, sees it under Dismissed and reopens it", async ({
 		page,
 	}) => {
 		await openSettings(page);
 		const panel = await openTab(page, "Advisories");
 		const server = panel.getByTestId("advisories-server");
+		await expect(server).toContainText("This server version is affected by a published advisory.");
 
 		const details = server.locator("details").filter({ has: page.getByTestId("advisory-item") }).first();
 		if (!(await details.evaluate((el) => (el as HTMLDetailsElement).open))) {
@@ -350,8 +351,10 @@ test.describe("advisory triage", () => {
 
 		const dialog = page.getByTestId("dismiss-advisory-dialog");
 		await expect(dialog).toBeVisible();
-		await dialog.getByTestId("dismiss-reason-not_used").click();
-		await dialog.getByTestId("dismiss-comment").locator("textarea").fill("We do not use this component.");
+		await dialog.getByTestId("dismiss-reason-not_used").check({ force: true });
+		await dialog
+			.locator('textarea[data-testid="dismiss-comment"], [data-testid="dismiss-comment"] textarea')
+			.fill("We do not use this component.");
 		await page.getByRole("button", { name: "Dismiss advisory" }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
 		await expect(dialog).toBeHidden();
@@ -362,6 +365,17 @@ test.describe("advisory triage", () => {
 		const entry = dismissed.getByTestId("dismissed-item").filter({ hasText: SERVER_ADVISORY });
 		await expect(entry).toContainText("We do not use this component.");
 		await expect(entry).toContainText("Dismissed by admin");
+		await expect(entry).toContainText(String(new Date().getFullYear()));
+		// It no longer counts: the server block stops saying the version is affected.
+		await expect(server).not.toContainText("This server version is affected by a published advisory.");
+
+		// The History tab lists the dismissal, by the admin who made it.
+		const history = await openTab(page, "History");
+		const logged = history.locator('[data-testid="history-row"][data-operation="advisory_dismiss"]').first();
+		await expect(logged).toBeVisible();
+		await expect(logged).toContainText(NC_ADMIN_USER);
+		await openTab(page, "Advisories");
+		await dismissed.locator("summary").click();
 
 		await entry.getByTestId("advisory-reopen").click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
