@@ -264,4 +264,35 @@ test.describe("version management in the page", () => {
 			await occ("user:setting", "admin", "core", "locale", "--delete");
 		}
 	});
+
+	// @e2e version-management::a-version-that-needs-a-newer-server-cannot-be-forced
+	// @e2e version-management::an-admin-sees-a-php-mismatch-before-installing
+	test("a store version that needs a newer server or another PHP says so on its row, without Install anyway", async ({ page }) => {
+		const installed = await occ("app:list");
+		test.skip(!/- notes: /.test(installed), "notes is not installed (auth.setup installs it from the App Store)");
+		await occ("config:app:delete", "versioniq", "appstore.payload.notes");
+		await occ("config:app:delete", "versioniq", "appstore.payload_ts.notes");
+		await openSettings(page);
+		const safeMode = page.getByRole("checkbox", { name: /Safe mode/ });
+		if (await safeMode.isChecked()) {
+			await safeMode.uncheck();
+		}
+		try {
+			await chooseApp(page, "notes");
+			expect(await versionsLoaded(page), "the store versions load").toBe(true);
+			const row = (version: string) => page.locator("li").filter({ has: page.getByText(version, { exact: true }) }).first();
+
+			// 4.12.0 declares Nextcloud 99 as its minimum: no override can help.
+			await expect(row("4.12.0")).toContainText("Needs a newer Nextcloud; cannot be forced");
+			await expect(row("4.12.0").getByTestId("install-anyway-button")).toHaveCount(0);
+
+			// 4.13.0 declares PHP 99: the row says it is not for this PHP version.
+			await expect(row("4.13.0")).toContainText("Not for this PHP version");
+			// A release that declares neither carries neither mark.
+			await expect(row("4.11.0")).not.toContainText("Not for this PHP version");
+			await expect(row("4.11.0")).not.toContainText("Needs a newer Nextcloud");
+		} finally {
+			await safeMode.check();
+		}
+	});
 });
