@@ -1564,7 +1564,7 @@ class ApiController extends OCSController {
 	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT, array{message: string}, array{}>
 	 *
 	 * 200: The stored global settings
-	 * 400: The maintenance window is malformed, the default level is unknown, the notice period is outside 0 to 60 days, the notice group does not exist, or minAgeDays is outside 0 to 90
+	 * 400: The maintenance window is malformed, the default level is unknown, autoUpdateTimeZone differs from Nextcloud's default_timezone, the notice period is outside 0 to 60 days, the notice group does not exist, or minAgeDays is outside 0 to 90
 	 * 403: Caller is not an administrator
 	 * 409: The settings are read from the policy file config.php names
 	 *
@@ -1597,15 +1597,20 @@ class ApiController extends OCSController {
 		// 200 and changed nothing. The caller now sends '1'/'0', and this is
 		// the belt to that braces: any client that sends a bare `false` still
 		// gets the behaviour it asked for.
+		// GET names these autoUpdateEnabled/Window/DefaultLevel; a client that sends
+		// those names back has them checked and stored, not silently dropped.
+		$enabled ??= $this->optionalStringParam('autoUpdateEnabled');
 		$enabledParam = ($enabled === '') ? '0' : $enabled;
-		$windowParam = $this->stringParam('window', '');
+		$windowParam = $this->stringParam('window', $this->stringParam('autoUpdateWindow', ''));
 
 		// The window and the schedule are checked in full before anything is written, so a bad
 		// one leaves the switch and the window as they were (autoupdate-schedules, D6).
 		/** @var mixed $scheduleParam */
 		$scheduleParam = $this->request->getParam('schedule');
-		$defaultLevelParam = $this->stringParam('defaultLevel', '');
-		$problem = $this->autoUpdateSettingsProblem($windowParam, $scheduleParam) ?? $this->defaultLevelProblem($defaultLevelParam);
+		$defaultLevelParam = $this->stringParam('defaultLevel', $this->stringParam('autoUpdateDefaultLevel', ''));
+		$problem = $this->autoUpdateSettingsProblem($windowParam, $scheduleParam)
+			?? $this->defaultLevelProblem($defaultLevelParam)
+			?? $this->timeZoneProblem();
 		if ($problem !== null) {
 			return $problem;
 		}
@@ -1675,6 +1680,38 @@ class ApiController extends OCSController {
 		if ($windowParam !== '') {
 			$settings->setWindow($windowParam);
 		}
+	}
+
+	/**
+	 * 400 for an autoUpdateTimeZone other than the one in force: it follows
+	 * Nextcloud's default_timezone and cannot be set here. Sending it back unchanged is fine.
+	 */
+	private function timeZoneProblem(): ?DataResponse {
+		$zone = $this->optionalStringParam('autoUpdateTimeZone');
+		if ($zone === null || $zone === '' || $zone === $this->autoUpdate->settingsStore->getTimeZoneName()) {
+			return null;
+		}
+
+		return new DataResponse(
+			['message' => "autoUpdateTimeZone follows Nextcloud's default_timezone and cannot be set here."],
+			Http::STATUS_BAD_REQUEST
+		);
+	}
+
+	/**
+	 * A request parameter as a trimmed string, or null when it was not sent.
+	 */
+	private function optionalStringParam(string $name): ?string {
+		/** @var mixed $value */
+		$value = $this->request->getParam($name);
+		if ($value === null) {
+			return null;
+		}
+		if (is_bool($value)) {
+			return $value ? '1' : '0';
+		}
+
+		return is_scalar($value) ? trim((string)$value) : null;
 	}
 
 	/**
