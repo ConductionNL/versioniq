@@ -540,7 +540,6 @@ accessible name, and every data table MUST mark its column headers with `scope="
 
 #### Scenario: The skip link reaches the content
 
-@e2e exclude the skip link is a plain anchor to #versioniq-main; asserted by reading the template, no browser behaviour of our own to test.
 
 - **GIVEN** a keyboard user lands on the settings page
 - **WHEN** they press Tab once and then Enter

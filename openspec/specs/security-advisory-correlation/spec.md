@@ -271,7 +271,6 @@ When an admin switched on the library check (off by default, with the setting st
 
 #### Scenario: An app without a manifest is named, not skipped silently
 
-@e2e exclude covered by BundledLibraryScannerTest and BundledLibrariesSection.spec.ts.
 
 - **GIVEN** the library check is on and `calendar` ships no `vendor/composer/installed.json`
 - **WHEN** the admin opens the Advisories tab after the job ran
@@ -352,7 +351,6 @@ For every target whose installed version is affected, the sweep MUST record a fi
 
 #### Scenario: The fix needs a newer Nextcloud
 
-@e2e exclude needs an App Store release that is incompatible with the CI server; covered by FixStatusTest.
 
 - **GIVEN** `calendar` is affected, the fix is 4.8.0, and the App Store marks 4.8.0 and every later release incompatible with this server
 - **WHEN** the admin opens the Advisories tab
@@ -373,7 +371,6 @@ For every target whose installed version is affected, the sweep MUST record a fi
 
 #### Scenario: An old check is not reported as compliant
 
-@e2e exclude needs a check older than twice the interval, and the e2e run cannot age it; covered by ComplianceStatusTest.
 
 - **GIVEN** the advisory interval is 6 hours and the last check completed 13 hours ago with nothing affected
 - **WHEN** the admin opens the Apps tab

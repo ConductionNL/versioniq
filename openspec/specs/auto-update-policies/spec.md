@@ -490,7 +490,6 @@ For an app on level `security` the nightly job MUST install a version only when 
 
 #### Scenario: A fix behind a major is explained, not installed
 
-@e2e exclude the forge fixture builds no release on a second major line; covered by SecurityCandidateTest and AutoUpdateOverview.spec.ts.
 
 - **GIVEN** `deck` 1.9.2 on level `security`, affected, with recommended version 2.0.1
 - **WHEN** the admin opens the Apps tab after the next run

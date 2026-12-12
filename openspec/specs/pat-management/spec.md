@@ -321,7 +321,6 @@ A daily background job MUST, for every PAT with a known `expiresAt`, notify the 
 
 #### Scenario: Badges reflect state
 
-@e2e exclude the expiry badges need a token with a known expiry; the four badge states are covered by TokensPanel vitest.
 
 - **GIVEN** tokens in states ok, expiring (5 d), expired, unknown
 - **WHEN** the Tokens panel renders
