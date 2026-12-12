@@ -183,3 +183,40 @@ test.describe("the About card of an app without a bug tracker", () => {
 		await expect(about.getByTestId("app-about-link-bugs")).toHaveCount(0);
 	});
 });
+
+test.describe("an app in a writable folder", () => {
+	// @e2e version-management::writable-app-reports-manageable
+	test("its card is manageable and carries no warning", async ({ page }) => {
+		// fixtureapp is copied into the writable apps folder by the forge
+		// bootstrap, as an App Store install would be.
+		test.skip(!(await fixtureAvailable(page)), "forge fixture not running");
+		await openSettings(page);
+		// The page boots with the same payload /api/apps serves.
+		const res = await page.request.get("/ocs/v2.php/apps/versioniq/api/apps?format=json", {
+			headers: { "OCS-APIRequest": "true" },
+		});
+		const apps = (await res.json())?.ocs?.data?.apps as Array<{
+			id: string;
+			manageable?: boolean;
+			warning?: string | null;
+		}>;
+		const fixture = apps.find((a) => a.id === FIXTURE_APP);
+		expect(fixture?.manageable).toBe(true);
+		expect(fixture?.warning ?? null).toBeNull();
+
+		const card = page.locator(`#apps-panel article[data-app-id="${FIXTURE_APP}"]`);
+		await expect(card.getByTestId("app-installed-version")).toBeVisible();
+		await expect(card).not.toContainText("⚠");
+		await expect(card.locator('[class*="appCardWarning"]')).toHaveCount(0);
+		await expect(card.getByRole("button", { name: "Choose app" })).toBeEnabled();
+
+		// The warning line does render when the payload carries one: a card
+		// whose app has a warning shows it (positive control for the selector).
+		const warned = apps.find((a) => typeof a.warning === "string" && a.warning !== "");
+		if (warned) {
+			await expect(
+				page.locator(`#apps-panel article[data-app-id="${warned.id}"] [class*="appCardWarning"]`),
+			).toContainText("⚠");
+		}
+	});
+});
