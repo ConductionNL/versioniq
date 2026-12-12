@@ -105,13 +105,28 @@ const FOLDED_INTO: Partial<Record<TabName, TabName>> = {
 };
 
 /**
+ * The label a tab carries on screen when it differs from its name here:
+ * boards VqBeveiligingsadviezen and VqEnvironments call them "Security
+ * advisories" and "Environments" (#942).
+ */
+const TAB_LABEL: Partial<Record<TabName, string>> = {
+	Advisories: "Security advisories",
+	Instances: "Environments",
+};
+
+/** The on-screen label of a tab, for `tabName()`. */
+export function tabLabel(tab: TabName): string {
+	return TAB_LABEL[tab] ?? tab;
+}
+
+/**
  * Switches to a top-level tab and returns its panel locator. The Apps tab is
  * the shell's first tab: its content sits under the version card, outside the
  * strip's own (empty) panel, so the panel is found by its id.
  */
 export async function openTab(page: Page, tab: TabName) {
 	await settingsTabs(page)
-		.getByRole("tab", { name: tabName(FOLDED_INTO[tab] ?? tab) })
+		.getByRole("tab", { name: tabName(tabLabel(FOLDED_INTO[tab] ?? tab)) })
 		.click();
 	const panel = page.locator(PANEL_IDS[tab]);
 	await expect(panel).toBeVisible();

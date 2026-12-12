@@ -437,7 +437,7 @@ The admin UI MUST present a tab/section switcher with at least the sections Apps
 
 - **GIVEN** an admin opens Settings → Administration → Versioniq
 - **WHEN** the panel loads
-- **THEN** the UI MUST display a tab/section switcher with Apps, Sources, Tokens, and Trusted sources
+- **THEN** the UI MUST display a tab/section switcher with Apps, Sources and Tokens, with Trusted sources drawn as a card of the Sources tab (board VqSources)
 - **AND** the Apps tab (the existing apps → versions → install view) MUST be selected by default
 
 #### Scenario: Switching tabs

@@ -38,6 +38,7 @@ async function createAppPassword(user: string): Promise<string> {
  */
 test.describe("admin settings shell", () => {
 	// @e2e admin-settings-tabs::the-page-opens-on-apps-with-the-version-card
+	// @e2e version-management::tabs-rendered-in-admin-settings
 	test("renders every capability tab in the settings section", async ({
 		page,
 	}) => {
@@ -51,13 +52,13 @@ test.describe("admin settings shell", () => {
 		const tablist = settingsTabs(page);
 		for (const name of [
 			"Apps",
-			"Advisories",
+			"Security advisories",
 			"Automatic updates",
 			"History",
 			"Sources",
 			"Tokens",
 			"Discover",
-			"Instances",
+			"Environments",
 			"Settings",
 		]) {
 			await expect(
@@ -74,6 +75,7 @@ test.describe("admin settings shell", () => {
 		).toHaveAttribute("aria-selected", "true");
 	});
 
+	// @e2e version-management::arrow-keys-move-between-tabs
 	test("tabs are keyboard navigable and expose correct ARIA state", async ({
 		page,
 	}) => {
@@ -83,10 +85,10 @@ test.describe("admin settings shell", () => {
 		await tablist.getByRole("tab", { name: tabName("Apps") }).focus();
 		await page.keyboard.press("ArrowRight");
 		await expect(
-			tablist.getByRole("tab", { name: tabName("Advisories") }),
+			tablist.getByRole("tab", { name: tabName("Security advisories") }),
 		).toHaveAttribute("aria-selected", "true");
 		await expect(
-			page.getByRole("tabpanel", { name: "Advisories" }),
+			page.getByRole("tabpanel", { name: "Security advisories" }),
 		).toBeVisible();
 		// The open tab is the address fragment (admin-settings-tabs).
 		await expect(page).toHaveURL(/#advisories$/);
