@@ -2,9 +2,11 @@ name: Branch Protection
 
 on:
   pull_request:
-    branches: [main, beta]
+    branches: [main, 'stable*', development, beta]
 
 jobs:
   check:
     uses: ConductionNL/.github/.github/workflows/branch-protection.yml@main
     secrets: inherit
+    with:
+      branch-model: main
