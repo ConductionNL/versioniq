@@ -45,6 +45,8 @@ final class InstallVersionFields extends RequestFields {
 	/**
 	 * install-live-progress: a random token the page polls
 	 * GET /api/install-progress/{token} with while the install runs.
+	 *
+	 * @var string|null A random token to follow the install through GET /api/install-progress/{token}
 	 */
 	public ?string $progressToken = null;
 }
