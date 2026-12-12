@@ -579,8 +579,6 @@ Every route that changes state MUST ask the admin to confirm their password firs
 
 #### Scenario: Reading needs no password
 
-@e2e exclude covered by tests/unit/Controller/PasswordConfirmationTest.php.
-
 - **WHEN** the admin opens the Apps tab or lists the versions of an app
 - **THEN** no password MUST be asked
 

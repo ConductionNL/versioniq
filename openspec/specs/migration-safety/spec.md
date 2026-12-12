@@ -154,8 +154,6 @@ automatic-update job, which share `InstallerService`. Code: `lib/Service/Install
 
 #### Scenario: A dry run leaves maintenance mode alone
 
-@e2e exclude covered by tests/unit/Service/InstallerDryRunSideEffectsTest.php.
-
 - **GIVEN** maintenance mode is off
 - **WHEN** the admin runs a dry run of an install
 - **THEN** maintenance mode MUST NOT be switched on at any point
