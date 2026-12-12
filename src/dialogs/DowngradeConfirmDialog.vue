@@ -14,10 +14,9 @@ the caller awaiting forever.
 <script setup lang="ts">
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { computed } from 'vue'
 import { orphanedMigrationsSummary } from '../utils/migrationSafety.ts'
 
-const props = defineProps<{
+defineProps<{
 	open: boolean
 	appId: string
 	fromVersion: string
@@ -45,27 +44,20 @@ function choose (accept: boolean): void {
 	emit('resolve', accept)
 }
 
-const buttons = computed(() => [
-	{
-		label: t('versioniq', 'Cancel'),
-		type: 'tertiary' as const,
-		disabled: props.busy,
-		callback: () => choose(false),
-	},
-	{
-		label: t('versioniq', 'Downgrade'),
-		variant: 'error' as const,
-		disabled: props.busy,
-		callback: () => choose(true),
-	},
-])
 </script>
 
 <template>
 	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Confirm downgrade')"
-		:buttons="buttons"
+		variant="danger"
+		width="confirm"
+		showClose
+		:cancelLabel="t('versioniq', 'Cancel')"
+		:primaryLabel="t('versioniq', 'Downgrade')"
+		:loading="busy"
+		@close="choose(false)"
+		@primary="choose(true)"
 		@update:open="(value: boolean) => { if (!value) { choose(false) } }">
 		<p :class="$style.downgradeConfirmText">
 			<strong>{{ appId }}</strong>

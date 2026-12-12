@@ -35,25 +35,19 @@ function choose (accept: boolean): void {
 	emit('resolve', accept)
 }
 
-const buttons = [
-	{
-		label: t('versioniq', 'Cancel'),
-		type: 'tertiary' as const,
-		callback: () => choose(false),
-	},
-	{
-		label: t('versioniq', 'Accept new checksum and install'),
-		variant: 'error' as const,
-		callback: () => choose(true),
-	},
-]
 </script>
 
 <template>
 	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Checksum does not match first install')"
-		:buttons="buttons"
+		variant="danger"
+		width="confirm"
+		showClose
+		:cancelLabel="t('versioniq', 'Cancel')"
+		:primaryLabel="t('versioniq', 'Accept new checksum and install')"
+		@close="choose(false)"
+		@primary="choose(true)"
 		@update:open="(value: boolean) => { if (!value) { choose(false) } }">
 		<p :class="$style.text">
 			{{ t('versioniq', '{appId} {version} was previously installed with a different SHA-256 checksum. The upstream release may have been rewritten since. Versioniq blocks the install to protect you from a silently altered artifact.', { appId, version }) }}
