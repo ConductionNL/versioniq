@@ -10,7 +10,9 @@
  * - `servers` carries the versioned OCS base path (`.../api/v1`), and the paths
  *   are relative to it; the deprecated unversioned twins are left out, and
  *   `info.description` says so;
- * - `info.contact` names the maintainer;
+ * - `info.contact` names the maintainer and `info.license` links its text;
+ * - a nullable `oneOf` without a `type` (which OpenAPI 3.0 does not allow)
+ *   carries `nullable` on each of its typed members instead;
  * - every tag an operation uses is defined at the top level;
  * - every 2xx and 3xx response documents the `API-Version` header that
  *   ApiContractMiddleware adds;
@@ -50,6 +52,38 @@ $document->info->contact = (object)[
 	'email' => 'info@conduction.nl',
 	'url' => 'https://conduction.nl',
 ];
+
+$document->info->license = (object)[
+	'name' => 'EUPL-1.2',
+	'url' => 'https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12',
+];
+
+/**
+ * Moves `nullable` from a typeless `oneOf` schema onto its typed members, so
+ * every `nullable` sits beside a `type` as OpenAPI 3.0 requires.
+ */
+function nullableOnMembers(mixed $node): void {
+	if (is_array($node) === true) {
+		foreach ($node as $child) {
+			nullableOnMembers($child);
+		}
+		return;
+	}
+	if (is_object($node) === false) {
+		return;
+	}
+	if (($node->nullable ?? false) === true && isset($node->type) === false && is_array($node->oneOf ?? null) === true) {
+		foreach ($node->oneOf as $member) {
+			if (is_object($member) === true && isset($member->type) === true) {
+				$member->nullable = true;
+			}
+		}
+		unset($node->nullable);
+	}
+	foreach (get_object_vars($node) as $child) {
+		nullableOnMembers($child);
+	}
+}
 
 $paths = new stdClass();
 foreach ($document->paths as $route => $item) {
@@ -147,6 +181,8 @@ $document->tags = [];
 foreach (array_keys($tags) as $tag) {
 	$document->tags[] = (object)['name' => $tag, 'description' => ($descriptions[$tag] ?? 'Operations tagged ' . $tag)];
 }
+
+nullableOnMembers($document);
 
 $json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 $json = str_replace(['"OCSMeta"', '#/components/schemas/OCSMeta"'], ['"OcsMeta"', '#/components/schemas/OcsMeta"'], $json);
