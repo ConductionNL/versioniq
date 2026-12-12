@@ -45,8 +45,6 @@ The system MUST display all currently installed Nextcloud apps with their name, 
 
 #### Scenario: One-click enable through Nextcloud's own endpoint
 
-@e2e exclude enabling needs a disabled app and the admin's password typed into a dialog on the test instance; covered by src/utils/enableApp.spec.ts and src/dialogs/EnableAppDialog.spec.ts.
-
 - GIVEN `calendar` is installed and disabled, or was just installed and Nextcloud has not enabled it
 - WHEN the admin clicks Enable on its card or in the install result, and enters their password
 - THEN the page MUST call Nextcloud's own `POST /ocs/v2.php/cloud/apps/calendar` (provisioning API, admin-only) with the password as the Basic credentials its strict password confirmation requires
@@ -502,8 +500,6 @@ the browser over lists already loaded; no request is sent. Code: `src/App.vue` (
 
 #### Scenario: Filtering the app list by name or id
 
-@e2e exclude the filters are pure computed properties over the loaded list; an e2e run would need a fixed set of installed apps the shared CI instance does not guarantee.
-
 - **GIVEN** the Apps tab lists `calendar`, `contacts` and `openregister`
 - **WHEN** the admin types `REG` in the app search field
 - **THEN** only `openregister` MUST stay in the list
@@ -539,7 +535,6 @@ accessible name, and every data table MUST mark its column headers with `scope="
 - **AND** its tab panel MUST be shown
 
 #### Scenario: The skip link reaches the content
-
 
 - **GIVEN** a keyboard user lands on the settings page
 - **WHEN** they press Tab once and then Enter
@@ -775,7 +770,6 @@ While an install runs, the Apps tab MUST show its stages as they start and end: 
 - **GIVEN** an admin installs a forge release whose checksum does not match
 - **WHEN** the checksum stage fails
 - **THEN** the checklist MUST mark "Checking the checksum" as failed and show no later stage as done
-
 
 ## User Stories
 
