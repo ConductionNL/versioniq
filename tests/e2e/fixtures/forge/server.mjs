@@ -36,7 +36,8 @@ const PUBLIC_BASE = process.env.PUBLIC_BASE || `http://forge-fixture:${PORT}`;
 // make those assertions pass while proving nothing.
 //
 // `notes` carries several releases because versions.spec walks the list,
-// selects an older release and asserts the downgrade guard refuses it.
+// selects an older release and asserts the downgrade guard refuses it; two of
+// them carry the store's `created` date.
 const APPSTORE_CATALOG = [
 	{
 		id: "notes",
@@ -45,8 +46,10 @@ const APPSTORE_CATALOG = [
 		website: "https://github.com/nextcloud/notes",
 		releases: [
 			{ version: "4.13.0", isNightly: false },
-			{ version: "4.12.0", isNightly: false },
-			{ version: "4.11.0", isNightly: false },
+			// Release dates either side of a summer, for the rollback-by-date
+			// scenario of version-management.
+			{ version: "4.12.0", isNightly: false, created: "2026-07-20T09:00:00+00:00" },
+			{ version: "4.11.0", isNightly: false, created: "2026-05-12T09:00:00+00:00" },
 			{ version: "4.10.1", isNightly: false },
 		],
 	},
