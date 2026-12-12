@@ -295,4 +295,31 @@ test.describe("version management in the page", () => {
 			await safeMode.check();
 		}
 	});
+
+	// @e2e version-management::installation-fails
+	test("a live install whose checksum does not match shows the error and its hint, and the app keeps its version", async ({ page }) => {
+		await fixtureControl(page, "asset", {
+			asset: "fixtureapp-1.0.1.tar.gz.sha256",
+			serveInstead: "fixtureapp-1.0.1-tampered.tar.gz.sha256",
+		});
+		// Debug output stays off: the stage, category and hint must arrive anyway.
+		const install = page.waitForResponse((r) => r.url().includes(`/api/app/${FIXTURE_APP}/versions/`) && r.url().includes("/install") && r.request().method() === "POST");
+		await openSettings(page);
+		await expect(page.getByRole("checkbox", { name: "Show install debug output" })).not.toBeChecked();
+		await chooseApp(page, FIXTURE_APP);
+		expect(await versionsLoaded(page), "the fixture versions load").toBe(true);
+		await installFromPicker(page, "1.0.1", "Update");
+
+		const body = (await (await install).json())?.ocs?.data ?? {};
+		expect(body.stage, JSON.stringify(body)).toBeTruthy();
+		expect(body.category, JSON.stringify(body)).toBeTruthy();
+		expect(body.hint, JSON.stringify(body)).toBeTruthy();
+
+		const result = resultPanel(page);
+		await expect(result).toContainText("Failed", { timeout: 60_000 });
+		await expect(result).toContainText("Live install");
+		await expect(result).toContainText(String(body.hint));
+		expect(await installedVersion()).toBe("1.0.0");
+		expect(await occ("app:list", "--enabled")).toContain(`${FIXTURE_APP}: 1.0.0`);
+	});
 });
