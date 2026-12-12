@@ -104,7 +104,7 @@ The system MUST probe a PAT against `GET {forge.apiBaseUrl}/user` (using the for
 
 #### Scenario: Invalid or revoked token
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e tests/e2e/tokens-panel.spec.ts
 
 - **GIVEN** the forge User endpoint returns 401
 - **THEN** the system MUST reject with HTTP 400
@@ -245,7 +245,7 @@ The admin UI MUST surface access-token (PAT) management so an admin can list red
 
 #### Scenario: List tokens redacted
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e tests/e2e/tokens-panel.spec.ts
 
 - **GIVEN** PATs visible to the current admin exist
 - **WHEN** the admin opens the Tokens tab
@@ -254,16 +254,16 @@ The admin UI MUST surface access-token (PAT) management so an admin can list red
 
 #### Scenario: Add a token via the UI
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e tests/e2e/tokens-panel.spec.ts
 
 - **GIVEN** an admin opens the add-token form
-- **WHEN** the admin selects forge `codeberg`, enters a label and target (owner [+ optional repo]), pastes a token, and submits with a confirmed password
+- **WHEN** the admin selects forge `forgejo` (self-hosted Forgejo or Gitea; Codeberg is retired as a forge of its own, #437), enters a label and target (owner [+ optional repo]), pastes a token, and submits with a confirmed password
 - **THEN** the UI MUST call `POST /api/pats` with `forge`, `label`, derived `targetPattern`, and `token`
 - **AND** on success the new redacted token MUST appear in the list
 
 #### Scenario: Edit label and share flag
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e tests/e2e/tokens-panel.spec.ts
 
 - **GIVEN** a token owned by the current admin is listed
 - **WHEN** the admin changes its label or toggles share-with-admins and confirms their password
@@ -272,7 +272,7 @@ The admin UI MUST surface access-token (PAT) management so an admin can list red
 
 #### Scenario: Delete a token via the UI
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e tests/e2e/tokens-panel.spec.ts
 
 - **GIVEN** a token owned by the current admin is listed
 - **WHEN** the admin deletes it and confirms their password
@@ -281,10 +281,10 @@ The admin UI MUST surface access-token (PAT) management so an admin can list red
 
 #### Scenario: Per-forge deeplink
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e tests/e2e/tokens-panel.spec.ts
 
-- **GIVEN** an admin clicks "create a token" for forge `codeberg`
-- **WHEN** the UI requests `GET /api/pats/deeplink?forge=codeberg`
+- **GIVEN** an admin clicks "create a token" for the chosen forge (`github`, `gitlab` or `forgejo`)
+- **WHEN** the UI requests `GET /api/pats/deeplink?forge=<forge>`
 - **THEN** the UI MUST present the returned `url` and `instructions` for that forge
 
 ### Requirement: PAT expiry warnings [MVP]
@@ -321,6 +321,7 @@ A daily background job MUST, for every PAT with a known `expiresAt`, notify the 
 
 #### Scenario: Badges reflect state
 
+@e2e tests/e2e/tokens-panel.spec.ts
 
 - **GIVEN** tokens in states ok, expiring (5 d), expired, unknown
 - **WHEN** the Tokens panel renders
