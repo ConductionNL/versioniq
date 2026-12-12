@@ -75,15 +75,11 @@ When the admin selects a target version different from the installed one, the UI
 
 #### Scenario: Upgrade range aggregation
 
-@e2e exclude the installed->target range aggregation is covered by ChangelogRangePanel vitest.
-
 - GIVEN `openregister` installed at 2.3.0 and target 2.5.0 selected, with releases 2.4.0 and 2.5.0 in between
 - WHEN the aggregate panel renders
 - THEN it MUST list 2.4.0 and 2.5.0 each with their notes
 
 #### Scenario: Downgrade shows what is being undone
-
-@e2e exclude the downgrade range ordering is covered by ChangelogRangePanel vitest.
 
 - GIVEN installed 2.5.0 and target 2.3.0
 - WHEN the aggregate panel renders
