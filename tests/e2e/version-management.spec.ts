@@ -442,7 +442,7 @@ test.describe("update checks in the dry run", () => {
 		return row;
 	}
 
-	// @e2e update-checks::a-ci-verdict-blocks-an-untested-version
+	// @e2e safety-update-checks::a-ci-verdict-blocks-an-untested-version
 	test("a 404 verdict fails the dry run of one version and a 200 verdict passes another", async ({
 		page,
 	}) => {

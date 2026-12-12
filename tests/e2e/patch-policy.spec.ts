@@ -70,7 +70,8 @@ test.describe("patch policy", () => {
 			.filter({ has: page.getByText(APP, { exact: true }) })
 			.first();
 		await card.getByTestId("policy-select").click();
-		await page.getByRole("option", { name: "Security fixes only", exact: true }).click();
+		// NcSelect splits the label into highlight spans, so match the text, not the accessible name.
+		await page.getByRole("option").filter({ hasText: /^\s*Security fixes only\s*$/ }).click();
 
 		await expect
 			.poll(async () => appConfigValue(page, `policy.${APP}`), { timeout: 20_000 })

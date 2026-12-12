@@ -381,7 +381,7 @@ test.describe("advisory triage", () => {
 		let row = panel.getByTestId("advisories-app-row").filter({ hasText: FIXTURE_APP });
 		await item(row, APP_ADVISORY).getByTestId("advisory-dismiss").click();
 		const dialog = page.getByTestId("dismiss-advisory-dialog");
-		await dialog.getByTestId("dismiss-reason-tolerable_risk").click();
+		await dialog.getByTestId("dismiss-reason-tolerable_risk").check({ force: true });
 		await page.getByRole("button", { name: "Dismiss advisory" }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
 		await expect(dialog).toBeHidden();
@@ -406,12 +406,12 @@ test.describe("advisory triage", () => {
 			{ env: { OC_PASS: SECOND_PASS } },
 		);
 		await occ("group:adduser", "admin", SECOND_ADMIN);
-		await sqlExec(`DELETE FROM oc_notifications WHERE app='versioniq' AND user='${SECOND_ADMIN}'`);
+		await sqlExec(`DELETE FROM oc_notifications WHERE app='versioniq' AND oc_notifications.user='${SECOND_ADMIN}'`);
 
 		await item(row, APP_ADVISORY).getByTestId("advisory-assign").click();
 		const assign = page.getByTestId("assign-advisory-dialog");
 		await expect(assign).toBeVisible();
-		await assign.getByTestId("assign-id").locator("input").fill(SECOND_ADMIN);
+		await assign.getByLabel("User ID of an admin").fill(SECOND_ADMIN);
 		await page.getByRole("button", { name: "Assign", exact: true }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
 		await expect(assign).toBeHidden();
@@ -419,12 +419,12 @@ test.describe("advisory triage", () => {
 
 		await expect
 			.poll(async () =>
-				sql(`SELECT subject FROM oc_notifications WHERE app='versioniq' AND user='${SECOND_ADMIN}'`),
+				sql(`SELECT subject FROM oc_notifications WHERE app='versioniq' AND oc_notifications.user='${SECOND_ADMIN}'`),
 			)
 			.toContain("advisory_assigned");
 		// The notification names the app, the advisory and who assigned it.
 		const params = await sql(
-			`SELECT subject_parameters FROM oc_notifications WHERE app='versioniq' AND user='${SECOND_ADMIN}' AND subject='advisory_assigned'`,
+			`SELECT subject_parameters FROM oc_notifications WHERE app='versioniq' AND oc_notifications.user='${SECOND_ADMIN}' AND subject='advisory_assigned'`,
 		);
 		expect(params).toContain(FIXTURE_APP);
 		expect(params).toContain(APP_ADVISORY);
@@ -446,7 +446,10 @@ test.describe("advisory triage", () => {
 
 			await openSettings(theirs);
 			const mine = await openTab(theirs, "Advisories");
-			await mine.getByTestId("advisories-only-mine").locator("input").check({ force: true });
+			// The switch puts its test id on the input itself in the browser.
+			await mine
+				.locator('input[data-testid="advisories-only-mine"], [data-testid="advisories-only-mine"] input')
+				.check({ force: true });
 			const theirRow = mine.getByTestId("advisories-app-row").filter({ hasText: FIXTURE_APP });
 			await expect(theirRow).toHaveCount(1);
 			await expect(item(theirRow, APP_ADVISORY)).toBeVisible();
