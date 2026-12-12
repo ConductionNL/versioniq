@@ -13,14 +13,14 @@ vi.mock('@nextcloud/l10n', () => ({
 	n: (_app: string, one: string, many: string, count: number, vars: Record<string, unknown> = {}) =>
 		(count === 1 ? one : many).replace(/\{(\w+)\}/g, (_match: string, key: string) => String(vars[key] ?? '')),
 }))
-// The dialog renders its buttons and a dismiss control, so a spec can drive
+// The dialog renders the shell's built-in Cancel and primary buttons and a dismiss control, so a spec can drive
 // every callback and the close (Escape / backdrop) path.
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({
 	default: {
 		name: 'NcDialog',
-		props: ['open', 'name', 'buttons'],
-		emits: ['update:open'],
-		template: '<div v-if="open" :data-name="name"><slot /><button v-for="b in buttons" :key="b.label" :data-label="b.label" :disabled="b.disabled" @click="b.callback()">{{ b.label }}</button><button data-label="dismiss" @click="$emit(\'update:open\', false)">x</button></div>',
+		props: ['open', 'name', 'variant', 'showClose', 'cancelLabel', 'primaryLabel', 'loading'],
+		emits: ['update:open', 'close', 'primary'],
+		template: '<div v-if="open" :data-name="name"><slot /><button v-if="showClose !== undefined && showClose !== false" data-cn-dialog-cancel :disabled="loading" @click="$emit(\'close\')">{{ cancelLabel }}</button><button v-if="primaryLabel" :data-variant="variant" :disabled="loading" @click="$emit(\'primary\')">{{ primaryLabel }}</button><button data-label="dismiss" @click="$emit(\'update:open\', false)">x</button></div>',
 	},
 }))
 
@@ -32,6 +32,24 @@ const props = {
 	rangeText: '3 releases back',
 	orphanedMigrations: ['Version5000Date20260101', 'Version5000Date20260202'] as string[] | null,
 	busy: false,
+}
+
+
+/**
+ * A footer button by its label, or the stub's dismiss control.
+ *
+ * @param wrapper The mounted dialog.
+ * @param label The button label, or 'dismiss'.
+ */
+function button (wrapper: ReturnType<typeof mount>, label: string) {
+	if (label === 'dismiss') {
+		return wrapper.find('[data-label="dismiss"]')
+	}
+	const found = wrapper.findAll('button').find((candidate) => candidate.text() === label)
+	if (!found) {
+		throw new Error(`no button labelled ${label}`)
+	}
+	return found
 }
 
 describe('DowngradeConfirmDialog', () => {
@@ -80,7 +98,7 @@ describe('DowngradeConfirmDialog', () => {
 	])('%s closes the dialog and resolves %s', async (label, accept) => {
 		const wrapper = mount(DowngradeConfirmDialog, { props })
 
-		await wrapper.find(`[data-label="${label}"]`).trigger('click')
+		await button(wrapper, label).trigger('click')
 
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 		expect(wrapper.emitted('resolve')).toEqual([[accept]])
@@ -89,13 +107,13 @@ describe('DowngradeConfirmDialog', () => {
 	it('disables both answers while busy, and enables them again after', async () => {
 		const wrapper = mount(DowngradeConfirmDialog, { props: { ...props, busy: true } })
 
-		expect(wrapper.find('[data-label="Downgrade"]').attributes('disabled')).toBeDefined()
-		expect(wrapper.find('[data-label="Cancel"]').attributes('disabled')).toBeDefined()
+		expect(button(wrapper, 'Downgrade').attributes('disabled')).toBeDefined()
+		expect(button(wrapper, 'Cancel').attributes('disabled')).toBeDefined()
 
 		await wrapper.setProps({ busy: false })
 
-		expect(wrapper.find('[data-label="Downgrade"]').attributes('disabled')).toBeUndefined()
-		expect(wrapper.find('[data-label="Cancel"]').attributes('disabled')).toBeUndefined()
+		expect(button(wrapper, 'Downgrade').attributes('disabled')).toBeUndefined()
+		expect(button(wrapper, 'Cancel').attributes('disabled')).toBeUndefined()
 	})
 	it('ignores a re-open and only resolves on an explicit close', async () => {
 		const wrapper = mount(DowngradeConfirmDialog, { props })
@@ -107,4 +125,10 @@ describe('DowngradeConfirmDialog', () => {
 		expect(wrapper.emitted('update:open')).toBeUndefined()
 	})
 
+
+	it('is a danger confirm, so it opens on Cancel (dialog-shell REQ-DG-026)', () => {
+		const wrapper = mount(DowngradeConfirmDialog, { props })
+		expect(button(wrapper, 'Downgrade').attributes('data-variant')).toBe('danger')
+		expect(button(wrapper, 'Cancel').attributes('data-cn-dialog-cancel')).toBeDefined()
+	})
 })
