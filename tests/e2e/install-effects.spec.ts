@@ -184,7 +184,7 @@ test.describe("live install progress", () => {
 		});
 	});
 
-	// @e2e install-live-progress::an-admin-watches-an-update
+	// @e2e version-management::an-admin-watches-an-update
 	test("during a fixture install the page shows the download and extraction stages before the result", async ({
 		page,
 	}) => {

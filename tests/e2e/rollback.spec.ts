@@ -64,7 +64,7 @@ test.describe("roll back to a snapshot", () => {
 		}
 	});
 
-	// @e2e install-bulk-rollback::an-admin-rolls-back-to-a-snapshot
+	// @e2e migration-safety::an-admin-names-a-snapshot-before-a-risky-change
 	test("an admin takes a snapshot between two installs and rolls back to it", async ({
 		page,
 	}) => {

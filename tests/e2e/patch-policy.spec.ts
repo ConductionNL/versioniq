@@ -60,7 +60,7 @@ test.describe("patch policy", () => {
 		await expect(reloaded.getByTestId("patch-policy-deadline-critical")).toHaveValue("3");
 	});
 
-	// @e2e autoupdate-security-first::an-app-takes-security-fixes-only
+	// @e2e auto-update-policies::set-a-security-only-policy
 	test("an admin sets one app to Security fixes only", async ({ page }) => {
 		await openSettings(page);
 		await openTab(page, "Apps");

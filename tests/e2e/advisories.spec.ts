@@ -3,7 +3,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
-import { NC_ADMIN_PASS } from "../../playwright.config";
+import { NC_ADMIN_PASS, NC_ADMIN_USER } from "../../playwright.config";
 import {
 	appConfigValue,
 	execInInstance,
@@ -369,7 +369,8 @@ test.describe("advisory triage", () => {
 		await expect(item(server, SERVER_ADVISORY).getByTestId("advisory-dismiss")).toBeVisible();
 	});
 
-	// @e2e advisories-triage::a-dismissal-lapses-on-a-version-change-and-an-assignee-sees-it
+	// @e2e security-advisory-correlation::an-update-ends-the-dismissal
+	// @e2e security-advisory-correlation::an-admin-hands-an-advisory-to-a-colleague
 	test("a dismissal lapses when the version changes, and an assigned admin sees the advisory as theirs", async ({
 		page,
 		browser,
@@ -421,6 +422,13 @@ test.describe("advisory triage", () => {
 				sql(`SELECT subject FROM oc_notifications WHERE app='versioniq' AND user='${SECOND_ADMIN}'`),
 			)
 			.toContain("advisory_assigned");
+		// The notification names the app, the advisory and who assigned it.
+		const params = await sql(
+			`SELECT subject_parameters FROM oc_notifications WHERE app='versioniq' AND user='${SECOND_ADMIN}' AND subject='advisory_assigned'`,
+		);
+		expect(params).toContain(FIXTURE_APP);
+		expect(params).toContain(APP_ADVISORY);
+		expect(params).toContain(NC_ADMIN_USER);
 
 		// The assignee, in a context with an empty storage state.
 		const context = await browser.newContext({
@@ -656,7 +664,7 @@ test.describe("per-app advisory detail and compliance", () => {
 		await resetFixture(page);
 	});
 
-	// @e2e advisories-per-app-detail::one-affected-app-makes-the-instance-not-compliant
+	// @e2e security-advisory-correlation::one-affected-app-makes-the-instance-not-compliant
 	test("an affected app reads Not compliant, the badge opens its CVE list, and the fix makes it Compliant", async ({
 		page,
 	}) => {
@@ -691,7 +699,7 @@ test.describe("per-app advisory detail and compliance", () => {
 		await expect(page.getByTestId("advisory-compliance")).toHaveText("Compliant");
 	});
 
-	// @e2e advisories-per-app-detail::no-fix-is-published-yet
+	// @e2e security-advisory-correlation::no-fix-is-published-yet
 	test("an advisory without a patched version covering every release says no fix is published yet", async ({
 		page,
 	}) => {

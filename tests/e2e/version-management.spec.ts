@@ -333,7 +333,7 @@ test.describe("upgrade migration preview", () => {
 		expect(await installed()).toBe("1.0.0");
 	});
 
-	// @e2e safety-upgrade-migration-preview::an-upgrade-without-schema-steps
+	// @e2e migration-safety::an-upgrade-without-schema-steps
 	test("previewing an upgrade without migration steps says there are no database changes", async ({
 		page,
 	}) => {
@@ -442,7 +442,7 @@ test.describe("update checks in the dry run", () => {
 		return row;
 	}
 
-	// @e2e safety-update-checks::a-ci-verdict-blocks-an-untested-version
+	// @e2e update-checks::a-ci-verdict-blocks-an-untested-version
 	test("a 404 verdict fails the dry run of one version and a 200 verdict passes another", async ({
 		page,
 	}) => {
