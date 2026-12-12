@@ -185,6 +185,10 @@ function releaseJson(repo) {
 			{
 				name: r.asset,
 				browser_download_url: `${PUBLIC_BASE}/dl/${r.asset}`,
+				// How often the asset was downloaded, when a spec sets it.
+				...(r.downloads !== undefined
+					? { download_count: r.downloads }
+					: {}),
 			},
 		];
 		if (r.sha) {
