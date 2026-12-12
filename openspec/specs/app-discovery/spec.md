@@ -165,7 +165,6 @@ The system MUST expose `GET /api/discover` with admin-only access and consistent
 
 #### Scenario: Source filter
 
-@e2e exclude the source-filter NcSelect exposes no stable test hook; provider selection is unit-tested.
 
 - **GIVEN** an admin calls `GET /api/discover?q=register&sources=appstore`
 - **WHEN** discovery runs

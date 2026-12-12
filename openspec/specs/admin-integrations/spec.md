@@ -10,7 +10,6 @@ Admins see Versioniq's outside connections on one page, with a status Versioniq 
 Versioniq SHALL declare `appstore`, `github` and `advisories` in `lib/Settings/connections.json` in the shape of hydra connection-registry design D2 (hydra REQ-CONN-001). Every entry SHALL be `reportedOnly`, because none of the three has a setting that must be filled: an empty override means the public default answers. The file SHALL NOT declare a `codeberg` connection. Every `settingsUrl` SHALL point at an anchor the admin settings page renders.
 
 #### Scenario: The declaration names this app and passes integriq's schema
-@e2e exclude A static file with no browser surface; tests/unit/Settings/ConnectionsDeclarationTest.php checks the shape, the app id, unique keys and the anchors.
 
 - **GIVEN** `lib/Settings/connections.json`
 - **WHEN** it is validated against integriq's `connections.schema.json`
