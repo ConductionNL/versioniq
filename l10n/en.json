@@ -675,10 +675,11 @@
         "Security fixes of unknown severity": "Security fixes of unknown severity",
         "installed at the next update window.": "installed at the next update window.",
         "installed with the regular automatic updates.": "installed with the regular automatic updates.",
-        "_Deadline: %n day._::_Deadline: %n days._": [
-            "Deadline: %n day.",
-            "Deadline: %n days."
+        "_%n day._::_%n days._": [
+            "%n day.",
+            "%n days."
         ],
+        "Deadline: %s": "Deadline: %s",
         "{app} is affected by an advisory that names no fix to install.": "{app} is affected by an advisory that names no fix to install.",
         "The security fix for {app} needs a major update, so it was not installed.": "The security fix for {app} needs a major update, so it was not installed.",
         "The security fix for {app} is not available from its source yet.": "The security fix for {app} is not available from its source yet.",

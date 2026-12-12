@@ -59,7 +59,9 @@ class PatchPolicyStatement {
 	private function securityLine(string $severity, array $row): string {
 		$line = $this->l->t('%1$s: %2$s', [$this->severityLabel($severity), $this->securityHandlingText($row['handling'])]);
 		if ($row['deadlineDays'] !== null) {
-			$line .= ' ' . $this->l->n('Deadline: %n day.', 'Deadline: %n days.', $row['deadlineDays']);
+			// Not one n() string: Nextcloud's plural handling strips a leading
+			// "Word:" label from a string that carries %n ("3 days.").
+			$line .= ' ' . $this->l->t('Deadline: %s', [$this->l->n('%n day.', '%n days.', $row['deadlineDays'])]);
 		}
 
 		return $line;
@@ -75,7 +77,7 @@ class PatchPolicyStatement {
 
 	private function changedLine(string $setBy, string $setAt): string {
 		try {
-			$date = (string)$this->l->l('date', new \DateTimeImmutable($setAt), ['width' => 'long']);
+			$date = (string)$this->l->l('date', new \DateTime($setAt), ['width' => 'long']);
 		} catch (\Exception) {
 			$date = $setAt;
 		}
