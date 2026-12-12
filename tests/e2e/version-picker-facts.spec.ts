@@ -164,3 +164,22 @@ test.describe("forge release facts", () => {
 		await expect.poll(() => passwordPrompts(page)).toBe(1);
 	});
 });
+
+test.describe("the About card of an app without a bug tracker", () => {
+	// @e2e version-management::an-app-without-a-bug-tracker
+	test("shows the website and no Report a problem link", async ({ page }) => {
+		// fixtureapp2's info.xml (fixtures/forge/build-artifacts.sh) declares a
+		// website and no <bugs>; the forge bootstrap installs it.
+		test.skip(!(await fixtureAvailable(page)), "forge fixture not running");
+		await openSettings(page);
+		await chooseApp(page, "fixtureapp2");
+		const about = page.getByTestId("app-about-card");
+		await expect(about).toBeVisible();
+		await expect(about.getByRole("link", { name: "Website" })).toHaveAttribute(
+			"href",
+			"https://example.test/fixtureapp2",
+		);
+		await expect(about.getByRole("link", { name: "Report a problem" })).toHaveCount(0);
+		await expect(about.getByTestId("app-about-link-bugs")).toHaveCount(0);
+	});
+});
