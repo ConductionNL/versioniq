@@ -1067,6 +1067,43 @@ final class ApiTest extends TestCase {
 		$this->assertStringContainsString('defaultLevel must be one of', $response->getData()['message']);
 	}
 
+	public function testTheNamesGetAnswersWithAreCheckedNotDropped(): void {
+		foreach ([['autoUpdateWindow' => 'bogus'], ['autoUpdateDefaultLevel' => 'everything']] as $params) {
+			$settingsStore = $this->settingsStoreMock();
+			$settingsStore->expects($this->never())->method('setWindow');
+			$settingsStore->expects($this->never())->method('setDefaultLevel');
+			$settingsStore->expects($this->never())->method('setEnabled');
+
+			$response = $this->buildAdminController($this->createMock(InstallerService::class), $this->paramsRequest($params), null, null, null, 'admin', null, $settingsStore)->updateAutoUpdateSettings();
+
+			$this->assertSame(400, $response->getStatus(), (string)json_encode($params));
+		}
+	}
+
+	public function testTheNamesGetAnswersWithAreStored(): void {
+		$settingsStore = $this->settingsStoreMock();
+		$settingsStore->expects($this->once())->method('setWindow')->with('22:00-04:00');
+		$settingsStore->expects($this->once())->method('setDefaultLevel')->with('minor');
+		$settingsStore->expects($this->once())->method('setEnabled')->with(false);
+		$settingsStore->method('getTimeZoneName')->willReturn('UTC');
+
+		$request = $this->paramsRequest(['autoUpdateWindow' => '22:00-04:00', 'autoUpdateDefaultLevel' => 'minor', 'autoUpdateEnabled' => false, 'autoUpdateTimeZone' => 'UTC']);
+		$response = $this->buildAdminController($this->createMock(InstallerService::class), $request, null, null, null, 'admin', null, $settingsStore)->updateAutoUpdateSettings();
+
+		$this->assertSame(200, $response->getStatus());
+	}
+
+	public function testAnotherTimeZoneIsRefusedAndWritesNothing(): void {
+		$settingsStore = $this->settingsStoreMock();
+		$settingsStore->expects($this->never())->method('setWindow');
+
+		$request = $this->paramsRequest(['autoUpdateTimeZone' => 'Mars/Olympus', 'window' => '22:00-04:00']);
+		$response = $this->buildAdminController($this->createMock(InstallerService::class), $request, null, null, null, 'admin', null, $settingsStore)->updateAutoUpdateSettings();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertStringContainsString('default_timezone', $response->getData()['message']);
+	}
+
 	/**
 	 * A PolicySource whose config.php names a temporary file holding $json.
 	 */
