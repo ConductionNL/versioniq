@@ -231,4 +231,37 @@ test.describe("version management in the page", () => {
 			await occ("app:enable", FIXTURE_APP2);
 		}
 	});
+
+	// @e2e version-management::an-admin-rolls-back-to-the-version-from-before-the-summer
+	test("a store-bound app's versions read their release dates in the admin's locale", async ({ page }) => {
+		const installed = await occ("app:list");
+		test.skip(!/- notes: /.test(installed), "notes is not installed (auth.setup installs it from the App Store)");
+		// Read the store afresh rather than an hour-old cached payload.
+		await occ("config:app:delete", "versioniq", "appstore.payload.notes");
+		await occ("config:app:delete", "versioniq", "appstore.payload_ts.notes");
+		await occ("user:setting", "admin", "core", "locale", "en_GB");
+		try {
+			await openSettings(page);
+			// Every listed notes release is older than the installed one, and safe
+			// mode hides downgrades.
+			const safeMode = page.getByRole("checkbox", { name: /Safe mode/ });
+			if (await safeMode.isChecked()) {
+				await safeMode.uncheck();
+			}
+			await chooseApp(page, "notes");
+			expect(await versionsLoaded(page), "the store versions load").toBe(true);
+
+			const row = (version: string) => page.locator("li").filter({ has: page.getByText(version, { exact: true }) }).first();
+			await expect(row("4.11.0").getByTestId("release-date")).toHaveText("Released 12 May 2026");
+			await expect(row("4.11.0").getByTestId("release-date")).toHaveAttribute("datetime", /^2026-05-12/);
+			await expect(row("4.12.0").getByTestId("release-date")).toHaveText("Released 20 Jul 2026");
+			await expect(row("4.12.0").getByTestId("release-date")).toHaveAttribute("datetime", /^2026-07-20/);
+			// A release the store gives no date shows none.
+			await expect(row("4.13.0").getByTestId("release-date")).toHaveCount(0);
+
+			await safeMode.check();
+		} finally {
+			await occ("user:setting", "admin", "core", "locale", "--delete");
+		}
+	});
 });
