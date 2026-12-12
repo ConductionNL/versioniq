@@ -10,8 +10,8 @@ accept.
 @spec openspec/specs/external-sources/spec.md
 -->
 <script setup lang="ts">
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 
 defineProps<{
 	open: boolean
@@ -35,28 +35,22 @@ function choose (accept: boolean): void {
 	emit('resolve', accept)
 }
 
-const buttons = [
-	{
-		label: t('versioniq', 'Cancel'),
-		type: 'tertiary' as const,
-		callback: () => choose(false),
-	},
-	{
-		label: t('versioniq', 'Accept new checksum and install'),
-		variant: 'error' as const,
-		callback: () => choose(true),
-	},
-]
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Checksum does not match first install')"
-		:buttons="buttons"
+		variant="danger"
+		width="confirm"
+		showClose
+		:cancelLabel="t('versioniq', 'Cancel')"
+		:primaryLabel="t('versioniq', 'Accept new checksum and install')"
+		@close="choose(false)"
+		@primary="choose(true)"
 		@update:open="(value: boolean) => { if (!value) { choose(false) } }">
 		<p :class="$style.text">
-			{{ t('versioniq', '{appId} {version} was previously installed with a different SHA-256 checksum. The upstream release may have been rewritten since — Versioniq blocks the install to protect you from a silently altered artifact.', { appId, version }) }}
+			{{ t('versioniq', '{appId} {version} was previously installed with a different SHA-256 checksum. The upstream release may have been rewritten since. Versioniq blocks the install to protect you from a silently altered artifact.', { appId, version }) }}
 		</p>
 		<dl :class="$style.shaGrid">
 			<dt>{{ t('versioniq', 'Recorded at first install') }}</dt>
@@ -69,9 +63,9 @@ const buttons = [
 			</dd>
 		</dl>
 		<p :class="$style.text">
-			{{ t('versioniq', 'Only accept if you are certain this change is legitimate — for example the maintainer re-tagged the release to fix a packaging error.') }}
+			{{ t('versioniq', 'Only accept if you are certain this change is legitimate, for example when the maintainer re-tagged the release to fix a packaging error.') }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

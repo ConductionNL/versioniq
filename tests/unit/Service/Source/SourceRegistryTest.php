@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use InvalidArgumentException;
@@ -46,7 +51,7 @@ final class SourceRegistryTest extends TestCase {
 	public function testParseUnknownPrefixRejected(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		SourceRegistry::parseSourceId('gitlab:ConductionNL/openregister');
+		SourceRegistry::parseSourceId('bitbucket:ConductionNL/openregister');
 	}
 
 	public function testParseCodeberg(): void {
@@ -75,7 +80,7 @@ final class SourceRegistryTest extends TestCase {
 		SourceRegistry::parseSourceId('codeberg:Conduction/');
 	}
 
-	public function testListAvailableIncludesCodeberg(): void {
+	public function testListAvailableIncludesAppstoreAndGithub(): void {
 		$registry = new SourceRegistry(
 			$this->createMock(AppStoreSource::class),
 			$this->createMock(ForgeReleaseSource::class),
@@ -85,6 +90,40 @@ final class SourceRegistryTest extends TestCase {
 
 		$this->assertContains('appstore', $ids);
 		$this->assertContains('github', $ids);
-		$this->assertContains('codeberg', $ids);
+	}
+
+	public function testParseForgejo(): void {
+		$binding = SourceRegistry::parseSourceId('forgejo:acme/widget');
+
+		$this->assertSame('forgejo', $binding->getForge());
+		$this->assertSame('forgejo:acme/widget', $binding->getId());
+	}
+
+	public function testListAvailableOffersForgejoNotCodeberg(): void {
+		$registry = new SourceRegistry(
+			$this->createMock(AppStoreSource::class),
+			$this->createMock(ForgeReleaseSource::class),
+		);
+		$ids = array_column($registry->listAvailable(), 'id');
+
+		$this->assertContains('forgejo', $ids);
+		$this->assertNotContains('codeberg', $ids);
+	}
+
+	/**
+	 * sources-gitlab-forge 1.2: a gitlab source id keeps the whole path.
+	 */
+	public function testParseGitlabKeepsTheNestedPath(): void {
+		$binding = SourceRegistry::parseSourceId('gitlab:group/sub/project');
+
+		$this->assertSame('gitlab', $binding->getForge());
+		$this->assertSame('gitlab:group/sub/project', $binding->getId());
+		$this->assertSame('group/sub/project', $binding->getOwnerRepo());
+	}
+
+	public function testParseGitlabRefusesATraversalSegment(): void {
+		$this->expectException(\InvalidArgumentException::class);
+
+		SourceRegistry::parseSourceId('gitlab:group/../x');
 	}
 }

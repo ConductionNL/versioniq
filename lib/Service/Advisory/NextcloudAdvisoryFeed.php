@@ -13,8 +13,9 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Service\Advisory;
 
 use OCA\Versioniq\AppInfo\Application;
-use OCA\Versioniq\Service\Connection\ConnectionReportService;
-use OCP\Http\Client\IClientService;
+use OCA\Versioniq\Service\Connection\ReportedHttp;
+use OCP\Http\Client\IClient;
+use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -41,7 +42,7 @@ class NextcloudAdvisoryFeed {
 	 * The advisory feed. Overridable via `advisory.feed_base` app config so an
 	 * e2e run can point at a fixture, mirroring how `appstore.api_base` works.
 	 */
-	private const DEFAULT_FEED_URL = 'https://api.github.com/repos/nextcloud/security-advisories/security-advisories';
+	public const DEFAULT_FEED_URL = 'https://api.github.com/repos/nextcloud/security-advisories/security-advisories';
 
 	/**
 	 * Pages to follow before giving up.
@@ -56,6 +57,11 @@ class NextcloudAdvisoryFeed {
 	 */
 	private const MAX_PAGES = 20;
 
+	/** Where advisories are read from: `remote` (the feed address, the default) or `local` (the imported copy). */
+	public const CONFIG_FEED_SOURCE = 'advisory.feed_source';
+	public const SOURCE_REMOTE = 'remote';
+	public const SOURCE_LOCAL = 'local';
+
 	private const PER_PAGE = 100;
 	private const FETCH_TIMEOUT_SECONDS = 30;
 
@@ -64,13 +70,14 @@ class NextcloudAdvisoryFeed {
 	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function __construct(
-		private IClientService $clientService,
+		// Its connection report tells integriq how much of the feed a check read.
+		private ReportedHttp $http,
 		private IAppConfig $config,
 		private AdvisoryPackageMap $packageMap,
 		private LoggerInterface $logger,
-		// Tells integriq how much of the feed a check read. Optional and last,
-		// so every existing caller and test keeps working.
-		private ?ConnectionReportService $connectionReports = null,
+		// The imported copy read instead of the feed address when the feed
+		// source is `local` (sources-trust-audit-and-offline-feed).
+		private ?LocalFeedCopy $localCopy = null,
 	) {
 	}
 
@@ -88,69 +95,111 @@ class NextcloudAdvisoryFeed {
 	 *
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
 	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
-	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>>, error: ?string}
+	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>, error: ?string}
 	 */
 	public function fetchAll(): array {
-		$client = $this->clientService->newClient();
+		return $this->usesLocalCopy() ? $this->fetchLocal() : $this->fetchRemote();
+	}
+
+	/**
+	 * Every advisory of the feed address, page by page; see {@see self::fetchAll()}.
+	 *
+	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>>, error: ?string}
+	 */
+	private function fetchRemote(): array {
+		$client = $this->http->clientService->newClient();
 		$url = $this->feedUrl() . '?per_page=' . self::PER_PAGE;
+		$collected = new FeedCollection();
 
-		$byTarget = [];
-		$seen = [];
-		$pages = 0;
-
-		while ($url !== null && $pages < self::MAX_PAGES) {
-			$pages++;
-			try {
-				$response = $client->get($url, [
-					'timeout' => self::FETCH_TIMEOUT_SECONDS,
-					'headers' => ['Accept' => 'application/vnd.github+json'],
-				]);
-			} catch (Throwable $error) {
-				return $this->partial($byTarget, count($seen), 'Could not read the Nextcloud advisory feed: ' . $error->getMessage());
+		for ($pages = 0; $url !== null && $pages < self::MAX_PAGES; $pages++) {
+			$page = $this->readPage($client, $url);
+			if (is_string($page)) {
+				return $this->partial($collected->byTarget, count($collected->seen), $page);
 			}
-
-			if ($response->getStatusCode() !== 200) {
-				return $this->partial($byTarget, count($seen), 'The Nextcloud advisory feed returned HTTP ' . $response->getStatusCode() . '.');
-			}
-
-			try {
-				/** @var mixed $decoded */
-				$decoded = json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR);
-			} catch (\JsonException $error) {
-				return $this->partial($byTarget, count($seen), 'The Nextcloud advisory feed returned invalid JSON: ' . $error->getMessage());
-			}
-			if (!is_array($decoded)) {
-				return $this->partial($byTarget, count($seen), 'The Nextcloud advisory feed returned an unexpected payload shape.');
-			}
-
-			$fresh = 0;
-			/** @var mixed $record */
-			foreach ($decoded as $record) {
-				if (!is_array($record)) {
-					continue;
-				}
-				/** @var mixed $ghsa */
-				$ghsa = $record['ghsa_id'] ?? null;
-				if (!is_string($ghsa) || $ghsa === '' || isset($seen[$ghsa])) {
-					continue;
-				}
-				$seen[$ghsa] = true;
-				$fresh++;
-				foreach ($this->targetsFor($record, $ghsa) as $target => $advisory) {
-					$byTarget[$target][] = $advisory;
-				}
-			}
-
-			$next = $this->nextCursorUrl($response->getHeader('Link'));
+			$fresh = $this->collect($collected, $page[0]);
 			// A page that produced nothing new means the cursor is not moving.
 			// Stopping is what keeps a server-side pagination change from
 			// spinning until MAX_PAGES.
-			$url = ($fresh > 0) ? $next : null;
+			$url = ($fresh > 0) ? $this->nextCursorUrl($page[1]->getHeader('Link')) : null;
 		}
 
-		$this->connectionReports?->advisoryFeedRead(count($seen), null);
+		$this->http->connectionReports?->advisoryFeedRead(count($collected->seen), null);
 
-		return ['advisories' => $byTarget, 'error' => null];
+		return ['advisories' => $collected->byTarget, 'error' => null];
+	}
+
+	/**
+	 * One page of the feed and its response, or why it could not be read.
+	 *
+	 * @return array{0: array<array-key, mixed>, 1: IResponse}|string
+	 */
+	private function readPage(IClient $client, string $url): array|string {
+		$response = $this->fetchPage($client, $url);
+		if (is_string($response)) {
+			return $response;
+		}
+		$records = $this->decodePage($response);
+
+		return is_string($records) ? $records : [$records, $response];
+	}
+
+	/**
+	 * The response for one page URL, or why the request failed.
+	 */
+	private function fetchPage(IClient $client, string $url): IResponse|string {
+		try {
+			$response = $client->get($url, [
+				'timeout' => self::FETCH_TIMEOUT_SECONDS,
+				'headers' => ['Accept' => 'application/vnd.github+json'],
+			]);
+		} catch (Throwable $error) {
+			return 'Could not read the Nextcloud advisory feed: ' . $error->getMessage();
+		}
+
+		return $response->getStatusCode() === 200
+			? $response
+			: 'The Nextcloud advisory feed returned HTTP ' . $response->getStatusCode() . '.';
+	}
+
+	/**
+	 * The records of one page body, or why the body is not a record list.
+	 *
+	 * @return array<array-key, mixed>|string
+	 */
+	private function decodePage(IResponse $response): array|string {
+		try {
+			/** @var mixed $decoded */
+			$decoded = json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+		} catch (\JsonException $error) {
+			return 'The Nextcloud advisory feed returned invalid JSON: ' . $error->getMessage();
+		}
+
+		return is_array($decoded) ? $decoded : 'The Nextcloud advisory feed returned an unexpected payload shape.';
+	}
+
+	/**
+	 * Adds the page's records not seen before to $collected; returns how
+	 * many were new.
+	 *
+	 * @param array<array-key, mixed> $records
+	 */
+	private function collect(FeedCollection $collected, array $records): int {
+		$fresh = 0;
+		/** @var array<array-key, mixed> $record */
+		foreach (array_filter($records, is_array(...)) as $record) {
+			/** @var mixed $ghsa */
+			$ghsa = $record['ghsa_id'] ?? null;
+			if (!is_string($ghsa) || $ghsa === '' || isset($collected->seen[$ghsa])) {
+				continue;
+			}
+			$collected->seen[$ghsa] = true;
+			$fresh++;
+			foreach ($this->targetsFor($record, $ghsa) as $target => $advisory) {
+				$collected->byTarget[$target][] = $advisory;
+			}
+		}
+
+		return $fresh;
 	}
 
 	/**
@@ -161,7 +210,7 @@ class NextcloudAdvisoryFeed {
 	 * flattened to one entry per target here.
 	 *
 	 * @param array<array-key, mixed> $record
-	 * @return array<string, array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>
+	 * @return array<string, array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>
 	 */
 	private function targetsFor(array $record, string $ghsa): array {
 		/** @var mixed $vulnerabilities */
@@ -170,52 +219,92 @@ class NextcloudAdvisoryFeed {
 			return [];
 		}
 
-		$severity = is_string($record['severity'] ?? null) ? (string)$record['severity'] : 'unknown';
-		$summary = is_string($record['summary'] ?? null) ? (string)$record['summary'] : '';
-
+		$advisory = self::advisoryHeader($record, $ghsa);
 		$targets = [];
 		/** @var mixed $vulnerability */
 		foreach ($vulnerabilities as $vulnerability) {
-			if (!is_array($vulnerability)) {
+			$entry = $this->vulnerabilityEntry($vulnerability);
+			if ($entry === null) {
 				continue;
 			}
-			$package = $vulnerability['package'] ?? null;
-			if (!is_array($package) || !is_string($package['name'] ?? null)) {
-				continue;
-			}
-
-			$target = $this->packageMap->resolve((string)$package['name']);
-			if ($target === null) {
-				continue;
-			}
-
-			$patched = $this->splitList(is_string($vulnerability['patched_versions'] ?? null) ? (string)$vulnerability['patched_versions'] : '');
-			$affected = $this->splitList(is_string($vulnerability['vulnerable_version_range'] ?? null) ? (string)$vulnerability['vulnerable_version_range'] : '');
-
-			if (isset($targets[$target])) {
-				// Same advisory, same target, listed twice: merge the version
-				// information rather than letting the second entry replace the
-				// first and silently drop a branch.
-				$targets[$target]['patchedVersions'] = array_values(array_unique([...$targets[$target]['patchedVersions'], ...$patched]));
-				$targets[$target]['affected'] = array_values(array_unique([...$targets[$target]['affected'], ...$affected]));
-				$targets[$target]['firstPatchedVersion'] = $targets[$target]['patchedVersions'][0] ?? null;
-				continue;
-			}
-
-			$targets[$target] = [
-				'id' => $ghsa,
-				'severity' => $severity,
-				'summary' => $summary,
-				'affected' => $affected,
-				// Kept for the existing contract; `patchedVersions` is what
-				// BranchAwareRange actually evaluates, because one advisory
-				// carries a separate patch per maintenance branch.
-				'firstPatchedVersion' => $patched[0] ?? null,
-				'patchedVersions' => $patched,
-			];
+			$target = $entry['target'];
+			$targets[$target] = isset($targets[$target]) ? self::mergeVersions($targets[$target], $entry) : self::newTarget($advisory, $entry);
 		}
 
 		return $targets;
+	}
+
+	/**
+	 * The target and version lists one vulnerability entry names, or null
+	 * when it names no package this instance can act on.
+	 *
+	 * @return array{target: string, affected: list<string>, patched: list<string>}|null
+	 */
+	private function vulnerabilityEntry(mixed $vulnerability): ?array {
+		$package = is_array($vulnerability) ? ($vulnerability['package'] ?? null) : null;
+		if (!is_array($package) || !is_string($package['name'] ?? null)) {
+			return null;
+		}
+		$target = $this->packageMap->resolve((string)$package['name']);
+		if ($target === null) {
+			return null;
+		}
+		/** @var array<array-key, mixed> $vulnerability */
+
+		return [
+			'target' => $target,
+			'affected' => $this->splitList(is_string($vulnerability['vulnerable_version_range'] ?? null) ? (string)$vulnerability['vulnerable_version_range'] : ''),
+			'patched' => $this->splitList(is_string($vulnerability['patched_versions'] ?? null) ? (string)$vulnerability['patched_versions'] : ''),
+		];
+	}
+
+	/**
+	 * The id, severity and summary every target of one GHSA record shares.
+	 *
+	 * @param array<array-key, mixed> $record
+	 * @return array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string}
+	 */
+	private static function advisoryHeader(array $record, string $ghsa): array {
+		return [
+			'id' => $ghsa,
+			'severity' => AdvisorySeverity::normalize($record['severity'] ?? null),
+			'summary' => is_string($record['summary'] ?? null) ? (string)$record['summary'] : '',
+		] + AdvisoryReferences::from($record);
+	}
+
+	/**
+	 * The advisory record for a target named once so far.
+	 *
+	 * @param array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string} $advisory
+	 * @param array{target: string, affected: list<string>, patched: list<string>} $entry
+	 * @return array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}
+	 */
+	private static function newTarget(array $advisory, array $entry): array {
+		return $advisory + [
+			'affected' => $entry['affected'],
+			// Kept for the existing contract; `patchedVersions` is what
+			// BranchAwareRange actually evaluates, because one advisory
+			// carries a separate patch per maintenance branch.
+			'firstPatchedVersion' => $entry['patched'][0] ?? null,
+			'patchedVersions' => $entry['patched'],
+		];
+	}
+
+	/**
+	 * Same advisory, same target, listed twice: the version information is
+	 * merged rather than the second entry replacing the first and silently
+	 * dropping a branch.
+	 *
+	 * @param array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string} $known
+	 * @param array{target: string, affected: list<string>, patched: list<string>} $entry
+	 * @return array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}
+	 */
+	private static function mergeVersions(array $known, array $entry): array {
+		$known['patchedVersions'] = array_values(array_unique([...$known['patchedVersions'], ...$entry['patched']]));
+		$known['affected'] = array_values(array_unique([...$known['affected'], ...$entry['affected']]));
+		$known['firstPatchedVersion'] = $known['patchedVersions'][0] ?? null;
+
+		return $known;
 	}
 
 	/**
@@ -259,6 +348,36 @@ class NextcloudAdvisoryFeed {
 		return null;
 	}
 
+	/**
+	 * Whether advisories are read from the imported copy rather than the feed address.
+	 *
+	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 */
+	public function usesLocalCopy(): bool {
+		return $this->config->getValueString(Application::APP_ID, self::CONFIG_FEED_SOURCE, self::SOURCE_REMOTE) === self::SOURCE_LOCAL;
+	}
+
+	/**
+	 * Every advisory of the imported copy, grouped like the feed's, with no
+	 * network request. No copy is an error, not "no advisories".
+	 *
+	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>>, error: ?string}
+	 */
+	private function fetchLocal(): array {
+		$records = $this->localCopy?->records();
+		if ($records === null) {
+			$this->logger->warning('NextcloudAdvisoryFeed: the feed source is the local copy, but no readable copy was imported');
+
+			return ['advisories' => [], 'error' => 'The feed source is the local copy, but no copy of the advisory feed has been imported.'];
+		}
+
+		$collected = new FeedCollection();
+		$this->collect($collected, $records);
+
+		return ['advisories' => $collected->byTarget, 'error' => null];
+	}
+
 	private function feedUrl(): string {
 		$override = trim($this->config->getValueString(Application::APP_ID, 'advisory.feed_base', ''));
 
@@ -273,13 +392,13 @@ class NextcloudAdvisoryFeed {
 	 * failure this whole feature keeps hitting.
 	 *
 	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
-	 * @param array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>> $collected
+	 * @param array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>> $collected
 	 * @param int $read How many advisories were read before the failure.
-	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>>, error: string}
+	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>, error: string}
 	 */
 	private function partial(array $collected, int $read, string $error): array {
 		$this->logger->warning('NextcloudAdvisoryFeed: ' . $error, ['collected' => count($collected)]);
-		$this->connectionReports?->advisoryFeedRead($read, $error);
+		$this->http->connectionReports?->advisoryFeedRead($read, $error);
 
 		return ['advisories' => $collected, 'error' => $error];
 	}

@@ -2,12 +2,20 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
+
+require_once __DIR__ . '/../../Support/AuditArgs.php';
 
 use OCA\Versioniq\AppInfo\Application;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\SourceBindingStore;
+use OCA\Versioniq\Tests\Unit\Support\AuditArgs;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -124,7 +132,7 @@ final class SourceBindingStoreTest extends TestCase {
 		$auditLogger = $this->createMock(AuditLogger::class);
 		$auditLogger->expects($this->once())
 			->method('record')
-			->with(
+			->with(...AuditArgs::expected(
 				'alice',
 				'openregister',
 				AuditLogger::OPERATION_BIND_SOURCE,
@@ -133,7 +141,7 @@ final class SourceBindingStoreTest extends TestCase {
 				'github:ConductionNL/openregister',
 				AuditLogger::STATUS_SUCCESS,
 				null,
-			);
+			));
 
 		$store = $this->makeStore($config, $auditLogger);
 		$store->set('openregister', SourceBinding::github('ConductionNL', 'openregister'));
@@ -150,7 +158,7 @@ final class SourceBindingStoreTest extends TestCase {
 		$auditLogger = $this->createMock(AuditLogger::class);
 		$auditLogger->expects($this->once())
 			->method('record')
-			->with(
+			->with(...AuditArgs::expected(
 				'alice',
 				'openregister',
 				AuditLogger::OPERATION_BIND_SOURCE,
@@ -159,7 +167,7 @@ final class SourceBindingStoreTest extends TestCase {
 				'appstore',
 				AuditLogger::STATUS_SUCCESS,
 				$this->callback(fn (?string $message): bool => $message !== null && str_contains($message, 'github:ConductionNL/openregister')),
-			);
+			));
 
 		$store = $this->makeStore($config, $auditLogger);
 		$store->set('openregister', SourceBinding::appStore());
@@ -173,6 +181,21 @@ final class SourceBindingStoreTest extends TestCase {
 
 		$store = $this->makeStore($config);
 		$store->clear('openregister');
+	}
+
+	public function testListBoundAppIdsReturnsOnlyAppsWithASourceKey(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getKeys')->with(Application::APP_ID)->willReturn([
+			'source.hermiq',
+			'advisory.interval_hours',
+			'source.deck',
+			'pin.deck',
+			'source.',
+		]);
+
+		$store = $this->makeStore($config);
+
+		$this->assertSame(['hermiq', 'deck'], $store->listBoundAppIds());
 	}
 
 	// --- Recorded SHA-256 lifecycle: "Recorded digests are binding-scoped and surfaced" ---
@@ -302,5 +325,82 @@ final class SourceBindingStoreTest extends TestCase {
 
 		$store = $this->makeStore($config, null, $logger);
 		$store->get('openregister');
+	}
+
+	/**
+	 * clear() had no caller, so a binding could be replaced but never removed
+	 * (#438). Removing one is a source change and goes in the audit trail.
+	 */
+	public function testClearRemovesTheBindingAndAuditsIt(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn(json_encode([
+			'kind' => SourceBinding::KIND_GITHUB_RELEASE,
+			'owner' => 'ConductionNL',
+			'repo' => 'openregister',
+		], JSON_THROW_ON_ERROR));
+		$config->expects($this->once())->method('deleteKey')->with('versioniq', 'source.openregister');
+
+		$auditLogger = $this->createMock(AuditLogger::class);
+		$auditLogger->expects($this->once())
+			->method('record')
+			->with(...AuditArgs::expected(
+				'alice',
+				'openregister',
+				AuditLogger::OPERATION_UNBIND_SOURCE,
+				null,
+				null,
+				'appstore',
+				AuditLogger::STATUS_SUCCESS,
+				$this->callback(fn (?string $message): bool => $message !== null && str_contains($message, 'github:ConductionNL/openregister')),
+			));
+
+		$this->makeStore($config, $auditLogger)->clear('openregister');
+	}
+	/**
+	 * A trusted-source pattern added is audited as Versioniq's own entry by
+	 * the acting admin, with the pattern as the message.
+	 *
+	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+	 */
+	public function testTrustingAPatternIsAuditedByTheActingAdmin(): void {
+		$auditLogger = $this->createMock(AuditLogger::class);
+		$auditLogger->expects($this->once())
+			->method('record')
+			->with(...AuditArgs::expected(
+				'alice',
+				Application::APP_ID,
+				AuditLogger::OPERATION_TRUST_SOURCE,
+				null,
+				null,
+				null,
+				AuditLogger::STATUS_SUCCESS,
+				'github:ConductionNL/*',
+			));
+
+		$this->makeStore($this->createMock(IAppConfig::class), $auditLogger)->recordTrustChange('github:ConductionNL/*', true);
+	}
+
+	/**
+	 * Without a signed-in user (occ, a job) the untrust entry's actor is `system`.
+	 */
+	public function testUntrustingWithoutAUserIsAuditedAsSystem(): void {
+		$auditLogger = $this->createMock(AuditLogger::class);
+		$auditLogger->expects($this->once())
+			->method('record')
+			->with(...AuditArgs::expected(
+				'system',
+				Application::APP_ID,
+				AuditLogger::OPERATION_UNTRUST_SOURCE,
+				null,
+				null,
+				null,
+				AuditLogger::STATUS_SUCCESS,
+				'gitlab:gemeente/*',
+			));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+
+		(new SourceBindingStore($this->createMock(IAppConfig::class), $auditLogger, $session, $this->logger()))
+			->recordTrustChange('gitlab:gemeente/*', false);
 	}
 }

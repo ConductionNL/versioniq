@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Service\Installer;
 
 use OCA\Versioniq\AppInfo\Application;
+use OCA\Versioniq\Kernel\Contracts\FailureClassifierInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
@@ -30,32 +31,7 @@ use Throwable;
  * @spec openspec/specs/version-management/spec.md
  * @psalm-api
  */
-class FailureClassifier {
-	public const CATEGORY_PREFLIGHT_PERMISSION = 'preflight_permission';
-	public const CATEGORY_DOWNLOAD = 'download';
-	public const CATEGORY_CHECKSUM_MISMATCH = 'checksum_mismatch';
-	/**
-	 * A recorded (trust-on-first-use) SHA-256 mismatch — distinct from
-	 * {@see CATEGORY_CHECKSUM_MISMATCH} (the source-published sibling
-	 * checksum): this is a history check the source cannot rewrite. See
-	 * "Recorded SHA-256 enforced on reinstall".
-	 */
-	public const CATEGORY_SHA_MISMATCH = 'sha_mismatch';
-	public const CATEGORY_EXTRACT = 'extract';
-	public const CATEGORY_APPID_MISMATCH = 'appid_mismatch';
-	public const CATEGORY_VERSION_MISMATCH = 'version_mismatch';
-	public const CATEGORY_INCOMPATIBLE = 'incompatible';
-	public const CATEGORY_FILESYSTEM = 'filesystem';
-	public const CATEGORY_FINALIZE = 'finalize';
-	/**
-	 * A downgrade requested without `allowDowngrade: true` — see "Server-side
-	 * downgrade guard". Distinct from every other category: nothing was
-	 * attempted (no download, no filesystem change), the request is simply
-	 * refused pending acknowledgement.
-	 */
-	public const CATEGORY_DOWNGRADE_GUARD = 'downgrade_guard';
-	public const CATEGORY_UNKNOWN = 'unknown';
-
+class FailureClassifier implements FailureClassifierInterface {
 	/**
 	 * Tri-state outcome of the post-swap restore attempt, used to pick an honest
 	 * finalize-failure hint. A fresh install (no prior version) must not be told
@@ -77,6 +53,36 @@ class FailureClassifier {
 	public const STAGE_FILESYSTEM_UPDATED = 'filesystem-updated';
 	public const STAGE_FINALIZE = 'finalize';
 
+	/**
+	 * Message phrases per category, checked in this order; the first phrase
+	 * found in the (lower-cased) message decides.
+	 *
+	 * Filesystem-operation failures (backup rename, destination mkdir) happen
+	 * *after* the pre-flight writability guard already passed, so they come
+	 * after the permission phrases and are not reported as a preflight
+	 * permission problem: that would tell the admin to fix permissions the
+	 * guard already confirmed are correct.
+	 */
+	private const MESSAGE_CATEGORIES = [
+		[self::CATEGORY_INCOMPATIBLE, ['not compatible', 'dependencies are not fulfilled']],
+		[self::CATEGORY_APPID_MISMATCH, ['app id', 'appid']],
+		[self::CATEGORY_VERSION_MISMATCH, ['version does not match', 'declares version', 'version is missing']],
+		[self::CATEGORY_CHECKSUM_MISMATCH, ['sha-256', 'checksum']],
+		[self::CATEGORY_DOWNLOAD, ['download']],
+		[self::CATEGORY_EXTRACT, ['extract']],
+		[self::CATEGORY_PREFLIGHT_PERMISSION, ['permission', 'not writable', 'cannot write']],
+		[self::CATEGORY_FILESYSTEM, ['backup existing app folder', 'create app destination folder', 'resolve app install folder']],
+	];
+
+	/** The category for an opaque message, by the last stage reached. */
+	private const STAGE_CATEGORIES = [
+		self::STAGE_REQUESTED => self::CATEGORY_DOWNLOAD,
+		self::STAGE_DOWNLOADED => self::CATEGORY_CHECKSUM_MISMATCH,
+		self::STAGE_CHECKSUM => self::CATEGORY_EXTRACT,
+		self::STAGE_FILESYSTEM_UPDATED => self::CATEGORY_FINALIZE,
+		self::STAGE_FINALIZE => self::CATEGORY_FINALIZE,
+	];
+
 	private ?IL10N $l = null;
 
 	public function __construct(
@@ -95,16 +101,20 @@ class FailureClassifier {
 	/**
 	 * Maps a category to its HTTP status. Classified failures never collapse to
 	 * a blanket 500; 500 is reserved for `extract`/`finalize`/`unknown`.
+	 *
+	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function httpStatusFor(string $category): int {
 		return match ($category) {
 			self::CATEGORY_PREFLIGHT_PERMISSION,
+			self::CATEGORY_PREFLIGHT_SPACE,
 			self::CATEGORY_DOWNGRADE_GUARD => Http::STATUS_CONFLICT,
 			self::CATEGORY_INCOMPATIBLE,
 			self::CATEGORY_VERSION_MISMATCH,
 			self::CATEGORY_APPID_MISMATCH,
 			self::CATEGORY_CHECKSUM_MISMATCH,
-			self::CATEGORY_SHA_MISMATCH => Http::STATUS_UNPROCESSABLE_ENTITY,
+			self::CATEGORY_SHA_MISMATCH,
+			self::CATEGORY_CHECKS_FAILED => Http::STATUS_UNPROCESSABLE_ENTITY,
 			self::CATEGORY_DOWNLOAD => Http::STATUS_BAD_GATEWAY,
 			default => Http::STATUS_INTERNAL_SERVER_ERROR,
 		};
@@ -115,57 +125,34 @@ class FailureClassifier {
 	 *
 	 * Message inspection is primary because the installers throw consistent,
 	 * descriptive messages; the breadcrumb stage is a secondary tie-breaker.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public function categoryFor(Throwable $error, ?string $lastStage = null): string {
 		$message = strtolower($error->getMessage());
-
-		if (str_contains($message, 'not compatible')) {
-			return self::CATEGORY_INCOMPATIBLE;
-		}
-		if (str_contains($message, 'app id') || str_contains($message, 'appid')) {
-			return self::CATEGORY_APPID_MISMATCH;
-		}
-		if (str_contains($message, 'version does not match') || str_contains($message, 'declares version') || str_contains($message, 'version is missing')) {
-			return self::CATEGORY_VERSION_MISMATCH;
-		}
-		if (str_contains($message, 'sha-256') || str_contains($message, 'checksum')) {
-			return self::CATEGORY_CHECKSUM_MISMATCH;
-		}
-		if (str_contains($message, 'download')) {
-			return self::CATEGORY_DOWNLOAD;
-		}
-		if (str_contains($message, 'extract')) {
-			return self::CATEGORY_EXTRACT;
-		}
-		if (str_contains($message, 'permission') || str_contains($message, 'not writable') || str_contains($message, 'cannot write')) {
-			return self::CATEGORY_PREFLIGHT_PERMISSION;
-		}
-		// Filesystem-operation failures (backup rename, destination mkdir) happen
-		// *after* the pre-flight writability guard already passed, so they must not
-		// be reported as a preflight-permission problem — that would tell the admin
-		// to fix permissions the guard already confirmed are correct.
-		if (str_contains($message, 'backup existing app folder') || str_contains($message, 'create app destination folder') || str_contains($message, 'resolve app install folder')) {
-			return self::CATEGORY_FILESYSTEM;
+		foreach (self::MESSAGE_CATEGORIES as [$category, $phrases]) {
+			foreach ($phrases as $phrase) {
+				if (str_contains($message, $phrase)) {
+					return $category;
+				}
+			}
 		}
 
 		// Fall back to the last reached stage when the message is opaque.
-		return match ($lastStage) {
-			self::STAGE_REQUESTED => self::CATEGORY_DOWNLOAD,
-			self::STAGE_DOWNLOADED => self::CATEGORY_CHECKSUM_MISMATCH,
-			self::STAGE_CHECKSUM => self::CATEGORY_EXTRACT,
-			self::STAGE_FILESYSTEM_UPDATED, self::STAGE_FINALIZE => self::CATEGORY_FINALIZE,
-			default => self::CATEGORY_UNKNOWN,
-		};
+		return self::STAGE_CATEGORIES[$lastStage ?? ''] ?? self::CATEGORY_UNKNOWN;
 	}
 
 	/**
 	 * An actionable, translatable remediation hint for a category.
+	 *
+	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function hintFor(string $category): string {
 		$l = $this->l10n();
 
 		return match ($category) {
 			self::CATEGORY_PREFLIGHT_PERMISSION => $l->t('The app folder is not writable by the web-server user. If this is a bind-mounted dev checkout, fix the folder ownership/permissions (or install the app into a writable apps directory).'),
+			self::CATEGORY_PREFLIGHT_SPACE => $l->t('Free up disk space in the apps folder and the temporary folder, then retry. Nothing was downloaded or changed.'),
 			self::CATEGORY_DOWNLOAD => $l->t('The release could not be downloaded from its source. Check connectivity to the source and that the release asset still exists.'),
 			self::CATEGORY_CHECKSUM_MISMATCH => $l->t('The downloaded archive failed its integrity check. The release may be corrupted or tampered with; do not install it.'),
 			self::CATEGORY_SHA_MISMATCH => $l->t('The downloaded artifact does not match the SHA-256 recorded the first time this version was installed. The upstream release may have been rewritten. Only proceed if you are certain the new artifact is legitimate, then explicitly accept the new checksum to install it.'),
@@ -174,6 +161,7 @@ class FailureClassifier {
 			self::CATEGORY_VERSION_MISMATCH => $l->t('The downloaded archive declares a different version than requested. The source metadata and asset may be out of sync.'),
 			self::CATEGORY_INCOMPATIBLE => $l->t('This version is not compatible with the current Nextcloud server version. Choose a compatible release.'),
 			self::CATEGORY_FILESYSTEM => $l->t('A filesystem operation (moving or creating the app folder) failed even though the pre-flight writability check passed. This can happen on a concurrent install, a momentarily busy filesystem, or a stale ".appversion-backup" folder left behind by a previous failure. Remove any leftover "*.appversion-backup" folder next to the app directory and retry.'),
+			self::CATEGORY_CHECKS_FAILED => $l->t('A check that must pass before an automatic update failed, so the version was not installed. Retry it once the check passes.'),
 			self::CATEGORY_FINALIZE => $l->t('The app files were updated but a migration or repair step failed. The previous files were restored, but database migrations may have already partially applied and cannot be rolled back automatically — verify the app and its data manually.'),
 			default => $l->t('An unexpected error occurred during installation. Check the server log for details.'),
 		};
@@ -221,6 +209,32 @@ class FailureClassifier {
 	}
 
 	/**
+	 * Hint for a version the nightly job held back: the check that failed and
+	 * what it reported, and that Retry clears the block.
+	 *
+	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 */
+	public function checksFailedHint(string $checkName, string $detail): string {
+		return (string)$this->l10n()->t(
+			'The check "%1$s" failed: %2$s. The version was not installed; retry it from the Automatic updates overview once the check passes.',
+			[$checkName, $detail],
+		);
+	}
+
+	/**
+	 * Hint for a version the nightly job held back because the dry run before
+	 * it failed: what the dry run reported, and that Retry clears the block.
+	 *
+	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 */
+	public function dryRunFailedHint(string $message): string {
+		return (string)$this->l10n()->t(
+			'The dry run before the automatic update failed: %1$s. The version was not installed; retry it from the Automatic updates overview once it passes.',
+			[$message],
+		);
+	}
+
+	/**
 	 * A short human description for a category, used when there is no underlying
 	 * exception message to surface (e.g. the pre-flight guard).
 	 */
@@ -229,6 +243,7 @@ class FailureClassifier {
 
 		return match ($category) {
 			self::CATEGORY_PREFLIGHT_PERMISSION => $l->t('The app folder is not writable by the web-server user.'),
+			self::CATEGORY_PREFLIGHT_SPACE => $l->t('There is not enough free disk space for this install.'),
 			self::CATEGORY_DOWNGRADE_GUARD => $l->t('The requested version is older than the installed version. Pass allowDowngrade to proceed.'),
 			default => $l->t('Installation failed.'),
 		};

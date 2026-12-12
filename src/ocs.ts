@@ -9,7 +9,7 @@ export const ocsHeaders: HeadersInit = { 'OCS-APIRequest': 'true' }
 
 /**
  *
- * @param path
+ * @param path The OCS path.
  */
 export function apiUrl (path: string): string {
 	const oc = window.OC as unknown as { webroot?: string }
@@ -19,7 +19,7 @@ export function apiUrl (path: string): string {
 
 /**
  *
- * @param path
+ * @param path The OCS path.
  * @param query
  */
 export function withOcsJson (path: string, query: Record<string, string | number | boolean> = {}): string {
@@ -58,7 +58,10 @@ async function unwrap <T>(response: Response): Promise<OcsResult<T>> {
 	const data = (raw.ocs?.data ?? raw.data ?? raw) as T
 	const meta = raw.ocs?.meta
 	if (meta && (meta.status === 'failure' || (typeof meta.statuscode === 'number' && meta.statuscode >= 400))) {
-		return { payload: data, error: meta.message || 'Request failed' }
+		// A controller's DataResponse puts its reason in data.message and leaves
+		// the OCS meta message empty; show that reason, not a generic one.
+		const dataMessage = (data as { message?: unknown } | null)?.message
+		return { payload: data, error: meta.message || (typeof dataMessage === 'string' && dataMessage !== '' ? dataMessage : 'Request failed') }
 	}
 	return { payload: data }
 }
@@ -99,7 +102,7 @@ export async function ensurePasswordConfirmation (): Promise<void> {
  * caller — a request cancelled via `signal` rejects with the fetch
  * implementation's standard AbortError.
  *
- * @param path
+ * @param path The OCS path.
  * @param query
  * @param signal
  */
@@ -116,8 +119,8 @@ export async function ocsGet <T>(path: string, query: Record<string, string | nu
  * confirmation, with a JSON body. Returns the unwrapped payload (+ error).
  *
  * @param method
- * @param path
- * @param body
+ * @param path The OCS path.
+ * @param body The JSON body.
  */
 export async function ocsWrite <T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 	path: string,
@@ -127,6 +130,44 @@ export async function ocsWrite <T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 		method,
 		headers: { ...ocsHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
 		body: JSON.stringify(body),
+	})
+	return unwrap<T>(response)
+}
+
+/**
+ * POST to an OCS endpoint that needs no password confirmation, with a JSON
+ * body (a read the server performs on request, such as refreshing remote
+ * manifests). Returns the unwrapped payload (+ error). The OCS-APIRequest
+ * header is the request's CSRF proof, as for every OCS call.
+ *
+ * @param path The OCS path.
+ * @param body The JSON body.
+ */
+export async function ocsPost <T>(path: string, body: Record<string, unknown> = {}): Promise<OcsResult<T>> {
+	const response = await fetch(apiUrl(withOcsJson(path)), {
+		method: 'POST',
+		headers: { ...ocsHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
+		body: JSON.stringify(body),
+	})
+	return unwrap<T>(response)
+}
+
+/**
+ * Send one file to an OCS endpoint as multipart `field`, after password
+ * confirmation. Returns the unwrapped payload (+ error).
+ *
+ * @param path the endpoint
+ * @param field the form field the endpoint reads the file from
+ * @param file the file
+ */
+export async function ocsUpload <T>(path: string, field: string, file: Blob): Promise<OcsResult<T>> {
+	await ensurePasswordConfirmation()
+	const form = new FormData()
+	form.append(field, file)
+	const response = await fetch(apiUrl(withOcsJson(path)), {
+		method: 'POST',
+		headers: { ...ocsHeaders, Accept: 'application/json' },
+		body: form,
 	})
 	return unwrap<T>(response)
 }

@@ -2,18 +2,28 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\BackgroundJob;
+
+require_once __DIR__ . '/../Support/BuildsByParameterName.php';
 
 use OCA\Versioniq\BackgroundJob\PatExpiryWarningJob;
 use OCA\Versioniq\Db\Pat;
 use OCA\Versioniq\Db\PatMapper;
 use OCA\Versioniq\Service\Pat\PatExpiryEvaluator;
 use OCA\Versioniq\Service\Pat\PatExpiryNotifier;
+use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 final class PatExpiryWarningJobTest extends TestCase {
+	use BuildsByParameterName;
+
 	private function pat(int $id, ?string $expiresAt, array $warned = []): Pat {
 		return Pat::fromRow([
 			'id' => $id,
@@ -37,19 +47,25 @@ final class PatExpiryWarningJobTest extends TestCase {
 		PatExpiryNotifier $notifier,
 		?LoggerInterface $logger = null,
 	): PatExpiryWarningJob {
-		return new PatExpiryWarningJob(
-			$this->createMock(ITimeFactory::class),
-			$mapper,
-			$evaluator,
-			$notifier,
-			$logger ?? $this->createMock(LoggerInterface::class),
-		);
+		return $this->buildByName(PatExpiryWarningJob::class, [
+			'time' => $this->createMock(ITimeFactory::class),
+			'patMapper' => $mapper,
+			'evaluator' => $evaluator,
+			'notifier' => $notifier,
+			'logger' => $logger ?? $this->createMock(LoggerInterface::class),
+		]);
 	}
 
 	private function invokeRun(PatExpiryWarningJob $job): void {
 		$method = new \ReflectionMethod($job, 'run');
 		$method->setAccessible(true);
 		$method->invoke($job, null);
+	}
+
+	public function testSweepsOnceADay(): void {
+		$job = $this->job($this->createMock(PatMapper::class), $this->createMock(PatExpiryEvaluator::class), $this->createMock(PatExpiryNotifier::class));
+
+		$this->assertSame(24 * 60 * 60, $job->getInterval());
 	}
 
 	public function testUnknownExpiryIsNeverProbedOrNotified(): void {
@@ -85,6 +101,22 @@ final class PatExpiryWarningJobTest extends TestCase {
 		$this->invokeRun($this->job($mapper, $evaluator, $notifier));
 
 		$this->assertTrue($pat->hasWarnedThreshold(PatExpiryEvaluator::THRESHOLD_14D));
+	}
+
+	public function testATokenFarFromExpiryIsNotNotified(): void {
+		$pat = $this->pat(1, '2027-08-04 00:00:00');
+		$mapper = $this->createMock(PatMapper::class);
+		$mapper->method('findAll')->willReturn([$pat]);
+		$mapper->expects($this->never())->method('update');
+
+		$evaluator = $this->createMock(PatExpiryEvaluator::class);
+		$evaluator->expects($this->once())->method('highestCrossedThreshold')->willReturn(null);
+		$evaluator->expects($this->never())->method('daysRemaining');
+
+		$notifier = $this->createMock(PatExpiryNotifier::class);
+		$notifier->expects($this->never())->method('notify');
+
+		$this->invokeRun($this->job($mapper, $evaluator, $notifier));
 	}
 
 	public function testAlreadyWarnedThresholdIsNotRenotified(): void {

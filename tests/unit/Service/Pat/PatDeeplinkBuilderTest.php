@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Pat;
 
 use InvalidArgumentException;
@@ -60,5 +65,64 @@ final class PatDeeplinkBuilderTest extends TestCase {
 		$result = $this->buildBuilder('')->build(Pat::KIND_CLASSIC);
 
 		$this->assertStringContainsString('Nextcloud', $result['url']);
+	}
+
+	public function testForgejoDeeplinkPointsAtTheConfiguredHost(): void {
+		$request = $this->createMock(IRequest::class);
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'forge.forgejo.web_base' ? 'https://git.example.org' : $default,
+		);
+		$builder = new PatDeeplinkBuilder($request, new ForgeRegistry($appConfig));
+
+		$result = $builder->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_FORGEJO);
+
+		$this->assertSame(Pat::KIND_FORGE_TOKEN, $result['kind']);
+		$this->assertSame('https://git.example.org/user/settings/applications', $result['url']);
+		$this->assertStringNotContainsString('Codeberg', implode(' ', $result['instructions']));
+	}
+
+	public function testForgejoDeeplinkWithoutAHostIsRejected(): void {
+		$this->expectException(InvalidArgumentException::class);
+
+		$this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_FORGEJO);
+	}
+
+	public function testAForgeTokenLinkForGithubIsRejected(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A forge-token link is for a Forgejo or Gitea forge, not GitHub.');
+
+		$this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITHUB);
+	}
+
+	/**
+	 * GitLab opens its token page with the name and read_api filled in, on gitlab.com by default.
+	 *
+	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 */
+	public function testGitlabDeeplinkPrefillsNameAndReadApi(): void {
+		$result = $this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
+
+		$this->assertSame(Pat::KIND_FORGE_TOKEN, $result['kind']);
+		$this->assertSame('https://gitlab.com/-/user_settings/personal_access_tokens?name=Nextcloud%20Versioniq&scopes=read_api', $result['url']);
+		$this->assertStringContainsString('read_api', implode(' ', $result['instructions']));
+		$this->assertStringNotContainsString('Forgejo', implode(' ', $result['instructions']));
+	}
+
+	/**
+	 * A self-managed GitLab host gets its own token page.
+	 *
+	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 */
+	public function testGitlabDeeplinkPointsAtTheSelfManagedHost(): void {
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'forge.gitlab.web_base' ? 'https://gitlab.example.org' : $default,
+		);
+		$builder = new PatDeeplinkBuilder($this->createMock(IRequest::class), new ForgeRegistry($appConfig));
+
+		$result = $builder->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
+
+		$this->assertStringStartsWith('https://gitlab.example.org/-/user_settings/personal_access_tokens?', $result['url']);
 	}
 }

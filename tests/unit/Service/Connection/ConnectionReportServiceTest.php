@@ -33,6 +33,7 @@ use RuntimeException;
  * integriq is not installed.
  *
  * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+ * @covers \OCA\Versioniq\Service\Connection\ConnectionReportService
  */
 final class ConnectionReportServiceTest extends TestCase {
 	private IEventDispatcher&MockObject $dispatcher;
@@ -241,6 +242,17 @@ final class ConnectionReportServiceTest extends TestCase {
 		);
 	}
 
+	public function testTheNcscReadSaysHowManyDocumentsWereReadAndMatched(): void {
+		$service = $this->service();
+
+		self::assertSame(['configured', 'The last check read 40 documents, matched 2.'], $service->describeNcscRead(['read' => 40, 'matched' => 2, 'error' => null]));
+		self::assertSame(
+			['limited', 'The last check stopped early: read 12 documents, matched 0. The NCSC-NL advisories returned HTTP 503.'],
+			$service->describeNcscRead(['read' => 12, 'matched' => 0, 'error' => 'The NCSC-NL advisories returned HTTP 503.']),
+		);
+		self::assertSame(['error', 'The NCSC-NL advisories returned HTTP 500.'], $service->describeNcscRead(['read' => 0, 'matched' => 0, 'error' => 'The NCSC-NL advisories returned HTTP 500.']));
+	}
+
 	public function testAFailureReasonNamesAHostAndNeverAPath(): void {
 		$service = $this->service();
 		$reason = 'Could not read the Nextcloud advisory feed: cURL error 28 for https://token:s3cret@mirror.example/repos/nextcloud/security-advisories?per_page=100&after=abc';
@@ -296,5 +308,107 @@ final class ConnectionReportServiceTest extends TestCase {
 		self::assertFalse($service->forgeTokenSaved('github'));
 		// Nothing reached integriq, so nothing may suppress the next attempt.
 		self::assertSame([], $this->config);
+	}
+
+	public function testALibraryCheckMapsItsOutcome(): void {
+		$service = $this->service();
+
+		self::assertSame(['configured', 'The last check asked OSV about 41 libraries.'], $service->describeOsvCheck(41, 0, null));
+		self::assertSame(
+			['limited', 'The last check asked about 41 libraries; 3 were not checked. OSV returned HTTP 404.'],
+			$service->describeOsvCheck(41, 3, 'OSV returned HTTP 404.'),
+		);
+		self::assertSame(['error', 'OSV returned HTTP 503.'], $service->describeOsvCheck(41, 41, 'OSV returned HTTP 503.'));
+	}
+
+	public function testALibraryCheckIsReportedUnderTheOsvKey(): void {
+		self::assertTrue($this->service()->osvChecked(41, 0, null));
+
+		self::assertSame(['report:osv:configured'], $this->sentSummary());
+	}
+
+	public function testAnNcscReadIsReportedUnderTheNcscKey(): void {
+		self::assertTrue($this->service()->ncscFeedRead(['read' => 3, 'matched' => 1, 'error' => null]));
+
+		self::assertSame(['report:ncsc:configured'], $this->sentSummary());
+		self::assertSame('configured|' . $this->now, $this->config['versioniq/connection_report.ncsc']);
+	}
+
+	public function testAnUnreadableMemoSendsNothingAndLogs(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willThrowException(new RuntimeException('db locked'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('Versioniq: could not read the last connection report', ['key' => 'appstore', 'exception' => 'db locked']);
+
+		$service = new ConnectionReportService($this->dispatcher, $appConfig, $this->time, $this->logger);
+
+		self::assertFalse($service->appStoreFetched(true, ''));
+		self::assertSame([], $this->sentSummary());
+	}
+
+	public function testAMemoThatCannotBeWrittenStillCountsAsSent(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->method('setValueString')->willThrowException(new RuntimeException('read-only'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('Versioniq: could not record a connection report', ['key' => 'osv', 'exception' => 'read-only']);
+
+		$service = new ConnectionReportService($this->dispatcher, $appConfig, $this->time, $this->logger);
+
+		self::assertTrue($service->osvChecked(2, 0, null));
+		self::assertSame(['report:osv:configured'], $this->sentSummary());
+	}
+
+	public function testAMemoThatCannotBeClearedStillCountsAsRefreshed(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('deleteKey')->willThrowException(new RuntimeException('read-only'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('Versioniq: could not clear a connection report', ['key' => 'github', 'exception' => 'read-only']);
+
+		$service = new ConnectionReportService($this->dispatcher, $appConfig, $this->time, $this->logger);
+
+		self::assertTrue($service->forgeTokenRemoved('github'));
+		self::assertSame(['refresh:github'], $this->sentSummary());
+	}
+
+	public function testWithOnlyTheRefreshEventATokenSaveRefreshesButReportsNothing(): void {
+		$service = new class($this->dispatcher, $this->appConfig, $this->time, $this->logger) extends ConnectionReportService {
+			protected function resolveEventClass(string $eventClass): ?string {
+				return $eventClass === self::REFRESH_EVENT ? $eventClass : null;
+			}
+		};
+
+		self::assertFalse($service->forgeTokenSaved('github'));
+		self::assertSame(['refresh:github'], $this->sentSummary());
+		self::assertSame([], $this->config);
+	}
+
+	public function testAnEventClassThatIsNotAnEventIsNotSent(): void {
+		$service = new class($this->dispatcher, $this->appConfig, $this->time, $this->logger) extends ConnectionReportService {
+			protected function resolveEventClass(string $eventClass): ?string {
+				return NotAnEvent::class;
+			}
+		};
+
+		self::assertFalse($service->appStoreFetched(true, ''));
+		self::assertSame([], $this->sent);
+		self::assertSame([], $this->config);
+	}
+
+	public function testAnApiBaseWithoutAHostIsNamedGithub(): void {
+		self::assertSame(['error', 'Versioniq could not reach GitHub.'], $this->service()->describeForgeAnswer('not a url', null));
+	}
+}
+
+/**
+ * A class with the event's constructor that is not an Event.
+ */
+final class NotAnEvent {
+	public function __construct(
+		public string $app,
+		public string $key,
+		public string $status = '',
+		public string $message = '',
+	) {
 	}
 }

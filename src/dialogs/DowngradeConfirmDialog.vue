@@ -12,18 +12,19 @@ the caller awaiting forever.
 @spec openspec/specs/migration-safety/spec.md
 -->
 <script setup lang="ts">
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { computed } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import { orphanedMigrationsSummary } from '../utils/migrationSafety.ts'
 
-const props = defineProps<{
+defineProps<{
 	open: boolean
 	appId: string
 	fromVersion: string
 	toVersion: string
 	/** Pre-formatted range summary; empty string hides the row. */
 	rangeText: string
+	/** The releases marked as breaking in the range (releases-version-facts D3); empty hides the row. */
+	breakingText?: string
 	orphanedMigrations: string[] | null
 	/** True while an install is in flight — both buttons are disabled. */
 	busy: boolean
@@ -43,27 +44,20 @@ function choose (accept: boolean): void {
 	emit('resolve', accept)
 }
 
-const buttons = computed(() => [
-	{
-		label: t('versioniq', 'Cancel'),
-		type: 'tertiary' as const,
-		disabled: props.busy,
-		callback: () => choose(false),
-	},
-	{
-		label: t('versioniq', 'Downgrade'),
-		variant: 'error' as const,
-		disabled: props.busy,
-		callback: () => choose(true),
-	},
-])
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Confirm downgrade')"
-		:buttons="buttons"
+		variant="danger"
+		width="confirm"
+		showClose
+		:cancelLabel="t('versioniq', 'Cancel')"
+		:primaryLabel="t('versioniq', 'Downgrade')"
+		:loading="busy"
+		@close="choose(false)"
+		@primary="choose(true)"
 		@update:open="(value: boolean) => { if (!value) { choose(false) } }">
 		<p :class="$style.downgradeConfirmText">
 			<strong>{{ appId }}</strong>
@@ -75,6 +69,9 @@ const buttons = computed(() => [
 		</p>
 		<p v-if="rangeText" :class="$style.versionRangeSummary">
 			<strong>{{ t('versioniq', 'Downgrade info:') }}</strong> {{ rangeText }}
+		</p>
+		<p v-if="breakingText" :class="$style.versionRangeSummary" data-testid="downgrade-breaking">
+			{{ breakingText }}
 		</p>
 		<p :class="$style.versionItemDegradeMessage">
 			{{ t('versioniq', 'Downgrading files cannot undo database migrations already applied by the installed version.') }}
@@ -90,8 +87,10 @@ const buttons = computed(() => [
 		<p v-else :class="$style.versionItemDegradeMessage">
 			{{ orphanedMigrationsSummary(orphanedMigrations) }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
+
+<style module src="../styles/versionChip.module.css"></style>
 
 <style module>
 .downgradeConfirmText {
@@ -107,40 +106,13 @@ const buttons = computed(() => [
 	font-size: 14px;
 }
 
-.versionChip {
-	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-	font-weight: 600;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	padding: 2px 8px;
-	border: 1px solid var(--color-border-dark);
-	border-radius: 9999px;
-	background: var(--color-main-background);
-}
-
-.versionArrow {
-	font-weight: 700;
-	color: var(--color-text-light);
-}
-
 .versionRangeSummary {
 	margin: 0;
 	font-size: 12px;
 	color: var(--color-text-light);
 }
 
-.versionItemDegradeMessage {
-	margin: 8px 0 0;
-	padding: 8px 10px;
-	border: 1px solid #fdba74;
-	background: #ffedd5;
-	color: #7c2d12;
-	border-radius: 6px;
-	font-size: 12px;
-	line-height: 1.3;
-}
-
+.versionItemDegradeMessage,
 .migrationDiff {
 	margin: 8px 0 0;
 	padding: 8px 10px;

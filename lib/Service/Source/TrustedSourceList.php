@@ -26,16 +26,52 @@ class TrustedSourceList {
 	private const CONFIG_KEY = 'trusted_sources';
 
 	/**
-	 * Forge-qualified default allowlist. Note the owner differs per forge:
-	 * `ConductionNL` on GitHub, `Conduction` on Codeberg.
+	 * Forge-qualified default allowlist. Codeberg is retired, so a pattern
+	 * for it is only trusted when an admin stored it.
 	 *
 	 * @var list<string>
 	 */
-	private const DEFAULT_PATTERNS = ['github:ConductionNL/*', 'codeberg:Conduction/*'];
+	private const DEFAULT_PATTERNS = ['github:ConductionNL/*'];
 
 	public function __construct(
 		private IAppConfig $config,
+		// Audits trust changes (sources-trust-audit-and-offline-feed).
+		private ?SourceBindingStore $sourceAudit = null,
 	) {
+	}
+
+	/**
+	 * Add a pattern, and audit it when it was not trusted yet.
+	 *
+	 * @return list<string> The patterns after the change.
+	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+	 */
+	public function trust(string $pattern): array {
+		$patterns = $this->getPatterns();
+		if (!in_array($pattern, $patterns, true)) {
+			$patterns[] = $pattern;
+			$this->setPatterns($patterns);
+			$this->sourceAudit?->recordTrustChange($pattern, true);
+		}
+
+		return $this->getPatterns();
+	}
+
+	/**
+	 * Remove a pattern, and audit it when it was trusted.
+	 *
+	 * @return list<string> The patterns after the change.
+	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+	 */
+	public function untrust(string $pattern): array {
+		$patterns = $this->getPatterns();
+		$kept = array_values(array_filter($patterns, static fn (string $p): bool => $p !== $pattern));
+		$this->setPatterns($kept);
+		if (count($kept) !== count($patterns)) {
+			$this->sourceAudit?->recordTrustChange($pattern, false);
+		}
+
+		return $this->getPatterns();
 	}
 
 	/**
@@ -150,7 +186,7 @@ class TrustedSourceList {
 	 * (`{forge}:owner/repo` for a known forge).
 	 */
 	private function isForgeQualified(string $sourceId): bool {
-		foreach ([SourceBinding::FORGE_GITHUB, SourceBinding::FORGE_CODEBERG] as $forge) {
+		foreach (SourceBinding::FORGES as $forge) {
 			$prefix = $forge . ':';
 			if (!str_starts_with($sourceId, $prefix)) {
 				continue;
@@ -172,7 +208,7 @@ class TrustedSourceList {
 	 * only forge before this capability existed).
 	 */
 	private function normalizePattern(string $pattern): string {
-		foreach ([SourceBinding::FORGE_GITHUB, SourceBinding::FORGE_CODEBERG] as $forge) {
+		foreach (SourceBinding::FORGES as $forge) {
 			if (str_starts_with($pattern, $forge . ':')) {
 				return $pattern;
 			}

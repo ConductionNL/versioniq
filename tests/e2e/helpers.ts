@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
 import { expect } from "@playwright/test";
@@ -10,16 +12,22 @@ const execFileAsync = promisify(execFile);
 
 export const SETTINGS_URL = "/index.php/settings/admin/versioniq";
 
-/** Tab labels as rendered in the Versioniq settings tablist. */
+/** Tab labels as rendered in the admin settings shell's tab strip. */
 export type TabName =
 	| "Apps"
+	| "Advisories"
+	| "Automatic updates"
+	| "Alerts"
+	| "Upgrade readiness"
 	| "History"
 	| "Sources"
 	| "Tokens"
 	| "Trusted sources"
 	| "Discover"
 	| "Artifact cache"
-	| "Integrations";
+	| "Settings"
+	| "Integrations"
+	| "Instances";
 
 /**
  * Opens the admin settings page and waits for the app shell to be interactive.
@@ -41,20 +49,86 @@ export type TabName =
 export async function openSettings(page: Page): Promise<void> {
 	await page.goto(SETTINGS_URL, { waitUntil: "domcontentloaded" });
 	await expect(
-		page.getByRole("heading", { name: "Versioniq", level: 2 }),
+		page
+			.getByTestId("cn-admin-settings-header")
+			.getByRole("heading", { name: "Versioniq", level: 1 }),
 	).toBeVisible();
-	await expect(
-		page.getByRole("tablist", { name: "Versioniq sections" }),
-	).toBeVisible();
+	await expect(settingsTabs(page)).toBeVisible();
 }
 
-/** Switches to a top-level tab and returns its panel locator. */
+/**
+ * A tab's accessible name: its label, followed by its count when it has one
+ * (board VqSettings draws "Apps 42"), so a lookup does not depend on the data.
+ */
+export function tabName(label: string): RegExp {
+	return new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( \\d+)?$`);
+}
+
+/**
+ * The admin settings shell's tab strip; its name is the page title
+ * (admin-settings-tabs).
+ */
+export function settingsTabs(page: Page) {
+	return page.getByRole("tablist", { name: "Versioniq", exact: true });
+}
+
+/** Each tab's panel element, by label. The ids are App.vue's `<id>-panel`. */
+const PANEL_IDS: Record<TabName, string> = {
+	Apps: "#apps-panel",
+	Advisories: "#advisories-panel",
+	"Automatic updates": "#autoupdates-panel",
+	Alerts: "#alerts-panel",
+	"Upgrade readiness": "#readiness-panel",
+	History: "#history-panel",
+	Sources: "#sources-panel",
+	Tokens: "#tokens-panel",
+	"Trusted sources": "#trusted-panel",
+	Discover: "#discover-panel",
+	"Artifact cache": "#cache-panel",
+	Instances: "#instances-panel",
+	Settings: "#settings-panel",
+	Integrations: "#integrations-panel",
+};
+
+/**
+ * The panels the boards draw as cards of another tab: Alerts, Upgrade
+ * readiness and Artifact cache on Settings (VqSettings), Trusted sources
+ * and Integrations on Sources (VqSources). Opening one opens that tab and
+ * returns the card's panel.
+ */
+const FOLDED_INTO: Partial<Record<TabName, TabName>> = {
+	Alerts: "Settings",
+	"Upgrade readiness": "Settings",
+	"Artifact cache": "Settings",
+	"Trusted sources": "Sources",
+	Integrations: "Sources",
+};
+
+/**
+ * The label a tab carries on screen when it differs from its name here:
+ * boards VqBeveiligingsadviezen and VqEnvironments call them "Security
+ * advisories" and "Environments" (#942).
+ */
+const TAB_LABEL: Partial<Record<TabName, string>> = {
+	Advisories: "Security advisories",
+	Instances: "Environments",
+};
+
+/** The on-screen label of a tab, for `tabName()`. */
+export function tabLabel(tab: TabName): string {
+	return TAB_LABEL[tab] ?? tab;
+}
+
+/**
+ * Switches to a top-level tab and returns its panel locator. The Apps tab is
+ * the shell's first tab: its content sits under the version card, outside the
+ * strip's own (empty) panel, so the panel is found by its id.
+ */
 export async function openTab(page: Page, tab: TabName) {
-	await page
-		.getByRole("tablist", { name: "Versioniq sections" })
-		.getByRole("tab", { name: tab, exact: true })
+	await settingsTabs(page)
+		.getByRole("tab", { name: tabName(tabLabel(FOLDED_INTO[tab] ?? tab)) })
 		.click();
-	const panel = page.getByRole("tabpanel", { name: tab });
+	const panel = page.locator(PANEL_IDS[tab]);
 	await expect(panel).toBeVisible();
 	return panel;
 }
@@ -117,7 +191,7 @@ export async function versionsLoaded(page: Page): Promise<boolean> {
  * every one of them fails as though the FEATURE did nothing:
  *
  *     expect(pin.driftedTo ?? …, 'drift recorded on the pin').toBeTruthy()
- *     expect(binding.forge).toBe('codeberg')          // Received: undefined
+ *     expect(binding.forge).toBe('forgejo')           // Received: undefined
  *     expect(binding.sha256?.['1.0.1'], …).toMatch(…) // Received: undefined
  *
  * A null read and a feature that wrote nothing are indistinguishable once the
@@ -210,7 +284,13 @@ export const FIXTURE_URL =
 
 /** The app installed from the fixture forge, and the source it is bound to. */
 export const FIXTURE_APP = "fixtureapp";
-export const FIXTURE_SOURCE = "codeberg:fixtureowner/fixtureapp";
+export const FIXTURE_SOURCE = "forgejo:fixtureowner/fixtureapp";
+
+/**
+ * A second fixture app on the same release line, bound to
+ * forgejo:fixtureowner/fixtureapp2, for update groups and run limits.
+ */
+export const FIXTURE_APP2 = "fixtureapp2";
 
 /** Whether the fixture forge is reachable — forge specs skip when it is not. */
 export async function fixtureAvailable(page: Page): Promise<boolean> {
@@ -438,19 +518,21 @@ export async function awaitWebInstanceSettled(page: Page): Promise<void> {
 export async function installFixture(
 	page: Page,
 	version: string,
-	opts: { allowDowngrade?: boolean; acceptNewSha?: boolean } = {},
+	opts: { allowDowngrade?: boolean; acceptNewSha?: boolean; forceIncompatible?: boolean; appId?: string } = {},
 ): Promise<{ status: number; body: any }> {
+	const appId = opts.appId ?? FIXTURE_APP;
 	const args = [
 		"php",
 		"occ",
 		"versioniq:install",
-		FIXTURE_APP,
+		appId,
 		version,
-		`--source=${FIXTURE_SOURCE}`,
+		`--source=forgejo:fixtureowner/${appId}`,
 		"--json",
 	];
 	if (opts.allowDowngrade) args.push("--allow-downgrade");
 	if (opts.acceptNewSha) args.push("--accept-new-sha");
+	if (opts.forceIncompatible) args.push("--force-incompatible");
 
 	// A non-zero exit (guard refused, integrity failure, …) still emits the
 	// structured outcome on stdout — surface it with the exit code.
@@ -728,17 +810,25 @@ export async function runJob(classSubstring: string): Promise<void> {
 	await occ("background-job:execute", id, "--force-execute");
 }
 
-/** The fixture app's clean source binding, with no recorded digests. */
-const CLEAN_FIXTURE_BINDING = JSON.stringify({
-	kind: "github-release",
-	forge: "codeberg",
-	owner: "fixtureowner",
-	repo: "fixtureapp",
-	assetPattern: "*.tar.gz",
-});
+/** A fixture app's clean source binding, with no recorded digests. */
+function cleanFixtureBinding(appId: string): string {
+	return JSON.stringify({
+		kind: "github-release",
+		forge: "forgejo",
+		owner: "fixtureowner",
+		repo: appId,
+		assetPattern: "*.tar.gz",
+	});
+}
 
-/** Resets the fixture app to its 1.0.0 baseline via the real install path. */
-export async function resetFixtureApp(page: Page): Promise<void> {
+/**
+ * Resets a fixture app (fixtureapp unless named) to its 1.0.0 baseline via
+ * the real install path.
+ */
+export async function resetFixtureApp(
+	page: Page,
+	appId: string = FIXTURE_APP,
+): Promise<void> {
 	// Restore the fixture forge's default release set + clear asset overrides
 	// first, so the baseline install below can always fetch a genuine 1.0.0.
 	await resetFixture(page);
@@ -747,7 +837,7 @@ export async function resetFixtureApp(page: Page): Promise<void> {
 	// records a rewritten digest would make the next test's tamper "match").
 	await page.request
 		.delete(
-			`/ocs/v2.php/apps/versioniq/api/app/${FIXTURE_APP}/pin?format=json`,
+			`/ocs/v2.php/apps/versioniq/api/app/${appId}/pin?format=json`,
 			{
 				headers: { "OCS-APIRequest": "true" },
 			},
@@ -756,9 +846,9 @@ export async function resetFixtureApp(page: Page): Promise<void> {
 	await occ(
 		"config:app:set",
 		"versioniq",
-		`source.${FIXTURE_APP}`,
+		`source.${appId}`,
 		"--value",
-		CLEAN_FIXTURE_BINDING,
+		cleanFixtureBinding(appId),
 	);
 	// Clear the artifact cache too: a genuine copy cached by a prior test would
 	// otherwise be served as a download fallback and mask a tampered forge.
@@ -773,10 +863,65 @@ export async function resetFixtureApp(page: Page): Promise<void> {
 	for (let attempt = 0; attempt < 2; attempt++) {
 		const { body } = await installFixture(page, "1.0.0", {
 			allowDowngrade: true,
+			appId,
 		});
 		await occ("maintenance:mode", "--off");
 		if (body.installedVersion === "1.0.0" || body.updateType === "none")
 			break;
 	}
 	await awaitWebInstanceSettled(page);
+}
+
+/**
+ * Force-executes every queued row of one job class, oldest first, and returns
+ * how many ran.
+ *
+ * `runJob` insists on exactly one row, which is right for a TimedJob that is
+ * registered once. A QueuedJob is different: the platform adds one row per
+ * piece of work (a webhook delivery per target and alert, an "app updated"
+ * notice per app), so zero, one or several rows are all real states and the
+ * caller asserts on the count it expects.
+ *
+ * The pattern is matched exactly like `runJob` matches, including the doubled
+ * backslashes, so it stays portable across sqlite, pgsql and mysql. Pass the
+ * namespace too (`UpdateNotification`, `Versioniq`): another app's job is a
+ * legitimate target here, the platform's own updatenotification job included.
+ *
+ * @param namespace The app namespace under `OCA\`, e.g. `Versioniq`.
+ * @param className The short class name, e.g. `WebhookDeliveryJob`.
+ */
+export async function runQueuedJobs(
+	namespace: string,
+	className: string,
+): Promise<number> {
+	const ids = (
+		await sql(
+			`SELECT id FROM oc_jobs WHERE class LIKE 'OCA\\\\${namespace}\\\\%${className}' ORDER BY id`,
+		)
+	)
+		.split("\n")
+		.map((line) => line.trim())
+		.filter((line) => line.length > 0);
+
+	for (const id of ids) {
+		await occ("background-job:execute", id, "--force-execute");
+	}
+
+	return ids.length;
+}
+
+/**
+ * Removes every queued row of one job class without running it, so a test
+ * starts from no leftover work of an earlier test or an earlier run.
+ *
+ * @param namespace The app namespace under `OCA\`, e.g. `Versioniq`.
+ * @param className The short class name, e.g. `WebhookDeliveryJob`.
+ */
+export async function dropQueuedJobs(
+	namespace: string,
+	className: string,
+): Promise<void> {
+	await sqlExec(
+		`DELETE FROM oc_jobs WHERE class LIKE 'OCA\\\\${namespace}\\\\%${className}'`,
+	);
 }

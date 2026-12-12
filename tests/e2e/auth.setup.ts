@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
 import { expect, test as setup } from "@playwright/test";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -64,8 +66,11 @@ setup("authenticate as admin", async ({ page }) => {
 		await expect(wizard).toBeHidden();
 	}
 
+	// The admin settings shell's board header (admin-settings-tabs).
 	await expect(
-		page.getByRole("heading", { name: "Versioniq", level: 2 }),
+		page
+			.getByTestId("cn-admin-settings-header")
+			.getByRole("heading", { name: "Versioniq", level: 1 }),
 	).toBeVisible();
 
 	await page.context().storageState({ path: AUTH_FILE });

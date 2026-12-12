@@ -2,10 +2,16 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Installer;
 
 use OC\AppFramework\Bootstrap\Coordinator;
 use OC\DB\Connection;
+use OCA\Versioniq\Service\Audit\SeenStateStore;
 use OCA\Versioniq\Service\Installer\ChildProcessFinalizer;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
 use OCA\Versioniq\Service\Lkg\Lkg;
@@ -34,13 +40,21 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * the fixture.
  *
  * @covers \OCA\Versioniq\Service\Installer\InstallFinalizer
+ * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  * @uses \OCA\Versioniq\Service\Lkg\Lkg
+ * @uses \OCA\Versioniq\Service\Settings\ConfigStores
  */
 final class InstallFinalizerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/install-finalizer.golden.json';
 
 	/** @var list<array<int, mixed>> */
 	private array $calls = [];
+
+	/** The record the store holds before the finalize. */
+	private ?Lkg $storedLkg = null;
+
+	/** The record the finalize wrote. */
+	private ?Lkg $writtenLkg = null;
 
 	private string $root = '';
 
@@ -163,6 +177,154 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	}
 
 	/**
+	 * Nextcloud's container could not build a child finalizer, or the service
+	 * was constructed by hand: an UPDATE then finalizes in this process, where
+	 * the repair steps of the new version run against the previous version's
+	 * registrations (#611). That must not pass silently, so the warning is part
+	 * of the contract; the finalize itself still runs to the end.
+	 */
+	public function testAnUpgradeWithoutAChildFinalizerWarnsAndFinalizesInProcess(): void {
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => null, 'previous' => '1.0.0', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => null, 'noChild' => true,
+		]);
+
+		self::assertSame('someapp', $outcome['returned']);
+		$warnings = array_values(array_filter($outcome['calls'], static fn (array $call): bool => $call[0] === 'log.warning'));
+		self::assertCount(1, $warnings);
+		self::assertStringContainsString('no child finalizer available', $warnings[0][1]);
+		self::assertSame(['app' => 'someapp'], $warnings[0][2]);
+		// The in-process finalize still ran end to end.
+		self::assertContains(['Coordinator::runLazyRegistration', 'someapp'], $outcome['calls']);
+		self::assertContains(['config.setAppValue', 'someapp', 'installed_version', '2.0.0'], $outcome['calls']);
+		self::assertContains(['lkg.set', 'someapp', '2.0.0', '2026-11-03T12:34:56+00:00', 'appstore'], $outcome['calls']);
+	}
+
+	/**
+	 * safety-rollback-backup-and-preflight 1.2: a successful update keeps the
+	 * record it replaces as `previous`, so the card can roll back one step.
+	 */
+	public function testASuccessfulUpdateKeepsTheReplacedRecordAsPrevious(): void {
+		$this->storedLkg = new Lkg('1.0.0', '2026-10-01T08:00:00+00:00', 'github:acme/someapp');
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => null, 'previous' => '1.0.0', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => null, 'noChild' => true,
+		]);
+
+		self::assertSame('someapp', $outcome['returned']);
+		self::assertSame('2.0.0', $this->writtenLkg?->version);
+		self::assertSame(['version' => '1.0.0', 'recordedAt' => '2026-10-01T08:00:00+00:00', 'sourceId' => 'github:acme/someapp'], $this->writtenLkg?->previous?->toArray());
+	}
+
+	/**
+	 * An install over a disabled app, or over an app enabled for one group,
+	 * writes back exactly the `enabled` value it was handed — the previous one
+	 * the installers read before the install (retro-enabled-state-and-unattended-tokens
+	 * task 2.1; version-management "Install Specific Version").
+	 *
+	 * @dataProvider previousEnabledValues
+	 * @spec openspec/changes/retro-enabled-state-and-unattended-tokens/specs/version-management/spec.md
+	 */
+	public function testTheFinalizeWritesThePreviousEnabledValue(string $previousEnabled): void {
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => $previousEnabled,
+			'output' => false, 'sourceId' => null, 'previous' => '1.0.0', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => null,
+		]);
+
+		$enabledWrites = array_values(array_filter(
+			$outcome['calls'],
+			static fn (array $call): bool => $call[0] === 'config.setAppValue' && ($call[2] ?? null) === 'enabled',
+		));
+		self::assertSame([['config.setAppValue', 'someapp', 'enabled', $previousEnabled]], $enabledWrites);
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function previousEnabledValues(): array {
+		return [
+			'disabled' => ['no'],
+			'enabled for one group' => ['["admins"]'],
+		];
+	}
+
+	/**
+	 * A FRESH install has no previous version to clash with, so the same
+	 * missing child finalizer must stay silent.
+	 */
+	public function testAFreshInstallWithoutAChildFinalizerLogsNothing(): void {
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => null, 'previous' => '', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => null, 'noChild' => true,
+		]);
+
+		self::assertSame('someapp', $outcome['returned']);
+		self::assertSame([], array_values(array_filter($outcome['calls'], static fn (array $call): bool => $call[0] === 'log.warning')));
+	}
+
+	/**
+	 * Versioniq's own install updates what it last saw, so the hourly check
+	 * never records it again (audit-external-changes).
+	 *
+	 * @spec openspec/changes/audit-external-changes
+	 */
+	public function testASuccessfulInstallIsRememberedAsSeen(): void {
+		$seen = $this->createMock(SeenStateStore::class);
+		$seen->expects(self::once())->method('rememberApp')->with('someapp', ['version' => '2.0.0', 'enabled' => true]);
+
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => null, 'previous' => '', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => null, 'noChild' => true, 'seenState' => $seen,
+		]);
+
+		self::assertSame('someapp', $outcome['returned']);
+	}
+
+	/**
+	 * A seen state that cannot be written does not fail the install that
+	 * already succeeded; it is logged.
+	 *
+	 * @spec openspec/changes/audit-external-changes
+	 */
+	public function testASeenStateThatCannotBeWrittenIsLoggedNotFatal(): void {
+		$seen = $this->createMock(SeenStateStore::class);
+		$seen->expects(self::once())->method('rememberApp')->willThrowException(new \RuntimeException('app config locked'));
+
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => null, 'previous' => '', 'appVersion' => '',
+			'appInfo' => ['types' => []], 'throwAt' => null, 'noChild' => true, 'seenState' => $seen,
+		]);
+
+		self::assertSame('someapp', $outcome['returned']);
+		self::assertContains(
+			['log.warning', 'InstallFinalizer: could not update the seen state', ['appId' => 'someapp', 'message' => 'app config locked']],
+			$outcome['calls'],
+		);
+	}
+
+	/**
+	 * @spec openspec/changes/audit-external-changes
+	 */
+	public function testAFailedInstallIsNotRememberedAsSeen(): void {
+		$seen = $this->createMock(SeenStateStore::class);
+		$seen->expects(self::never())->method('rememberApp');
+
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => 'no',
+			'output' => false, 'sourceId' => null, 'previous' => '', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => 'migrate', 'noChild' => true, 'seenState' => $seen,
+		]);
+
+		self::assertSame('migration failed', $outcome['threw']);
+	}
+
+	/**
 	 * @param array<string, mixed> $case
 	 * @return array<string, mixed>
 	 */
@@ -175,7 +337,8 @@ final class InstallFinalizerGoldenTest extends TestCase {
 			$this->logger(),
 			$this->lkgStore(),
 			$this->timeFactory(),
-			$this->childFinalizer(),
+			($case['noChild'] ?? false) === true ? null : $this->childFinalizer(),
+			$case['seenState'] ?? null,
 		);
 		if ($case['throwAt'] === 'migrate') {
 			\OC_App::$recorder = function (string $call, array $args): void {
@@ -285,8 +448,10 @@ final class InstallFinalizerGoldenTest extends TestCase {
 
 	private function lkgStore(): LkgStore {
 		$store = $this->createMock(LkgStore::class);
+		$store->method('get')->willReturnCallback(fn (): ?Lkg => $this->storedLkg);
 		$store->method('set')->willReturnCallback(function (string $appId, Lkg $lkg): void {
 			$this->calls[] = ['lkg.set', $appId, $lkg->version, $lkg->recordedAt, $lkg->sourceId];
+			$this->writtenLkg = $lkg;
 		});
 
 		return $store;

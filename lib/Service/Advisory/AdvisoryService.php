@@ -12,9 +12,11 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Advisory;
 
+use OCA\Versioniq\Kernel\Contracts\AdvisoryServiceInterface;
+use OCA\Versioniq\Service\Source\ForgeReleaseSource;
 use OCA\Versioniq\Service\Source\SourceBinding;
-use OCA\Versioniq\Service\Source\SourceBindingStore;
-use OCA\Versioniq\Service\Source\SourceRegistry;
+use OCA\Versioniq\Service\Source\SourceInterface;
+use OCA\Versioniq\Service\Source\SourceLookup;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 
@@ -43,9 +45,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-api
  */
-class AdvisoryService {
-	public const STATE_NONE = 'none';
-
+class AdvisoryService implements AdvisoryServiceInterface {
 	/**
 	 * Default wall-clock ceiling for a correlateAll() sweep, in seconds.
 	 *
@@ -65,7 +65,6 @@ class AdvisoryService {
 	 * @var float
 	 */
 	public const CORRELATE_ALL_BUDGET_SECONDS = 5.0;
-	public const STATE_AVAILABLE = 'advisory-available';
 	public const STATE_VULNERABLE = 'pinned-to-vulnerable';
 
 	/**
@@ -78,13 +77,17 @@ class AdvisoryService {
 	 */
 	public const SERVER_KEY = AdvisoryPackageMap::SERVER;
 
+	/**
+	 * What a summary carries beyond id, severity and summary when the record
+	 * has it: an NCSC-NL record's source, CVE ids, ratings, release date, link
+	 * and version match, and the ids folded into a record (advisories-ncsc-feed).
+	 */
+	private const SUMMARY_EXTRAS = ['source' => true, 'cveIds' => true, 'ratings' => true, 'published' => true, 'url' => true, 'match' => true, 'relatedIds' => true];
+
 	public function __construct(
-		private SourceRegistry $sourceRegistry,
-		private SourceBindingStore $bindingStore,
+		private SourceLookup $sources,
 		private IAppManager $appManager,
-		private NextcloudAdvisoryFeed $advisoryFeed,
-		private BranchAwareRange $branchRange,
-		private ServerVersionProvider $serverVersion,
+		private AdvisoryMatching $matching,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -96,16 +99,16 @@ class AdvisoryService {
 	 * answer advisories, so callers can treat the map uniformly.
 	 *
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
-	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $feedAdvisories
-	 *                                                                                                                                                                         Advisories the central feed already resolved to this app. Passed in
-	 *                                                                                                                                                                         rather than fetched here because the feed is read ONCE per sweep.
-	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string}>, recommendedVersion: ?string, error: ?string}
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $feedAdvisories
+	 *                                                                                                                                                                                                                                      Advisories the central feed already resolved to this app. Passed in
+	 *                                                                                                                                                                                                                                      rather than fetched here because the feed is read ONCE per sweep.
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
 	 */
 	public function correlate(string $appId, array $feedAdvisories = []): array {
 		$installedVersion = $this->installedVersion($appId);
 
-		$binding = $this->bindingStore->get($appId) ?? SourceBinding::appStore();
-		$source = $this->sourceRegistry->get($binding);
+		$binding = $this->sources->bindingStore->get($appId) ?? SourceBinding::appStore();
+		$source = $this->sources->sourceRegistry->get($binding);
 
 		if ($installedVersion === null) {
 			return $this->emptyResult($appId, null);
@@ -115,32 +118,72 @@ class AdvisoryService {
 		// more: the centrally-published feed may still cover it, and for App
 		// Store apps it is the only thing that does.
 		if (!$source instanceof AdvisorySourceInterface) {
-			if ($feedAdvisories === []) {
-				return $this->emptyResult($appId, $installedVersion);
-			}
-
-			$evaluated = $this->evaluate($installedVersion, $feedAdvisories, []);
-			$evaluated['appId'] = $appId;
-			$evaluated['error'] = null;
-
-			return $evaluated;
+			return $this->feedOnly(['id' => $appId, 'installed' => $installedVersion, 'source' => $source, 'binding' => $binding], $feedAdvisories, null);
 		}
 
-		$advisoryResult = $source->listAdvisories($appId, $binding);
+		if ($source instanceof ForgeReleaseSource && !$source->publishesAdvisories($binding)) {
+			return $this->withoutAdvisorySource(['id' => $appId, 'installed' => $installedVersion, 'source' => $source, 'binding' => $binding], $feedAdvisories);
+		}
+
+		return $this->correlateWithSource(['id' => $appId, 'installed' => $installedVersion, 'source' => $source, 'binding' => $binding], $feedAdvisories);
+	}
+
+	/**
+	 * The feed's advisories together with those the app's own source
+	 * publishes, evaluated against the versions that source lists.
+	 *
+	 * @param array{id: string, installed: string, source: AdvisorySourceInterface&SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $feedAdvisories The feed's advisories for this app.
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	private function correlateWithSource(array $app, array $feedAdvisories): array {
+		$advisoryResult = $app['source']->listAdvisories($app['id'], $app['binding']);
 		$advisories = [...$feedAdvisories, ...$advisoryResult['advisories']];
-		$error = $advisoryResult['error'];
 
-		$available = [];
-		$versionResult = $source->listVersions($appId, $binding);
-		foreach ($versionResult['versions'] as $entry) {
-			$available[] = $entry['version'];
-		}
+		$versionResult = $app['source']->listVersions($app['id'], $app['binding']);
+		$available = array_column($versionResult['versions'], 'version');
 
-		$evaluated = $this->evaluate($installedVersion, $advisories, $available);
-		$evaluated['appId'] = $appId;
-		$evaluated['error'] = $error;
+		$evaluated = $this->evaluate($app['installed'], $advisories, $available);
+		$evaluated['appId'] = $app['id'];
+		$evaluated['error'] = $advisoryResult['error'];
+		// The version list this sweep already fetched, with its server
+		// compatibility, says why an affected version has no fix (D2).
+		$evaluated['fixStatus'] = FixStatus::for($evaluated, $versionResult['versions']);
 
 		return $evaluated;
+	}
+
+	/**
+	 * The versions the source lists, fetched only for an affected row that
+	 * names a fix: a feed-covered app's source is otherwise not asked.
+	 *
+	 * @param array<string, mixed> $evaluated
+	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
+	 * @return list<array{version: string, changelog: ?string, serverCompatible?: ?bool, releasedAt?: ?string}>
+	 *
+	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#2.1
+	 */
+	private function versionsForFix(array $evaluated, array $app): array {
+		if (($evaluated['state'] ?? null) !== self::STATE_VULNERABLE || ($evaluated['recommendedVersion'] ?? null) === null) {
+			return [];
+		}
+
+		// Fail-soft: the fix status is an explanation, so a source that cannot
+		// list its versions now must not cost the row its advisory state.
+		try {
+			$listing = $app['source']->listVersions($app['id'], $app['binding']);
+		} catch (\Throwable $error) {
+			$this->logger->info('AdvisoryService: versions for the fix status could not be listed', [
+				'app' => $app['id'],
+				'message' => $error->getMessage(),
+			]);
+
+			return [];
+		}
+
+		// A source that breaks its own contract and omits the list explains nothing.
+		return array_key_exists('versions', $listing) ? $listing['versions'] : [];
 	}
 
 	/**
@@ -154,23 +197,77 @@ class AdvisoryService {
 	 *                              background refresh passes its own, much larger budget so that moving
 	 *                              the work off the request path does not silently shrink what the
 	 *                              feature covers.
-	 * @return array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string}>, recommendedVersion: ?string, error: ?string}>
+	 * @return array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}>
 	 */
 	public function correlateAll(?float $budgetSeconds = null): array {
-		$results = [];
 		$deadline = microtime(true) + ($budgetSeconds ?? self::CORRELATE_ALL_BUDGET_SECONDS);
+		$feedAdvisories = $this->withNcsc(feed: $this->feedAdvisories());
+		$results = $this->correlateEnabledApps($feedAdvisories, $deadline);
 
-		// ONE fetch for the whole sweep. The advisories that actually exist are
-		// published centrally, not per app, so asking each app's own source was
-		// asking 87 of 88 apps a question their source cannot answer (#166).
-		$feed = $this->advisoryFeed->fetchAll();
-		$feedAdvisories = $feed['advisories'];
+		$serverResult = $this->serverResult($feedAdvisories);
+		if ($serverResult !== null) {
+			$results[self::SERVER_KEY] = $serverResult;
+		}
+
+		return $results;
+	}
+
+	/**
+	 * Every advisory in the central feed, by app id; a feed read only in part
+	 * is logged and used as far as it goes.
+	 *
+	 * ONE fetch for the whole sweep. The advisories that actually exist are
+	 * published centrally, not per app, so asking each app's own source was
+	 * asking 87 of 88 apps a question their source cannot answer (#166).
+	 *
+	 * @return array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>
+	 */
+	private function feedAdvisories(): array {
+		$feed = $this->matching->advisoryFeed->fetchAll();
 		if ($feed['error'] !== null) {
 			$this->logger->warning('AdvisoryService: the Nextcloud advisory feed could not be read in full', [
 				'message' => $feed['error'],
 			]);
 		}
 
+		return $feed['advisories'];
+	}
+
+	/**
+	 * The Nextcloud feed's records with NCSC-NL's added per target, when an
+	 * admin switched NCSC-NL checks on; otherwise the feed as it is, and no
+	 * request goes to NCSC-NL.
+	 *
+	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @param array<string, list<array<string, mixed>>> $feed The Nextcloud feed's records per target.
+	 * @return array<string, list<array<string, mixed>>>
+	 */
+	private function withNcsc(array $feed): array {
+		$ncscFeed = $this->matching->ncscFeed;
+		if ($ncscFeed === null || !$ncscFeed->isEnabled()) {
+			return $feed;
+		}
+
+		$ncsc = $ncscFeed->fetchAll();
+		if ($ncsc['error'] !== null) {
+			$this->logger->warning('AdvisoryService: the NCSC-NL advisories could not be read in full', ['message' => $ncsc['error']]);
+		}
+
+		foreach ($ncsc['advisories'] as $target => $records) {
+			$feed[$target] = [...($feed[$target] ?? []), ...$records];
+		}
+
+		return $feed;
+	}
+
+	/**
+	 * Correlates each enabled app until the deadline passes.
+	 *
+	 * @param array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>> $feedAdvisories
+	 * @return array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}>
+	 */
+	private function correlateEnabledApps(array $feedAdvisories, float $deadline): array {
+		$results = [];
 		foreach ($this->appManager->getEnabledApps() as $appId) {
 			// BUDGET, BECAUSE THIS ENDPOINT COULD NOT PREVIOUSLY RETURN AT ALL.
 			//
@@ -192,39 +289,69 @@ class AdvisoryService {
 			// caller already treats that field as "could not answer", so
 			// coverage is unchanged in shape — what changes is that a slow
 			// source degrades to a stated gap instead of an endpoint that hangs.
-			if (microtime(true) >= $deadline) {
-				$results[$appId] = $this->emptyResult(
-					$appId,
-					$this->installedVersion($appId),
-					'Advisory correlation budget exceeded before this app was reached; its sources were not queried.'
-				);
-				continue;
-			}
-
-			try {
-				$results[$appId] = $this->correlate($appId, $feedAdvisories[$appId] ?? []);
-			} catch (\Throwable $error) {
-				$this->logger->warning('AdvisoryService: correlation failed for app', [
-					'app' => $appId,
-					'message' => $error->getMessage(),
-				]);
-				$results[$appId] = $this->emptyResult($appId, $this->installedVersion($appId), $error->getMessage());
-			}
-		}
-
-		// The server's own row. It is not an app, but 95 of the 277 published
-		// advisories are about it — the largest single subject in the feed —
-		// and an administrator on a vulnerable server has to be told.
-		$serverAdvisories = $feedAdvisories[self::SERVER_KEY] ?? [];
-		if ($serverAdvisories !== []) {
-			$installed = $this->serverVersion->current();
-			$evaluated = $this->evaluate($installed, $serverAdvisories, []);
-			$evaluated['appId'] = self::SERVER_KEY;
-			$evaluated['error'] = null;
-			$results[self::SERVER_KEY] = $evaluated;
+			$results[$appId] = microtime(true) >= $deadline
+				? $this->budgetExceeded($appId)
+				: $this->correlateOrReport($appId, $feedAdvisories[$appId] ?? []);
 		}
 
 		return $results;
+	}
+
+	/**
+	 * The entry of an app the sweep had no time left for.
+	 *
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
+	 */
+	private function budgetExceeded(string $appId): array {
+		return $this->emptyResult(
+			$appId,
+			$this->installedVersion($appId),
+			'Advisory correlation budget exceeded before this app was reached; its sources were not queried.'
+		);
+	}
+
+	/**
+	 * One app's correlation, or its failure logged and reported as the error.
+	 *
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $feedForApp The feed's advisories for this app.
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
+	 */
+	private function correlateOrReport(string $appId, array $feedForApp): array {
+		try {
+			return $this->correlate($appId, $feedForApp);
+		} catch (\Throwable $error) {
+			$this->logger->warning('AdvisoryService: correlation failed for app', [
+				'app' => $appId,
+				'message' => $error->getMessage(),
+			]);
+
+			return $this->emptyResult($appId, $this->installedVersion($appId), $error->getMessage());
+		}
+	}
+
+	/**
+	 * The server's own row, when the feed carries advisories about it.
+	 *
+	 * The server is not an app, but 95 of the 277 published advisories are
+	 * about it — the largest single subject in the feed — and an administrator
+	 * on a vulnerable server has to be told.
+	 *
+	 * @param array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>> $feedAdvisories
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}|null
+	 */
+	private function serverResult(array $feedAdvisories): ?array {
+		$serverAdvisories = $feedAdvisories[self::SERVER_KEY] ?? [];
+		if ($serverAdvisories === []) {
+			return null;
+		}
+
+		$installed = $this->matching->serverVersion->current();
+		$evaluated = $this->evaluate($installed, $serverAdvisories, []);
+		$evaluated['appId'] = self::SERVER_KEY;
+		$evaluated['error'] = null;
+		$evaluated['fixStatus'] = FixStatus::for($evaluated, []);
+
+		return $evaluated;
 	}
 
 	/**
@@ -234,85 +361,118 @@ class AdvisoryService {
 	 * core of the feature.
 	 *
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
-	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $advisories
-	 *                                                                                                                                                                     `patchedVersions` is present on records from the central Nextcloud
-	 *                                                                                                                                                                     feed and absent on the older per-source shape. Its presence is what
-	 *                                                                                                                                                                     selects branch-aware evaluation over clause evaluation, so it is part
-	 *                                                                                                                                                                     of the contract rather than an optional extra.
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $advisories
+	 *                                                                                                                                                                                                                                  `patchedVersions` is present on records from the central Nextcloud
+	 *                                                                                                                                                                                                                                  feed and absent on the older per-source shape. Its presence is what
+	 *                                                                                                                                                                                                                                  selects branch-aware evaluation over clause evaluation, so it is part
+	 *                                                                                                                                                                                                                                  of the contract rather than an optional extra.
 	 * @param list<string> $availableVersions
-	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string}>, recommendedVersion: ?string, error: ?string}
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
 	 */
 	public function evaluate(string $installedVersion, array $advisories, array $availableVersions): array {
 		if ($advisories === []) {
-			return [
-				'appId' => '',
-				'installedVersion' => $installedVersion,
-				'state' => self::STATE_NONE,
-				'advisories' => [],
-				'recommendedVersion' => null,
-				'error' => null,
-			];
+			return self::evaluation($installedVersion, self::STATE_NONE);
 		}
 
-		// Two evaluation paths, chosen by what the record carries.
-		//
-		// A record with `patchedVersions` came from the Nextcloud feed, which
-		// describes several maintenance branches per advisory. Its comma-
-		// separated range CANNOT be read as a boolean: measured over the
-		// published corpus, 66.5% of entries are multiple lower bounds with no
-		// upper bound, which ANDed collapse to the highest and clear a
-		// genuinely vulnerable instance. BranchAwareRange resolves those from
-		// the patch list instead.
-		//
-		// A record without it came from a forge source in the older shape, and
-		// keeps the original clause semantics.
-		$active = [];
-		$branchPatches = [];
-		foreach ($advisories as $advisory) {
-			$patchedVersions = $advisory['patchedVersions'] ?? [];
-			if ($patchedVersions !== []) {
-				$patch = $this->branchRange->resolvePatch($installedVersion, $patchedVersions);
-				if ($patch !== null) {
-					$active[] = $advisory;
-					$branchPatches[] = $patch;
-				}
-				continue;
-			}
-
-			if ($this->isAffected($installedVersion, $advisory['affected'])) {
-				$active[] = $advisory;
-			}
-		}
-
+		// NCSC-NL records sharing a CVE fold into their twin; the rest are matched (advisories-ncsc-feed).
+		$advisories = NcscCorrelation::prepare($advisories, $installedVersion);
+		[$active, $branchPatches, $affects] = $this->activeAdvisories($installedVersion, $advisories);
+		$history = $this->history($advisories, $affects);
 		if ($active === []) {
 			// The app has advisories, but none affect the installed version:
 			// the installed version is already safe.
-			return [
-				'appId' => '',
-				'installedVersion' => $installedVersion,
-				'state' => self::STATE_AVAILABLE,
+			return array_replace(self::evaluation($installedVersion, self::STATE_AVAILABLE), [
 				'advisories' => $this->summarise($advisories),
-				'recommendedVersion' => null,
-				'error' => null,
-			];
+				'history' => $history,
+			]);
 		}
 
 		// The advisory's own patch beats a guess from the version list: it is
 		// the version the publisher states resolves the issue on THIS branch,
 		// whereas nearestResolving() infers one from whatever the source
 		// happens to offer.
-		$recommended = $branchPatches !== []
-			? $this->lowestVersion($branchPatches)
-			: $this->nearestResolving($installedVersion, $active, $availableVersions);
+		return array_replace(self::evaluation($installedVersion, self::STATE_VULNERABLE), [
+			'advisories' => $this->summarise($active),
+			'history' => $history,
+			'recommendedVersion' => $branchPatches !== [] ? $this->lowestVersion($branchPatches) : $this->nearestResolving($installedVersion, NcscCorrelation::withoutNcsc($active), $availableVersions),
+		]);
+	}
 
+	/**
+	 * An evaluation result with no advisories and no recommendation yet.
+	 *
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
+	 */
+	private static function evaluation(string $installedVersion, string $state): array {
 		return [
 			'appId' => '',
 			'installedVersion' => $installedVersion,
-			'state' => self::STATE_VULNERABLE,
-			'advisories' => $this->summarise($active),
-			'recommendedVersion' => $recommended,
+			'state' => $state,
+			'advisories' => [],
+			'recommendedVersion' => null,
 			'error' => null,
+			'history' => [],
+			'fixStatus' => null,
 		];
+	}
+
+	/**
+	 * The advisories that affect the installed version, and the branch patch
+	 * of each one that carries a patch list.
+	 *
+	 * Two evaluation paths, chosen by what the record carries.
+	 *
+	 * A record with `patchedVersions` came from the Nextcloud feed, which
+	 * describes several maintenance branches per advisory. Its comma-
+	 * separated range CANNOT be read as a boolean: measured over the
+	 * published corpus, 66.5% of entries are multiple lower bounds with no
+	 * upper bound, which ANDed collapse to the highest and clear a
+	 * genuinely vulnerable instance. BranchAwareRange resolves those from
+	 * the patch list instead.
+	 *
+	 * A record without it came from a forge source in the older shape, and
+	 * keeps the original clause semantics.
+	 *
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $advisories
+	 * @return array{0: list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, 1: list<string>, 2: list<bool>}
+	 */
+	private function activeAdvisories(string $installedVersion, array $advisories): array {
+		$active = [];
+		$branchPatches = [];
+		$flags = [];
+		foreach ($advisories as $advisory) {
+			[$affects, $patch] = $this->assess($installedVersion, $advisory);
+			$flags[] = $affects;
+			if ($affects) {
+				$active[] = $advisory;
+			}
+			if ($patch !== null) {
+				$branchPatches[] = $patch;
+			}
+		}
+
+		return [$active, $branchPatches, $flags];
+	}
+
+	/**
+	 * Whether one advisory affects the installed version, and its branch
+	 * patch when it carries a patch list.
+	 *
+	 * @param array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string} $advisory
+	 * @return array{0: bool, 1: ?string}
+	 */
+	private function assess(string $installedVersion, array $advisory): array {
+		if (NcscCorrelation::isNcsc($advisory)) {
+			return [($advisory['match'] ?? null) === 'affected', null];
+		}
+
+		$patchedVersions = $advisory['patchedVersions'] ?? [];
+		if ($patchedVersions === []) {
+			return [$this->isAffected($installedVersion, $advisory['affected']), null];
+		}
+		$patch = $this->matching->branchRange->resolvePatch($installedVersion, $patchedVersions);
+
+		return [$patch !== null, $patch];
 	}
 
 	/**
@@ -337,8 +497,8 @@ class AdvisoryService {
 	 * Reduces advisory records to the id/severity/summary triple surfaced to
 	 * the admin (drops the internal affected-range / patch fields).
 	 *
-	 * @param list<array{id: string, severity: string, summary: string, affected?: list<string>, firstPatchedVersion?: ?string, patchedVersions?: list<string>}> $advisories
-	 * @return list<array{id: string, severity: string, summary: string}>
+	 * @param list<array{id: string, severity: string, summary: string, affected?: list<string>, firstPatchedVersion?: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $advisories
+	 * @return list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string}>
 	 */
 	private function summarise(array $advisories): array {
 		// No array_values(): $advisories is already a list, so mapping it
@@ -348,9 +508,48 @@ class AdvisoryService {
 				'id' => $a['id'],
 				'severity' => $a['severity'],
 				'summary' => $a['summary'],
-			],
+				'cveIds' => $a['cveIds'] ?? [],
+				'publishedAt' => $a['publishedAt'] ?? null,
+				'url' => $a['url'] ?? null,
+			] + array_intersect_key($a, NcscCorrelation::isNcsc($a) ? self::SUMMARY_EXTRAS : ['relatedIds' => true]),
 			$advisories,
 		);
+	}
+
+	/**
+	 * Every advisory for the target, each marked as affecting the installed
+	 * version or not, newest first and then by id; an undated advisory sorts
+	 * after the dated ones.
+	 *
+	 * @param list<array{id: string, severity: string, summary: string, affected?: list<string>, firstPatchedVersion?: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $advisories
+	 * @param list<bool> $affects Per advisory, in the same order
+	 * @return list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>
+	 *
+	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+	 */
+	private function history(array $advisories, array $affects): array {
+		$history = [];
+		foreach ($this->summarise($advisories) as $index => $advisory) {
+			$history[] = $advisory + ['affectsInstalled' => $affects[$index] ?? false];
+		}
+		usort($history, self::newestFirst(...));
+
+		return $history;
+	}
+
+	/**
+	 * Orders two history entries newest first, an undated one after the
+	 * dated ones, and then by id.
+	 *
+	 * @param array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool} $a
+	 * @param array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool} $b
+	 *
+	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.2
+	 */
+	private static function newestFirst(array $a, array $b): int {
+		$byDate = strcmp((string)$b['publishedAt'], (string)$a['publishedAt']);
+
+		return $byDate !== 0 ? $byDate : strcmp($a['id'], $b['id']);
 	}
 
 	/**
@@ -386,12 +585,27 @@ class AdvisoryService {
 			return true;
 		}
 
-		if (preg_match('/^(<=|>=|<|>|=)?\s*(.+)$/', $clause, $matches) !== 1) {
+		$parsed = self::parseClause($clause);
+		if ($parsed === null) {
 			return false;
+		}
+
+		return version_compare($version, $parsed['bound'], $parsed['operator']);
+	}
+
+	/**
+	 * The operator and bound of a non-empty clause, or null when either
+	 * cannot be read.
+	 *
+	 * @return array{operator: '<'|'<='|'>'|'>='|'=', bound: string}|null
+	 */
+	private static function parseClause(string $clause): ?array {
+		if (preg_match('/^(<=|>=|<|>|=)?\s*(.+)$/', $clause, $matches) !== 1) {
+			return null;
 		}
 		$bound = trim($matches[2]);
 		if ($bound === '') {
-			return false;
+			return null;
 		}
 
 		// version_compare's third argument is a CLOSED SET, and with an
@@ -409,10 +623,10 @@ class AdvisoryService {
 			default => null,
 		};
 		if ($operator === null) {
-			return false;
+			return null;
 		}
 
-		return version_compare($version, $bound, $operator);
+		return ['operator' => $operator, 'bound' => $bound];
 	}
 
 	/**
@@ -422,41 +636,70 @@ class AdvisoryService {
 	 * source; otherwise scans the available versions ascending. Returns null
 	 * when the source offers no resolving version (stuck-on-vulnerable).
 	 *
-	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $active
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $active
 	 * @param list<string> $availableVersions
 	 */
 	private function nearestResolving(string $installedVersion, array $active, array $availableVersions): ?string {
-		$candidates = [];
-		foreach ($availableVersions as $candidate) {
-			if (version_compare($candidate, $installedVersion, '>')) {
-				$candidates[] = $candidate;
-			}
-		}
 		// Fold in any published first-patched versions the source named, even
 		// if they were not in the available-versions list.
-		foreach ($active as $advisory) {
-			$patched = $advisory['firstPatchedVersion'];
-			if (is_string($patched) && $patched !== '' && version_compare($patched, $installedVersion, '>')) {
-				$candidates[] = $patched;
-			}
+		if ($active === []) {
+			return null;
 		}
-		$candidates = array_values(array_unique($candidates));
-		usort($candidates, static fn (string $a, string $b): int => version_compare($a, $b));
 
-		foreach ($candidates as $candidate) {
-			$stillVulnerable = false;
-			foreach ($active as $advisory) {
-				if ($this->isAffected($candidate, $advisory['affected'])) {
-					$stillVulnerable = true;
-					break;
-				}
-			}
-			if (!$stillVulnerable) {
+		$offered = [...$availableVersions, ...self::firstPatchedVersions($active)];
+		foreach (self::upgradeCandidates($installedVersion, $offered) as $candidate) {
+			if (!$this->affectedByAny($candidate, $active)) {
 				return $candidate;
 			}
 		}
 
 		return null;
+	}
+
+	/**
+	 * The non-empty first-patched versions the advisories publish.
+	 *
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $active
+	 * @return list<string>
+	 */
+	private static function firstPatchedVersions(array $active): array {
+		$patched = [];
+		foreach ($active as $advisory) {
+			if (is_string($advisory['firstPatchedVersion']) && $advisory['firstPatchedVersion'] !== '') {
+				$patched[] = $advisory['firstPatchedVersion'];
+			}
+		}
+
+		return $patched;
+	}
+
+	/**
+	 * The distinct versions newer than the installed one, ascending.
+	 *
+	 * @param list<string> $versions
+	 * @return list<string>
+	 */
+	private static function upgradeCandidates(string $installedVersion, array $versions): array {
+		$candidates = array_values(array_unique(array_filter(
+			$versions,
+			static fn (string $candidate): bool => version_compare($candidate, $installedVersion, '>'),
+		)));
+		usort($candidates, static fn (string $a, string $b): int => version_compare($a, $b));
+
+		return $candidates;
+	}
+
+	/**
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $active
+	 */
+	private function affectedByAny(string $version, array $active): bool {
+		foreach ($active as $advisory) {
+			if ($this->isAffected($version, $advisory['affected'])) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private function installedVersion(string $appId): ?string {
@@ -470,7 +713,45 @@ class AdvisoryService {
 	}
 
 	/**
-	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string}>, recommendedVersion: ?string, error: ?string}
+	 * An app bound to a forge that publishes no repository advisories: only
+	 * the central feed is checked, and the entry says there is no advisory
+	 * source of its own, so it never reads as clean (sources-gitlab-forge D6).
+	 *
+	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $feedAdvisories The feed's advisories for this app.
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
+	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 */
+	private function withoutAdvisorySource(array $app, array $feedAdvisories): array {
+		$reason = sprintf('No advisory source: %s publishes no repository security advisories.', $app['binding']->getForge());
+
+		return $this->feedOnly($app, $feedAdvisories, $reason);
+	}
+
+	/**
+	 * Only the central feed's advisories, evaluated with no available versions;
+	 * an empty feed gives the empty result. `$error` is carried on either.
+	 *
+	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $feedAdvisories The feed's advisories for this app.
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	private function feedOnly(array $app, array $feedAdvisories, ?string $error): array {
+		if ($feedAdvisories === []) {
+			return $this->emptyResult($app['id'], $app['installed'], $error);
+		}
+
+		$evaluated = $this->evaluate($app['installed'], $feedAdvisories, []);
+		$evaluated['appId'] = $app['id'];
+		$evaluated['error'] = $error;
+		$evaluated['fixStatus'] = FixStatus::for($evaluated, $this->versionsForFix($evaluated, $app));
+
+		return $evaluated;
+	}
+
+	/**
+	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
 	 */
 	private function emptyResult(string $appId, ?string $installedVersion, ?string $error = null): array {
 		return [
@@ -480,6 +761,8 @@ class AdvisoryService {
 			'advisories' => [],
 			'recommendedVersion' => null,
 			'error' => $error,
+			'history' => [],
+			'fixStatus' => null,
 		];
 	}
 }

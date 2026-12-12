@@ -113,22 +113,34 @@ describe('the rows and the links', () => {
 			.map((c: { settingsUrl?: string }) => c.settingsUrl)
 			.filter((url: string | undefined): url is string => typeof url === 'string')
 			.map((url: string) => url.slice(url.indexOf('#')))
-		expect(anchors).toEqual(['#section-sources', '#section-advisories'])
+		expect(anchors).toEqual(['#section-sources', '#section-advisories', '#section-advisories', '#section-advisories'])
 
 		for (const anchor of anchors) {
 			expect(tabForHash(anchor), anchor).not.toBeNull()
 		}
 		expect(tabForHash('#section-sources')).toEqual({ tab: 'sources', anchor: 'section-sources' })
-		expect(tabForHash('section-advisories')).toEqual({ tab: 'apps', anchor: 'section-advisories' })
-		expect(tabForHash('#section-integrations')).toEqual({ tab: 'integrations', anchor: 'section-integrations' })
+		expect(tabForHash('section-advisories')).toEqual({ tab: 'settings', anchor: 'section-advisories' })
+		expect(tabForHash('#section-integrations')).toEqual({ tab: 'sources', anchor: 'section-integrations' })
+		expect(tabForHash('#section-bundled-libraries')).toEqual({ tab: 'advisories', anchor: 'section-bundled-libraries' })
 		expect(tabForHash('#versioniq-main')).toBeNull()
 		expect(tabForHash('#toString')).toBeNull()
+	})
+
+	// advisories-per-app-detail D3: the card badge links to one app's block.
+	it('opens the Advisories tab at one app for the section-advisories- prefix', () => {
+		expect(tabForHash('#section-advisories-fixtureapp')).toEqual({ tab: 'advisories', anchor: 'section-advisories-fixtureapp' })
+		expect(tabForHash('section-advisories-:server')).toEqual({ tab: 'advisories', anchor: 'section-advisories-:server' })
+		// The bare connection anchor still opens the Apps tab, and the prefix alone names no app.
+		expect(tabForHash('#section-advisories')).toEqual({ tab: 'settings', anchor: 'section-advisories' })
+		expect(tabForHash('#section-advisories-')).toBeNull()
+		expect(read('src', 'App.vue')).toMatch(/^\t'advisories',$/m)
 	})
 
 	it('maps each anchor to a tab App.vue declares', () => {
 		const app = read('src', 'App.vue')
 		for (const tab of Object.values(SECTION_TABS)) {
-			expect(app, tab).toMatch(new RegExp(`\\{ id: '${tab}' \\}`))
+			// One line of App.vue's `tabIds`, the shell's tab list (admin-settings-tabs).
+			expect(app, tab).toMatch(new RegExp(`^\\t(\\.\\.\\.\\(integriqInstalled \\? \\[)?'${tab}'(\\] : \\[\\]\\))?,$`, 'm'))
 		}
 	})
 })

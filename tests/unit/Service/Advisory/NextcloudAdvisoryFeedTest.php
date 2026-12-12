@@ -2,10 +2,19 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
+require_once __DIR__ . '/../../Support/BuildsByParameterName.php';
+
 use OCA\Versioniq\Service\Advisory\AdvisoryPackageMap;
+use OCA\Versioniq\Service\Advisory\LocalFeedCopy;
 use OCA\Versioniq\Service\Advisory\NextcloudAdvisoryFeed;
+use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -15,6 +24,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 final class NextcloudAdvisoryFeedTest extends TestCase {
+	use BuildsByParameterName;
+
 	/**
 	 * @param list<array{body: string, link?: string, status?: int}> $pages
 	 * @param list<string> $installedApps
@@ -47,12 +58,12 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 
 		$logger = $this->createMock(LoggerInterface::class);
 
-		return new NextcloudAdvisoryFeed(
-			$clientService,
-			$config,
-			new AdvisoryPackageMap($appManager, $logger),
-			$logger,
-		);
+		return $this->buildByName(NextcloudAdvisoryFeed::class, [
+			'clientService' => $clientService,
+			'config' => $config,
+			'packageMap' => new AdvisoryPackageMap($appManager, $logger),
+			'logger' => $logger,
+		]);
 	}
 
 	/**
@@ -164,6 +175,23 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 		self::assertSame(['< 21.0.0', '>= 22.0.0'], $entry['affected']);
 	}
 
+	/**
+	 * A repeated target that brings the first patch fills in the first
+	 * patched version; the summary is carried over as published.
+	 */
+	public function testARepeatedTargetFillsTheFirstPatchedVersion(): void {
+		$body = json_encode([
+			$this->advisory('GHSA-eeee', [
+				['package' => 'Server', 'range' => '< 21.0.0'],
+				['package' => 'Server', 'range' => '>= 22.0.0', 'patched' => '22.2.10'],
+			], 'high', 'Leaks a share link'),
+		], JSON_THROW_ON_ERROR);
+
+		$entry = $this->feed([['body' => $body]])->fetchAll()['advisories'][AdvisoryPackageMap::SERVER][0];
+		self::assertSame('22.2.10', $entry['firstPatchedVersion']);
+		self::assertSame('Leaks a share link', $entry['summary']);
+	}
+
 	// ── Failure modes: an unreachable feed must never read as "nothing found" ──
 
 	public function testReportsAnHttpFailureRatherThanReturningSilence(): void {
@@ -180,6 +208,13 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 		self::assertStringContainsString('invalid JSON', $result['error']);
 	}
 
+	public function testReportsAPayloadThatIsNotARecordList(): void {
+		$result = $this->feed([['body' => '"not a list"']])->fetchAll();
+
+		self::assertNotNull($result['error']);
+		self::assertStringContainsString('unexpected payload shape', $result['error']);
+	}
+
 	/**
 	 * A failure on page two must keep page one AND report the error. Throwing
 	 * the partial away would turn a half-read feed into "no advisories".
@@ -194,5 +229,139 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 
 		self::assertNotNull($result['error'], 'the failure must be reported');
 		self::assertArrayHasKey('mail', $result['advisories'], 'page one must survive the page-two failure');
+	}
+
+	/**
+	 * Issue #443: the feed lower-cases a present severity and maps GitHub's
+	 * `moderate` to `medium`, like the two Source classes; a missing one is
+	 * `unknown`, the value AdvisorySourceInterface documents.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	public function testSeverityIsNormalisedToTheDocumentedValues(): void {
+		$unscored = $this->advisory('GHSA-none', [['package' => 'Mail']]);
+		unset($unscored['severity']);
+		$body = json_encode([
+			$unscored,
+			$this->advisory('GHSA-high', [['package' => 'Talk']], 'HIGH'),
+			$this->advisory('GHSA-mod', [['package' => 'Tables']], 'moderate'),
+		], JSON_THROW_ON_ERROR);
+
+		$result = $this->feed([['body' => $body]])->fetchAll();
+
+		self::assertSame('unknown', $result['advisories']['mail'][0]['severity']);
+		self::assertSame('high', $result['advisories']['spreed'][0]['severity']);
+		self::assertSame('medium', $result['advisories']['tables'][0]['severity']);
+	}
+
+	/**
+	 * A feed reading the imported local copy (sources-trust-audit-and-offline-feed 3.2).
+	 *
+	 * @param list<array<array-key, mixed>>|null $records The copy's records, null for no copy.
+	 */
+	private function localFeed(?array $records, IClientService $clientService): NextcloudAdvisoryFeed {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'advisory.feed_source' ? 'local' : '',
+		);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getEnabledApps')->willReturn(['mail', 'spreed']);
+		$appManager->method('getAppInfo')->willReturnCallback(
+			static fn (string $id) => ['name' => ['mail' => 'Mail', 'spreed' => 'Talk'][$id] ?? $id],
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$copy = $this->createMock(LocalFeedCopy::class);
+		$copy->method('records')->willReturn($records);
+
+		return $this->buildByName(NextcloudAdvisoryFeed::class, [
+			'clientService' => $clientService,
+			'config' => $config,
+			'packageMap' => new AdvisoryPackageMap($appManager, $logger),
+			'logger' => $logger,
+			'localCopy' => $copy,
+		]);
+	}
+
+	public function testALocalSourceReadsTheImportedCopyWithoutAnyRequest(): void {
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->expects(self::never())->method('newClient');
+
+		$feed = $this->localFeed([
+			$this->advisory('GHSA-aaaa', [['package' => 'Mail', 'range' => '< 3.7.25', 'patched' => '3.7.25']]),
+			$this->advisory('GHSA-bbbb', [['package' => 'Talk', 'patched' => '21.1.10']]),
+		], $clientService);
+		$result = $feed->fetchAll();
+
+		self::assertTrue($feed->usesLocalCopy());
+		self::assertNull($result['error']);
+		self::assertSame(['mail', 'spreed'], array_keys($result['advisories']));
+		self::assertSame('GHSA-aaaa', $result['advisories']['mail'][0]['id']);
+		self::assertSame('3.7.25', $result['advisories']['mail'][0]['firstPatchedVersion']);
+	}
+
+	public function testALocalSourceWithoutACopyIsAnErrorNotNoAdvisories(): void {
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->expects(self::never())->method('newClient');
+
+		$result = $this->localFeed(null, $clientService)->fetchAll();
+
+		self::assertSame([], $result['advisories']);
+		self::assertSame('The feed source is the local copy, but no copy of the advisory feed has been imported.', $result['error']);
+	}
+
+	/**
+	 * advisories-per-app-detail 1.1: the feed keeps the CVE ids, date and
+	 * link the GHSA record carries, for every target it names, and leaves
+	 * them empty when the record has none.
+	 *
+	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.1
+	 */
+	public function testKeepsTheCveIdsDateAndLinkOfTheRecord(): void {
+		$full = $this->advisory('GHSA-aaaa', [['package' => 'Mail', 'patched' => '3.7.25'], ['package' => 'Talk', 'patched' => '21.1.10']]) + [
+			'cve_id' => 'cve-2026-1111',
+			'identifiers' => [['type' => 'CVE', 'value' => 'CVE-2026-1111'], ['type' => 'GHSA', 'value' => 'GHSA-aaaa']],
+			'published_at' => '2026-08-01T12:30:00+02:00',
+			'html_url' => 'https://github.com/nextcloud/security-advisories/security/advisories/GHSA-aaaa',
+		];
+		$body = json_encode([$full, $this->advisory('GHSA-bbbb', [['package' => 'Tables', 'patched' => '1.0.1']])], JSON_THROW_ON_ERROR);
+
+		$result = $this->feed([['body' => $body]])->fetchAll();
+
+		foreach (['mail', 'spreed'] as $target) {
+			$advisory = $result['advisories'][$target][0];
+			self::assertSame(['CVE-2026-1111'], $advisory['cveIds']);
+			self::assertSame('2026-08-01T10:30:00Z', $advisory['publishedAt']);
+			self::assertSame('https://github.com/nextcloud/security-advisories/security/advisories/GHSA-aaaa', $advisory['url']);
+		}
+		$bare = $result['advisories']['tables'][0];
+		self::assertSame([], $bare['cveIds']);
+		self::assertNull($bare['publishedAt']);
+		self::assertNull($bare['url']);
+	}
+
+	public function testRecordsWithoutUsableVulnerabilitiesAddNoTarget(): void {
+		$body = json_encode([
+			['ghsa_id' => 'GHSA-none', 'severity' => 'high', 'summary' => 'No list', 'vulnerabilities' => 'n/a'],
+			['ghsa_id' => 'GHSA-bad', 'severity' => 'high', 'summary' => 'Odd entries', 'vulnerabilities' => ['text', ['package' => 'Mail'], ['package' => ['name' => 5]]]],
+			$this->advisory('GHSA-good', [['package' => 'Mail', 'patched' => '1.0.1']]),
+		], JSON_THROW_ON_ERROR);
+
+		$result = $this->feed([['body' => $body]])->fetchAll();
+
+		self::assertNull($result['error']);
+		self::assertSame(['mail'], array_keys($result['advisories']));
+		self::assertSame(['GHSA-good'], array_column($result['advisories']['mail'], 'id'));
+	}
+
+	public function testALinkHeaderWithoutANextRelationIsTheLastPage(): void {
+		$page = json_encode([$this->advisory('GHSA-aaaa', [['package' => 'Mail', 'patched' => '1.0.1']])], JSON_THROW_ON_ERROR);
+
+		// Only one response is provisioned: following a link would get null and error.
+		$result = $this->feed([
+			['body' => $page, 'link' => '<https://api.github.com/x?before=A>; rel="prev", <https://api.github.com/x?after=Z>; rel="last"'],
+		])->fetchAll();
+
+		self::assertNull($result['error']);
+		self::assertSame(['mail'], array_keys($result['advisories']));
 	}
 }

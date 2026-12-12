@@ -165,7 +165,6 @@ The system MUST expose `GET /api/discover` with admin-only access and consistent
 
 #### Scenario: Source filter
 
-@e2e exclude the source-filter NcSelect exposes no stable test hook; provider selection is unit-tested.
 
 - **GIVEN** an admin calls `GET /api/discover?q=register&sources=appstore`
 - **WHEN** discovery runs
@@ -209,7 +208,7 @@ The admin SPA MUST provide a Discover tab containing a debounced search input (c
 
 ### Requirement: Hits route into existing flows [MVP]
 
-From a hit, the admin MUST be able to: (a) for an installed app, jump to the Apps tab with that app's version picker opened; (b) for a not-installed app with an installable source candidate, jump to the Sources flow prefilled with that candidate; (c) for a non-installable hit, see the reason (source not in the trusted allowlist) and a link to the Trusted sources tab. Discovery MUST NOT introduce any install path that bypasses binding, allowlist validation, or password confirmation.
+From a hit, the admin MUST be able to: (a) for an installed app, jump to the Apps tab with that app's version picker opened; (b) for a not-installed app with an installable forge candidate, jump to the Sources flow prefilled with that candidate, and for a not-installed app whose installable candidate is the App Store, jump to the Apps tab with that app's version picker opened, since the App Store is the default source and needs no binding; (c) for a non-installable hit, see the reason (source not in the trusted allowlist) and a link to the Trusted sources tab. Discovery MUST NOT introduce any install path that bypasses binding, allowlist validation, or password confirmation.
 
 #### Scenario: Installed hit opens the picker
 
@@ -227,6 +226,15 @@ From a hit, the admin MUST be able to: (a) for an installed app, jump to the App
 - WHEN the admin activates the hit's install action
 - THEN the Sources bind flow MUST open prefilled with `github:ConductionNL/hermiq`
 
+#### Scenario: App Store candidate opens the picker
+
+@e2e exclude needs an App Store app that is not installed on the test instance and a reachable App Store; the routing is covered by the DiscoverPanel vitest "opens the version picker, not the forge bind form, for a not-installed App Store hit".
+
+- GIVEN a not-installed hit whose installable candidate is the App Store (`{kind: appstore}`, no forge, owner or repository)
+- WHEN the admin activates the hit's install action
+- THEN the Apps tab MUST open with that app's version picker, listing its App Store versions
+- AND the Sources bind form MUST NOT open
+
 #### Scenario: Non-installable explains why
 
 @e2e exclude requires a non-installable discovery hit from a real provider; the reason rendering is covered by DiscoverPanel vitest.
@@ -234,6 +242,35 @@ From a hit, the admin MUST be able to: (a) for an installed app, jump to the App
 - GIVEN a hit whose only candidate is not allowlisted
 - WHEN it renders
 - THEN the card MUST state the source is not trusted and link to the Trusted sources tab
+
+### Requirement: Public GitHub search is switched on and off on the page
+
+The Discover tab MUST say whether search in public GitHub repositories is on and MUST offer a switch for it. The switch MUST write the existing `discovery.github_search_enabled` key through the instance settings, MUST require password confirmation, and MUST be recorded in the audit trail as a settings change. Private repositories MUST stay searched with the admin's visible tokens whatever the switch says.
+
+#### Scenario: An admin switches public GitHub search on
+
+- **GIVEN** public GitHub search is off
+- **WHEN** an admin turns the switch on and confirms their password
+- **THEN** the next search MUST include public GitHub hits
+- **AND** the tab MUST say search in public GitHub repositories is on
+
+### Requirement: Hits and cards name the publisher and the trust marks the data backs
+
+Every Discover hit and every app card MUST name the app's publisher: the App Store authors, or the forge owner. They MUST show a trust mark only when a named source backs it: `Ships with Nextcloud` (the server ships the app), `Featured in the App Store` (the store's featured flag), `Verified organisation` (the GitHub organisation has a verified domain), and `On your trusted list` (the admin's allowlist). Each mark MUST say in its tooltip who made the claim. Hits whose names differ only in case, spaces, dashes, underscores or a trailing "app" MUST each show a similar-name hint that names the other publisher.
+
+#### Scenario: An admin tells two whiteboard apps apart
+
+- **GIVEN** the App Store lists `whiteboard` by Nextcloud GmbH, marked featured, and `white-board` by another author
+- **WHEN** an admin searches Discover for "whiteboard"
+- **THEN** the `whiteboard` hit MUST show "Nextcloud GmbH" and "Featured in the App Store"
+- **AND** both hits MUST show a similar-name hint naming the other publisher
+
+#### Scenario: A GitHub hit from a verified organisation
+
+- **GIVEN** public GitHub search is on and a hit comes from an organisation whose domain GitHub verified
+- **WHEN** an admin searches Discover
+- **THEN** that hit MUST show the organisation as publisher and "Verified organisation"
+- **AND** a hit from a personal account MUST show the account name and no verified mark
 
 ## User Stories
 

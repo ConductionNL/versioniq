@@ -7,9 +7,9 @@ version" and "Honest pin presentation".
 @spec openspec/specs/version-pinning/spec.md
 -->
 <script setup lang="ts">
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { ref, watch } from 'vue'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { ocsWrite } from '../ocs.ts'
@@ -91,14 +91,14 @@ const buttons = [
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Pin {appId} at {version}', { appId, version })"
 		:buttons="buttons"
 		@update:open="(value: boolean) => emit('update:open', value)">
 		<div :class="$style.body">
 			<NcNoteCard type="info">
-				{{ t('versioniq', 'Pins are enforced inside Versioniq and monitored elsewhere — Nextcloud\'s own updater can still update this app. If that happens you will be notified and offered a one-click re-pin.') }}
+				{{ t('versioniq', 'Pins are enforced inside Versioniq and monitored elsewhere: Nextcloud\'s own updater can still update this app. If that happens you will be notified and offered a one-click re-pin.') }}
 			</NcNoteCard>
 			<NcTextField
 				:modelValue="reason"
@@ -110,7 +110,7 @@ const buttons = [
 				{{ error }}
 			</p>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style module>

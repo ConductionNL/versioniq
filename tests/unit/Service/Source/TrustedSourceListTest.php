@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use OCA\Versioniq\AppInfo\Application;
@@ -79,14 +84,22 @@ final class TrustedSourceListTest extends TestCase {
 		$this->assertFalse($list->isAllowed('github://repo'));
 	}
 
-	public function testCodebergDefaultAllowedAndCrossForgeIsolated(): void {
+	public function testDefaultTrustsGithubOnly(): void {
 		$list = $this->withPatterns('');
 
-		// Default trusts Conduction on Codeberg but ConductionNL on GitHub.
+		$this->assertSame(['github:ConductionNL/*'], $list->getPatterns());
+		$this->assertTrue($list->isAllowed('github:ConductionNL/pipelinq'));
+		// Codeberg is retired: the default trusts nothing on it.
+		$this->assertFalse($list->isAllowed('codeberg:Conduction/pipelinq'));
+		$this->assertFalse($list->isAllowed('codeberg:ConductionNL/pipelinq'));
+		$this->assertFalse($list->isAllowed('github:Conduction/pipelinq'));
+	}
+
+	public function testStoredCodebergPatternStillTrusted(): void {
+		$list = $this->withPatterns('["github:ConductionNL/*","codeberg:Conduction/*"]');
+
 		$this->assertTrue($list->isAllowed('codeberg:Conduction/pipelinq'));
 		$this->assertFalse($list->isAllowed('codeberg:ConductionNL/pipelinq'));
-		// Cross-forge isolation: the github default owner is not trusted on codeberg and vice-versa.
-		$this->assertFalse($list->isAllowed('github:Conduction/pipelinq'));
 	}
 
 	public function testLegacyBarePatternNormalizesToGithub(): void {
@@ -102,5 +115,28 @@ final class TrustedSourceListTest extends TestCase {
 
 		$this->assertTrue($list->isAllowed('codeberg:acme/widget'));
 		$this->assertFalse($list->isAllowed('github:acme/widget'));
+	}
+
+	public function testForgejoPatternAllowsForgejoSourceOnly(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('["forgejo:acme/*"]');
+		$list = new TrustedSourceList($config);
+
+		$this->assertTrue($list->isAllowed('forgejo:acme/widget'));
+		$this->assertFalse($list->isAllowed('github:acme/widget'));
+		$this->assertFalse($list->isAllowed('codeberg:acme/widget'));
+	}
+
+	/**
+	 * sources-gitlab-forge 1.2: `gitlab:group/*` trusts the group's projects,
+	 * subgroups included, and nothing outside it.
+	 */
+	public function testAGitlabGroupPatternTrustsItsNestedProjects(): void {
+		$list = $this->withPatterns('["gitlab:group/*"]');
+
+		$this->assertTrue($list->isAllowed('gitlab:group/project'));
+		$this->assertTrue($list->isAllowed('gitlab:group/sub/project'));
+		$this->assertFalse($list->isAllowed('gitlab:other/project'));
+		$this->assertFalse($list->isAllowed('github:group/project'));
 	}
 }

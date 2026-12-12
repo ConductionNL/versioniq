@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
 import { expect, test } from "@playwright/test";
 import { discoverDiagnostics, openSettings, openTab } from "./helpers.ts";
 
@@ -50,6 +52,32 @@ test.describe("app discovery", () => {
 		).toBeVisible();
 	});
 
+	// @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md
+	test("a featured App Store hit names its publisher and the featured mark", async ({
+		page,
+	}) => {
+		await openSettings(page);
+		await openTab(page, "Discover");
+
+		await page.getByTestId("discover-search-input").fill("calendar");
+		const hit = page
+			.getByTestId("discover-hit")
+			.filter({ hasText: "Calendar" })
+			.first();
+		await expect(hit, await discoverDiagnostics(page, "calendar")).toBeVisible(
+			{ timeout: 45_000 },
+		);
+		await expect(hit.getByTestId("publisher-name")).toContainText(
+			"Fixture Calendar Team",
+		);
+		await expect(hit.getByTestId("publisher-name")).not.toContainText("@");
+		await expect(
+			hit.getByTestId("publisher-trust-mark").filter({
+				hasText: "Featured in the App Store",
+			}),
+		).toBeVisible();
+	});
+
 	test("an installed hit routes into its version picker", async ({
 		page,
 	}) => {
@@ -73,9 +101,7 @@ test.describe("app discovery", () => {
 		await hit.getByTestId("discover-open-app").click();
 
 		// We should land on the Apps tab with that app selected.
-		await expect(
-			page.getByRole("tabpanel", { name: "Apps" }),
-		).toBeVisible();
+		await expect(page.locator("#apps-panel")).toBeVisible();
 		await expect(page.getByText("Selected app")).toBeVisible();
 	});
 

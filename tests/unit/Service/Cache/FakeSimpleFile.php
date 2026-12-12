@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Cache;
 
 use OCP\Files\SimpleFS\ISimpleFile;
@@ -57,7 +62,13 @@ final class FakeSimpleFile implements ISimpleFile {
 	}
 
 	public function read() {
-		return false;
+		$stream = fopen('php://memory', 'r+b');
+		if ($stream !== false) {
+			fwrite($stream, $this->content);
+			rewind($stream);
+		}
+
+		return $stream;
 	}
 
 	public function write() {

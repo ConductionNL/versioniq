@@ -173,6 +173,16 @@ On newly detected drift the system MUST notify admin-group members via `OCP\Noti
 - THEN the system MUST install 2.3.0 via the existing install path (bound source, allowlist, integrity checks all apply)
 - AND on success the pin MUST remain at 2.3.0 with the drift markers cleared
 
+#### Scenario: Re-pin to an older version confirms the downgrade
+
+@e2e exclude reproducing out-of-band upward drift is not possible in a browser run; the flow is unit-tested in src/utils/repin.spec.ts.
+
+- GIVEN the drift banner for `openregister` (pinned 2.3.0, installed 2.5.0 after Nextcloud's updater ran)
+- WHEN the admin clicks Re-pin
+- THEN the UI MUST open the downgrade confirmation with its migration preview
+- AND on confirm the install request MUST carry `allowDowngrade`, so the server-side downgrade guard does not refuse it
+- AND on cancel nothing MUST be installed
+
 #### Scenario: Accept the new version
 
 @e2e exclude the drift-banner Accept action requires reproducing drift; unit-tested.
@@ -221,6 +231,27 @@ Pinned apps MUST be visibly badged in the app list and version picker (pinned ve
 - WHEN the admin calls `GET /api/pins`
 - THEN the response MUST contain both pins with their installed versions
 - AND `calendar` MUST carry its drift state (`driftedTo`, `driftedAt`)
+
+### Requirement: The app list filters to pinned apps
+
+The status bar of the Apps tab MUST show how many apps are pinned. Choosing it MUST filter the list to the pinned apps, each showing its pinned version, who pinned it and the reason. The filter MUST combine with the other filters and MUST be listed under "Active" with a way to clear it.
+
+#### Scenario: An admin reviews every pin
+
+- **GIVEN** three of 42 apps are pinned
+- **WHEN** the admin chooses "Pinned 3"
+- **THEN** the list MUST show exactly those three apps with their pinned version, who pinned them and why
+
+### Requirement: An admin skips one version and keeps later ones
+
+An admin MUST be able to skip one version of an app, with an optional reason, and undo that. A skipped version MUST NOT be chosen by the nightly job and MUST NOT be shown as the pending update, while later versions MUST be offered as usual. The version picker MUST mark a skipped version with its reason and an Unskip action. A skipped version MAY still be installed by hand after one confirmation that names the skip. The advisory recommendation MUST ignore skips. Skipping and unskipping MUST be admin-only and audited.
+
+#### Scenario: A bad release is skipped and the fix still arrives
+
+- **GIVEN** `openregister` 2.3.3 is installed with policy `patch`, and the admin skipped 2.3.4 with the reason "breaks the import"
+- **WHEN** the source lists 2.3.4 and 2.3.5 and the nightly job runs inside the window
+- **THEN** the job MUST install 2.3.5 and MUST NOT install 2.3.4
+- **AND** the version picker MUST show 2.3.4 as skipped with "breaks the import"
 
 ## User Stories
 

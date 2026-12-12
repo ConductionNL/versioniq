@@ -1,7 +1,7 @@
 import type { APIRequestContext } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
-import { openSettings, openTab, SETTINGS_URL } from "./helpers.ts";
+import { openSettings, openTab, SETTINGS_URL, settingsTabs, tabName } from "./helpers.ts";
 
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -32,8 +32,8 @@ import { openSettings, openTab, SETTINGS_URL } from "./helpers.ts";
 const CONNECTIONS_API =
 	"/index.php/apps/openregister/api/objects/integriq/app_connection?app=versioniq&_limit=50";
 
-/** The declared keys, in declared order. */
-const DECLARED = ["appstore", "github", "advisories"];
+/** The keys `lib/Settings/connections.json` declares, in declared order. */
+const DECLARED = ["appstore", "github", "advisories", "ncsc"];
 
 /** Headers for the JSON API calls. */
 const JSON_HEADERS = { "OCS-APIRequest": "true", Accept: "application/json" };
@@ -60,8 +60,8 @@ async function rowsByKey(
 }
 
 test.describe("Integrations over the connection registry", () => {
-	// @e2e openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#the-tab-lists-only-the-rows-of-versioniq
-	test("lists the three declared connections, all of them versioniq's", async ({
+	// @e2e admin-integrations::the-tab-lists-only-the-rows-of-versioniq
+	test("lists the declared connections, all of them versioniq's", async ({
 		page,
 	}) => {
 		const byKey = await rowsByKey(page.request);
@@ -74,9 +74,9 @@ test.describe("Integrations over the connection registry", () => {
 		await expect(panel.getByRole("heading", { name: "Integrations" })).toBeVisible();
 		const rows = panel.getByTestId("integrations-row");
 		await expect(rows).toHaveCount(DECLARED.length);
-		await expect(rows.nth(0)).toHaveAttribute("data-key", "appstore");
-		await expect(rows.nth(1)).toHaveAttribute("data-key", "github");
-		await expect(rows.nth(2)).toHaveAttribute("data-key", "advisories");
+		for (const [index, key] of DECLARED.entries()) {
+			await expect(rows.nth(index)).toHaveAttribute("data-key", key);
+		}
 
 		// Each row shows the status integriq holds for it, never a raw enum.
 		for (const key of DECLARED) {
@@ -85,7 +85,7 @@ test.describe("Integrations over the connection registry", () => {
 		}
 	});
 
-	// @e2e openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#add-integration-goes-to-integriq
+	// @e2e admin-integrations::add-integration-goes-to-integriq
 	test("sends Add integration to integriq instead of offering a form", async ({
 		page,
 	}) => {
@@ -101,7 +101,7 @@ test.describe("Integrations over the connection registry", () => {
 		]);
 	});
 
-	// @e2e openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#a-settings-link-opens-the-tab-that-holds-its-anchor
+	// @e2e admin-integrations::a-settings-link-opens-the-tab-that-holds-its-anchor
 	test("a settings link opens the tab that holds its anchor", async ({ page }) => {
 		const byKey = await rowsByKey(page.request);
 		expect(String(byKey.github?.settingsUrl ?? "")).toBe(
@@ -109,18 +109,21 @@ test.describe("Integrations over the connection registry", () => {
 		);
 
 		await page.goto(`${SETTINGS_URL}#section-sources`, { waitUntil: "domcontentloaded" });
-		const tablist = page.getByRole("tablist", { name: "Versioniq sections" });
-		await expect(tablist.getByRole("tab", { name: "Sources", exact: true })).toHaveAttribute(
+		const tablist = settingsTabs(page);
+		await expect(tablist.getByRole("tab", { name: tabName("Sources") })).toHaveAttribute(
 			"aria-selected",
 			"true",
 		);
 		await expect(page.locator("#section-sources")).toBeVisible();
+		// The section link's entry becomes the tab's own fragment.
+		await expect(page).toHaveURL(/#sources$/);
 
 		// A hash change on the open page moves the tab too.
 		await page.evaluate(() => {
 			window.location.hash = "section-advisories";
 		});
-		await expect(tablist.getByRole("tab", { name: "Apps", exact: true })).toHaveAttribute(
+		// The advisory check settings are a card of Settings (board VqSettings).
+		await expect(tablist.getByRole("tab", { name: tabName("Settings") })).toHaveAttribute(
 			"aria-selected",
 			"true",
 		);

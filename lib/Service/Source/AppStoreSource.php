@@ -14,9 +14,13 @@ namespace OCA\Versioniq\Service\Source;
 
 use Exception;
 use OCA\Versioniq\AppInfo\Application;
+use OCA\Versioniq\Kernel\Contracts\AppStoreSourceInterface;
+use OCA\Versioniq\Service\Advisory\AdvisoryClauses;
+use OCA\Versioniq\Service\Advisory\AdvisoryReferences;
+use OCA\Versioniq\Service\Advisory\AdvisorySeverity;
 use OCA\Versioniq\Service\Advisory\AdvisorySourceInterface;
-use OCA\Versioniq\Service\Connection\ConnectionReportService;
-use OCP\Http\Client\IClientService;
+use OCA\Versioniq\Service\Connection\ReportedHttp;
+use OCP\Http\Client\IClient;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
@@ -32,9 +36,13 @@ use UnexpectedValueException;
  * to `SelectedReleaseInstallerService`, not the external installer.
  *
  * @psalm-api
+ * @psalm-type VersionEntry = array{version: string, changelog: ?string, changelogLanguage: ?string, serverCompatible: ?bool, releasedAt: ?string, downloads: null, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, serverTooNew?: bool}
  */
-class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
-	private const DEFAULT_API_BASE = 'https://garm3.nextcloud.com/api/v1';
+class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppStoreSourceInterface {
+	public const DEFAULT_API_BASE = 'https://garm3.nextcloud.com/api/v1';
+
+	/** The listing error for an app the catalogue does not list. */
+	public const NOT_IN_STORE = 'App is not available in the Nextcloud App Store.';
 	private const MAX_PAGES = 20;
 
 	/**
@@ -56,8 +64,6 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 	 * versions available" rather than a clear failure.
 	 */
 	private const FETCH_TIMEOUT_SECONDS = 180;
-	private const PAYLOAD_CACHE_PREFIX = 'appstore.payload.';
-	private const PAYLOAD_CACHE_TS_PREFIX = 'appstore.payload_ts.';
 
 	/**
 	 * What the current uncached fetch met, for the connection report
@@ -72,13 +78,11 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function __construct(
-		private IClientService $clientService,
+		// Its connection report tells integriq whether the App Store answered.
+		private ReportedHttp $http,
 		private IConfig $config,
 		private IAppConfig $appConfig,
 		private IFactory $l10nFactory,
-		// Tells integriq whether the App Store answered. Optional and last, so
-		// every existing caller and test keeps working.
-		private ?ConnectionReportService $connectionReports = null,
 	) {
 	}
 
@@ -105,7 +109,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 		}
 
 		if ($payload === null) {
-			return ['versions' => [], 'error' => 'App is not available in the Nextcloud App Store.'];
+			return ['versions' => [], 'error' => self::NOT_IN_STORE];
 		}
 
 		$releases = $payload['releases'] ?? [];
@@ -114,6 +118,72 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 		}
 
 		return ['versions' => $this->normalizeVersions($releases), 'error' => null];
+	}
+
+	/**
+	 * The server majors among `$majors` that at least one listed release of
+	 * the app supports, read from each release's `platformVersionSpec` in the
+	 * cached catalogue entry; null when the app is not cached or no release
+	 * names a range. Reads the cache only: the availability sweep has just
+	 * listed the app's versions, so this costs no request.
+	 *
+	 * A major counts as supported when its first or its last release
+	 * (`<major>.0.0`, `<major>.99.99`) satisfies the range, so a range that
+	 * starts or ends inside a major still covers it.
+	 *
+	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @param list<int> $majors The majors to test.
+	 * @return list<int>|null
+	 */
+	public function supportedMajors(string $appId, array $majors): ?array {
+		$releases = $this->readCachedPayload($appId, true)['releases'] ?? null;
+		if (!is_array($releases)) {
+			return null;
+		}
+
+		$specs = self::platformSpecs($releases);
+		if ($specs === []) {
+			return null;
+		}
+
+		return array_values(array_filter($majors, static fn (int $major): bool => self::majorSatisfiesAny($major, $specs)));
+	}
+
+	/**
+	 * The distinct, non-empty `platformVersionSpec` ranges of the releases.
+	 *
+	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @param array<array-key, mixed> $releases The cached releases.
+	 * @return list<string>
+	 */
+	private static function platformSpecs(array $releases): array {
+		$specs = [];
+		foreach ($releases as $release) {
+			$spec = is_array($release) ? ($release['platformVersionSpec'] ?? null) : null;
+			if (is_string($spec) && trim($spec) !== '') {
+				$specs[trim($spec)] = true;
+			}
+		}
+
+		return array_map('strval', array_keys($specs));
+	}
+
+	/**
+	 * Whether the major's first or last release (`<major>.0.0`,
+	 * `<major>.99.99`) satisfies at least one of the ranges.
+	 *
+	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @param list<string> $specs The ranges.
+	 */
+	private static function majorSatisfiesAny(int $major, array $specs): bool {
+		foreach ($specs as $spec) {
+			if (self::satisfiesPlatformSpec($major . '.0.0', $spec) === true
+				|| self::satisfiesPlatformSpec($major . '.99.99', $spec) === true) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -127,12 +197,20 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 			return null;
 		}
 
+		return self::releaseWithVersion($payload, $version);
+	}
+
+	/**
+	 * The payload's release carrying exactly this version, with the app's
+	 * certificate and the source kind added, or null when none carries it.
+	 *
+	 * @param array<array-key, mixed> $payload An app payload whose `releases` is an array.
+	 * @return array<string, mixed>|null
+	 */
+	private static function releaseWithVersion(array $payload, string $version): ?array {
 		/** @var mixed $release */
 		foreach ($payload['releases'] as $release) {
-			if (!is_array($release)) {
-				continue;
-			}
-			if (($release['version'] ?? null) === $version) {
+			if (is_array($release) && ($release['version'] ?? null) === $version) {
 				/** @var array<string, mixed> $resolved */
 				$resolved = array_merge(
 					$release,
@@ -158,7 +236,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 	 * new HTTP client.
 	 *
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
-	 * @return array{advisories: list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string}>, error: ?string}
+	 * @return array{advisories: list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, error: ?string}
 	 */
 	public function listAdvisories(string $appId, SourceBinding $binding): array {
 		try {
@@ -182,49 +260,45 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 
 	/**
 	 * @param array<array-key, mixed> $raw
-	 * @return list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string}>
+	 * @return list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>
 	 */
 	private function normalizeAdvisories(array $raw): array {
 		$advisories = [];
 		/** @var mixed $entry */
 		foreach ($raw as $entry) {
-			if (!is_array($entry)) {
-				continue;
+			$advisory = is_array($entry) ? self::advisoryFrom($entry) : null;
+			if ($advisory !== null) {
+				$advisories[] = $advisory;
 			}
-			/** @var mixed $id */
-			$id = $entry['id'] ?? $entry['ghsa_id'] ?? null;
-			if (!is_string($id) || $id === '') {
-				continue;
-			}
-			$severity = $entry['severity'] ?? 'medium';
-			$summary = $entry['summary'] ?? ($entry['title'] ?? '');
-			$affected = [];
-			/** @var mixed $affectedRaw */
-			$affectedRaw = $entry['affected'] ?? $entry['affectedVersions'] ?? [];
-			if (is_string($affectedRaw)) {
-				$affectedRaw = array_map('trim', explode(',', $affectedRaw));
-			}
-			if (is_array($affectedRaw)) {
-				/** @var mixed $clause */
-				foreach ($affectedRaw as $clause) {
-					if (is_string($clause) && trim($clause) !== '') {
-						$affected[] = trim($clause);
-					}
-				}
-			}
-			/** @var mixed $patched */
-			$patched = $entry['firstPatchedVersion'] ?? $entry['first_patched_version'] ?? null;
-
-			$advisories[] = [
-				'id' => $id,
-				'severity' => is_string($severity) ? strtolower($severity) : 'medium',
-				'summary' => is_string($summary) ? $summary : '',
-				'affected' => $affected,
-				'firstPatchedVersion' => is_string($patched) && $patched !== '' ? $patched : null,
-			];
 		}
 
 		return $advisories;
+	}
+
+	/**
+	 * One App Store advisory entry as an advisory record, or null without an id.
+	 *
+	 * @param array<array-key, mixed> $entry
+	 * @return array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}|null
+	 */
+	private static function advisoryFrom(array $entry): ?array {
+		/** @var mixed $id */
+		$id = $entry['id'] ?? $entry['ghsa_id'] ?? null;
+		if (!is_string($id) || $id === '') {
+			return null;
+		}
+		/** @var mixed $summary */
+		$summary = $entry['summary'] ?? ($entry['title'] ?? '');
+		/** @var mixed $patched */
+		$patched = $entry['firstPatchedVersion'] ?? $entry['first_patched_version'] ?? null;
+
+		return [
+			'id' => $id,
+			'severity' => AdvisorySeverity::normalize($entry['severity'] ?? null),
+			'summary' => is_string($summary) ? $summary : '',
+			'affected' => AdvisoryClauses::from($entry['affected'] ?? $entry['affectedVersions'] ?? []),
+			'firstPatchedVersion' => is_string($patched) && $patched !== '' ? $patched : null,
+		] + AdvisoryReferences::from($entry);
 	}
 
 	/**
@@ -240,7 +314,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 		$payload = $this->fetchAppPayloadUncached($appId);
 		// Only an uncached fetch reaches this line, so a cache hit reports
 		// nothing and a report follows a real catalogue request.
-		$this->connectionReports?->appStoreFetched($this->catalogueOutcome['answered'], $this->catalogueOutcome['failure']);
+		$this->http->connectionReports?->appStoreFetched($this->catalogueOutcome['answered'], $this->catalogueOutcome['failure']);
 		if ($payload !== null) {
 			$this->writeCachedPayload($appId, $payload);
 
@@ -264,18 +338,35 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 	 * @return array<array-key, mixed>|null
 	 */
 	private function readCachedPayload(string $appId, bool $ignoreTtl): ?array {
-		if (!$ignoreTtl) {
-			$cachedAt = (int)$this->appConfig->getValueString(
-				Application::APP_ID,
-				self::PAYLOAD_CACHE_TS_PREFIX . $appId,
-				'0',
-			);
-			if ($cachedAt <= 0 || (time() - $cachedAt) >= self::PAYLOAD_CACHE_TTL_SECONDS) {
-				return null;
-			}
+		if (!$ignoreTtl && !$this->isCachedPayloadFresh($appId)) {
+			return null;
 		}
 
-		$raw = $this->appConfig->getValueString(Application::APP_ID, self::PAYLOAD_CACHE_PREFIX . $appId, '');
+		return $this->decodeCachedPayload($appId);
+	}
+
+	/**
+	 * Whether the app's cached payload was stored within the cache TTL.
+	 */
+	private function isCachedPayloadFresh(string $appId): bool {
+		$cachedAt = (int)$this->appConfig->getValueString(
+			Application::APP_ID,
+			self::PAYLOAD_CACHE_TS_PREFIX . $appId,
+			'0',
+			lazy: true,
+		);
+
+		return $cachedAt > 0 && (time() - $cachedAt) < self::PAYLOAD_CACHE_TTL_SECONDS;
+	}
+
+	/**
+	 * The app's cached payload regardless of its age, or null when there is
+	 * none or the stored JSON is malformed.
+	 *
+	 * @return array<array-key, mixed>|null
+	 */
+	private function decodeCachedPayload(string $appId): ?array {
+		$raw = $this->appConfig->getValueString(Application::APP_ID, self::PAYLOAD_CACHE_PREFIX . $appId, '', lazy: true);
 		if ($raw === '') {
 			return null;
 		}
@@ -302,11 +393,13 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 				Application::APP_ID,
 				self::PAYLOAD_CACHE_PREFIX . $appId,
 				json_encode($payload, JSON_THROW_ON_ERROR),
+				lazy: true,
 			);
 			$this->appConfig->setValueString(
 				Application::APP_ID,
 				self::PAYLOAD_CACHE_TS_PREFIX . $appId,
 				(string)time(),
+				lazy: true,
 			);
 		} catch (Throwable) {
 			// Cache write problems are non-fatal by design.
@@ -331,83 +424,93 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 	}
 
 	private function fetchAppPayloadUncached(string $appId): ?array {
-		$client = $this->clientService->newClient();
+		$client = $this->http->clientService->newClient();
 
-		for ($page = 1; $page <= self::MAX_PAGES; $page++) {
-			$endpoint = $this->apiBase() . '/apps.json?filter=' . rawurlencode($appId) . '&page=' . $page;
-			try {
-				$response = $client->get($endpoint, ['timeout' => self::FETCH_TIMEOUT_SECONDS]);
-				if ($response->getStatusCode() !== 200) {
-					$this->noteCatalogueFailure('HTTP ' . $response->getStatusCode());
-					continue;
-				}
-				$body = trim((string)$response->getBody());
-				if ($body === '') {
-					$this->noteCatalogueFailure('an empty body');
-					return null;
-				}
-				/** @var mixed $decoded */
-				$decoded = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-				if (!is_array($decoded)) {
-					$this->noteCatalogueFailure('an unexpected payload');
-					return null;
-				}
-				$this->catalogueOutcome['answered'] = true;
-				// The whole catalogue arrived regardless of the filter; keep it.
-				$this->cacheCatalogueEntries($decoded);
-				$appPayload = $this->extractAppPayload($decoded, $appId);
-				if (is_array($appPayload)) {
-					return $appPayload;
-				}
-				if (!$this->hasPossibleNextPage($decoded, $page)) {
-					break;
-				}
-			} catch (Exception) {
-				$this->noteCatalogueFailure('no readable answer');
-				continue;
-			}
+		$filteredQuery = new CatalogueQuery(
+			$appId,
+			fn (int $page): string => $this->apiBase() . '/apps.json?filter=' . rawurlencode($appId) . '&page=' . $page,
+		);
+		$filteredQuery->stopOnBadBody = true;
+		$filtered = $this->searchCatalogue($client, $filteredQuery);
+		if ($filtered !== null) {
+			return $filtered === false ? null : $filtered;
 		}
 
 		$platformVersion = $this->getPlatformVersion();
 		$platformEndpoint = $this->apiBase() . '/platform/' . rawurlencode($platformVersion) . '/apps.json';
 
+		// Same reasoning as the filtered endpoint: each response is the whole
+		// platform catalogue, so every page is indexed.
+		$platform = $this->searchCatalogue($client, new CatalogueQuery(
+			$appId,
+			static fn (int $page): string => $platformEndpoint . '?page=' . $page,
+		));
+
+		return $platform === false ? null : $platform;
+	}
+
+	/**
+	 * Walks the query's pages until the app turns up or no next page can
+	 * exist. Returns the app payload, null when it was not found, or false
+	 * when a bad body ends the lookup.
+	 *
+	 * @return array<array-key, mixed>|false|null
+	 */
+	private function searchCatalogue(IClient $client, CatalogueQuery $query): array|false|null {
 		for ($page = 1; $page <= self::MAX_PAGES; $page++) {
-			$endpoint = $platformEndpoint . '?page=' . $page;
-			try {
-				$response = $client->get($endpoint, ['timeout' => self::FETCH_TIMEOUT_SECONDS]);
-				if ($response->getStatusCode() !== 200) {
-					$this->noteCatalogueFailure('HTTP ' . $response->getStatusCode());
-					continue;
-				}
-				$body = trim((string)$response->getBody());
-				if ($body === '') {
-					$this->noteCatalogueFailure('an empty body');
-					continue;
-				}
-				/** @var mixed $decoded */
-				$decoded = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-				if (!is_array($decoded)) {
-					$this->noteCatalogueFailure('an unexpected payload');
-					continue;
-				}
-				$this->catalogueOutcome['answered'] = true;
-				// Same reasoning as the filtered endpoint above: this response
-				// is the whole platform catalogue, so index all of it.
-				$this->cacheCatalogueEntries($decoded);
-				$appPayload = $this->extractAppPayload($decoded, $appId);
-				if (is_array($appPayload)) {
-					return $appPayload;
-				}
-				if (!$this->hasPossibleNextPage($decoded, $page)) {
-					break;
-				}
-			} catch (Exception) {
-				$this->noteCatalogueFailure('no readable answer');
+			$decoded = $this->readCataloguePage($client, ($query->endpoint)($page));
+			if ($decoded === null || ($decoded === false && !$query->stopOnBadBody)) {
 				continue;
+			}
+			if ($decoded === false) {
+				return false;
+			}
+			$this->catalogueOutcome['answered'] = true;
+			// The whole catalogue arrived regardless of the filter; keep it.
+			$this->cacheCatalogueEntries($decoded);
+			$appPayload = $this->extractAppPayload($decoded, $query->appId);
+			if (is_array($appPayload)) {
+				return $appPayload;
+			}
+			if (!$this->hasPossibleNextPage($decoded, $page)) {
+				break;
 			}
 		}
 
 		return null;
+	}
+
+	/**
+	 * Fetches and decodes one catalogue page, noting each failure for the
+	 * connection report. Null skips the page (an error status or no readable
+	 * answer); false is an empty or non-array body.
+	 *
+	 * @return array<array-key, mixed>|false|null
+	 */
+	private function readCataloguePage(IClient $client, string $endpoint): array|false|null {
+		try {
+			$response = $client->get($endpoint, ['timeout' => self::FETCH_TIMEOUT_SECONDS]);
+			if ($response->getStatusCode() !== 200) {
+				$this->noteCatalogueFailure('HTTP ' . $response->getStatusCode());
+				return null;
+			}
+			$body = trim((string)$response->getBody());
+			if ($body === '') {
+				$this->noteCatalogueFailure('an empty body');
+				return false;
+			}
+			/** @var mixed $decoded */
+			$decoded = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+			if (!is_array($decoded)) {
+				$this->noteCatalogueFailure('an unexpected payload');
+				return false;
+			}
+
+			return $decoded;
+		} catch (Exception) {
+			$this->noteCatalogueFailure('no readable answer');
+			return null;
+		}
 	}
 
 	/**
@@ -486,35 +589,35 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 	 * @param array<array-key, mixed> $decoded A decoded catalogue response.
 	 */
 	private function cacheCatalogueEntries(array $decoded): void {
-		$entries = null;
+		/** @var mixed $entry */
+		foreach ($this->catalogueEntries($decoded) ?? [] as $entry) {
+			/** @var mixed $id */
+			$id = is_array($entry) ? ($entry['id'] ?? null) : null;
+			if (is_string($id) && $id !== '') {
+				/** @var array<array-key, mixed> $entry */
+				$this->writeCachedPayload($id, $entry);
+			}
+		}
+	}
+
+	/**
+	 * The app list of a catalogue response: its `data` list, the response
+	 * itself when it is a list, or its `apps` list; null when it has none.
+	 *
+	 * @param array<array-key, mixed> $decoded
+	 * @return list<mixed>|null
+	 */
+	private function catalogueEntries(array $decoded): ?array {
 		$data = $this->arrayField($decoded, 'data');
 		if ($data !== null && array_is_list($data)) {
-			$entries = $data;
-		} elseif (array_is_list($decoded)) {
-			$entries = $decoded;
-		} else {
-			$apps = $this->arrayField($decoded, 'apps');
-			if ($apps !== null && array_is_list($apps)) {
-				$entries = $apps;
-			}
+			return $data;
 		}
+		if (array_is_list($decoded)) {
+			return $decoded;
+		}
+		$apps = $this->arrayField($decoded, 'apps');
 
-		if ($entries === null) {
-			return;
-		}
-
-		/** @var mixed $entry */
-		foreach ($entries as $entry) {
-			if (!is_array($entry)) {
-				continue;
-			}
-			/** @var mixed $id */
-			$id = $entry['id'] ?? null;
-			if (!is_string($id) || $id === '') {
-				continue;
-			}
-			$this->writeCachedPayload($id, $entry);
-		}
+		return $apps !== null && array_is_list($apps) ? $apps : null;
 	}
 
 	private function findById(array $entries, string $appId): ?array {
@@ -538,25 +641,46 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 				return false;
 			}
 		}
+
+		return self::statedNextPage($payload) ?? $this->hasEntries($payload);
+	}
+
+	/**
+	 * What the response itself says about a next page, in the shapes the App
+	 * Store and its mirrors use; null when it says nothing.
+	 *
+	 * @param array<array-key, mixed> $payload
+	 */
+	private static function statedNextPage(array $payload): ?bool {
 		if (isset($payload['pages']['next']) && is_bool($payload['pages']['next'])) {
 			return $payload['pages']['next'];
 		}
-		if (isset($payload['pagination']['next_page'])) {
-			return $payload['pagination']['next_page'] !== null;
+		// An explicit `next_page: null` is the App Store saying this is the last page.
+		/** @var mixed $pagination */
+		$pagination = $payload['pagination'] ?? null;
+		if (is_array($pagination) && array_key_exists('next_page', $pagination)) {
+			return $pagination['next_page'] !== null;
 		}
 		if (isset($payload['nextPage']) && is_string($payload['nextPage'])) {
 			return $payload['nextPage'] !== '';
 		}
+
+		return null;
+	}
+
+	/**
+	 * Whether the page carried any apps, which is the only hint left.
+	 *
+	 * @param array<array-key, mixed> $payload
+	 */
+	private function hasEntries(array $payload): bool {
 		$apps = $this->arrayField($payload, 'apps');
 		if ($apps !== null) {
 			return count($apps) > 0;
 		}
 		$data = $this->arrayField($payload, 'data');
-		if ($data !== null) {
-			return count($data) > 0;
-		}
 
-		return false;
+		return $data !== null && count($data) > 0;
 	}
 
 	private function getPlatformVersion(): string {
@@ -572,43 +696,276 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 	}
 
 	/**
+	 * Normalises the release list, newest first. Each entry carries
+	 * `serverCompatible`: whether the running server satisfies the release's
+	 * `platformVersionSpec`, or null when the release does not say; see
+	 * "Fetch Available Versions".
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 * @param array<mixed> $releases
-	 * @return list<array{version: string, changelog: ?string}>
+	 * @return list<VersionEntry>
 	 */
 	private function normalizeVersions(array $releases): array {
-		/** @var array<string, ?string> $changelogsByVersion */
-		$changelogsByVersion = [];
-		$order = [];
+		$serverVersion = $this->getServerVersion();
+		/** @var array<string, VersionEntry> $byVersion */
+		$byVersion = [];
 		/** @var mixed $release */
 		foreach ($releases as $release) {
-			if (is_string($release)) {
-				$version = $release;
-				$changelog = null;
-			} elseif (is_array($release)) {
-				/** @var mixed $version */
-				$version = $release['version'] ?? $release['ver'] ?? $release['name'] ?? $release['tag_name'] ?? null;
-				if (!is_string($version) || $version === '') {
-					continue;
-				}
-				$changelog = $this->extractChangelog($release);
-			} else {
-				continue;
-			}
-
-			if (!array_key_exists($version, $changelogsByVersion)) {
-				$order[] = $version;
-				$changelogsByVersion[$version] = $changelog;
-			} elseif ($changelogsByVersion[$version] === null && $changelog !== null) {
-				$changelogsByVersion[$version] = $changelog;
+			$entry = $this->releaseEntry($release, $serverVersion);
+			if ($entry !== null) {
+				$byVersion[$entry['version']] = self::mergeEntry($byVersion[$entry['version']] ?? null, $entry);
 			}
 		}
 
-		usort($order, static fn (string $a, string $b): int => version_compare($b, $a));
+		$entries = array_values($byVersion);
+		usort($entries, self::newestFirst(...));
 
-		return array_map(
-			static fn (string $version): array => ['version' => $version, 'changelog' => $changelogsByVersion[$version]],
-			$order
-		);
+		return $entries;
+	}
+
+	/**
+	 * One release entry as a version row, or null when it names no version.
+	 * A bare string is the version itself, with nothing else known.
+	 *
+	 * @return VersionEntry|null
+	 */
+	private function releaseEntry(mixed $release, string $serverVersion): ?array {
+		if (is_string($release)) {
+			return ['version' => $release, 'changelog' => null, 'changelogLanguage' => null, 'serverCompatible' => null, 'releasedAt' => null, 'downloads' => null];
+		}
+
+		return is_array($release) ? $this->arrayReleaseEntry($release, $serverVersion) : null;
+	}
+
+	/**
+	 * @return VersionEntry|null
+	 */
+	private function arrayReleaseEntry(array $release, string $serverVersion): ?array {
+		/** @var mixed $version */
+		$version = $release['version'] ?? $release['ver'] ?? $release['name'] ?? $release['tag_name'] ?? null;
+		if (!is_string($version) || $version === '') {
+			return null;
+		}
+		/** @var mixed $spec */
+		$spec = $release['platformVersionSpec'] ?? null;
+		$changelog = $this->extractChangelog($release);
+
+		$entry = [
+			'version' => $version,
+			'changelog' => $changelog,
+			'changelogLanguage' => $this->languageOfNotes($release, $changelog),
+			'serverCompatible' => is_string($spec) ? self::satisfiesPlatformSpec($serverVersion, $spec) : null,
+			'releasedAt' => ReleaseDate::normalize($release['created'] ?? null),
+			// The catalogue publishes no per-release download count (design D2).
+			'downloads' => null,
+			...self::rangeFields($release),
+		];
+		if ($entry['serverCompatible'] === false && is_string($spec)) {
+			$entry['serverTooNew'] = self::serverAboveMaximum($serverVersion, $spec) === true;
+		}
+		// The store marks a nightly build itself; an absent flag is not a nightly,
+		// and the version-suffix rule still applies (releases-channel-and-prereleases D1).
+		if (($release['isNightly'] ?? false) === true) {
+			$entry['sourcePreRelease'] = true;
+		}
+
+		return $entry;
+	}
+
+	/**
+	 * The release's raw server and PHP ranges, and whether it runs on the PHP
+	 * this server runs (null when the release gives no readable PHP range), so
+	 * the upgrade readiness check can test other targets
+	 * (inventory-upgrade-readiness D1).
+	 *
+	 * @param array<array-key, mixed> $release
+	 * @return array{platformSpec: ?string, phpSpec: ?string, phpCompatible: ?bool}
+	 *
+	 * @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
+	 */
+	private static function rangeFields(array $release): array {
+		$platform = $release['platformVersionSpec'] ?? null;
+		$php = $release['phpVersionSpec'] ?? null;
+		$php = is_string($php) && trim($php) !== '' ? trim($php) : null;
+
+		return [
+			'platformSpec' => is_string($platform) && trim($platform) !== '' ? trim($platform) : null,
+			'phpSpec' => $php,
+			'phpCompatible' => $php === null ? null : self::satisfiesPhpSpec(PHP_VERSION, $php),
+		];
+	}
+
+	/**
+	 * Whether a PHP version satisfies an App Store `phpVersionSpec` such as
+	 * `>=8.1.0 <8.4.0`, with the same bound rules as the server range; null
+	 * when either cannot be read.
+	 *
+	 * @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
+	 */
+	public static function satisfiesPhpSpec(string $phpVersion, string $spec): ?bool {
+		return self::satisfiesPlatformSpec($phpVersion, $spec);
+	}
+
+	/**
+	 * @param VersionEntry $a
+	 * @param VersionEntry $b
+	 */
+	private static function newestFirst(array $a, array $b): int {
+		return version_compare($b['version'], $a['version']);
+	}
+
+	/**
+	 * The row for a version listed more than once: the first value of each
+	 * field wins, and a later entry only fills fields still unknown.
+	 *
+	 * @param VersionEntry|null $known
+	 * @param VersionEntry $entry
+	 * @return VersionEntry
+	 */
+	private static function mergeEntry(?array $known, array $entry): array {
+		if ($known === null) {
+			return $entry;
+		}
+		// The language belongs to the notes: it follows the entry whose notes win.
+		if ($known['changelog'] === null) {
+			$known['changelogLanguage'] = $entry['changelogLanguage'];
+		}
+		$known['changelog'] ??= $entry['changelog'];
+		if ($known['serverCompatible'] === null && $entry['serverCompatible'] !== null) {
+			$known['serverCompatible'] = $entry['serverCompatible'];
+			if (isset($entry['serverTooNew'])) {
+				$known['serverTooNew'] = $entry['serverTooNew'];
+			}
+		}
+		$known['releasedAt'] ??= $entry['releasedAt'];
+		foreach (['platformSpec', 'phpSpec', 'phpCompatible'] as $key) {
+			$known[$key] ??= $entry[$key] ?? null;
+		}
+		if (isset($entry['sourcePreRelease'])) {
+			$known['sourcePreRelease'] = true;
+		}
+
+		return $known;
+	}
+
+	/**
+	 * The running server's version as `major.minor.patch`, or '' when unknown.
+	 */
+	private function getServerVersion(): string {
+		$parts = explode('.', $this->config->getSystemValueString('version'));
+		$core = array_slice($parts, 0, 3);
+		foreach ($core as $part) {
+			if (!ctype_digit($part)) {
+				return '';
+			}
+		}
+
+		return implode('.', $core);
+	}
+
+	/**
+	 * Whether `$serverVersion` satisfies an App Store `platformVersionSpec`
+	 * such as `>=28.0.0 <=31` or `>=26.0.0 <29.0.0`. Each bound compares the
+	 * server version cut to the bound's own precision, so `<=31` admits every
+	 * 31.x server. Returns null when the spec or the server version cannot be
+	 * read, so an unknown never reads as incompatible.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
+	 */
+	public static function satisfiesPlatformSpec(string $serverVersion, string $spec): ?bool {
+		$spec = trim($spec);
+		if ($serverVersion === '' || $spec === '') {
+			return null;
+		}
+		if ($spec === '*') {
+			return true;
+		}
+
+		$serverParts = explode('.', $serverVersion);
+		$satisfied = true;
+		foreach (preg_split('/\s+/', $spec) ?: [] as $constraint) {
+			$holds = self::constraintHolds($serverParts, $constraint);
+			if ($holds === null) {
+				return null;
+			}
+			$satisfied = $satisfied && $holds;
+		}
+
+		return $satisfied;
+	}
+
+	/**
+	 * Whether the server is kept out of a `platformVersionSpec` only by its
+	 * maximum: every lower bound holds and an upper bound does not. That is
+	 * the one case the platform's `app_install_overwrite` can lift; a version
+	 * that needs a newer server cannot be forced. An exact bound (`==`) counts
+	 * as both. Null when the spec or the server version cannot be read.
+	 *
+	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 */
+	public static function serverAboveMaximum(string $serverVersion, string $spec): ?bool {
+		$spec = trim($spec);
+		if ($serverVersion === '' || $spec === '') {
+			return null;
+		}
+		if ($spec === '*') {
+			return false;
+		}
+
+		$lowerHolds = true;
+		$upperFails = false;
+		foreach (preg_split('/\s+/', $spec) ?: [] as $constraint) {
+			if (preg_match('/^(>=|<=|>|<|==|=)?(\d+(?:\.\d+)*)$/', $constraint, $match) !== 1) {
+				return null;
+			}
+			$comparison = self::compareToBound($serverVersion, $match[2]);
+			[$lower, $upper] = match ($match[1]) {
+				'>=' => [$comparison >= 0, true],
+				'>' => [$comparison > 0, true],
+				'<=' => [true, $comparison <= 0],
+				'<' => [true, $comparison < 0],
+				default => [$comparison >= 0, $comparison <= 0],
+			};
+			$lowerHolds = $lowerHolds && $lower;
+			$upperFails = $upperFails || !$upper;
+		}
+
+		return $lowerHolds && $upperFails;
+	}
+
+	/**
+	 * The server version compared to a bound at the bound's own precision, so
+	 * a 31.0.4 server compares equal to `31`: -1, 0 or 1.
+	 */
+	private static function compareToBound(string $serverVersion, string $bound): int {
+		$precision = count(explode('.', $bound));
+		$server = implode('.', array_pad(array_slice(explode('.', $serverVersion), 0, $precision), $precision, '0'));
+
+		return version_compare($server, $bound);
+	}
+
+	/**
+	 * Whether the server version satisfies one constraint of a platform spec,
+	 * compared at the bound's own precision; null when the constraint cannot
+	 * be read.
+	 *
+	 * @param list<string> $serverParts The server version split on dots.
+	 */
+	private static function constraintHolds(array $serverParts, string $constraint): ?bool {
+		if (preg_match('/^(>=|<=|>|<|==|=)?(\d+(?:\.\d+)*)$/', $constraint, $match) !== 1) {
+			return null;
+		}
+		$bound = $match[2];
+		$precision = count(explode('.', $bound));
+		$server = implode('.', array_pad(array_slice($serverParts, 0, $precision), $precision, '0'));
+
+		return match ($match[1]) {
+			'>=' => version_compare($server, $bound, '>='),
+			'<=' => version_compare($server, $bound, '<='),
+			'>' => version_compare($server, $bound, '>'),
+			'<' => version_compare($server, $bound, '<'),
+			default => version_compare($server, $bound, '=='),
+		};
 	}
 
 	/**
@@ -629,9 +986,60 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 	}
 
 	/**
+	 * The language of a release's notes, or null when it has none.
+	 *
+	 * @param array<array-key, mixed> $release
+	 */
+	private function languageOfNotes(array $release, ?string $changelog): ?string {
+		return $changelog === null ? null : $this->changelogLanguageOf($release);
+	}
+
+	/**
+	 * The language the release's notes were taken from: the admin's language
+	 * when the release has a translation in it, else `en`, the same choice
+	 * rawChangelogFrom() makes (releases-notes-reach D2).
+	 *
+	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @param array<array-key, mixed> $release
+	 */
+	private function changelogLanguageOf(array $release): string {
+		/** @var mixed $translations */
+		$translations = $release['translations'] ?? null;
+		$lang = $this->l10nFactory->findLanguage();
+
+		return is_array($translations) && isset($translations[$lang]) ? $lang : 'en';
+	}
+
+	/**
 	 * @param array<array-key, mixed> $release
 	 */
 	private function rawChangelogFrom(array $release): ?string {
+		$entry = $this->translationEntry($release);
+		if ($entry === null) {
+			return null;
+		}
+
+		/** @var mixed $changelog */
+		$changelog = $entry['changelog'] ?? null;
+		if ($changelog === null) {
+			return null;
+		}
+		if (!is_string($changelog)) {
+			throw new UnexpectedValueException('changelog is not a string.');
+		}
+
+		return trim($changelog) === '' ? null : $changelog;
+	}
+
+	/**
+	 * The release's translation block for the UI language, falling back to
+	 * `en`; null when the release carries none.
+	 *
+	 * @param array<array-key, mixed> $release
+	 * @return array<array-key, mixed>|null
+	 * @throws UnexpectedValueException When the translations or the entry is not an array.
+	 */
+	private function translationEntry(array $release): ?array {
 		/** @var mixed $translations */
 		$translations = $release['translations'] ?? null;
 		if ($translations === null) {
@@ -651,15 +1059,6 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface {
 			throw new UnexpectedValueException('translation entry is not an array.');
 		}
 
-		/** @var mixed $changelog */
-		$changelog = $entry['changelog'] ?? null;
-		if ($changelog === null) {
-			return null;
-		}
-		if (!is_string($changelog)) {
-			throw new UnexpectedValueException('changelog is not a string.');
-		}
-
-		return trim($changelog) === '' ? null : $changelog;
+		return $entry;
 	}
 }

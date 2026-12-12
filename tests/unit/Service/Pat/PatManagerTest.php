@@ -2,11 +2,18 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Pat;
 
 use OCA\Versioniq\Db\Pat;
 use OCA\Versioniq\Db\PatMapper;
+use OCA\Versioniq\Service\Pat\NewPat;
 use OCA\Versioniq\Service\Pat\PatManager;
+use OCA\Versioniq\Service\Pat\ValidationResult;
 use OCP\Security\ICrypto;
 use PHPUnit\Framework\TestCase;
 
@@ -35,20 +42,17 @@ final class PatManagerTest extends TestCase {
 		$manager = new PatManager($mapper, $crypto);
 
 		$pat = $manager->create(
-			'admin',
-			'My PAT',
-			Pat::KIND_CLASSIC,
-			'ConductionNL/*',
+			(new NewPat('admin', ValidationResult::accepted(['repo'], [], null)))
+				->describedAs('My PAT', 'ConductionNL/*')
+				->ofKind(Pat::KIND_CLASSIC),
 			'ghp_secrettoken1234567890abcdef1234567890',
-			['repo'],
-			[],
-			null,
 		);
 
 		$this->assertSame('encrypted-blob', $pat->getEncryptedToken());
 		$this->assertSame('ghp_...7890', $pat->getTokenHint());
 		$this->assertSame('admin', $pat->getOwnerUid());
 		$this->assertSame('ConductionNL/*', $pat->getTargetPattern());
+		$this->assertSame('github', $pat->getForge());
 		$this->assertFalse($pat->getSharedWithAdmins());
 
 		$validated = json_decode($pat->getLastValidatedScopes() ?? '{}', true);
@@ -81,6 +85,31 @@ final class PatManagerTest extends TestCase {
 		$this->assertSame('plaintext-token', $captured);
 		$this->assertSame('callback-result', $result);
 		$this->assertNotNull($pat->getLastUsedAt());
+	}
+
+	public function testAFailedLastUsedUpdateDoesNotBreakTheCallback(): void {
+		$pat = new Pat();
+		$pat->setEncryptedToken('encrypted-blob');
+
+		$mapper = $this->createMock(PatMapper::class);
+		$mapper->expects($this->once())->method('update')->with($pat)->willThrowException(new \OCP\DB\Exception('database is read-only'));
+
+		$crypto = $this->createMock(ICrypto::class);
+		$crypto->method('decrypt')->willReturn('plaintext-token');
+
+		$result = (new PatManager($mapper, $crypto))->useToken($pat, static fn (string $plaintext): string => 'used ' . $plaintext);
+
+		$this->assertSame('used plaintext-token', $result);
+		$this->assertNotNull($pat->getLastUsedAt());
+	}
+
+	public function testDeleteRemovesTheRow(): void {
+		$pat = new Pat();
+		$deleted = new Pat();
+		$mapper = $this->createMock(PatMapper::class);
+		$mapper->expects($this->once())->method('delete')->with($pat)->willReturn($deleted);
+
+		$this->assertSame($deleted, (new PatManager($mapper, $this->createMock(ICrypto::class)))->delete($pat));
 	}
 
 	public function testRefreshValidationPersistsScopesAndExpiry(): void {

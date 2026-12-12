@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use InvalidArgumentException;
@@ -67,6 +72,14 @@ final class SourceBindingTest extends TestCase {
 		);
 
 		$this->assertSame('*.tar.gz', $binding->getAssetPattern());
+	}
+
+	public function testARecordedDigestMapThatIsNotAMapReadsAsEmpty(): void {
+		$binding = SourceBinding::fromArray(['kind' => SourceBinding::KIND_GITHUB_RELEASE, 'owner' => 'a', 'repo' => 'b', 'sha256' => 'deadbeef']);
+
+		$this->assertSame([], $binding->getRecordedShaMap());
+		$this->assertNull($binding->getRecordedSha('1.0.0'));
+		$this->assertArrayNotHasKey('sha256', $binding->toArray());
 	}
 
 	public function testCodebergFactoryIdAndForge(): void {
@@ -222,5 +235,61 @@ final class SourceBindingTest extends TestCase {
 		$this->assertCount(2, $carried->getRecordedShaMap());
 		// The original is untouched (immutability).
 		$this->assertCount(0, $fresh->getRecordedShaMap());
+	}
+
+	public function testForgejoForgeIsAccepted(): void {
+		$binding = new SourceBinding(SourceBinding::KIND_GITHUB_RELEASE, [
+			'forge' => 'forgejo',
+			'owner' => 'acme',
+			'repo' => 'widget',
+		]);
+
+		$this->assertSame('forgejo', $binding->getForge());
+		$this->assertSame('forgejo:acme/widget', $binding->getId());
+	}
+
+	/**
+	 * sources-gitlab-forge 1.2: a GitLab binding holds a nested project path.
+	 */
+	public function testAGitlabBindingKeepsItsNestedPath(): void {
+		$binding = SourceBinding::gitlab('group/sub/project');
+
+		$this->assertSame('gitlab', $binding->getForge());
+		$this->assertSame('gitlab:group/sub/project', $binding->getId());
+		$this->assertSame('group/sub/project', $binding->getOwnerRepo());
+		$this->assertSame('gitlab:group/sub/project', SourceBinding::fromArray($binding->toArray())->getId());
+	}
+
+	public function testReleaseForGitlabJoinsTheNamespaceAndTheProject(): void {
+		$this->assertSame('gitlab:group/sub/project', SourceBinding::release('gitlab', 'group/sub', 'project')->getId());
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function unsafeGitlabPaths(): array {
+		return [
+			'a parent segment' => ['group/../x'],
+			'a current segment' => ['group/./x'],
+			'an empty segment' => ['group//x'],
+			'one segment' => ['project'],
+			'a bad character' => ['group/pro ject'],
+			'more than 20 segments' => [implode('/', array_fill(0, 21, 'g'))],
+		];
+	}
+
+	/**
+	 * @dataProvider unsafeGitlabPaths
+	 */
+	public function testAnUnsafeGitlabPathIsRefused(string $path): void {
+		$this->expectException(InvalidArgumentException::class);
+
+		SourceBinding::gitlab($path);
+	}
+
+	public function testTwentySegmentsAreAccepted(): void {
+		$path = implode('/', array_fill(0, 20, 'g'));
+
+		$this->assertSame('gitlab:' . $path, SourceBinding::gitlab($path)->getId());
 	}
 }

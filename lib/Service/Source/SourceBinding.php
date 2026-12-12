@@ -26,11 +26,32 @@ final class SourceBinding {
 	/**
 	 * Forges a `github-release` binding may target. The `kind` stays
 	 * `github-release` for backward compatibility (legacy rows have no forge);
-	 * the `forge` config field discriminates GitHub from Codeberg/Forgejo.
+	 * the `forge` config field discriminates GitHub from a Forgejo or Gitea
+	 * host. `codeberg` is retired (issue #437) but stays readable, so a
+	 * binding stored under it keeps working; see {@see ForgeRegistry}.
 	 */
 	public const FORGE_GITHUB = 'github';
+	public const FORGE_FORGEJO = 'forgejo';
 	public const FORGE_CODEBERG = 'codeberg';
-	private const ALLOWED_FORGES = [self::FORGE_GITHUB, self::FORGE_CODEBERG];
+	/** GitLab: the binding holds a nested project `path` instead of owner and repo (sources-gitlab-forge D3). */
+	public const FORGE_GITLAB = 'gitlab';
+
+	/**
+	 * Every forge a stored binding, source id or trusted pattern may carry,
+	 * the retired one included.
+	 *
+	 * @var list<string>
+	 */
+	public const FORGES = [self::FORGE_GITHUB, self::FORGE_FORGEJO, self::FORGE_CODEBERG, self::FORGE_GITLAB];
+	private const ALLOWED_FORGES = self::FORGES;
+
+	/**
+	 * Forges kept only for what was stored under them: never offered for a
+	 * new binding, token or trusted pattern (codeberg-is-no-release-source).
+	 *
+	 * @var list<string>
+	 */
+	public const RETIRED_FORGES = [self::FORGE_CODEBERG];
 
 	/**
 	 * Cap on the number of `version => sha256` entries carried in the binding's
@@ -54,30 +75,74 @@ final class SourceBinding {
 		}
 
 		if ($kind === self::KIND_GITHUB_RELEASE) {
-			if (!isset($config['owner']) || !is_string($config['owner']) || $config['owner'] === '') {
-				throw new InvalidArgumentException('github-release binding requires non-empty owner');
-			}
-			if (!isset($config['repo']) || !is_string($config['repo']) || $config['repo'] === '') {
-				throw new InvalidArgumentException('github-release binding requires non-empty repo');
-			}
-			// Reject path-traversal characters in owner/repo. fnmatch in
-			// TrustedSourceList lets `*` match `/`, so `ConductionNL/../../../x`
-			// would otherwise pass the allowlist. GitHub's own owner/repo
-			// charset is the same as below. CWE-22 / OWASP A01:2021.
-			if (!preg_match('/^[A-Za-z0-9_.\-]+$/', $config['owner'])) {
-				throw new InvalidArgumentException('github-release owner contains invalid characters');
-			}
-			if (!preg_match('/^[A-Za-z0-9_.\-]+$/', $config['repo'])) {
-				throw new InvalidArgumentException('github-release repo contains invalid characters');
-			}
-			if (isset($config['forge']) && (!is_string($config['forge']) || !in_array($config['forge'], self::ALLOWED_FORGES, true))) {
-				throw new InvalidArgumentException('github-release binding has an unknown forge');
-			}
+			self::assertValidReleaseConfig($config);
 		}
 	}
 
 	/**
-	 * Returns the forge a `github-release` binding targets (`github`|`codeberg`),
+	 * Validates a `github-release` binding's config, owner and repo first,
+	 * then their charset, then the forge; the first failing check throws.
+	 *
+	 * @param array<string, mixed> $config
+	 * @throws InvalidArgumentException
+	 */
+	private static function assertValidReleaseConfig(array $config): void {
+		if (($config['forge'] ?? null) === self::FORGE_GITLAB) {
+			self::requireNonEmptyString($config, 'path');
+			GitlabProjectPath::assertSafe((string)$config['path']);
+			return;
+		}
+		self::requireNonEmptyString($config, 'owner');
+		self::requireNonEmptyString($config, 'repo');
+		// Reject path-traversal characters in owner/repo. fnmatch in
+		// TrustedSourceList lets `*` match `/`, so `ConductionNL/../../../x`
+		// would otherwise pass the allowlist. GitHub's own owner/repo
+		// charset is the same as below. CWE-22 / OWASP A01:2021.
+		self::requireSafeName($config, 'owner');
+		self::requireSafeName($config, 'repo');
+		self::requireKnownForge($config);
+	}
+
+	/**
+	 * @param array<string, mixed> $config
+	 * @throws InvalidArgumentException
+	 */
+	private static function requireNonEmptyString(array $config, string $field): void {
+		if (!isset($config[$field]) || !is_string($config[$field]) || $config[$field] === '') {
+			throw new InvalidArgumentException('github-release binding requires non-empty ' . $field);
+		}
+	}
+
+	/**
+	 * Requires a field already known to be a non-empty string to hold only
+	 * GitHub's owner/repo charset.
+	 *
+	 * @param array<string, mixed> $config
+	 * @throws InvalidArgumentException
+	 */
+	private static function requireSafeName(array $config, string $field): void {
+		/** @var string $value */
+		$value = $config[$field];
+		if (!preg_match('/^[A-Za-z0-9_.\-]+$/', $value)) {
+			throw new InvalidArgumentException('github-release ' . $field . ' contains invalid characters');
+		}
+	}
+
+	/**
+	 * An absent forge is a legacy row and defaults to github; a present one
+	 * must be one of the known forges.
+	 *
+	 * @param array<string, mixed> $config
+	 * @throws InvalidArgumentException
+	 */
+	private static function requireKnownForge(array $config): void {
+		if (isset($config['forge']) && (!is_string($config['forge']) || !in_array($config['forge'], self::ALLOWED_FORGES, true))) {
+			throw new InvalidArgumentException('github-release binding has an unknown forge');
+		}
+	}
+
+	/**
+	 * Returns the forge a `github-release` binding targets (`github`|`forgejo`|`codeberg`),
 	 * defaulting to `github` when absent (legacy rows). Empty string for
 	 * non-release bindings.
 	 *
@@ -105,17 +170,22 @@ final class SourceBinding {
 
 		// Forge-qualified id. For github this is byte-identical to the legacy
 		// `github:owner/repo` form (getForge() defaults to github).
-		return $this->getForge() . ':' . $this->configString('owner') . '/' . $this->configString('repo');
+		return $this->getForge() . ':' . ($this->getOwnerRepo() ?? '');
 	}
 
 	/**
-	 * Returns the `owner/repo` for github bindings, null otherwise; see "GitHub releases as a source".
+	 * Returns the `owner/repo` for github bindings (the project path for gitlab), null otherwise; see "GitHub releases as a source".
 	 *
 	 * @spec openspec/specs/external-sources/spec.md
 	 */
 	public function getOwnerRepo(): ?string {
 		if ($this->kind !== self::KIND_GITHUB_RELEASE) {
 			return null;
+		}
+
+		if ($this->getForge() === self::FORGE_GITLAB) {
+			// The whole nested project path (sources-gitlab-forge D3).
+			return $this->configString('path');
 		}
 
 		return $this->configString('owner') . '/' . $this->configString('repo');
@@ -221,14 +291,9 @@ final class SourceBinding {
 		$sanitized = [];
 		/** @var mixed $sha */
 		foreach ($map as $version => $sha) {
-			if (!is_string($version) || $version === '' || !is_string($sha)) {
-				continue;
+			if (is_string($version) && $version !== '' && is_string($sha) && preg_match(self::SHA256_PATTERN, strtolower($sha)) === 1) {
+				$sanitized[$version] = strtolower($sha);
 			}
-			$lower = strtolower($sha);
-			if (preg_match(self::SHA256_PATTERN, $lower) !== 1) {
-				continue;
-			}
-			$sanitized[$version] = $lower;
 		}
 
 		return $sanitized;
@@ -304,7 +369,11 @@ final class SourceBinding {
 	/**
 	 * Builds a validated github-release binding with a boundAt timestamp; see "Source binding".
 	 *
+	 * Public API kept for callers and tests; the controller and source-id
+	 * parser build through {@see release()} since issue #437.
+	 *
 	 * @spec openspec/specs/external-sources/spec.md
+	 * @psalm-api
 	 */
 	public static function github(string $owner, string $repo, string $assetPattern = '*.tar.gz'): self {
 		return self::forgeRelease(self::FORGE_GITHUB, $owner, $repo, $assetPattern);
@@ -312,26 +381,66 @@ final class SourceBinding {
 
 	/**
 	 * Builds a validated codeberg (Forgejo) release binding; mirrors ::github().
+	 * Codeberg is retired as a forge of its own (issue #437); this stays for
+	 * stored data and tests.
 	 *
 	 * @spec openspec/specs/external-sources/spec.md
+	 * @psalm-api
 	 */
 	public static function codeberg(string $owner, string $repo, string $assetPattern = '*.tar.gz'): self {
 		return self::forgeRelease(self::FORGE_CODEBERG, $owner, $repo, $assetPattern);
 	}
 
 	/**
+	 * Whether a forge is retired, so a new binding or pattern may not name it.
+	 *
+	 * @spec openspec/changes/codeberg-is-no-release-source/specs/external-sources/spec.md
+	 */
+	public static function isRetiredForge(string $forge): bool {
+		return in_array($forge, self::RETIRED_FORGES, true);
+	}
+
+	/**
+	 * Builds a validated release binding on any known forge; an unknown forge
+	 * is rejected by the constructor. A gitlab binding takes the namespace and
+	 * the project name together as its project path.
+	 *
+	 * @spec openspec/specs/external-sources/spec.md
+	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 * @throws InvalidArgumentException
+	 */
+	public static function release(string $forge, string $owner, string $repo, string $assetPattern = '*.tar.gz'): self {
+		if ($forge === self::FORGE_GITLAB) {
+			// A GitLab project has a path, not an owner and a repo: the
+			// namespace and the project name together are that path.
+			return self::gitlab($owner . '/' . $repo, $assetPattern);
+		}
+
+		return self::forgeRelease($forge, $owner, $repo, $assetPattern);
+	}
+
+	/**
+	 * A GitLab release binding for a nested project path such as
+	 * `group/subgroup/project` (sources-gitlab-forge D3).
+	 *
+	 * @throws InvalidArgumentException When the path is not a safe project path.
+	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 */
+	public static function gitlab(string $path, string $assetPattern = '*.tar.gz'): self {
+		return new self(self::KIND_GITHUB_RELEASE, ['forge' => self::FORGE_GITLAB, 'path' => $path, 'assetPattern' => $assetPattern], self::boundNow());
+	}
+
+	/**
 	 * Shared factory for forge-release bindings with a boundAt timestamp.
 	 */
 	private static function forgeRelease(string $forge, string $owner, string $repo, string $assetPattern): self {
-		return new self(
-			self::KIND_GITHUB_RELEASE,
-			[
-				'forge' => $forge,
-				'owner' => $owner,
-				'repo' => $repo,
-				'assetPattern' => $assetPattern,
-			],
-			(new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(\DateTimeInterface::ATOM),
-		);
+		return new self(self::KIND_GITHUB_RELEASE, ['forge' => $forge, 'owner' => $owner, 'repo' => $repo, 'assetPattern' => $assetPattern], self::boundNow());
+	}
+
+	/**
+	 * The moment a new binding is made, in UTC, as its `boundAt`.
+	 */
+	private static function boundNow(): string {
+		return (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(\DateTimeInterface::ATOM);
 	}
 }

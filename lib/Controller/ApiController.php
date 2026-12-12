@@ -13,95 +13,84 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Controller;
 
 use InvalidArgumentException;
+use OCA\Versioniq\BackgroundJob\UpgradeReadinessJob;
 use OCA\Versioniq\Db\AuditEntryMapper;
 use OCA\Versioniq\Db\Pat;
-use OCA\Versioniq\Db\PatMapper;
-use OCA\Versioniq\Service\Advisory\AdvisoryResultStore;
-use OCA\Versioniq\Service\Advisory\AdvisorySettingsStore;
+use OCA\Versioniq\Http\InstallVersionFields;
+use OCA\Versioniq\Http\RequestFieldsFrom;
+use OCA\Versioniq\Kernel\Contracts\AdvisorySettingsStoreInterface;
+use OCA\Versioniq\Service\Advisory\ComplianceStatus;
+use OCA\Versioniq\Service\Advisory\FixStatus;
+use OCA\Versioniq\Service\Api\AccessCollaborators;
+use OCA\Versioniq\Service\Audit\AuditPeriod;
+use OCA\Versioniq\Service\Audit\AuditPeriodQuery;
+use OCA\Versioniq\Service\Api\InstallCollaborators;
+use OCA\Versioniq\Service\Api\ReportCollaborators;
+use OCA\Versioniq\Service\Audit\AuditOrigin;
+use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSchedule;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
+use OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateWindow;
-use OCA\Versioniq\Service\Cache\ArtifactCache;
-use OCA\Versioniq\Service\Connection\ConnectionReportService;
-use OCA\Versioniq\Service\Discovery\DiscoveryAggregator;
-use OCA\Versioniq\Service\InstallerService;
-use OCA\Versioniq\Service\Pat\PatDeeplinkBuilder;
-use OCA\Versioniq\Service\Pat\PatExpiryEvaluator;
-use OCA\Versioniq\Service\Pat\PatManager;
-use OCA\Versioniq\Service\Pat\PatValidator;
+use OCA\Versioniq\Service\AutoUpdate\SecurityCandidate;
+use OCA\Versioniq\Service\AutoUpdate\UpdateGroup;
+use OCA\Versioniq\Service\AutoUpdate\UpdateGroupInput;
+use OCA\Versioniq\Service\AutoUpdate\UpdateType;
+use OCA\Versioniq\Service\Discovery\DiscoveryFilter;
+use OCA\Versioniq\Service\Installer\InstallOptions;
+use OCA\Versioniq\Service\Installer\InstallRequest;
+use OCA\Versioniq\Service\Installer\InstallTarget;
+use OCA\Versioniq\Service\Installer\NoBackupException;
+use OCA\Versioniq\Service\Installer\PinChoice;
+use OCA\Versioniq\Service\Pat\NewPat;
 use OCA\Versioniq\Service\Pin\Pin;
-use OCA\Versioniq\Service\Pin\PinStore;
+use OCA\Versioniq\Service\Policy\PatchPolicy;
 use OCA\Versioniq\Service\Policy\Policy;
-use OCA\Versioniq\Service\Policy\PolicyStore;
+use OCA\Versioniq\Service\Policy\PolicyFileContents;
+use OCA\Versioniq\Service\Policy\PolicyFileException;
+use OCA\Versioniq\Service\Release\KnownIssueStore;
+use OCA\Versioniq\Service\Source\RetiredForgeException;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\UntrustedSourceException;
-use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\OCSController;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
-use OCP\ServerVersion;
+use OCP\IUser;
 
 /**
- * @psalm-suppress UnusedClass
+ * Routes are entry points; AdminBootReads also calls the opening reads directly.
+ *
+ * @psalm-api
  */
 class ApiController extends OCSController {
+	/** The spellings readBinaryBool() understands. */
+	private const BINARY_FLAGS = ['1', 'true', '0', 'false'];
+
+	/** The origins `GET /api/audit?origin=` filters on; anything else lists every row. */
+	private const AUDIT_ORIGINS = [AuditOrigin::WEB, AuditOrigin::CLI, AuditOrigin::JOB, AuditOrigin::LISTENER, AuditEntryMapper::ORIGIN_UNKNOWN];
+
 	/**
 	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private InstallerService $installerService,
-		private IGroupManager $groupManager,
-		private IUserSession $userSession,
-		private ServerVersion $serverVersion,
-		private PatMapper $patMapper,
-		private PatManager $patManager,
-		private PatValidator $patValidator,
-		private PatDeeplinkBuilder $deeplinkBuilder,
-		private PatExpiryEvaluator $patExpiryEvaluator,
-		private DiscoveryAggregator $discoveryAggregator,
-		private AdvisoryResultStore $advisoryResultStore,
-		private AdvisorySettingsStore $advisorySettingsStore,
-		private AuditEntryMapper $auditEntryMapper,
-		private PinStore $pinStore,
-		private IAppManager $appManager,
-		private ITimeFactory $timeFactory,
-		private PolicyStore $policyStore,
-		private AutoUpdateSettingsStore $autoUpdateSettingsStore,
-		private ArtifactCache $artifactCache,
-		// Asks integriq to look again after a token save or removal
-		// (adopt-connection-registry). Optional and last, so every existing
-		// caller and test keeps working.
-		private ?ConnectionReportService $connectionReports = null,
+		private AccessCollaborators $access,
+		private InstallCollaborators $install,
+		private AutoUpdateStores $autoUpdate,
+		private ReportCollaborators $reports,
 	) {
 		parent::__construct($appName, $request);
 	}
 
 	/**
-	 * Reports whether the current user is an admin so the frontend can gate the UI
-	 *
-	 * @return DataResponse<Http::STATUS_OK, array{isAdmin: bool}, array{}>
-	 *
-	 * 200: Admin status returned
-	 *
-	 * @spec openspec/specs/version-management/spec.md
-	 */
-	#[ApiRoute(verb: 'GET', url: '/api/admin-check')]
-	public function adminCheck(): DataResponse {
-		return new DataResponse(['isAdmin' => $this->isAdmin()], Http::STATUS_OK);
-	}
-
-	/**
 	 * Lists installed apps (admin-only); see "List Installed Apps"
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array{apps: list<array<string, mixed>>}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{apps: list<array<string, mixed>>, disabledByUpdate: array<string, array{toVersion: string, compatible: bool, compatibleVersion: ?string}>}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: Installed apps returned
 	 * 403: Caller is not an administrator
@@ -109,12 +98,18 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/version-management/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/apps')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/apps', postfix: 'v1')]
 	public function apps(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return new DataResponse(['apps' => $this->installerService->getInstalledApps()]);
+		return new DataResponse([
+			'apps' => $this->install->installerService->getInstalledApps(),
+			// Apps an update left disabled, for the notice on their card
+			// (audit-external-changes).
+			'disabledByUpdate' => $this->reports->stores->seenStateStore?->disabledByUpdate() ?? [],
+		]);
 	}
 
 	/**
@@ -137,25 +132,165 @@ class ApiController extends OCSController {
 	 * six-hour-old one, or from an instance whose cron has never run — three
 	 * states that otherwise render as an identical empty map.
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array{advisories: array<string, mixed>, checkedAt: ?int}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * `compliance` is the one patch compliance status of the server and all
+	 * apps (ComplianceStatus), and each row carries `heldByPin` when a pin
+	 * holds it below an installable fix (advisories-per-app-detail).
+	 *
+	 * `triage` is the stored dismissals and owners, keyed `{appId}|{advisoryId}`,
+	 * applied by the page; the snapshot itself stays raw (advisories-triage D1).
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{advisories: array<string, mixed>, checkedAt: ?int, status: ?string, errors: list<string>, compliance: array<string, mixed>, triage: array<string, mixed>, libraries: array<string, mixed>, librariesCheckedAt: ?int}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: Stored advisory correlation returned
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/advisories')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/advisories', postfix: 'v1')]
 	public function advisories(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$snapshot = $this->advisoryResultStore->read();
+		$snapshot = $this->reports->stores->advisoryResultStore->read();
+		// Kept beside, never merged into, the app advisories: a library
+		// finding has no app version known to fix it.
+		$libraries = $this->reports->libraryAdvisoryStore?->read() ?? ['libraries' => [], 'checkedAt' => null];
+
+		// A pin is read now, not at sweep time: it can change between sweeps.
+		$rows = FixStatus::withPins($snapshot['advisories'], $this->autoUpdate->pinStore->all());
 
 		return new DataResponse([
-			'advisories' => $snapshot['advisories'],
-			'checkedAt' => $snapshot['checkedAt'],
+			'advisories' => $rows,
+			// The check line shows the status with this time: a failed sweep's is its attempt's.
+			'checkedAt' => $snapshot['failedAt'] ?? $snapshot['checkedAt'],
+			'status' => $snapshot['status'],
+			'errors' => $snapshot['errors'],
+			'compliance' => ComplianceStatus::from(
+				$rows,
+				$snapshot['checkedAt'],
+				$this->reports->stores->advisorySettingsStore->getIntervalHours(),
+				$this->access->caller->timeFactory->getDateTime('now')->getTimestamp(),
+			),
+			'triage' => $this->reports->stores->advisoryTriageStore?->read() ?? [],
+			'libraries' => $libraries['libraries'],
+			'librariesCheckedAt' => $libraries['checkedAt'],
 		]);
+	}
+
+	/**
+	 * Returns the stored pending-updates snapshot (admin-only, read-only): per
+	 * app the installed version, the newest version, the newest one this
+	 * server can run, the release lines behind, the pin and the source error.
+	 * `checkedAt` is the unix time of the last sweep, null when none has run;
+	 * `maxLinesBehind` is the admin's lag limit, null when the check is off.
+	 * Like /api/advisories it reads what AvailabilityRefreshJob stored and
+	 * never calls a source (issue #160).
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{updates: array<string, mixed>, checkedAt: ?int, status: ?string, errors: list<string>, maxLinesBehind: ?int}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 *
+	 * 200: Stored pending updates returned
+	 * 403: Caller is not an administrator
+	 *
+	 * @spec openspec/specs/pending-updates/spec.md#requirement-an-admin-sets-how-far-an-app-may-fall-behind
+	 */
+	#[ApiRoute(verb: 'GET', url: '/api/updates')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/updates', postfix: 'v1')]
+	public function updates(): DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$snapshot = $this->reports->stores->availabilityResultStore?->read() ?? ['updates' => [], 'checkedAt' => null, 'failedAt' => null, 'status' => null, 'errors' => []];
+
+		return new DataResponse([
+			'updates' => $snapshot['updates'],
+			// The check line shows the status with this time: a failed sweep's is its attempt's.
+			'checkedAt' => $snapshot['failedAt'] ?? $snapshot['checkedAt'],
+			'status' => $snapshot['status'],
+			'errors' => $snapshot['errors'],
+			'maxLinesBehind' => $this->reports->stores->instanceSettings?->maxLinesBehind(),
+		]);
+	}
+
+	/**
+	 * Returns the last upgrade readiness report (admin-only, read-only) with
+	 * its time and targets, and the PHP version this server runs, the default
+	 * PHP target of a new check. Reads what UpgradeReadinessJob stored and
+	 * never lists versions (issue #160).
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{report: ?array<string, mixed>, checkedAt: ?int, php: string}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 *
+	 * 200: Stored readiness report returned
+	 * 403: Caller is not an administrator
+	 *
+	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+	 */
+	#[ApiRoute(verb: 'GET', url: '/api/readiness')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/readiness', postfix: 'v1')]
+	public function readiness(): DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$stored = $this->reports->readiness?->readinessResultStore->read() ?? ['report' => null, 'checkedAt' => null];
+
+		return new DataResponse([
+			'report' => $stored['report'],
+			'checkedAt' => $stored['checkedAt'],
+			'php' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
+		]);
+	}
+
+	/**
+	 * Queues an upgrade readiness check against a target server major and PHP
+	 * version (admin-only, password-confirmed). The check runs in
+	 * UpgradeReadinessJob; GET /api/readiness reads its report.
+	 *
+	 * @param string $server The target Nextcloud major, such as `33`
+	 * @param string $php The target PHP version, such as `8.4`
+	 * @return DataResponse<Http::STATUS_ACCEPTED, array{queued: bool, server: string, php: string}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
+	 *
+	 * 202: Check queued
+	 * 400: A target is not a server major or a PHP version
+	 * 403: Caller is not an administrator
+	 * 503: Background jobs are not available
+	 *
+	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'POST', url: '/api/readiness')]
+	#[ApiRoute(verb: 'POST', url: '/api/v1/readiness', postfix: 'v1')]
+	public function startReadiness(string $server = '', string $php = ''): DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$targets = UpgradeReadinessJob::targets(['server' => $server, 'php' => $php]);
+		if ($targets === null || !self::validTargets($targets)) {
+			return new DataResponse(['message' => 'Give a server major such as 33 and a PHP version such as 8.4'], Http::STATUS_BAD_REQUEST);
+		}
+		$jobList = $this->reports->readiness?->jobList;
+		if ($jobList === null) {
+			return new DataResponse(['message' => 'Background jobs are not available'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		$jobList->add(UpgradeReadinessJob::class, $targets);
+
+		return new DataResponse(['queued' => true] + $targets, Http::STATUS_ACCEPTED);
+	}
+
+	/**
+	 * Whether the targets read as a server major and a PHP version.
+	 *
+	 * @param array{server: string, php: string} $targets
+	 */
+	private static function validTargets(array $targets): bool {
+		return preg_match('/^\d{1,3}$/', $targets['server']) === 1
+			&& preg_match('/^\d+\.\d+(\.\d+)?$/', $targets['php']) === 1;
 	}
 
 	/**
@@ -169,13 +304,14 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/version-management/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/update-channel')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/update-channel', postfix: 'v1')]
 	public function updateChannel(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
 		return new DataResponse([
-			'updateChannel' => $this->serverVersion->getChannel(),
+			'updateChannel' => $this->install->serverVersion->getChannel(),
 		]);
 	}
 
@@ -190,14 +326,15 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/external-sources/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/sources')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/sources', postfix: 'v1')]
 	public function sources(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
 		return new DataResponse([
-			'sources' => $this->installerService->getSourceRegistry()->listAvailable(),
-			'trustedPatterns' => $this->installerService->getTrustedSources()->getPatterns(),
+			'sources' => $this->install->installerService->getSourceRegistry()->listAvailable(),
+			'trustedPatterns' => $this->install->installerService->getTrustedSources()->getPatterns(),
 		]);
 	}
 
@@ -216,18 +353,85 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/external-sources/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/source/{appId}/binding')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/source/{appId}/binding', postfix: 'v1')]
 	public function getBinding(string $appId): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$binding = $this->installerService->getBinding($appId);
+		$binding = $this->install->installerService->getBinding($appId);
 
 		return new DataResponse([
 			'appId' => $appId,
 			'binding' => $binding?->toArray(),
 			'sourceId' => $binding?->getId() ?? 'appstore',
 		]);
+	}
+
+	/**
+	 * Removes an app's source binding so it is read from the App Store again
+	 * (password-confirmed); see "Source binding" (#438)
+	 *
+	 * @param string $appId The app to unbind
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, sourceId: string}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 *
+	 * 200: The binding was removed, or there was none
+	 * 403: Caller is not an administrator
+	 *
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'DELETE', url: '/api/source/{appId}/binding')]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/source/{appId}/binding', postfix: 'v1')]
+	public function clearBinding(string $appId): DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$this->install->installerService->clearBinding($appId);
+
+		return new DataResponse(['appId' => $appId, 'sourceId' => 'appstore']);
+	}
+
+	/**
+	 * Restores an app from the backup kept before its last install: the app
+	 * folder, its tables, then the version and enabled state it had; see
+	 * "Restoring a broken install puts back files and tables"
+	 *
+	 * @param string $appId The app to restore
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, enabled: string, tables: int, rows: int, backupCreatedAt: string}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, array{message: string, code?: string}, array{}>
+	 *
+	 * 200: The app was restored from its backup
+	 * 400: The app id is invalid
+	 * 403: Caller is not an administrator
+	 * 409: There is no backup to restore from; roll back instead
+	 * 500: The restore failed; what was put back is in the message
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md#requirement-restoring-a-broken-install-puts-back-files-and-tables
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'POST', url: '/api/apps/{appId}/restore')]
+	#[ApiRoute(verb: 'POST', url: '/api/v1/apps/{appId}/restore', postfix: 'v1')]
+	public function restoreApp(string $appId): DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+		$restorer = $this->install->restorer;
+		if ($restorer === null) {
+			return new DataResponse(['message' => 'Restoring is not available.', 'code' => 'no_backup'], Http::STATUS_CONFLICT);
+		}
+
+		try {
+			return new DataResponse($restorer->restore($appId));
+		} catch (InvalidArgumentException $error) {
+			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (NoBackupException $error) {
+			return new DataResponse(['message' => $error->getMessage(), 'code' => 'no_backup'], Http::STATUS_CONFLICT);
+		} catch (\Throwable $error) {
+			return new DataResponse(['message' => 'The restore failed: ' . $error->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	/**
@@ -245,44 +449,65 @@ class ApiController extends OCSController {
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/source/{appId}/bind')]
+	#[ApiRoute(verb: 'POST', url: '/api/v1/source/{appId}/bind', postfix: 'v1')]
 	public function bindSource(string $appId): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$kind = $this->stringParam('kind', '');
-		$forge = $this->stringParam('forge', SourceBinding::FORGE_GITHUB);
 		try {
-			$binding = match ($kind) {
-				SourceBinding::KIND_APPSTORE => SourceBinding::appStore(),
-				SourceBinding::KIND_GITHUB_RELEASE => $forge === SourceBinding::FORGE_CODEBERG
-					? SourceBinding::codeberg(
-						$this->stringParam('owner', ''),
-						$this->stringParam('repo', ''),
-						$this->stringParam('assetPattern', '*.tar.gz'),
-					)
-					: SourceBinding::github(
-						$this->stringParam('owner', ''),
-						$this->stringParam('repo', ''),
-						$this->stringParam('assetPattern', '*.tar.gz'),
-					),
-				default => throw new InvalidArgumentException('Unknown source kind: ' . $kind),
-			};
+			$binding = $this->requestedBinding();
 		} catch (InvalidArgumentException $error) {
 			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
-			$this->installerService->bindSource($appId, $binding);
+			$this->install->installerService->bindSource($appId, $binding);
+		} catch (RetiredForgeException $error) {
+			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (UntrustedSourceException $error) {
 			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 
-		// Re-read the persisted binding: rebinding to the same source id
-		// preserves any previously recorded SHA-256 digests, so the response
-		// should reflect what was actually written, not the pre-write value —
-		// see "Recorded digests are binding-scoped and surfaced".
-		$persisted = $this->installerService->getBinding($appId);
+		return $this->boundResponse($appId, $binding);
+	}
+
+	/**
+	 * The binding the request asks for: the App Store, or a release on any
+	 * known forge.
+	 *
+	 * @throws InvalidArgumentException For an unknown kind or forge, or invalid release arguments.
+	 */
+	private function requestedBinding(): SourceBinding {
+		$kind = $this->stringParam('kind', '');
+		$forge = $this->stringParam('forge', SourceBinding::FORGE_GITHUB);
+
+		return match ($kind) {
+			SourceBinding::KIND_APPSTORE => SourceBinding::appStore(),
+			// Any known forge, the self-hosted forgejo one included (issue
+			// #437); an unknown forge is a 400, not a silent GitHub binding.
+			SourceBinding::KIND_GITHUB_RELEASE => SourceBinding::release(
+				$forge,
+				$this->stringParam('owner', ''),
+				$this->stringParam('repo', ''),
+				$this->stringParam('assetPattern', '*.tar.gz'),
+			),
+			default => throw new InvalidArgumentException('Unknown source kind: ' . $kind),
+		};
+	}
+
+	/**
+	 * The answer to a bind, from the persisted binding.
+	 *
+	 * Re-read the persisted binding: rebinding to the same source id
+	 * preserves any previously recorded SHA-256 digests, so the response
+	 * should reflect what was actually written, not the pre-write value —
+	 * see "Recorded digests are binding-scoped and surfaced".
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, sourceId: string, binding: array<string, mixed>}, array{}>
+	 */
+	private function boundResponse(string $appId, SourceBinding $binding): DataResponse {
+		$persisted = $this->install->installerService->getBinding($appId);
 
 		return new DataResponse([
 			'appId' => $appId,
@@ -313,6 +538,7 @@ class ApiController extends OCSController {
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/trusted-sources')]
+	#[ApiRoute(verb: 'POST', url: '/api/v1/trusted-sources', postfix: 'v1')]
 	public function addTrustedSource(?string $repo = null): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
@@ -328,7 +554,9 @@ class ApiController extends OCSController {
 		$repo = ($repo !== null && trim($repo) !== '') ? trim($repo) : null;
 
 		try {
-			$patterns = $this->installerService->addTrustedPattern($forge, $owner, $repo);
+			$patterns = $this->install->installerService->addTrustedPattern($forge, $owner, $repo);
+		} catch (RetiredForgeException $error) {
+			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (InvalidArgumentException $error) {
 			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
@@ -352,6 +580,7 @@ class ApiController extends OCSController {
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/trusted-sources')]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/trusted-sources', postfix: 'v1')]
 	public function removeTrustedSource(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
@@ -362,7 +591,7 @@ class ApiController extends OCSController {
 			return new DataResponse(['message' => 'A pattern is required.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$patterns = $this->installerService->removeTrustedPattern($pattern);
+		$patterns = $this->install->installerService->removeTrustedPattern($pattern);
 
 		return new DataResponse(['trustedPatterns' => $patterns]);
 	}
@@ -395,6 +624,7 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/changelog-visibility/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/app/{appId}/versions')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/app/{appId}/versions', postfix: 'v1')]
 	public function appVersions(string $appId, ?string $source = null): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
@@ -402,12 +632,121 @@ class ApiController extends OCSController {
 
 		$sourceOverride = ($source !== null && trim($source) !== '') ? trim($source) : null;
 
-		$result = $this->installerService->getAppVersions($appId, $sourceOverride);
+		$result = $this->install->installerService->getAppVersions($appId, $sourceOverride);
 		$statusCode = $result['statusCode'] ?? Http::STATUS_OK;
 		unset($result['statusCode'], $result['hasError']);
 
 		/** @psalm-suppress InvalidReturnStatement Dynamic status passthrough — see the docblock. */
 		return new DataResponse($result, $this->toHttpStatus($statusCode, Http::STATUS_OK));
+	}
+
+	/**
+	 * How installs of each version of an app went on this instance
+	 * (admin-only), so another Versioniq can add them to its own totals; see
+	 * "Every version shows how widely it runs and how installs of it went"
+	 *
+	 * @param string $appId The app to count install outcomes for
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, outcomes: array<string, array{succeeded: int, failed: int}>}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 *
+	 * 200: Successful and failed installs per version
+	 * 403: Caller is not an administrator
+	 *
+	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 */
+	#[ApiRoute(verb: 'GET', url: '/api/app/{appId}/outcomes')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/app/{appId}/outcomes', postfix: 'v1')]
+	public function appOutcomes(string $appId): DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$appId = trim($appId);
+
+		return new DataResponse(['appId' => $appId, 'outcomes' => $this->reports->auditEntryMapper->countOutcomesByVersion($appId)]);
+	}
+
+	/**
+	 * Records a known issue against a version (admin-only, password-confirmed,
+	 * audited as `settings`); see "Known issues of a version are shown before
+	 * and after installing it"
+	 *
+	 * @param string $appId The app
+	 * @param string $version The version the issue is in
+	 * @param string $text What goes wrong
+	 * @param string $workaround How to avoid it
+	 * @param string|null $link An https page about it
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, knownIssues: list<array<string, mixed>>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
+	 *
+	 * 200: The version's known issues after the change
+	 * 400: Text missing or too long, or the link is not https
+	 * 403: Caller is not an administrator
+	 * 503: Known issues cannot be stored on this instance
+	 *
+	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/versions/{version}/known-issues')]
+	#[ApiRoute(verb: 'PUT', url: '/api/v1/app/{appId}/versions/{version}/known-issues', postfix: 'v1')]
+	public function addKnownIssue(string $appId, string $version, string $text = '', string $workaround = '', ?string $link = null): DataResponse {
+		return $this->changeKnownIssues(
+			['appId' => trim($appId), 'version' => trim($version)],
+			static fn (KnownIssueStore $store, array $target): array => $store->add($target, ['text' => $text, 'workaround' => $workaround, 'link' => $link])
+		);
+	}
+
+	/**
+	 * Removes a known issue of a version by its position (admin-only,
+	 * password-confirmed, audited as `settings`)
+	 *
+	 * @param string $appId The app
+	 * @param string $version The version
+	 * @param int $index The position of the issue in the version's list
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, knownIssues: list<array<string, mixed>>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
+	 *
+	 * 200: The version's known issues after the change
+	 * 400: The version has no issue at that position
+	 * 403: Caller is not an administrator
+	 * 503: Known issues cannot be stored on this instance
+	 *
+	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'DELETE', url: '/api/app/{appId}/versions/{version}/known-issues/{index}')]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/app/{appId}/versions/{version}/known-issues/{index}', postfix: 'v1')]
+	public function removeKnownIssue(string $appId, string $version, int $index): DataResponse {
+		return $this->changeKnownIssues(
+			['appId' => trim($appId), 'version' => trim($version)],
+			static fn (KnownIssueStore $store, array $target): array => $store->remove($target, $index)
+		);
+	}
+
+	/**
+	 * Runs a known-issue change for an administrator and answers the version's list.
+	 *
+	 * @param array{appId: string, version: string} $target
+	 * @param callable(KnownIssueStore, array{appId: string, version: string, actor: string}): list<array<string, mixed>> $change
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, knownIssues: list<array<string, mixed>>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
+	 */
+	private function changeKnownIssues(array $target, callable $change): DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+		$store = $this->reports->knownIssues;
+		if ($store === null) {
+			return new DataResponse(['message' => 'Known issues are not available.'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		$actor = $this->access->caller->userSession->getUser()?->getUID() ?? '';
+		try {
+			$issues = $change($store, $target + ['actor' => $actor]);
+		} catch (InvalidArgumentException $error) {
+			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new DataResponse($target + ['knownIssues' => $issues]);
 	}
 
 	/**
@@ -427,12 +766,6 @@ class ApiController extends OCSController {
 	 *
 	 * @param string $appId The app to install a version of
 	 * @param string $version The target version, overridable by a `targetVersion` or `version` body parameter
-	 * @param string|null $source Override the bound source for this install only
-	 * @param string $debug `1` to include debug output; on its own it still implies a dry run (deprecated)
-	 * @param string|null $dryRun `1` to simulate, `0` to install for real. OMITTED is distinct from `0`: only when omitted does `debug=1` still imply a dry run
-	 * @param string $pin `1` to pin the app to this version after installing
-	 * @param string $acceptNewSha `1` to accept a changed SHA-256 once and replace the recorded digest
-	 * @param string $allowDowngrade `1` to permit installing a version older than the installed one
 	 *
 	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_INTERNAL_SERVER_ERROR, array<string, mixed>, array{}>
 	 *
@@ -452,77 +785,210 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @spec openspec/specs/migration-safety/spec.md
 	 * @spec openspec/specs/cli-commands/spec.md
+	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/app/{appId}/versions/{version}/install')]
-	public function installVersion(
-		string $appId,
-		string $version,
-		?string $source = null,
-		string $debug = '0',
-		?string $dryRun = null,
-		string $pin = '0',
-		string $acceptNewSha = '0',
-		string $allowDowngrade = '0',
-	): DataResponse {
+	#[ApiRoute(verb: 'POST', url: '/api/v1/app/{appId}/versions/{version}/install', postfix: 'v1')]
+	#[RequestFieldsFrom(InstallVersionFields::class)]
+	public function installVersion(string $appId, string $version): Response {
+		// The optional fields are declared in InstallVersionFields; one that is
+		// not text gets the empty 400 the Dispatcher gives a mistyped parameter.
+		$fields = InstallVersionFields::fromRequest($this->request);
+		if ($fields === null) {
+			/** @psalm-suppress LessSpecificReturnStatement Kept out of the documented contract, as before. */
+			return new Response(Http::STATUS_BAD_REQUEST);
+		}
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
+		$target = new InstallTarget($appId, $this->requestedVersion($version), self::sourceOverride($fields->source));
+		$refusal = self::unknownFlagRefusal($fields);
+		if ($refusal !== null) {
+			/** @psalm-suppress InvalidReturnStatement Status passthrough, as for the installer's own refusals. */
+			return $refusal;
+		}
+
+		$request = $this->installRequest($fields, $target);
+		$this->startProgress($fields->progressToken);
+		$result = $this->install->installerService->installAppVersion($request);
+		$this->install->progress?->finish((int)($result['statusCode'] ?? 500) < 400 ? (string)($result['payload']['status'] ?? 'installed') : 'failed');
+		$echo = ['requestedVersion' => $target->version, 'routeVersion' => $version] + self::deprecationNotice($fields, $request);
+
+		/** @psalm-suppress InvalidReturnStatement Dynamic status passthrough — see the docblock. */
+		return $this->installResponse($result, $echo);
+	}
+
+	/**
+	 * Before an install: close the session, so the page's progress polls are not
+	 * blocked by its lock (the install writes nothing to it), and start the
+	 * progress record when the page sent a token.
+	 *
+	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+	 */
+	private function startProgress(?string $token): void {
+		$this->install->session?->close();
+		if ($token !== null && $token !== '') {
+			$this->install->progress?->start($token);
+		}
+	}
+
+	/**
+	 * The stages of a running or just finished install (admin-only); see
+	 * install-live-progress, "An admin sees each stage of an install while it runs".
+	 *
+	 * @param string $token The progress token the install request carried
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{stages: list<array<string, mixed>>, outcome: ?string}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND, array{message: string}, array{}>
+	 *
+	 * 200: The progress record
+	 * 403: Caller is not an administrator
+	 * 404: The token is unknown or its record expired
+	 *
+	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+	 */
+	#[ApiRoute(verb: 'GET', url: '/api/install-progress/{token}')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/install-progress/{token}', postfix: 'v1')]
+	public function installProgress(string $token): DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$record = $this->install->progress?->read($token);
+		if ($record === null) {
+			return new DataResponse(['message' => 'No install progress for this token.'], Http::STATUS_NOT_FOUND);
+		}
+
+		return new DataResponse($record);
+	}
+
+	/**
+	 * The version to install: a `targetVersion` body parameter, else a
+	 * `version` one, else the version in the route.
+	 */
+	private function requestedVersion(string $routeVersion): string {
 		$requestedVersion = $this->stringParam('targetVersion', '');
 		if ($requestedVersion === '') {
 			$requestedVersion = $this->stringParam('version', '');
 		}
 		if ($requestedVersion === '') {
-			$requestedVersion = $version;
+			$requestedVersion = $routeVersion;
 		}
 
-		$sourceOverride = ($source !== null && trim($source) !== '') ? trim($source) : null;
+		return $requestedVersion;
+	}
 
-		$includeDebug = $this->readBinaryBool($debug, false);
+	/** A non-blank `source` field, trimmed; null to use the app's own binding. */
+	private static function sourceOverride(?string $source): ?string {
+		return ($source !== null && trim($source) !== '') ? trim($source) : null;
+	}
 
-		// `dryRun` is independent of `debug` — see MODIFIED "Debug Mode".
-		// THE NULL DEFAULT IS LOAD-BEARING. A `?string` defaulting to null is
-		// still null when the caller omitted the parameter entirely, which is
-		// how we distinguish "not supplied" (legacy `debug`-implies-dry-run
-		// fallback still applies) from an explicit `dryRun=0` (a real install
-		// regardless of `debug`). This is exactly what `getParam('dryRun')`
-		// with no default used to give us; declaring it as a typed parameter
-		// changes the spelling, not the semantics. Give it a '0' default and
-		// the legacy fallback silently dies.
-		$dryRunSupplied = $dryRun !== null;
-		$dryRunFlag = $dryRunSupplied ? $this->readBinaryBool($dryRun, false) : null;
+	/**
+	 * The 400 for a `debug` or `dryRun` that is not a known boolean: read as
+	 * false, it would turn a requested dry run into a real install.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
+	 */
+	private static function unknownFlagRefusal(InstallVersionFields $fields): ?DataResponse {
+		foreach (['debug' => $fields->debug, 'dryRun' => $fields->dryRun] as $flag => $value) {
+			if ($value !== null && !in_array(strtolower(trim($value)), self::BINARY_FLAGS, true)) {
+				return new DataResponse(['message' => $flag . ' must be 1, true, 0 or false.'], Http::STATUS_BAD_REQUEST);
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * The install request for these fields. `dryRun` is independent of
+	 * `debug` — see MODIFIED "Debug Mode"; left out (null, see
+	 * InstallVersionFields::$dryRun), `debug` still implies a dry run.
+	 */
+	private function installRequest(InstallVersionFields $fields, InstallTarget $target): InstallRequest {
+		$includeDebug = $this->readBinaryBool($fields->debug, false);
+		$dryRunFlag = $fields->dryRun !== null ? $this->readBinaryBool($fields->dryRun, false) : null;
 
 		$overridePinRaw = $this->stringParam('overridePin', '');
 		$overridePin = $overridePinRaw === '' ? null : $overridePinRaw;
-		$pinRequested = $this->readBinaryBool($pin, false);
-		$acceptNewShaFlag = $this->readBinaryBool($acceptNewSha, false);
-		$allowDowngradeFlag = $this->readBinaryBool($allowDowngrade, false);
+		$pinRequested = $this->readBinaryBool($fields->pin, false);
+		$acceptNewShaFlag = $this->readBinaryBool($fields->acceptNewSha, false);
+		$allowDowngradeFlag = $this->readBinaryBool($fields->allowDowngrade, false);
+		$forceIncompatibleFlag = $this->readBinaryBool($fields->forceIncompatible, false);
+		$overrideRangeFlag = $this->readBinaryBool($this->request->getParam('overrideRange'), false);
 
-		$result = $this->installerService->installAppVersion(
-			$appId,
-			$requestedVersion,
-			$includeDebug,
-			$sourceOverride,
-			$overridePin,
-			$pinRequested,
-			$acceptNewShaFlag,
-			$allowDowngradeFlag,
-			$dryRunFlag,
+		return new InstallRequest(
+			$target,
+			new InstallOptions($includeDebug, $dryRunFlag ?? $includeDebug, $acceptNewShaFlag, $allowDowngradeFlag, $forceIncompatibleFlag),
+			new PinChoice($overridePin, $pinRequested, $overrideRangeFlag),
 		);
-		$result['payload']['requestedVersion'] = $requestedVersion;
-		$result['payload']['routeVersion'] = $version;
-		if (!$dryRunSupplied && $includeDebug) {
-			// Legacy back-compat path only — see MODIFIED "Debug Mode",
-			// Scenario "Legacy behavior preserved".
-			$result['payload']['deprecationNotice'] = 'debug=1 implying a dry run is deprecated; pass dryRun=1 explicitly instead.';
+	}
+
+	/**
+	 * The legacy notice when `debug` alone implied the dry run — see MODIFIED
+	 * "Debug Mode", Scenario "Legacy behavior preserved".
+	 *
+	 * @return array{deprecationNotice?: string}
+	 */
+	private static function deprecationNotice(InstallVersionFields $fields, InstallRequest $request): array {
+		if ($fields->dryRun === null && $request->options->includeDebug) {
+			return ['deprecationNotice' => 'debug=1 implying a dry run is deprecated; pass dryRun=1 explicitly instead.'];
 		}
 
-		/** @psalm-suppress InvalidReturnStatement Dynamic status passthrough — see the docblock. */
+		return [];
+	}
+
+	/**
+	 * The installer's payload with the request echoed into it, at the status
+	 * the installer reported.
+	 *
+	 * @param array{statusCode:int, payload:array<string, mixed>} $result The installer's result.
+	 * @param array<string, string> $echo The request fields to echo.
+	 */
+	private function installResponse(array $result, array $echo): DataResponse {
+		$payload = $result['payload'] ?? [];
+		foreach ($echo as $key => $value) {
+			$payload[$key] = $value;
+		}
+
 		return new DataResponse(
-			$result['payload'] ?? [],
+			$payload,
 			$this->toHttpStatus($result['statusCode'] ?? Http::STATUS_INTERNAL_SERVER_ERROR, Http::STATUS_INTERNAL_SERVER_ERROR)
 		);
+	}
+
+	/**
+	 * "Enable anyway": enables a disabled app whose installed version only its
+	 * declared maximum keeps off this server, through `app_install_overwrite`
+	 * (admin-only, password-confirmed). A failed enable removes the entry again
+	 * when Versioniq added it.
+	 *
+	 * @param string $appId The app to enable
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT, array<string, mixed>, array{}>
+	 *
+	 * 200: The app is enabled and the override recorded
+	 * 403: Caller is not an administrator, or the app ships with the server
+	 * 404: The app is not installed
+	 * 409: The app is enabled already, an override cannot help it, or Nextcloud refused to enable it
+	 *
+	 * @psalm-suppress InvalidReturnType Status passthrough from ForceEnabler.
+	 *
+	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'POST', url: '/api/app/{appId}/force-enable')]
+	#[ApiRoute(verb: 'POST', url: '/api/v1/app/{appId}/force-enable', postfix: 'v1')]
+	public function forceEnable(string $appId): DataResponse {
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
+		}
+
+		$result = $this->install->forceEnabler->enable(trim($appId), $user->getUID());
+
+		/** @psalm-suppress InvalidReturnStatement, ArgumentTypeCoercion Status passthrough. */
+		return new DataResponse($result['payload'], $result['statusCode']);
 	}
 
 	/**
@@ -537,15 +1003,16 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/version-pinning/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/pins')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/pins', postfix: 'v1')]
 	public function pins(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
 		$pins = [];
-		foreach ($this->pinStore->all() as $appId => $pin) {
+		foreach ($this->autoUpdate->pinStore->all() as $appId => $pin) {
 			try {
-				$installed = $this->appManager->getAppVersion($appId, false);
+				$installed = $this->install->appManager->getAppVersion($appId, false);
 				$installedVersion = $installed !== '' ? $installed : null;
 			} catch (\Exception) {
 				$installedVersion = null;
@@ -577,22 +1044,20 @@ class ApiController extends OCSController {
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/pin')]
+	#[ApiRoute(verb: 'PUT', url: '/api/v1/app/{appId}/pin', postfix: 'v1')]
 	public function pinApp(string $appId): DataResponse {
-		if (!$this->isAdmin()) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
 		}
 
 		try {
-			$installedVersion = $this->appManager->getAppVersion($appId, false);
+			$installedVersion = $this->install->appManager->getAppVersion($appId, false);
 		} catch (\Exception) {
 			$installedVersion = '';
 		}
-		if ($installedVersion === '') {
+		// Nextcloud answers '0' for an app it has no info.xml for, so '0' is "not installed" too.
+		if ($installedVersion === '' || $installedVersion === '0') {
 			return new DataResponse(['message' => 'App is not installed.'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -610,14 +1075,14 @@ class ApiController extends OCSController {
 			$pin = new Pin(
 				$installedVersion,
 				$user->getUID(),
-				$this->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+				$this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
 				$reason === '' ? null : $reason,
 			);
 		} catch (InvalidArgumentException $error) {
 			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		$this->pinStore->set($appId, $pin);
+		$this->autoUpdate->pinStore->set($appId, $pin);
 
 		return new DataResponse([
 			'appId' => $appId,
@@ -640,19 +1105,47 @@ class ApiController extends OCSController {
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/app/{appId}/pin')]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/app/{appId}/pin', postfix: 'v1')]
 	public function unpinApp(string $appId): DataResponse {
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
+		}
+
+		$this->autoUpdate->pinStore->clear($appId, $user->getUID());
+
+		return new DataResponse(['appId' => $appId, 'unpinned' => true]);
+	}
+
+	/**
+	 * Clears a failed automatic-update attempt so the next run inside the
+	 * window tries that version again (password-confirmed); see "Failed
+	 * attempt is not retried" (#438)
+	 *
+	 * @param string $appId The app the attempt belongs to
+	 * @param string $version The version to try again
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, cleared: bool}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND, array{message: string}, array{}>
+	 *
+	 * 200: The attempt was cleared
+	 * 403: Caller is not an administrator
+	 * 404: No attempt is recorded for that version
+	 *
+	 * @spec openspec/specs/auto-update-policies/spec.md
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'DELETE', url: '/api/app/{appId}/attempts/{version}')]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/app/{appId}/attempts/{version}', postfix: 'v1')]
+	public function retryAttempt(string $appId, string $version): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		if ($this->autoUpdate->attemptLedger->forget($appId, $version) !== true) {
+			return new DataResponse(['message' => 'No automatic update attempt is recorded for that version.'], Http::STATUS_NOT_FOUND);
 		}
 
-		$this->pinStore->clear($appId, $user->getUID());
-
-		return new DataResponse(['appId' => $appId, 'unpinned' => true]);
+		return new DataResponse(['appId' => $appId, 'version' => $version, 'cleared' => true]);
 	}
 
 	/**
@@ -666,49 +1159,276 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/policies')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/policies', postfix: 'v1')]
 	public function policies(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$policies = [];
-		foreach ($this->policyStore->all() as $appId => $policy) {
-			$policies[] = $policy->toArray() + ['appId' => $appId];
+		if ($this->autoUpdate->policySource?->filePath() !== null) {
+			return new DataResponse($this->filePolicies());
 		}
 
-		return new DataResponse([
-			'policies' => $policies,
-			'autoUpdateEnabled' => $this->autoUpdateSettingsStore->isEnabled(),
-			'autoUpdateWindow' => $this->autoUpdateSettingsStore->getWindow(),
-		]);
+		$snapshot = $this->autoUpdate->planStore?->read() ?? ['plans' => [], 'checkedAt' => null];
+		$policies = [];
+		foreach ($this->autoUpdate->policyStore->all() as $appId => $policy) {
+			$policies[] = $policy->toArray() + [
+				'appId' => $appId,
+				// Versions whose automatic update failed and are skipped until
+				// the admin retries them (#438).
+				'blockedVersions' => $this->autoUpdate->attemptLedger->blockedVersions($appId),
+				// What the next run would do, from the six-hourly plan, and the
+				// version an admin released early (releases-minimum-age D4, D5).
+				'plan' => $snapshot['plans'][$appId] ?? null,
+				'minAgeException' => $this->autoUpdate->minAgeExceptions?->get($appId),
+			];
+		}
+
+		return new DataResponse(
+			['policies' => $policies] + $this->storedSettingsView() + ['managedBy' => null] + $this->securityView() + [
+				// Update groups, in their stored order, and the units a cap held
+				// back with the time each was first held (autoupdate-run-batching D2, D5).
+				'groups' => self::groupsPayload($this->autoUpdate->groupStore->all()),
+				'waiting' => (object)$this->autoUpdate->settingsStore->getDeferred(),
+				'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
+				'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
+				// When the plan was last worked out; null when it never was (releases-minimum-age).
+				'planCheckedAt' => $snapshot['checkedAt'],
+				// The last run's outcome for the Uitkomsten card; null before the first run.
+				'lastRun' => $this->autoUpdate->settingsStore->getLastRun(),
+			] + $this->autoUpdateCaps() + $this->scheduleView()
+		);
 	}
 
 	/**
-	 * Sets an app's auto-update policy level (password-confirmed); rejects an
-	 * unknown level with 400; see "Per-app update policy"
+	 * The schedule per kind and when each kind runs next, in the window's zone, so the
+	 * page never works out dates in the browser's zone (autoupdate-schedules, design D5).
 	 *
-	 * @param string $appId The app to set a policy for
+	 * @return array{autoUpdateSchedule: array<string, array{days: list<int>, monthly: bool}>, nextRuns: array<string, ?string>}
+	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 */
+	private function scheduleView(): array {
+		$settings = $this->autoUpdate->settingsStore;
+		$schedule = $settings->getSchedule();
+		$zoneName = $settings->getTimeZoneName();
+		$now = new \DateTimeImmutable('now', new \DateTimeZone($zoneName !== '' ? $zoneName : 'UTC'));
+		$nextRuns = [];
+		foreach (UpdateType::ALL as $kind) {
+			$nextRuns[$kind] = $schedule->nextRun($kind, $settings->getWindow(), $now)?->format(\DateTimeInterface::ATOM);
+		}
+
+		return ['autoUpdateSchedule' => $schedule->toArray(), 'nextRuns' => $nextRuns];
+	}
+
+	/**
+	 * The answer of GET /api/policies in file mode (design D4): the file's
+	 * settings and levels, read-only, and `managedBy` naming the file, when it
+	 * was read and why it cannot be used, if it cannot.
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array{appId: string, policy: array<string, mixed>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
+	 * @return array<string, mixed>
+	 */
+	private function filePolicies(): array {
+		$source = $this->autoUpdate->policySource;
+		$readAt = $this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM);
+		$error = null;
+		$file = new PolicyFileContents(false, null, null, []);
+		try {
+			$file = $source?->current() ?? $file;
+		} catch (PolicyFileException $failure) {
+			$error = $failure->getMessage();
+		}
+
+		$policies = [];
+		foreach ($file->policies as $appId => $level) {
+			$policies[] = ['appId' => $appId, 'level' => $level, 'setBy' => 'file', 'setAt' => $readAt, 'blockedVersions' => $this->autoUpdate->attemptLedger->blockedVersions($appId)];
+		}
+
+		return [
+			'policies' => $policies,
+			'autoUpdateEnabled' => $file->enabled ?? false,
+			'autoUpdateWindow' => $file->window ?? AutoUpdateWindow::DEFAULT_WINDOW,
+			'autoUpdateTimeZone' => $this->autoUpdate->settingsStore->getTimeZoneName(),
+			'autoUpdateDefaultLevel' => $file->defaultLevel ?? Policy::LEVEL_NONE,
+			'approvalRequiredFor' => $this->autoUpdate->settingsStore->getApprovalRequiredFor(),
+			'autoApplyPatches' => $this->autoUpdate->settingsStore->getAutoApplyPatches(),
+			'managedBy' => ['file' => $source?->filePath(), 'readAt' => $readAt, 'error' => $error],
+			'groups' => self::groupsPayload($this->autoUpdate->groupStore->all()),
+			'waiting' => (object)$this->autoUpdate->settingsStore->getDeferred(),
+			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
+			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
+			'lastRun' => $this->autoUpdate->settingsStore->getLastRun(),
+		] + $this->securityView() + $this->autoUpdateCaps() + $this->scheduleView();
+	}
+
+	/**
+	 * 409 naming the policy file while `config.php` names one, else null: the
+	 * stores are not read then, so a write through the API would change nothing.
 	 *
-	 * 200: The stored policy
-	 * 400: The requested policy level is not recognised
+	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 */
+	private function fileModeRefusal(): ?DataResponse {
+		$path = $this->autoUpdate->policySource?->filePath();
+		if ($path === null) {
+			return null;
+		}
+
+		return new DataResponse(
+			['message' => 'Automatic update policies are read from ' . $path . ' (versioniq.policy_file in config.php); change that file instead.'],
+			Http::STATUS_CONFLICT
+		);
+	}
+
+	/**
+	 * The versions of an app an admin skipped, with who, when and why.
+	 *
+	 * @param string $appId The app
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, skipped: list<array<string, string>>}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 *
+	 * 200: The skip list, oldest first
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 */
-	#[PasswordConfirmationRequired(strict: false)]
-	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/policy')]
-	public function setPolicy(string $appId): DataResponse {
+	#[ApiRoute(verb: 'GET', url: '/api/app/{appId}/skips')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/app/{appId}/skips', postfix: 'v1')]
+	public function skippedVersions(string $appId): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		return new DataResponse(['appId' => $appId, 'skipped' => $this->autoUpdate->skipList?->entries($appId) ?? []]);
+	}
+
+	/**
+	 * Skips one version of an app (password-confirmed), with an optional
+	 * `reason`: the nightly job never chooses it and it is not shown as the
+	 * pending update; later versions arrive as usual.
+	 *
+	 * @param string $appId   The app
+	 * @param string $version The version to skip
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, skipped: bool}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
+	 *
+	 * 200: The version is on the skip list (`skipped` false when it already was)
+	 * 400: The version is empty
+	 * 403: Caller is not an administrator
+	 * 503: The skip list is not available
+	 *
+	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/skip/{version}')]
+	#[ApiRoute(verb: 'PUT', url: '/api/v1/app/{appId}/skip/{version}', postfix: 'v1')]
+	public function skipVersion(string $appId, string $version): DataResponse {
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
+		}
+
+		$skipList = $this->autoUpdate->skipList;
+		$version = trim($version);
+		if ($skipList === null) {
+			return new DataResponse(['message' => 'The skip list is not available.'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		if ($version === '') {
+			return new DataResponse(['message' => 'version is required.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$added = $skipList->skip(
+			$appId,
+			$version,
+			['by' => $user->getUID(), 'at' => $this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM)],
+			$this->stringParam('reason', ''),
+		);
+
+		return new DataResponse(['appId' => $appId, 'version' => $version, 'skipped' => $added]);
+	}
+
+	/**
+	 * Takes a version off an app's skip list (password-confirmed).
+	 *
+	 * @param string $appId   The app
+	 * @param string $version The version to unskip
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, unskipped: bool}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
+	 *
+	 * 200: The version is off the skip list (`unskipped` false when it was not on it)
+	 * 403: Caller is not an administrator
+	 * 503: The skip list is not available
+	 *
+	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'DELETE', url: '/api/app/{appId}/skip/{version}')]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/app/{appId}/skip/{version}', postfix: 'v1')]
+	public function unskipVersion(string $appId, string $version): DataResponse {
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
+		}
+
+		$skipList = $this->autoUpdate->skipList;
+		if ($skipList === null) {
+			return new DataResponse(['message' => 'The skip list is not available.'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return new DataResponse(['appId' => $appId, 'version' => trim($version), 'unskipped' => $skipList->unskip($appId, trim($version), $user->getUID())]);
+	}
+
+	/**
+	 * Whether the last advisory check is recent enough for the `security`
+	 * level to act on it (autoupdate-security-first D2).
+	 *
+	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+	 */
+	private function advisoriesFresh(): bool {
+		$checkedAt = $this->autoUpdate->security->advisoryResults->read()['checkedAt'] ?? null;
+
+		return SecurityCandidate::isFresh(
+			is_int($checkedAt) ? $checkedAt : null,
+			$this->access->caller->timeFactory->getTime(),
+			$this->autoUpdate->security->advisorySettings->getIntervalSeconds(),
+		);
+	}
+
+	/**
+	 * Sets an app's auto-update policy level and whether its automatic updates
+	 * need approval (password-confirmed); rejects an unknown level with 400;
+	 * see "Per-app update policy"
+	 *
+	 * @param string $appId The app to set a policy for
+	 * @param string|null $requireApproval `1`/`0`: install only versions an admin approved; OMIT to keep the current value
+	 * @param mixed $holdManual `1`/`0` (or `true`/`false`): hold the app's manual installs too; OMIT to keep the current value
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, policy: array<string, mixed>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT, array{message: string}, array{}>
+	 *
+	 * 200: The stored policy
+	 * 400: The requested policy level is not recognised, or minAgeDays is outside 0 to 90
+	 * 403: Caller is not an administrator
+	 * 409: The policies are read from the policy file config.php names
+	 *
+	 * @spec openspec/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/policy')]
+	#[ApiRoute(verb: 'PUT', url: '/api/v1/app/{appId}/policy', postfix: 'v1')]
+	public function setPolicy(string $appId, ?string $requireApproval = null, mixed $holdManual = null): DataResponse {
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
+		}
+
+		$refusal = $this->fileModeRefusal();
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$level = $this->stringParam('level', '');
@@ -719,12 +1439,33 @@ class ApiController extends OCSController {
 			);
 		}
 
+		// An omitted requireApproval keeps what the app's policy had, so a
+		// level change from an older client never drops the approval step.
+		$approval = $this->readBinaryBool(
+			$requireApproval === '' ? '0' : $requireApproval,
+			$this->autoUpdate->policyStore->get($appId)?->requireApproval ?? false,
+		);
+		// Left out, the switch keeps its stored value (pinning-ranges-and-skips).
+		$holdManual = $this->readBinaryBool(
+			$holdManual ?? $this->rawParam('holdManual'),
+			$this->autoUpdate->policyStore->get($appId)?->holdManual ?? false
+		);
+		$minAgeDays = $this->optionalMinAgeDays();
+		if ($minAgeDays === false) {
+			return self::minAgeRefusal();
+		}
+
 		$policy = new Policy(
 			$level,
 			$user->getUID(),
-			$this->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+			$this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+			$approval,
+			$holdManual,
+			$minAgeDays,
 		);
-		$this->policyStore->set($appId, $policy);
+		$before = $this->reports->ruleAudit === null ? null : $this->autoUpdate->policyStore->get($appId)?->level;
+		$this->autoUpdate->policyStore->set($appId, $policy);
+		$this->reports->ruleAudit?->policySet($user->getUID(), $appId, $before, $level);
 
 		return new DataResponse(['appId' => $appId, 'policy' => $policy->toArray()]);
 	}
@@ -735,45 +1476,119 @@ class ApiController extends OCSController {
 	 *
 	 * @param string $appId The app to clear the policy for
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array{appId: string, cleared: bool}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{appId: string, cleared: bool}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT, array{message: string}, array{}>
 	 *
 	 * 200: The policy was cleared, or there was none to clear
 	 * 403: Caller is not an administrator
+	 * 409: The policies are read from the policy file config.php names
 	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/app/{appId}/policy')]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/app/{appId}/policy', postfix: 'v1')]
 	public function clearPolicy(string $appId): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$this->policyStore->clear($appId);
+		$refusal = $this->fileModeRefusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$before = $this->reports->ruleAudit === null ? null : $this->autoUpdate->policyStore->get($appId)?->level;
+		$this->autoUpdate->policyStore->clear($appId);
+		if ($before !== null) {
+			$this->reports->ruleAudit?->policyCleared($this->callerUid(), $appId, $before);
+		}
 
 		return new DataResponse(['appId' => $appId, 'cleared' => true]);
 	}
 
 	/**
-	 * Updates the global auto-update kill switch and/or maintenance window
-	 * (password-confirmed); rejects a malformed window with 400; see "Global
-	 * kill switch and window"
+	 * Replaces the update groups (password-confirmed). The whole list is
+	 * checked first: a group of one, a duplicate name, an app in two groups
+	 * or an app this instance cannot manage is refused with 400 and nothing
+	 * changes.
 	 *
-	 * @param string|null $enabled `1`/`0` to set the global kill switch; OMIT to leave it untouched
+	 * @param mixed $groups The complete list of update groups that replaces the stored one
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{groups: list<array<string, mixed>>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
-	 * 200: The stored global settings
-	 * 400: The maintenance window is malformed
+	 * 200: The stored groups
+	 * 400: The list is refused
 	 * 403: Caller is not an administrator
 	 *
+	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 */
+	#[PasswordConfirmationRequired(strict: false)]
+	#[ApiRoute(verb: 'PUT', url: '/api/auto-update/groups')]
+	#[ApiRoute(verb: 'PUT', url: '/api/v1/auto-update/groups', postfix: 'v1')]
+	public function updateAutoUpdateGroups(mixed $groups = null): DataResponse {
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
+		}
+
+		try {
+			$groups = UpdateGroupInput::parse(
+				$groups ?? $this->rawParam('groups'),
+				fn (string $appId): bool => $this->install->installerService->isManageableApp($appId),
+				['by' => $user->getUID(), 'at' => $this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM)],
+			);
+		} catch (\InvalidArgumentException $error) {
+			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		$this->autoUpdate->groupStore->replaceAll($groups);
+
+		return new DataResponse(['groups' => self::groupsPayload($groups)]);
+	}
+
+	/**
+	 * The groups as the API returns them.
+	 *
+	 * @param list<UpdateGroup> $groups
+	 * @return list<array<string, mixed>>
+	 */
+	private static function groupsPayload(array $groups): array {
+		return array_map(static fn (UpdateGroup $group): array => $group->toArray(), $groups);
+	}
+
+	/**
+	 * Updates the global auto-update kill switch, maintenance window and/or
+	 * default level (password-confirmed); rejects a malformed window or an
+	 * unknown default level with 400; see "Global kill switch and window"
+	 * and "Instance default level"
+	 *
+	 * @param string|null $enabled `1`/`0` to set the global kill switch; OMIT to leave it untouched
+	 * @param string|null $noticeDays Days a planned update is announced before it installs, 0 to 60 (0 is off); OMIT to leave it untouched
+	 * @param string|null $noticeGroup Group whose members are told of planned updates besides the admins, empty to clear; OMIT to leave it untouched
+	 * @param mixed $schedule The automatic update schedule (autoupdate-schedules); OMIT to leave it untouched
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT, array{message: string}, array{}>
+	 *
+	 * 200: The stored global settings
+	 * 400: The maintenance window is malformed, the default level is unknown, autoUpdateTimeZone differs from Nextcloud's default_timezone, the notice period is outside 0 to 60 days, the notice group does not exist, or minAgeDays is outside 0 to 90
+	 * 403: Caller is not an administrator
+	 * 409: The settings are read from the policy file config.php names
+	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/auto-update/settings')]
-	public function updateAutoUpdateSettings(?string $enabled = null): DataResponse {
+	#[ApiRoute(verb: 'PUT', url: '/api/v1/auto-update/settings', postfix: 'v1')]
+	public function updateAutoUpdateSettings(?string $enabled = null, ?string $noticeDays = null, ?string $noticeGroup = null, mixed $schedule = null): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$refusal = $this->fileModeRefusal();
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		// The null default is load-bearing, as it was with getParam() and no
@@ -788,9 +1603,181 @@ class ApiController extends OCSController {
 		// 200 and changed nothing. The caller now sends '1'/'0', and this is
 		// the belt to that braces: any client that sends a bare `false` still
 		// gets the behaviour it asked for.
+		// GET names these autoUpdateEnabled/Window/DefaultLevel; a client that sends
+		// those names back has them checked and stored, not silently dropped.
+		$enabled ??= $this->optionalStringParam('autoUpdateEnabled');
 		$enabledParam = ($enabled === '') ? '0' : $enabled;
-		$windowParam = $this->stringParam('window', '');
+		$windowParam = $this->stringParam('window', $this->stringParam('autoUpdateWindow', ''));
 
+		// The window and the schedule are checked in full before anything is written, so a bad
+		// one leaves the switch and the window as they were (autoupdate-schedules, D6).
+		/** @var mixed $scheduleParam */
+		$scheduleParam = $schedule ?? $this->rawParam('schedule');
+		$defaultLevelParam = $this->stringParam('defaultLevel', $this->stringParam('autoUpdateDefaultLevel', ''));
+		$problem = $this->autoUpdateSettingsProblem($windowParam, $scheduleParam)
+			?? $this->defaultLevelProblem($defaultLevelParam)
+			?? $this->timeZoneProblem();
+		if ($problem !== null) {
+			return $problem;
+		}
+
+		// autoupdate-run-batching D4: both caps are checked before anything is
+		// stored, so a bad one changes nothing.
+		$caps = $this->capParams();
+		if ($caps instanceof DataResponse) {
+			return $caps;
+		}
+
+		$noticeRefusal = $this->noticeRefusal($noticeDays, $noticeGroup);
+		if ($noticeRefusal !== null) {
+			return $noticeRefusal;
+		}
+
+		$minAgeDays = $this->optionalMinAgeDays();
+		if ($minAgeDays === false) {
+			return self::minAgeRefusal();
+		}
+
+		$before = $this->reports->ruleAudit === null ? [] : $this->autoUpdateRule();
+		$this->storeNotice($noticeDays, $noticeGroup);
+		$this->storeSwitchAndWindow($enabledParam, $windowParam);
+		if ($defaultLevelParam !== '') {
+			$this->autoUpdate->settingsStore->setDefaultLevel($defaultLevelParam);
+		}
+		$this->storeCaps($caps);
+		$this->storeSchedule($scheduleParam);
+		$this->storeMinAgeDays($minAgeDays);
+		$this->storeApprovalRule();
+		$this->reports->ruleAudit?->autoUpdateSettings($this->callerUid(), $before, $this->autoUpdateRule());
+
+		return new DataResponse($this->storedSettingsView() + [
+			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
+			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
+		] + $this->autoUpdateCaps() + $this->scheduleView());
+	}
+
+	/**
+	 * Store the instance approval rule and the patch exemption when the request
+	 * carries them; one left out keeps its stored value (admin-settings-tabs 2.2).
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
+	 */
+	private function storeApprovalRule(): void {
+		$settings = $this->autoUpdate->settingsStore;
+		$approvalRequiredFor = $this->stringParam('approvalRequiredFor', '');
+		if ($approvalRequiredFor !== '') {
+			$settings->setApprovalRequiredFor($approvalRequiredFor);
+		}
+		/** @var mixed $autoApply */
+		$autoApply = $this->request->getParam('autoApplyPatches');
+		if ($autoApply !== null) {
+			$settings->setAutoApplyPatches($this->readBinaryBool($autoApply === '' ? '0' : $autoApply, $settings->getAutoApplyPatches()));
+		}
+	}
+
+	/**
+	 * Store the kill switch and window that were sent; one left out keeps its stored value.
+	 */
+	private function storeSwitchAndWindow(?string $enabledParam, string $windowParam): void {
+		$settings = $this->autoUpdate->settingsStore;
+		if ($enabledParam !== null) {
+			$settings->setEnabled($this->readBinaryBool($enabledParam, $settings->isEnabled()));
+		}
+		if ($windowParam !== '') {
+			$settings->setWindow($windowParam);
+		}
+	}
+
+	/**
+	 * 400 for an autoUpdateTimeZone other than the one in force: it follows
+	 * Nextcloud's default_timezone and cannot be set here. Sending it back unchanged is fine.
+	 */
+	private function timeZoneProblem(): ?DataResponse {
+		$zone = $this->optionalStringParam('autoUpdateTimeZone');
+		if ($zone === null || $zone === '' || $zone === $this->autoUpdate->settingsStore->getTimeZoneName()) {
+			return null;
+		}
+
+		return new DataResponse(
+			['message' => "autoUpdateTimeZone follows Nextcloud's default_timezone and cannot be set here."],
+			Http::STATUS_BAD_REQUEST
+		);
+	}
+
+	/**
+	 * A request parameter as a trimmed string, or null when it was not sent.
+	 */
+	private function optionalStringParam(string $name): ?string {
+		/** @var mixed $value */
+		$value = $this->request->getParam($name);
+		if ($value === null) {
+			return null;
+		}
+		if (is_bool($value)) {
+			return $value ? '1' : '0';
+		}
+
+		return is_scalar($value) ? trim((string)$value) : null;
+	}
+
+	/**
+	 * 400 for a default level that is not a policy level; null for a valid or omitted one.
+	 *
+	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 */
+	private function defaultLevelProblem(string $defaultLevelParam): ?DataResponse {
+		if ($defaultLevelParam === '' || Policy::isValidLevel($defaultLevelParam)) {
+			return null;
+		}
+
+		return new DataResponse(
+			['message' => 'defaultLevel must be one of: ' . implode(', ', Policy::VALID_LEVELS) . '.'],
+			Http::STATUS_BAD_REQUEST
+		);
+	}
+
+	/**
+	 * The stored kill switch, window, time zone and default level, as the page reads them.
+	 *
+	 * @return array{autoUpdateEnabled: bool, autoUpdateWindow: string, autoUpdateTimeZone: string, autoUpdateDefaultLevel: string}
+	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 */
+	private function storedSettingsView(): array {
+		$settings = $this->autoUpdate->settingsStore;
+
+		return [
+			'autoUpdateEnabled' => $settings->isEnabled(),
+			'autoUpdateWindow' => $settings->getWindow(),
+			'autoUpdateTimeZone' => $settings->getTimeZoneName(),
+			'autoUpdateDefaultLevel' => $settings->getDefaultLevel(),
+			'autoUpdateMinAgeDays' => $settings->getMinAgeDays(),
+			// The instance approval rule of the Goedkeuring card (admin-settings-tabs 2.2).
+			'approvalRequiredFor' => $settings->getApprovalRequiredFor(),
+			'autoApplyPatches' => $settings->getAutoApplyPatches(),
+		];
+	}
+
+	/**
+	 * Why the last run held a security fix back, whether the advisory snapshot
+	 * is fresh enough for security installs, and the kinds the patch policy
+	 * sets to by hand (autoupdate-security-first).
+	 *
+	 * @return array{securityHolds: object, advisoriesFresh: bool, manualKinds: list<string>}
+	 */
+	private function securityView(): array {
+		return [
+			'securityHolds' => (object)$this->autoUpdate->security->securityHolds->read(),
+			'advisoriesFresh' => $this->advisoriesFresh(),
+			'manualKinds' => ($this->autoUpdate->security->patchPolicyStore->read() ?? PatchPolicy::none())->manualKinds(),
+		];
+	}
+
+	/**
+	 * The 400 answer for a malformed window or schedule, or null when both are fine or absent.
+	 *
+	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 */
+	private function autoUpdateSettingsProblem(string $windowParam, mixed $scheduleParam): ?DataResponse {
 		if ($windowParam !== '' && !AutoUpdateWindow::isValid($windowParam)) {
 			return new DataResponse(
 				['message' => 'window must be in HH:MM-HH:MM format.'],
@@ -798,17 +1785,83 @@ class ApiController extends OCSController {
 			);
 		}
 
-		if ($enabledParam !== null) {
-			$this->autoUpdateSettingsStore->setEnabled($this->readBinaryBool($enabledParam, $this->autoUpdateSettingsStore->isEnabled()));
-		}
-		if ($windowParam !== '') {
-			$this->autoUpdateSettingsStore->setWindow($windowParam);
+		$scheduleProblem = ($scheduleParam === null) ? null : AutoUpdateSchedule::invalidReason($scheduleParam);
+		if ($scheduleProblem !== null) {
+			return new DataResponse(['message' => $scheduleProblem . '.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new DataResponse([
-			'autoUpdateEnabled' => $this->autoUpdateSettingsStore->isEnabled(),
-			'autoUpdateWindow' => $this->autoUpdateSettingsStore->getWindow(),
-		]);
+		return null;
+	}
+
+	/**
+	 * Store a schedule that was sent; one left out keeps the stored schedule.
+	 *
+	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 */
+	private function storeSchedule(mixed $scheduleParam): void {
+		if (is_array($scheduleParam)) {
+			$this->autoUpdate->settingsStore->setSchedule(AutoUpdateSchedule::fromArray($scheduleParam));
+		}
+	}
+
+	/**
+	 * The 400 for a notice period outside 0..60 days, a notice group that
+	 * does not exist or an unknown approval rule (the Goedkeuring card's
+	 * fields); null when all are acceptable or omitted. Nothing is stored
+	 * when one is refused.
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
+	 */
+	private function noticeRefusal(?string $days, ?string $group): ?DataResponse {
+		if ($days !== null && trim($days) !== '' && !self::isNoticeDays($days)) {
+			return new DataResponse(
+				['message' => 'noticeDays must be a whole number from 0 to ' . AutoUpdateSettingsStore::MAX_NOTICE_DAYS . '.'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+		if ($group !== null && trim($group) !== '' && !$this->access->caller->groupManager->groupExists(trim($group))) {
+			return new DataResponse(['message' => 'noticeGroup is not an existing group.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return $this->approvalRuleRefusal();
+	}
+
+	/**
+	 * The 400 for an approval rule that is not one of the four; null when it is or was omitted.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
+	 */
+	private function approvalRuleRefusal(): ?DataResponse {
+		$rule = $this->stringParam('approvalRequiredFor', '');
+		if ($rule === '' || in_array($rule, AutoUpdateSettingsStore::APPROVAL_VALUES, true)) {
+			return null;
+		}
+
+		return new DataResponse(
+			['message' => 'approvalRequiredFor must be one of: ' . implode(', ', AutoUpdateSettingsStore::APPROVAL_VALUES) . '.'],
+			Http::STATUS_BAD_REQUEST
+		);
+	}
+
+	private static function isNoticeDays(string $days): bool {
+		return preg_match('/^\d{1,2}$/', trim($days)) === 1 && (int)trim($days) <= AutoUpdateSettingsStore::MAX_NOTICE_DAYS;
+	}
+
+	/**
+	 * Stores the notice period and group when the request carries them; an
+	 * empty group clears it.
+	 */
+	private function storeNotice(?string $days, ?string $group): void {
+		if ($days !== null && trim($days) !== '') {
+			$this->autoUpdate->settingsStore->setNoticeDays((int)trim($days));
+		}
+		if ($group !== null) {
+			$this->autoUpdate->settingsStore->setNoticeGroup(trim($group));
+		}
 	}
 
 	/**
@@ -819,7 +1872,7 @@ class ApiController extends OCSController {
 	 * hardcode the range in order to build a control will drift from the
 	 * server the first time the range changes.
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array{intervalHours: int, minIntervalHours: int, maxIntervalHours: int, digestEnabled: bool}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{intervalHours: int, minIntervalHours: int, maxIntervalHours: int, digestEnabled: bool, ncscEnabled: bool, ncscStatus: array{readUpTo: ?string, caughtUp: bool}, librariesEnabled: bool}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: Advisory settings returned
 	 * 403: Caller is not an administrator
@@ -827,17 +1880,13 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/advisory/settings')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/advisory/settings', postfix: 'v1')]
 	public function advisorySettings(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return new DataResponse([
-			'intervalHours' => $this->advisorySettingsStore->getIntervalHours(),
-			'minIntervalHours' => AdvisorySettingsStore::MIN_INTERVAL_HOURS,
-			'maxIntervalHours' => AdvisorySettingsStore::MAX_INTERVAL_HOURS,
-			'digestEnabled' => $this->advisorySettingsStore->isDigestEnabled(),
-		]);
+		return $this->advisorySettingsResponse();
 	}
 
 	/**
@@ -850,7 +1899,9 @@ class ApiController extends OCSController {
 	 *
 	 * @param ?string $intervalHours How often the sweep runs, in hours. Omitted leaves it unchanged.
 	 * @param ?string $digestEnabled Whether the weekly digest is sent ('1'/'0'). Omitted leaves it unchanged.
-	 * @return DataResponse<Http::STATUS_OK, array{intervalHours: int, minIntervalHours: int, maxIntervalHours: int, digestEnabled: bool}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * @param ?string $ncscEnabled Whether the sweep also reads NCSC-NL's advisories ('1'/'0'). Omitted leaves it unchanged.
+	 * @param ?string $librariesEnabled Whether bundled libraries are checked against OSV ('1'/'0'). Omitted leaves it unchanged.
+	 * @return DataResponse<Http::STATUS_OK, array{intervalHours: int, minIntervalHours: int, maxIntervalHours: int, digestEnabled: bool, ncscEnabled: bool, ncscStatus: array{readUpTo: ?string, caughtUp: bool}, librariesEnabled: bool}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: Advisory settings updated
 	 * 400: intervalHours outside the supported range
@@ -859,47 +1910,156 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
 	 */
 	#[ApiRoute(verb: 'PUT', url: '/api/advisory/settings')]
+	#[ApiRoute(verb: 'PUT', url: '/api/v1/advisory/settings', postfix: 'v1')]
 	#[PasswordConfirmationRequired]
-	public function updateAdvisorySettings(?string $intervalHours = null, ?string $digestEnabled = null): DataResponse {
+	public function updateAdvisorySettings(?string $intervalHours = null, ?string $digestEnabled = null, ?string $ncscEnabled = null, ?string $librariesEnabled = null): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
+		$before = $this->reports->ruleAudit === null ? [] : $this->advisoryRule();
 		if ($intervalHours !== null && $intervalHours !== '') {
-			if (!is_numeric($intervalHours)) {
-				return new DataResponse(
-					['message' => 'intervalHours must be a number.'],
-					Http::STATUS_BAD_REQUEST
-				);
+			$refusal = $this->storeIntervalHours($intervalHours);
+			if ($refusal !== null) {
+				return $refusal;
 			}
-			$hours = (int)$intervalHours;
-			if ($hours < AdvisorySettingsStore::MIN_INTERVAL_HOURS || $hours > AdvisorySettingsStore::MAX_INTERVAL_HOURS) {
-				return new DataResponse(
-					['message' => sprintf(
-						'intervalHours must be between %d and %d.',
-						AdvisorySettingsStore::MIN_INTERVAL_HOURS,
-						AdvisorySettingsStore::MAX_INTERVAL_HOURS,
-					)],
-					Http::STATUS_BAD_REQUEST
-				);
-			}
-			$this->advisorySettingsStore->setIntervalHours($hours);
 		}
 
-		// Same empty-string-is-an-explicit-false handling as the auto-update
-		// kill switch above: PHP casts a JSON `false` to "", not "0".
+		$this->storeAdvisoryFlags($digestEnabled, $librariesEnabled);
+
+		if ($ncscEnabled !== null) {
+			$store = $this->reports->stores->advisorySettingsStore;
+			$store->setNcscEnabled($this->readBinaryBool($ncscEnabled === '' ? '0' : $ncscEnabled, $store->isNcscEnabled()));
+		}
+		$this->reports->ruleAudit?->advisorySettings($this->callerUid(), $before, $this->advisoryRule());
+
+		return $this->advisorySettingsResponse();
+	}
+
+	/**
+	 * The automatic update switch and window as they stand, for the rule audit.
+	 *
+	 * @return array{enabled: bool, window: string, maxPerRun: ?int, maxPerWeek: ?int}
+	 */
+	private function autoUpdateRule(): array {
+		return [
+			'enabled' => $this->autoUpdate->settingsStore->isEnabled(),
+			'window' => $this->autoUpdate->settingsStore->getWindow(),
+			'maxPerRun' => $this->autoUpdate->settingsStore->getMaxPerRun(),
+			'maxPerWeek' => $this->autoUpdate->settingsStore->getMaxPerWeek(),
+		];
+	}
+
+	/**
+	 * The advisory interval and switches as they stand, for the rule audit.
+	 *
+	 * @return array{intervalHours: int, digestEnabled: bool, ncscEnabled: bool, librariesEnabled: bool}
+	 */
+	private function advisoryRule(): array {
+		return [
+			'intervalHours' => $this->reports->stores->advisorySettingsStore->getIntervalHours(),
+			'digestEnabled' => $this->reports->stores->advisorySettingsStore->isDigestEnabled(),
+			'ncscEnabled' => $this->reports->stores->advisorySettingsStore->isNcscEnabled(),
+			'librariesEnabled' => $this->reports->stores->advisorySettingsStore->isLibraryCheckEnabled(),
+		];
+	}
+
+	/** The signed-in admin's uid, '' when there is none. */
+	private function callerUid(): string {
+		return $this->access->caller->userSession->getUser()?->getUID() ?? '';
+	}
+
+	/**
+	 * Stores the two advisory switches that were sent: the weekly digest and
+	 * the bundled-library check (advisories-bundled-libraries). An omitted one
+	 * is left as it is. Same empty-string-is-an-explicit-false handling as the
+	 * auto-update kill switch: PHP casts a JSON `false` to "", not "0".
+	 */
+	private function storeAdvisoryFlags(?string $digestEnabled, ?string $librariesEnabled): void {
 		if ($digestEnabled !== null) {
-			$digestParam = ($digestEnabled === '') ? '0' : $digestEnabled;
-			$this->advisorySettingsStore->setDigestEnabled(
-				$this->readBinaryBool($digestParam, $this->advisorySettingsStore->isDigestEnabled()),
+			$this->storeDigestEnabled($digestEnabled);
+		}
+
+		if ($librariesEnabled !== null) {
+			$this->storeLibrariesEnabled($librariesEnabled);
+		}
+	}
+
+	/**
+	 * Stores the bundled-library check switch; an empty string is an explicit
+	 * false, and an unknown value keeps the current one.
+	 */
+	private function storeLibrariesEnabled(string $librariesEnabled): void {
+		$librariesParam = ($librariesEnabled === '') ? '0' : $librariesEnabled;
+		$this->reports->stores->advisorySettingsStore->setLibraryCheckEnabled(
+			$this->readBinaryBool($librariesParam, $this->reports->stores->advisorySettingsStore->isLibraryCheckEnabled()),
+		);
+	}
+
+	/**
+	 * Stores the weekly digest flag; an empty string is an explicit false,
+	 * and an unknown value keeps the current one.
+	 */
+	private function storeDigestEnabled(string $digestEnabled): void {
+		$digestParam = ($digestEnabled === '') ? '0' : $digestEnabled;
+		$this->reports->stores->advisorySettingsStore->setDigestEnabled(
+			$this->readBinaryBool($digestParam, $this->reports->stores->advisorySettingsStore->isDigestEnabled()),
+		);
+	}
+
+	/**
+	 * Stores a valid sweep interval, or answers the 400 for one that is not a
+	 * number or outside the supported range.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
+	 */
+	private function storeIntervalHours(string $intervalHours): ?DataResponse {
+		if (!is_numeric($intervalHours)) {
+			return new DataResponse(
+				['message' => 'intervalHours must be a number.'],
+				Http::STATUS_BAD_REQUEST
 			);
 		}
+		$hours = (int)$intervalHours;
+		if ($hours < AdvisorySettingsStoreInterface::MIN_INTERVAL_HOURS || $hours > AdvisorySettingsStoreInterface::MAX_INTERVAL_HOURS) {
+			return self::intervalOutOfRange();
+		}
+		$this->reports->stores->advisorySettingsStore->setIntervalHours($hours);
 
+		return null;
+	}
+
+	/**
+	 * The 400 for a sweep interval outside the supported range.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>
+	 */
+	private static function intervalOutOfRange(): DataResponse {
+		return new DataResponse(
+			['message' => sprintf(
+				'intervalHours must be between %d and %d.',
+				AdvisorySettingsStoreInterface::MIN_INTERVAL_HOURS,
+				AdvisorySettingsStoreInterface::MAX_INTERVAL_HOURS,
+			)],
+			Http::STATUS_BAD_REQUEST
+		);
+	}
+
+	/**
+	 * The advisory check settings as stored, with the supported interval range.
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{intervalHours: int, minIntervalHours: int, maxIntervalHours: int, digestEnabled: bool, ncscEnabled: bool, ncscStatus: array{readUpTo: ?string, caughtUp: bool}, librariesEnabled: bool}, array{}>
+	 */
+	private function advisorySettingsResponse(): DataResponse {
 		return new DataResponse([
-			'intervalHours' => $this->advisorySettingsStore->getIntervalHours(),
-			'minIntervalHours' => AdvisorySettingsStore::MIN_INTERVAL_HOURS,
-			'maxIntervalHours' => AdvisorySettingsStore::MAX_INTERVAL_HOURS,
-			'digestEnabled' => $this->advisorySettingsStore->isDigestEnabled(),
+			'intervalHours' => $this->reports->stores->advisorySettingsStore->getIntervalHours(),
+			'minIntervalHours' => AdvisorySettingsStoreInterface::MIN_INTERVAL_HOURS,
+			'maxIntervalHours' => AdvisorySettingsStoreInterface::MAX_INTERVAL_HOURS,
+			'digestEnabled' => $this->reports->stores->advisorySettingsStore->isDigestEnabled(),
+			// advisories-ncsc-feed: the NCSC-NL switch, and how far its read got.
+			'ncscEnabled' => $this->reports->stores->advisorySettingsStore->isNcscEnabled(),
+			'ncscStatus' => $this->reports->stores->advisorySettingsStore->ncscStatus(),
+			'librariesEnabled' => $this->reports->stores->advisorySettingsStore->isLibraryCheckEnabled(),
 		]);
 	}
 
@@ -916,17 +2076,14 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/pat-management/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/pats')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/pats', postfix: 'v1')]
 	public function listPats(): DataResponse {
-		if (!$this->isAdmin()) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
 		}
 
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$pats = $this->patMapper->findVisibleTo($user->getUID());
+		$pats = $this->access->pats->patMapper->findVisibleTo($user->getUID());
 		$payload = array_map(
 			fn (Pat $pat): array => $this->serializePat($pat),
 			$pats
@@ -943,7 +2100,7 @@ class ApiController extends OCSController {
 	 * @return array<string, mixed>
 	 */
 	private function serializePat(Pat $pat): array {
-		$expiry = $this->patExpiryEvaluator->evaluate($pat->getExpiresAt());
+		$expiry = $this->access->pats->patExpiryEvaluator->evaluate($pat->getExpiresAt());
 
 		return $pat->toRedacted() + [
 			'expiryState' => $expiry['state'],
@@ -969,49 +2126,58 @@ class ApiController extends OCSController {
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/pats')]
+	#[ApiRoute(verb: 'POST', url: '/api/v1/pats', postfix: 'v1')]
 	public function createPat(): DataResponse {
-		if (!$this->isAdmin()) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
 		}
 
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		$params = $this->newPatParams();
+		if ($params === null) {
+			return new DataResponse(['message' => 'label, targetPattern and token are required.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$label = $this->stringParam('label', '');
-		$targetPattern = $this->stringParam('targetPattern', '');
-		$token = $this->stringParam('token', '');
-		$forge = $this->stringParam('forge', SourceBinding::FORGE_GITHUB);
-		if ($label === '' || $targetPattern === '' || $token === '') {
-			return new DataResponse(
-				['message' => 'label, targetPattern and token are required.'],
-				Http::STATUS_BAD_REQUEST
-			);
-		}
+		return $this->storePat($user, $params);
+	}
 
-		$result = $this->patValidator->validate($token, $forge);
+	/**
+	 * The label, target pattern, token and forge of a PAT upload, or null when
+	 * the label, target pattern or token is missing.
+	 *
+	 * @return array{label: string, targetPattern: string, token: string, forge: string}|null
+	 */
+	private function newPatParams(): ?array {
+		$params = [
+			'label' => $this->stringParam('label', ''),
+			'targetPattern' => $this->stringParam('targetPattern', ''),
+			'token' => $this->stringParam('token', ''),
+			'forge' => $this->stringParam('forge', SourceBinding::FORGE_GITHUB),
+		];
+
+		return in_array('', [$params['label'], $params['targetPattern'], $params['token']], true) ? null : $params;
+	}
+
+	/**
+	 * Validates an uploaded PAT and stores it for `$user` when the forge accepts it.
+	 *
+	 * @param array{label: string, targetPattern: string, token: string, forge: string} $params
+	 * @return DataResponse<Http::STATUS_OK, array{pat: array<string, mixed>, warnings: list<string>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>
+	 */
+	private function storePat(IUser $user, array $params): DataResponse {
+		$result = $this->access->pats->patValidator->validate($params['token'], $params['forge']);
 		if (!$result->ok) {
 			return new DataResponse(['message' => $result->error ?? 'PAT validation failed.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		// Codeberg/Forgejo tokens are opaque; GitHub tokens are classified by prefix.
-		$kind = $forge === SourceBinding::FORGE_CODEBERG
-			? Pat::KIND_FORGE_TOKEN
-			: $this->patValidator->detectKind($token);
-
-		$pat = $this->patManager->create(
-			$user->getUID(),
-			$label,
-			$kind,
-			$targetPattern,
-			$token,
-			$result->scopes,
-			$result->warnings,
-			$result->expiresAt,
-			$forge,
-		);
-		$this->connectionReports?->forgeTokenSaved($forge);
+		// Forgejo and Gitea tokens are opaque; GitHub tokens are classified by prefix.
+		$kind = $params['forge'] !== SourceBinding::FORGE_GITHUB ? Pat::KIND_FORGE_TOKEN : $this->access->pats->patValidator->detectKind($params['token']);
+		$new = (new NewPat($user->getUID(), $result))
+			->withForge($params['forge'])
+			->describedAs($params['label'], $params['targetPattern'])
+			->ofKind($kind);
+		$pat = $this->access->pats->patManager->create($new, $params['token']);
+		$this->access->connectionReports?->forgeTokenSaved($params['forge']);
 
 		return new DataResponse(['pat' => $this->serializePat($pat), 'warnings' => $result->warnings]);
 	}
@@ -1033,18 +2199,15 @@ class ApiController extends OCSController {
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PATCH', url: '/api/pats/{id}')]
+	#[ApiRoute(verb: 'PATCH', url: '/api/v1/pats/{id}', postfix: 'v1')]
 	public function patchPat(int $id, ?string $label = null, ?string $sharedWithAdmins = null): DataResponse {
-		if (!$this->isAdmin()) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
 		}
 
 		try {
-			$pat = $this->patMapper->findById($id);
+			$pat = $this->access->pats->patMapper->findById($id);
 		} catch (DoesNotExistException) {
 			return new DataResponse(['message' => 'PAT not found.'], Http::STATUS_NOT_FOUND);
 		}
@@ -1065,7 +2228,7 @@ class ApiController extends OCSController {
 			$pat->setSharedWithAdmins($this->readBinaryBool($sharedWithAdmins, $pat->getSharedWithAdmins()));
 		}
 
-		return new DataResponse(['pat' => $this->serializePat($this->patManager->update($pat))]);
+		return new DataResponse(['pat' => $this->serializePat($this->access->pats->patManager->update($pat))]);
 	}
 
 	/**
@@ -1087,18 +2250,15 @@ class ApiController extends OCSController {
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/pats/{id}')]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/pats/{id}', postfix: 'v1')]
 	public function deletePat(int $id): DataResponse {
-		if (!$this->isAdmin()) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		$user = $this->adminUser();
+		if (!$user instanceof IUser) {
+			return $user;
 		}
 
 		try {
-			$pat = $this->patMapper->findById($id);
+			$pat = $this->access->pats->patMapper->findById($id);
 		} catch (DoesNotExistException) {
 			return new DataResponse(['message' => 'PAT not found.'], Http::STATUS_NOT_FOUND);
 		}
@@ -1107,8 +2267,8 @@ class ApiController extends OCSController {
 			return new DataResponse(['message' => 'Only the PAT owner can delete it.'], Http::STATUS_FORBIDDEN);
 		}
 
-		$this->patManager->delete($pat);
-		$this->connectionReports?->forgeTokenRemoved($pat->getForge());
+		$this->access->pats->patManager->delete($pat);
+		$this->access->connectionReports?->forgeTokenRemoved($pat->getForge());
 
 		return new DataResponse(['deleted' => $id]);
 	}
@@ -1127,6 +2287,7 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/app-discovery/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/discover')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/discover', postfix: 'v1')]
 	public function discover(string $installedOnly = '0'): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
@@ -1156,7 +2317,7 @@ class ApiController extends OCSController {
 		// which is what the frontend sends; only the local flag is renamed.
 		$installedOnlyFlag = $this->readBinaryBool($installedOnly, false);
 
-		$result = $this->discoveryAggregator->search($query, $sourceIds, $installedOnlyFlag);
+		$result = $this->reports->discoveryAggregator->search($query, new DiscoveryFilter($sourceIds, $installedOnlyFlag));
 
 		return new DataResponse($result);
 	}
@@ -1173,19 +2334,21 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/pat-management/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/pats/deeplink')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/pats/deeplink', postfix: 'v1')]
 	public function patDeeplink(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		// A codeberg forge maps to the opaque forge-token deeplink; otherwise the
-		// caller selects a GitHub kind (classic / fine-grained).
+		// A Forgejo or Gitea forge maps to the opaque forge-token deeplink on
+		// that forge's host; otherwise the caller selects a GitHub kind
+		// (classic / fine-grained).
 		$forge = $this->stringParam('forge', SourceBinding::FORGE_GITHUB);
-		$kind = $forge === SourceBinding::FORGE_CODEBERG
+		$kind = $forge !== SourceBinding::FORGE_GITHUB
 			? Pat::KIND_FORGE_TOKEN
 			: $this->stringParam('kind', Pat::KIND_FINE_GRAINED);
 		try {
-			return new DataResponse($this->deeplinkBuilder->build($kind));
+			return new DataResponse($this->access->deeplinkBuilder->build($kind, $forge));
 		} catch (InvalidArgumentException $error) {
 			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -1193,9 +2356,14 @@ class ApiController extends OCSController {
 
 	/**
 	 * Lists audit entries, newest-first, admin-only, paginated and optionally
-	 * filtered by app id; see "Audit entries are immutable and admin-readable".
+	 * filtered by app id and by origin (`web`, `cli`, `job`, `listener`, or
+	 * `unknown` for rows written before origins were recorded); see "Audit
+	 * entries are immutable and admin-readable" and "Every audit row says where
+	 * it came from".
 	 * No mutation endpoint exists for this resource — the retention prune job
 	 * is the only deletion path.
+	 *
+	 * @param mixed $securityOnly `1`/`0` (or `true`/`false`): only the security-relevant entries; OMIT for all
 	 *
 	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
@@ -1205,7 +2373,8 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/audit-trail/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/audit')]
-	public function auditLog(): DataResponse {
+	#[ApiRoute(verb: 'GET', url: '/api/v1/audit', postfix: 'v1')]
+	public function auditLog(mixed $securityOnly = null): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
@@ -1215,13 +2384,68 @@ class ApiController extends OCSController {
 		$limit = max(1, min($limit, 200));
 		$offset = max(0, $this->intParam('offset', 0));
 
-		$entries = $this->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset);
+		$origin = $this->stringParam('origin', '');
+		$from = $this->stringParam('from', '');
+		$to = $this->stringParam('to', '');
+		$operation = $this->stringParam('operation', '');
+		$securityOnly = $this->readBinaryBool($securityOnly ?? $this->rawParam('securityOnly'), false);
+		if ($from === '' && $to === '' && $operation === '' && $securityOnly === false) {
+			$entries = in_array($origin, self::AUDIT_ORIGINS, true)
+				? $this->reports->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset, $origin)
+				: $this->reports->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset);
 
-		return new DataResponse([
-			'entries' => $entries,
-			'limit' => $limit,
-			'offset' => $offset,
-		]);
+			return new DataResponse([
+				'entries' => $this->withSbomFlags($entries),
+				'limit' => $limit,
+				'offset' => $offset,
+			]);
+		}
+
+		// audit-security-reports D5: a period in the admin's time zone, a
+		// single operation, and the security updates only.
+		try {
+			$period = AuditPeriod::fromDays($from, $to, $this->stringParam('timeZone', ''));
+		} catch (InvalidArgumentException $error) {
+			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		$result = (new AuditPeriodQuery($this->reports->auditEntryMapper))->page(
+			$period,
+			['appId' => $appId, 'operation' => $operation, 'securityOnly' => $securityOnly],
+			['limit' => $limit, 'offset' => $offset],
+		);
+		$result['entries'] = $this->withSbomFlags($result['entries']);
+
+		return new DataResponse($result);
+	}
+
+	/**
+	 * The history rows with `sbomAvailable` on each install row: whether an SBOM
+	 * of the state it produced was kept (inventory-export-sbom-metrics D4).
+	 * Without the archive the rows go out as before.
+	 *
+	 * @param list<\OCA\Versioniq\Db\AuditEntry|array<string, mixed>> $entries
+	 *
+	 * @return list<mixed>
+	 *
+	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 */
+	private function withSbomFlags(array $entries): array {
+		$archive = $this->install->sbomArchive;
+		if ($archive === null) {
+			return $entries;
+		}
+
+		$stored = $archive->storedIds();
+
+		return array_map(static function ($entry) use ($stored) {
+			$row = is_array($entry) ? $entry : $entry->jsonSerialize();
+			if (($row['operation'] ?? null) === 'install') {
+				$row['sbomAvailable'] = isset($stored[$row['id'] ?? -1]);
+			}
+
+			return $row;
+		}, $entries);
 	}
 
 	/**
@@ -1236,12 +2460,13 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/artifact-cache/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/cache')]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/cache', postfix: 'v1')]
 	public function cacheSummary(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return new DataResponse($this->artifactCache->summary());
+		return new DataResponse($this->install->artifactCache->summary());
 	}
 
 	/**
@@ -1258,15 +2483,16 @@ class ApiController extends OCSController {
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/cache')]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/cache', postfix: 'v1')]
 	public function clearCache(): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
 		$appId = $this->stringParam('appId', '');
-		$this->artifactCache->clear($appId !== '' ? $appId : null);
+		$this->install->artifactCache->clear($appId !== '' ? $appId : null);
 
-		return new DataResponse($this->artifactCache->summary());
+		return new DataResponse($this->install->artifactCache->summary());
 	}
 
 	private function intParam(string $name, int $default): int {
@@ -1280,6 +2506,146 @@ class ApiController extends OCSController {
 		}
 
 		return $default;
+	}
+
+	/**
+	 * The caps the request sets, by name, each an int or null for no limit; a
+	 * cap the request leaves out is absent. A bad cap answers 400.
+	 *
+	 * @return array<string, int|null>|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>
+	 */
+	private function capParams(): array|DataResponse {
+		$caps = [];
+		foreach (['maxPerRun' => AutoUpdateSettingsStore::MAX_PER_RUN_LIMIT, 'maxPerWeek' => AutoUpdateSettingsStore::MAX_PER_WEEK_LIMIT] as $name => $limit) {
+			$cap = $this->capParam($name, $limit);
+			if ($cap === false) {
+				return new DataResponse(
+					['message' => sprintf('%s must be a whole number from 1 to %d, or empty for no limit.', $name, $limit)],
+					Http::STATUS_BAD_REQUEST
+				);
+			}
+			if ($cap !== true) {
+				$caps[$name] = $cap;
+			}
+		}
+
+		return $caps;
+	}
+
+	/**
+	 * Stores each cap the request set.
+	 *
+	 * @param array<string, int|null> $caps The caps, by name.
+	 */
+	private function storeCaps(array $caps): void {
+		if (array_key_exists('maxPerRun', $caps)) {
+			$this->autoUpdate->settingsStore->setMaxPerRun($caps['maxPerRun']);
+		}
+		if (array_key_exists('maxPerWeek', $caps)) {
+			$this->autoUpdate->settingsStore->setMaxPerWeek($caps['maxPerWeek']);
+		}
+	}
+
+	/**
+	 * The auto-update caps as the API returns them; null is no limit
+	 * (autoupdate-run-batching D4).
+	 *
+	 * @return array{maxPerRun: int|null, maxPerWeek: int|null}
+	 *
+	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 */
+	private function autoUpdateCaps(): array {
+		return [
+			'maxPerRun' => $this->autoUpdate->settingsStore->getMaxPerRun(),
+			'maxPerWeek' => $this->autoUpdate->settingsStore->getMaxPerWeek(),
+		];
+	}
+
+	/**
+	 * One cap from the request: true when it was not sent, null for an empty
+	 * value (no limit), the number for 1 to $limit, false for anything else.
+	 *
+	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 */
+	private function capParam(string $name, int $limit): bool|int|null {
+		/** @var mixed $value */
+		$value = $this->request->getParam($name);
+		if ($value === null) {
+			return true;
+		}
+
+		$text = is_scalar($value) ? trim((string)$value) : 'invalid';
+		if ($text === '') {
+			return null;
+		}
+
+		return self::capWithin($text, $limit);
+	}
+
+	/**
+	 * The cap the text names, or false when it is not a whole number from 1 to $limit.
+	 */
+	private static function capWithin(string $text, int $limit): int|false {
+		if (preg_match('/^\d+$/', $text) !== 1 || (int)$text < 1 || (int)$text > $limit) {
+			return false;
+		}
+
+		return (int)$text;
+	}
+
+	/**
+	 * Store the instance's minimum age when the request sent one.
+	 *
+	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 */
+	private function storeMinAgeDays(?int $minAgeDays): void {
+		if ($minAgeDays !== null) {
+			$this->autoUpdate->settingsStore->setMinAgeDays($minAgeDays);
+		}
+	}
+
+	/**
+	 * The optional `minAgeDays` parameter: null when absent or empty, the
+	 * number when it is a whole number from 0 to 90, false otherwise.
+	 *
+	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 */
+	private function optionalMinAgeDays(): int|false|null {
+		/** @var mixed $value */
+		$value = $this->request->getParam('minAgeDays', null);
+		if ($value === null || $value === '') {
+			return null;
+		}
+		/** @var mixed $value */
+		$value = self::wholeNumberString($value);
+		if (!is_int($value) || !AutoUpdateSettingsStore::isValidMinAgeDays($value)) {
+			return false;
+		}
+
+		return $value;
+	}
+
+	/**
+	 * A string of digits as its integer; any other value unchanged.
+	 */
+	private static function wholeNumberString(mixed $value): mixed {
+		if (is_string($value) && preg_match('/^\d+$/', trim($value)) === 1) {
+			return (int)trim($value);
+		}
+
+		return $value;
+	}
+
+	/**
+	 * The 400 for a minimum age outside 0 to 90 days.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>
+	 */
+	private static function minAgeRefusal(): DataResponse {
+		return new DataResponse(
+			['message' => 'minAgeDays must be a whole number from 0 to ' . AutoUpdateSettingsStore::MAX_MIN_AGE_DAYS . '.'],
+			Http::STATUS_BAD_REQUEST
+		);
 	}
 
 	private function stringParam(string $name, string $default): string {
@@ -1313,6 +2679,13 @@ class ApiController extends OCSController {
 		return in_array($status, $known, true) ? $status : $fallback;
 	}
 
+	/**
+	 * A request parameter exactly as sent, or null when it was not sent.
+	 */
+	private function rawParam(string $name): mixed {
+		return $this->request->getParam($name);
+	}
+
 	private function readBinaryBool(mixed $value, bool $default): bool {
 		if (is_bool($value)) {
 			return $value;
@@ -1322,23 +2695,39 @@ class ApiController extends OCSController {
 		}
 		if (is_string($value)) {
 			$normalized = strtolower(trim($value));
-			if (in_array($normalized, ['1', 'true'], true)) {
-				return true;
-			}
-			if (in_array($normalized, ['0', 'false'], true)) {
-				return false;
+			if (in_array($normalized, self::BINARY_FLAGS, true)) {
+				return in_array($normalized, ['1', 'true'], true);
 			}
 		}
 
 		return $default;
 	}
 
+	/**
+	 * The signed-in admin, or the 403 to answer: for actions that act as the
+	 * admin, so the session is read again after the admin check.
+	 *
+	 * @return IUser|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 */
+	private function adminUser(): IUser|DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$user = $this->access->caller->userSession->getUser();
+		if ($user === null) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $user;
+	}
+
 	private function isAdmin(): bool {
-		$user = $this->userSession->getUser();
+		$user = $this->access->caller->userSession->getUser();
 		if ($user === null) {
 			return false;
 		}
 
-		return $this->groupManager->isAdmin($user->getUID());
+		return $this->access->caller->groupManager->isAdmin($user->getUID());
 	}
 }

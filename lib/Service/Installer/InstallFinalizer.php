@@ -16,6 +16,7 @@ use Exception;
 use OC\AppFramework\Bootstrap\Coordinator;
 use OC\DB\Connection;
 use OC\DB\MigrationService;
+use OCA\Versioniq\Service\Audit\SeenStateStore;
 use OCA\Versioniq\Service\Lkg\Lkg;
 use OCA\Versioniq\Service\Lkg\LkgStore;
 use OCA\Versioniq\Service\Settings\ConfigStores;
@@ -59,6 +60,13 @@ class InstallFinalizer {
 		 * that build this class by hand: finalize() then stays in-process.
 		 */
 		private ?ChildProcessFinalizer $childFinalizer = null,
+		/**
+		 * What Versioniq last saw of every app (audit-external-changes): its
+		 * own install updates it, so the hourly check never records it again.
+		 */
+		private ?SeenStateStore $seenState = null,
+		/** install-live-progress: reports migrations and repair steps; null in hand-built tests. */
+		private ?InstallProgress $progress = null,
 	) {
 	}
 
@@ -81,48 +89,31 @@ class InstallFinalizer {
 	 * @throws Exception
 	 */
 	public function finalize(string $appPath, array $info, string $enabled, ?IOutput $output = null, string $sourceId = 'appstore'): string {
+		$this->progress?->stage(name: 'finalize');
 		$childAppId = $this->finalizeInChild($appPath, $info, $enabled, $sourceId);
 		if ($childAppId !== null) {
+			$this->rememberInstall($childAppId, ['version' => $this->installedVersionOf($info), 'enabled' => $enabled !== 'no']);
+
 			return $childAppId;
 		}
 
-		$appId = (string)($info['id'] ?? '');
+		$appId = self::appIdOf($info);
 
 		// Lazy registration must run before autoload + migrations so app-registered
 		// event listeners are wired up when migrations dispatch events.
-		$coordinator = Server::get(Coordinator::class);
-		$coordinator->runLazyRegistration($appId);
+		Server::get(Coordinator::class)->runLazyRegistration($appId);
 
-		\OC_App::registerAutoloading($appId, $appPath);
+		// \OC_App::registerAutoloading() is gone in Nextcloud 35; AppAutoloader
+		// picks whichever registrar this server has.
+		AppAutoloader::register($appId, $appPath, $this->appManager, $info);
 
-		$repairSteps = (array)($info['repair-steps'] ?? []);
+		$this->runMigrations($info, $output);
+		$this->addBackgroundJobs($info);
+		$this->runInstallScript($appPath, $appId);
+		$this->progress?->stage(name: 'install-repair-steps');
+		self::executeRepairSteps($appId, self::repairStepsOf($info, 'install'));
 
-		$this->runMigrations($appId, $repairSteps, $output);
-
-		/** @var list<string> $backgroundJobs */
-		$backgroundJobs = (array)($info['background-jobs'] ?? []);
-		foreach ($backgroundJobs as $job) {
-			/** @var class-string<IJob> $job */
-			$this->jobList->add($job);
-		}
-
-		$appInstallScriptPath = $appPath . '/appinfo/install.php';
-		if (file_exists($appInstallScriptPath)) {
-			$this->logger->warning('Using an appinfo/install.php file is deprecated. Application "{app}" still uses one.', [
-				'app' => $appId,
-			]);
-			self::includeAppScript($appInstallScriptPath);
-		}
-
-		$installStep = (array)($repairSteps['install'] ?? []);
-		if ($installStep !== []) {
-			\OC_App::executeRepairSteps($appId, $installStep);
-		}
-
-		$infoVersion = (string)($info['version'] ?? '');
-		$installedVersion = $infoVersion !== ''
-			? $infoVersion
-			: $this->appManager->getAppVersion($appId, false);
+		$installedVersion = $this->installedVersionOf($info);
 		/**
 		 * setAppValue, not setValueString, for the keys core owns.
 		 *
@@ -144,19 +135,7 @@ class InstallFinalizer {
 		$this->configs->config->setAppValue($appId, 'installed_version', $installedVersion);
 		/** @psalm-suppress DeprecatedMethod Deliberate — see the block comment above. */
 		$this->configs->config->setAppValue($appId, 'enabled', $enabled);
-
-		/** @var array<string, string> $remote */
-		$remote = (array)($info['remote'] ?? []);
-		foreach ($remote as $name => $path) {
-			/** @psalm-suppress DeprecatedMethod Deliberate — see the block comment above. */
-			$this->configs->config->setAppValue('core', 'remote_' . $name, $appId . '/' . $path);
-		}
-		/** @var array<string, string> $public */
-		$public = (array)($info['public'] ?? []);
-		foreach ($public as $name => $path) {
-			/** @psalm-suppress DeprecatedMethod Deliberate — see the block comment above. */
-			$this->configs->config->setAppValue('core', 'public_' . $name, $appId . '/' . $path);
-		}
+		$this->registerRoutes($info);
 
 		$this->persistAppTypes($appId);
 		$this->appManager->clearAppsCache();
@@ -164,30 +143,49 @@ class InstallFinalizer {
 		// Reached only on success: every earlier step throws on failure and
 		// aborts before this line, so a failed or reverted install never
 		// touches the record — see "Last-known-good version record".
-		$this->lkgStore->set($appId, new Lkg(
+		// The record it replaces becomes `previous`, so an update can be rolled
+		// back one step (safety-rollback-backup-and-preflight D1).
+		$this->lkgStore->set($appId, Lkg::after(
+			$this->lkgStore->get($appId),
 			$installedVersion,
 			$this->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
 			$sourceId,
 		));
+		$this->rememberInstall($appId, ['version' => $installedVersion, 'enabled' => $enabled !== 'no']);
 
 		return $appId;
 	}
 
 	/**
-	 * Hands an update's finalize to a child process (#611). Without a child
-	 * finalizer (built by hand, or Nextcloud's container could not build one and
-	 * fell back to the parameter's default) an update logs a warning first, so
-	 * the #611 fix is not switched off without a sound.
+	 * Stores the installed version as seen, so this install is never
+	 * recorded a second time as a change made outside Versioniq. Reached only
+	 * after a successful install.
+	 *
+	 * @spec openspec/changes/audit-external-changes
+	 * @param array{version: string, enabled: bool} $seen The installed version and whether it is enabled.
+	 */
+	private function rememberInstall(string $appId, array $seen): void {
+		try {
+			$this->seenState?->rememberApp($appId, $seen);
+		} catch (\Throwable $error) {
+			$this->logger->warning('InstallFinalizer: could not update the seen state', ['appId' => $appId, 'message' => $error->getMessage()]);
+		}
+	}
+
+	/**
+	 * Hands an update to the child finalizer; the app id when the child
+	 * finalized, null when this process has to. Without a child finalizer
+	 * (built by hand, or Nextcloud's container could not build one and fell
+	 * back to the parameter's default) an update logs a warning first, so the
+	 * #611 fix is not switched off without a sound.
 	 *
 	 * @param array<string, mixed> $info
-	 * @return ?string The app id when the child finalized; null when this
-	 *                 process finalizes (fresh install, inside the child, or
-	 *                 no child could be started).
 	 * @throws Exception When the finalize failed in the child.
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	private function finalizeInChild(string $appPath, array $info, string $enabled, string $sourceId): ?string {
 		if ($this->childFinalizer === null) {
-			$appId = (string)($info['id'] ?? '');
+			$appId = self::appIdOf($info);
 			if ($appId !== '' && $this->configs->appConfig->getValueString($appId, 'installed_version', '') !== '') {
 				$this->logger->warning('versioniq: no child finalizer available; finalizing the update of {app} in-process, where repair steps of the new version may fail against the previous version\'s registrations (#611).', ['app' => $appId]);
 			}
@@ -199,28 +197,112 @@ class InstallFinalizer {
 	}
 
 	/**
+	 * @param array<string, mixed> $info
+	 */
+	private static function appIdOf(array $info): string {
+		return (string)($info['id'] ?? '');
+	}
+
+	/**
 	 * Runs the schema migrations, with the pre- and post-migration repair
 	 * steps around them on an upgrade (an app with an installed version).
 	 *
-	 * @param array<array-key, mixed> $repairSteps The `repair-steps` of the app's info.xml.
+	 * @param array<string, mixed> $info
 	 */
-	private function runMigrations(string $appId, array $repairSteps, ?IOutput $output): void {
+	private function runMigrations(array $info, ?IOutput $output): void {
+		$appId = self::appIdOf($info);
 		$previousVersion = $this->configs->appConfig->getValueString($appId, 'installed_version', '');
 		$migrationService = new MigrationService($appId, Server::get(Connection::class));
 		if ($output instanceof IOutput) {
 			$migrationService->setOutput($output);
 		}
 
-		$preMigration = (array)($repairSteps['pre-migration'] ?? []);
-		if ($previousVersion !== '' && $preMigration !== []) {
-			\OC_App::executeRepairSteps($appId, $preMigration);
+		$upgrade = $previousVersion !== '';
+		if ($upgrade) {
+			$this->progress?->stage(name: 'pre-migration-repair-steps');
+			self::executeRepairSteps($appId, self::repairStepsOf($info, 'pre-migration'));
 		}
+		$this->progress?->stage(name: 'migrations');
+		$migrationService->migrate('latest', !$upgrade);
+		if ($upgrade) {
+			$this->progress?->stage(name: 'post-migration-repair-steps');
+			self::executeRepairSteps($appId, self::repairStepsOf($info, 'post-migration'));
+		}
+	}
 
-		$migrationService->migrate('latest', $previousVersion === '');
+	/**
+	 * The repair steps info.xml declares for one phase.
+	 *
+	 * @param array<string, mixed> $info
+	 * @return array<array-key, mixed>
+	 */
+	private static function repairStepsOf(array $info, string $phase): array {
+		$repairSteps = (array)($info['repair-steps'] ?? []);
 
-		$postMigration = (array)($repairSteps['post-migration'] ?? []);
-		if ($previousVersion !== '' && $postMigration !== []) {
-			\OC_App::executeRepairSteps($appId, $postMigration);
+		return (array)($repairSteps[$phase] ?? []);
+	}
+
+	/**
+	 * @param array<array-key, mixed> $steps
+	 */
+	private static function executeRepairSteps(string $appId, array $steps): void {
+		if ($steps !== []) {
+			\OC_App::executeRepairSteps($appId, $steps);
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $info
+	 */
+	private function addBackgroundJobs(array $info): void {
+		/** @var list<string> $backgroundJobs */
+		$backgroundJobs = (array)($info['background-jobs'] ?? []);
+		foreach ($backgroundJobs as $job) {
+			/** @var class-string<IJob> $job */
+			$this->jobList->add($job);
+		}
+	}
+
+	private function runInstallScript(string $appPath, string $appId): void {
+		$appInstallScriptPath = $appPath . '/appinfo/install.php';
+		if (!file_exists($appInstallScriptPath)) {
+			return;
+		}
+		$this->logger->warning('Using an appinfo/install.php file is deprecated. Application "{app}" still uses one.', [
+			'app' => $appId,
+		]);
+		self::includeAppScript($appInstallScriptPath);
+	}
+
+	/**
+	 * The version info.xml declares, or the one the app manager reads when
+	 * info.xml has none.
+	 *
+	 * @param array<string, mixed> $info
+	 */
+	private function installedVersionOf(array $info): string {
+		$infoVersion = (string)($info['version'] ?? '');
+
+		return $infoVersion !== ''
+			? $infoVersion
+			: $this->appManager->getAppVersion(self::appIdOf($info), false);
+	}
+
+	/**
+	 * Registers the app's remote and public routes as core's `remote_*` and
+	 * `public_*` keys, written untyped like core's own (see finalize()).
+	 *
+	 * @param array<string, mixed> $info
+	 */
+	private function registerRoutes(array $info): void {
+		$appId = self::appIdOf($info);
+		foreach (['remote', 'public'] as $kind) {
+			/** @var array<string, string> $routes */
+			$routes = (array)($info[$kind] ?? []);
+			foreach ($routes as $name => $path) {
+				/** @psalm-suppress DeprecatedMethod Deliberate — see the block comment in finalize(). */
+				$this->configs->config->setAppValue('core', $kind . '_' . $name, $appId . '/' . $path);
+			}
 		}
 	}
 

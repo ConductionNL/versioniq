@@ -12,10 +12,9 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\BackgroundJob;
 
-use OCA\Versioniq\Service\Pin\PinDriftHandler;
-use OCA\Versioniq\Service\Pin\PinStore;
+use OCA\Versioniq\Kernel\Contracts\PinDriftHandlerInterface;
+use OCA\Versioniq\Kernel\Contracts\PinStoreInterface;
 use OCP\App\IAppManager;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 
@@ -37,14 +36,16 @@ use Psr\Log\LoggerInterface;
 class PinReconcileJob extends TimedJob {
 	private const INTERVAL_SECONDS = 24 * 60 * 60;
 
+	private LoggerInterface $logger;
+
 	public function __construct(
-		ITimeFactory $time,
-		private PinStore $pinStore,
+		JobRuntime $runtime,
+		private PinStoreInterface $pinStore,
 		private IAppManager $appManager,
-		private PinDriftHandler $driftHandler,
-		private LoggerInterface $logger,
+		private PinDriftHandlerInterface $driftHandler,
 	) {
-		parent::__construct($time);
+		parent::__construct($runtime->time);
+		$this->logger = $runtime->logger;
 		$this->setInterval(self::INTERVAL_SECONDS);
 	}
 

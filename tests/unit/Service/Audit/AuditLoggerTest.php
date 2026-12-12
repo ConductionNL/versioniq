@@ -2,15 +2,28 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 namespace OCA\Versioniq\Tests\Unit\Service\Audit;
+
+require_once __DIR__ . '/../../Support/AuditArgs.php';
 
 use OCA\Versioniq\Db\AuditEntry;
 use OCA\Versioniq\Db\AuditEntryMapper;
+use OCA\Versioniq\Service\Audit\ActivityPublisher;
 use OCA\Versioniq\Service\Audit\AuditLogger;
+use OCA\Versioniq\Service\Audit\AuditNote;
+use OCA\Versioniq\Tests\Unit\Support\AuditArgs;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+/**
+ * @covers \OCA\Versioniq\Service\Audit\AuditLogger
+ */
 final class AuditLoggerTest extends TestCase {
 	private function timeFactory(): ITimeFactory {
 		$time = $this->createMock(ITimeFactory::class);
@@ -30,7 +43,7 @@ final class AuditLoggerTest extends TestCase {
 			}));
 
 		$logger = new AuditLogger($mapper, $this->timeFactory(), $this->createMock(LoggerInterface::class));
-		$logger->record(
+		AuditArgs::call($logger,
 			'alice',
 			'openregister',
 			AuditLogger::OPERATION_INSTALL,
@@ -53,6 +66,39 @@ final class AuditLoggerTest extends TestCase {
 		$this->assertSame('2026-07-23 12:00:00', $captured->getCreatedAt());
 	}
 
+	/**
+	 * An install row written inside AuditNote::during() carries the note in
+	 * front of its own message, a row with no message the note alone, and a
+	 * row written after it no note (releases-minimum-age task 2.2).
+	 */
+	public function testARowWrittenDuringANoteCarriesIt(): void {
+		$mapper = $this->createMock(AuditEntryMapper::class);
+		$messages = [];
+		$mapper->method('insert')->willReturnCallback(static function (AuditEntry $entry) use (&$messages): AuditEntry {
+			$messages[] = $entry->getMessage();
+			return $entry;
+		});
+		$logger = new AuditLogger($mapper, $this->timeFactory(), $this->createMock(LoggerInterface::class));
+		$record = static fn (?string $message) => AuditArgs::call(
+			$logger, 'system', 'openregister', AuditLogger::OPERATION_INSTALL, '2.3.0', '2.3.4', 'appstore', AuditLogger::STATUS_SUCCESS, $message,
+		);
+
+		AuditNote::during('security fix, installed before the minimum age: GHSA-1', static function () use ($record): void {
+			$record('Installed');
+			$record(null);
+		});
+		$record('Installed');
+
+		$this->assertSame(
+			[
+				'security fix, installed before the minimum age: GHSA-1: Installed',
+				'security fix, installed before the minimum age: GHSA-1',
+				'Installed',
+			],
+			$messages
+		);
+	}
+
 	public function testThrowingMapperDoesNotPropagateOutOfRecord(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->method('insert')->willThrowException(new \RuntimeException('table missing'));
@@ -63,7 +109,7 @@ final class AuditLoggerTest extends TestCase {
 		$auditLogger = new AuditLogger($mapper, $this->timeFactory(), $logger);
 
 		// Must not throw.
-		$auditLogger->record('alice', 'openregister', AuditLogger::OPERATION_INSTALL, null, '2.3.0', 'appstore', AuditLogger::STATUS_SUCCESS);
+		AuditArgs::call($auditLogger, 'alice', 'openregister', AuditLogger::OPERATION_INSTALL, null, '2.3.0', 'appstore', AuditLogger::STATUS_SUCCESS);
 		$this->addToAssertionCount(1);
 	}
 
@@ -78,7 +124,7 @@ final class AuditLoggerTest extends TestCase {
 		$logger->expects($this->once())->method('warning');
 
 		$auditLogger = new AuditLogger($mapper, $this->timeFactory(), $logger);
-		$auditLogger->record('alice', 'openregister', $operation, null, '2.3.0', 'appstore', AuditLogger::STATUS_SUCCESS);
+		AuditArgs::call($auditLogger, 'alice', 'openregister', $operation, null, '2.3.0', 'appstore', AuditLogger::STATUS_SUCCESS);
 	}
 
 	/**
@@ -102,7 +148,7 @@ final class AuditLoggerTest extends TestCase {
 		});
 
 		$logger = new AuditLogger($mapper, $this->timeFactory(), $this->createMock(LoggerInterface::class));
-		$logger->record(
+		AuditArgs::call($logger,
 			'alice',
 			'openregister',
 			AuditLogger::OPERATION_INSTALL,
@@ -127,7 +173,7 @@ final class AuditLoggerTest extends TestCase {
 		});
 
 		$logger = new AuditLogger($mapper, $this->timeFactory(), $this->createMock(LoggerInterface::class));
-		$logger->record(
+		AuditArgs::call($logger,
 			'alice',
 			'openregister',
 			AuditLogger::OPERATION_INSTALL,
@@ -144,6 +190,35 @@ final class AuditLoggerTest extends TestCase {
 		$this->assertStringContainsString('[redacted]', $message);
 	}
 
+	/**
+	 * @return array<string, array{0: string, 1: string, 2: ?string}>
+	 */
+	public static function notedMessages(): array {
+		return [
+			'an install without a message takes the note' => [AuditLogger::OPERATION_INSTALL, '', 'Update group Registers'],
+			'an install message follows the note' => [AuditLogger::OPERATION_INSTALL, 'download failed', 'Update group Registers: download failed'],
+			'another operation is unchanged' => [AuditLogger::OPERATION_PIN, 'pinned', 'pinned'],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('notedMessages')]
+	public function testAnInstallDuringAnAuditNoteCarriesTheNote(string $operation, string $message, ?string $expected): void {
+		$mapper = $this->createMock(AuditEntryMapper::class);
+		$captured = null;
+		$mapper->method('insert')->willReturnCallback(function (AuditEntry $entry) use (&$captured): AuditEntry {
+			$captured = $entry;
+
+			return $entry;
+		});
+		$logger = new AuditLogger($mapper, $this->timeFactory(), $this->createMock(LoggerInterface::class));
+
+		AuditNote::during('Update group Registers', static fn () => AuditArgs::call($logger, 'system', 'openregister', $operation, '2.3.0', '2.3.4', 'appstore', AuditLogger::STATUS_SUCCESS, $message));
+
+		$this->assertInstanceOf(AuditEntry::class, $captured);
+		$this->assertSame($expected, $captured->getMessage());
+		$this->assertNull(AuditNote::current());
+	}
+
 	public function testEmptyStringsAreNormalisedToNull(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$captured = null;
@@ -154,11 +229,80 @@ final class AuditLoggerTest extends TestCase {
 		});
 
 		$logger = new AuditLogger($mapper, $this->timeFactory(), $this->createMock(LoggerInterface::class));
-		$logger->record('alice', 'openregister', AuditLogger::OPERATION_BIND_SOURCE, '', '', 'appstore', AuditLogger::STATUS_SUCCESS, '');
+		AuditArgs::call($logger, 'alice', 'openregister', AuditLogger::OPERATION_BIND_SOURCE, '', '', 'appstore', AuditLogger::STATUS_SUCCESS, '');
 
 		$this->assertInstanceOf(AuditEntry::class, $captured);
 		$this->assertNull($captured->getFromVersion());
 		$this->assertNull($captured->getToVersion());
 		$this->assertNull($captured->getMessage());
+	}
+
+	public function testTheRejectionAndTheWriteFailureAreLoggedWithTheirContext(): void {
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		foreach (['warning', 'error'] as $level) {
+			$logger->method($level)->willReturnCallback(static function (string $message, array $context) use ($level, &$logged): void {
+				$logged[] = [$level, $message, $context];
+			});
+		}
+		$mapper = $this->createMock(AuditEntryMapper::class);
+		$mapper->method('insert')->willThrowException(new \RuntimeException('table missing'));
+		$auditLogger = new AuditLogger($mapper, $this->timeFactory(), $logger);
+
+		AuditArgs::call($auditLogger, 'alice', 'openregister', 'Bad Op', null, '2.3.0', 'appstore', AuditLogger::STATUS_SUCCESS);
+		AuditArgs::call($auditLogger, 'alice', 'openregister', AuditLogger::OPERATION_PIN, null, '2.3.0', 'appstore', AuditLogger::STATUS_FAILURE);
+
+		$this->assertSame([
+			['warning', 'AuditLogger: rejected malformed operation name, entry not recorded', ['appId' => 'openregister', 'operation' => 'Bad Op']],
+			['error', 'AuditLogger: failed to record audit entry', ['appId' => 'openregister', 'operation' => 'pin', 'message' => 'table missing']],
+		], $logged);
+	}
+
+	/**
+	 * An entry names the advisories it is about as a JSON list, read back as
+	 * a list; an entry without them stores null (audit-security-reports D2).
+	 *
+	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 */
+	public function testAdvisoriesAreStoredAsAJsonListAndReadBack(): void {
+		$mapper = $this->createMock(AuditEntryMapper::class);
+		$captured = [];
+		$mapper->expects($this->exactly(2))->method('insert')
+			->with($this->callback(function (AuditEntry $entry) use (&$captured): bool {
+				$captured[] = $entry;
+
+				return true;
+			}));
+
+		$logger = new AuditLogger($mapper, $this->timeFactory(), $this->createMock(LoggerInterface::class));
+		$logger->record(
+			new \OCA\Versioniq\Service\Audit\AuditSubject('system', 'fixtureapp', 'advisory_open'),
+			new \OCA\Versioniq\Service\Audit\AuditedVersions(null, '1.0.0', null),
+			AuditLogger::STATUS_SUCCESS,
+			null,
+			[['id' => 'GHSA-xxxx-0001', 'severity' => 'high']],
+		);
+		AuditArgs::call($logger, 'alice', 'openregister', AuditLogger::OPERATION_INSTALL, '2.5.0', '2.6.0', 'appstore', AuditLogger::STATUS_SUCCESS, null);
+
+		$this->assertSame('[{"id":"GHSA-xxxx-0001","severity":"high"}]', $captured[0]->getAdvisories());
+		$this->assertSame([['id' => 'GHSA-xxxx-0001', 'severity' => 'high']], $captured[0]->jsonSerialize()['advisories']);
+		$this->assertNull($captured[1]->getAdvisories());
+		$this->assertNull($captured[1]->jsonSerialize()['advisories']);
+	}
+
+	public function testAFailedActivityPublishIsLoggedAndTheRowIsStillWritten(): void {
+		$mapper = $this->createMock(AuditEntryMapper::class);
+		$mapper->expects($this->once())->method('insert');
+		$failure = new \RuntimeException('activity app gone');
+		$activity = $this->createMock(ActivityPublisher::class);
+		$activity->expects($this->once())->method('publish')
+			->with($this->callback(static fn (AuditEntry $entry): bool => $entry->getAppId() === 'openregister'))
+			->willThrowException($failure);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Versioniq: publishing an audit entry to the activity stream failed', ['exception' => $failure]);
+
+		$auditLogger = new AuditLogger($mapper, $this->timeFactory(), $logger, null, $activity);
+		AuditArgs::call($auditLogger, 'alice', 'openregister', AuditLogger::OPERATION_INSTALL, null, '2.3.0', 'appstore', AuditLogger::STATUS_SUCCESS);
 	}
 }
