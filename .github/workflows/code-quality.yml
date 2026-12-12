@@ -154,7 +154,7 @@ jobs:
       # first. Both declare min-version 32, the floor of this matrix. The app
       # ids were verified in each repo's appinfo/info.xml on `development` on
       # 2026-09-14.
-      additional-apps: '[{"repo":"nextcloud/notifications","app":"notifications","ref":"stable34"},{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
+      additional-apps: '[{"repo":"nextcloud/notifications","app":"notifications","ref":"stable34"},{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"main"}]'
 
       enable-sbom: true
 
