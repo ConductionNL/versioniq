@@ -97,8 +97,6 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 
 #### Scenario: One-click rollback target
 
-@e2e exclude the Roll-back-to-last-known-good UI action needs installed!=lkg; the lkg record is e2e-covered and the action is covered by App.vue vitest.
-
 - GIVEN installed 2.6.0 (broken) and `lkg.openregister` = 2.5.0
 - WHEN the admin clicks "Roll back to last known good"
 - THEN the standard install flow for 2.5.0 MUST start, presenting the downgrade dialog with the migration diff
