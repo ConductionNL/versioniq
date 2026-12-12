@@ -408,7 +408,7 @@ test.describe("the minimum age in the plan", () => {
 		await resetFixture(page);
 	});
 
-	// @e2e releases-minimum-age::the-overview-names-the-held-version-and-its-date
+	// @e2e auto-update-policies::the-overview-names-the-held-version-and-its-date
 	test("after the plan job, the overview shows the next update and the held version with its date", async ({
 		page,
 	}) => {

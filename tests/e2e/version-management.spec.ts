@@ -333,7 +333,7 @@ test.describe("upgrade migration preview", () => {
 		expect(await installed()).toBe("1.0.0");
 	});
 
-	// @e2e safety-upgrade-migration-preview::an-upgrade-without-schema-steps
+	// @e2e migration-safety::an-upgrade-without-schema-steps
 	test("previewing an upgrade without migration steps says there are no database changes", async ({
 		page,
 	}) => {

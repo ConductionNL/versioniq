@@ -39,7 +39,7 @@ test.describe("SBOM downloads", () => {
 		await resetFixtureApp(page);
 	});
 
-	// @e2e inventory-export-sbom-metrics::an-install-row-downloads-its-sbom
+	// @e2e inventory-export::an-auditor-gets-the-sbom-of-one-update
 	test("an install keeps an SBOM, and its History row downloads it", async ({ page }) => {
 		const installed = await installFixture(page, "1.0.1");
 		expect(installed.status, JSON.stringify(installed.body)).toBe(0);

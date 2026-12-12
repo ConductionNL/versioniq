@@ -60,7 +60,7 @@ test.describe("patch policy", () => {
 		await expect(reloaded.getByTestId("patch-policy-deadline-critical")).toHaveValue("3");
 	});
 
-	// @e2e autoupdate-security-first::an-app-takes-security-fixes-only
+	// @e2e auto-update-policies::set-a-security-only-policy
 	test("an admin sets one app to Security fixes only", async ({ page }) => {
 		await openSettings(page);
 		await openTab(page, "Apps");
@@ -70,7 +70,8 @@ test.describe("patch policy", () => {
 			.filter({ has: page.getByText(APP, { exact: true }) })
 			.first();
 		await card.getByTestId("policy-select").click();
-		await page.getByRole("option", { name: "Security fixes only", exact: true }).click();
+		// NcSelect splits the label into highlight spans, so match the text, not the accessible name.
+		await page.getByRole("option").filter({ hasText: /^\s*Security fixes only\s*$/ }).click();
 
 		await expect
 			.poll(async () => appConfigValue(page, `policy.${APP}`), { timeout: 20_000 })
