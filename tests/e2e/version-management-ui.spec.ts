@@ -1,0 +1,192 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+import type { Page } from "@playwright/test";
+
+import { expect, test } from "@playwright/test";
+import { NC_ADMIN_PASS } from "../../playwright.config";
+import {
+	chooseApp,
+	FIXTURE_APP,
+	FIXTURE_SOURCE,
+	fixtureAvailable,
+	fixtureControl,
+	installFixture,
+	occ,
+	openSettings,
+	resetFixtureApp,
+	versionsLoaded,
+} from "./helpers.ts";
+
+/**
+ * Version management driven through the page: the version list of a bound
+ * app, installs from the picker (upgrade, rollback, clean install), the
+ * environment line of the result and the stage a failure stopped in.
+ *
+ * Every step is a click on the admin settings page against the fixture forge;
+ * the server is only read back (occ) to check what the page claims.
+ *
+ * @spec openspec/specs/version-management/spec.md
+ */
+
+/** Confirms the password when Nextcloud asks for it. */
+async function confirmPassword(page: Page): Promise<void> {
+	const password = page.locator('[role="dialog"] input[type="password"]').first();
+	if (await password.waitFor({ state: "visible", timeout: 5_000 }).then(() => true, () => false)) {
+		await password.fill(NC_ADMIN_PASS);
+		await password.press("Enter");
+	}
+}
+
+/** Picks a version in the list and starts its install with the action button. */
+async function installFromPicker(page: Page, version: string, action: "Update" | "Degrade" | "Install"): Promise<void> {
+	await page.getByRole("button", { name: `Select version ${version}` }).click();
+	await page.getByRole("button", { name: action, exact: true }).click();
+	await confirmPassword(page);
+}
+
+/** The result panel the page shows once an install returns. */
+function resultPanel(page: Page) {
+	return page.locator("div").filter({ has: page.getByText("Install result", { exact: true }) }).last();
+}
+
+async function installedVersion(): Promise<string> {
+	return (await occ("config:app:get", FIXTURE_APP, "installed_version")).trim();
+}
+
+test.describe("version management in the page", () => {
+	test.beforeEach(async ({ page }) => {
+		test.skip(!(await fixtureAvailable(page)), "forge fixture not running");
+		await resetFixtureApp(page);
+	});
+
+	// @e2e version-management::bound-source-is-queried-first
+	test("a bound app lists its forge releases, with the App Store unreachable", async ({ page }) => {
+		// With the App Store pointed at nothing, a list that still loads can only
+		// have come from the bound forge: no App Store fallback was needed.
+		const storeBase = (await occ("config:app:get", "versioniq", "appstore.api_base")).trim();
+		await occ("config:app:set", "versioniq", "appstore.api_base", "--value", "http://127.0.0.1:9/appstore/api/v1");
+		try {
+			await openSettings(page);
+			await chooseApp(page, FIXTURE_APP);
+			expect(await versionsLoaded(page), "the forge versions load").toBe(true);
+			await expect(page.getByText(`Versions source: ${FIXTURE_SOURCE}`)).toBeVisible();
+			await expect(page.getByRole("button", { name: "Select version 1.1.0" })).toBeVisible();
+		} finally {
+			await occ("config:app:set", "versioniq", "appstore.api_base", "--value", storeBase);
+		}
+	});
+
+	// @e2e version-management::install-a-newer-version-upgrade
+	// @e2e version-management::clean-install-reports-installed
+	test("updating from the picker installs the newer version and reports it installed", async ({ page }) => {
+		await openSettings(page);
+		await chooseApp(page, FIXTURE_APP);
+		expect(await versionsLoaded(page), "the fixture versions load").toBe(true);
+
+		await installFromPicker(page, "1.1.0", "Update");
+
+		const result = resultPanel(page);
+		await expect(result).toBeVisible({ timeout: 60_000 });
+		await expect(result).toContainText("Live install");
+		await expect(result).toContainText("Done");
+		await expect(result).toContainText("1.0.0 → 1.1.0");
+		await expect(result).not.toContainText("Failed");
+		await expect(result).not.toContainText("Reverted");
+
+		expect(await installedVersion()).toBe("1.1.0");
+		expect(await occ("app:list", "--enabled")).toContain(`${FIXTURE_APP}: 1.1.0`);
+	});
+
+	// @e2e version-management::install-an-older-version-rollback
+	test("degrading from the picker installs the older version and keeps the app enabled", async ({ page }) => {
+		// Start from 1.1.0 (installed through the API: this test is about the way down).
+		await installFixture(page, "1.1.0");
+		expect(await installedVersion()).toBe("1.1.0");
+		await openSettings(page);
+		// Safe mode is on by default and blocks downgrades.
+		const safeMode = page.getByRole("checkbox", { name: /Safe mode/ });
+		if (await safeMode.isChecked()) {
+			await safeMode.uncheck();
+		}
+		await chooseApp(page, FIXTURE_APP);
+		expect(await versionsLoaded(page), "the fixture versions load").toBe(true);
+
+		await page.getByRole("button", { name: "Select version 1.0.1" }).click();
+		await expect(page.getByText("Warning! Downgrading can break the database", { exact: false })).toBeVisible();
+		await page.getByRole("button", { name: "Degrade", exact: true }).click();
+		const confirm = page.getByRole("dialog", { name: "Confirm downgrade" });
+		await expect(confirm).toContainText(/1\.1\.0\s*→\s*1\.0\.1/);
+		await confirm.getByRole("button", { name: "Downgrade", exact: true }).click();
+		await confirmPassword(page);
+
+		const result = resultPanel(page);
+		await expect(result).toContainText("1.1.0 → 1.0.1", { timeout: 60_000 });
+		await expect(result).toContainText("Done");
+		await expect(result).toContainText("Live install");
+		await expect(result).not.toContainText("Failed");
+
+		expect(await installedVersion()).toBe("1.0.1");
+		expect(await occ("app:list", "--enabled")).toContain(`${FIXTURE_APP}: 1.0.1`);
+
+		await page.getByRole("checkbox", { name: /Safe mode/ }).check();
+	});
+
+	// @e2e version-management::the-check-shows-what-it-found
+	test("the result names the free space it found and that the app folder is writable", async ({ page }) => {
+		await openSettings(page);
+		await chooseApp(page, FIXTURE_APP);
+		expect(await versionsLoaded(page), "the fixture versions load").toBe(true);
+
+		await installFromPicker(page, "1.0.1", "Update");
+
+		const line = page.getByTestId("install-environment-checked");
+		await expect(line).toBeVisible({ timeout: 60_000 });
+		await expect(line).toContainText("Environment checked");
+		await expect(line).toContainText(/free in the apps folder/);
+		await expect(line).toContainText("the app folder is writable");
+	});
+
+	// @e2e version-management::a-failure-names-the-stage-it-stopped-in
+	test("a checksum mismatch marks the checksum stage failed and no later stage done", async ({ page }) => {
+		// The forge serves a checksum file that does not match the archive.
+		await fixtureControl(page, "asset", {
+			asset: "fixtureapp-1.0.1.tar.gz.sha256",
+			serveInstead: "fixtureapp-1.0.1-tampered.tar.gz.sha256",
+		});
+
+		// A dry run downloads and checks the archive and reports its stages; the
+		// checksum stage is the same as in a live install.
+		await page.addInitScript(() => {
+			window.localStorage.setItem("versioniq_dry_run_mode", "true");
+		});
+
+		// Hold the install response so the checklist can be read before the
+		// result replaces it; the server-side install has finished by then.
+		let release: () => void = () => undefined;
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await page.route(`**/api/app/${FIXTURE_APP}/versions/*/install*`, async (route) => {
+			const response = await route.fetch();
+			await held;
+			await route.fulfill({ response });
+		});
+
+		await openSettings(page);
+		await chooseApp(page, FIXTURE_APP);
+		expect(await versionsLoaded(page), "the fixture versions load").toBe(true);
+		await installFromPicker(page, "1.0.1", "Update");
+
+		const checklist = page.getByTestId("install-progress");
+		const failed = checklist.locator("li").filter({ hasText: "Checking the checksum" }).filter({ hasText: "failed" });
+		await expect(failed).toHaveCount(1, { timeout: 30_000 });
+
+		const items = await checklist.locator("li").allInnerTexts();
+		const at = items.findIndex((text) => text.includes("Checking the checksum") && text.includes("failed"));
+		expect(at, items.join(" | ")).toBe(items.length - 1);
+
+		release();
+		await expect(resultPanel(page)).toContainText("Failed", { timeout: 30_000 });
+		expect(await installedVersion()).toBe("1.0.0");
+	});
+});
