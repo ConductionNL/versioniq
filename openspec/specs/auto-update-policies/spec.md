@@ -104,7 +104,6 @@ Each attempted install MUST produce an admin notification: success (app, old →
 
 #### Scenario: Failure notification carries the classification
 
-@e2e exclude tests/e2e/jobs.spec.ts ("a failed auto-update attempt is not retried") asserts an auto_update_failure notification reaches admins, but not its hint; the category-derived hint is covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php (testFailedInstallRecordsTheAttemptAndNotifiesWithTheClassification).
 
 - GIVEN the 2.3.4 install fails with category `checksum_mismatch`
 - THEN admins MUST receive a failure notification naming the category-derived hint
