@@ -331,7 +331,6 @@ The advisory sweep MUST keep, for every stored advisory, its CVE ids, its public
 
 #### Scenario: An advisory without a CVE id says so
 
-@e2e exclude covered by AdvisoriesPanel.spec.ts.
 
 - **GIVEN** a stored advisory with a GHSA id and no CVE id
 - **WHEN** the Advisories tab renders it
