@@ -274,6 +274,40 @@ test.describe("connect source card", () => {
 		).toContainText("ConductionNL/openregister");
 	});
 
+	test("binding an owner outside the trusted sources is refused and nothing is stored", async ({
+		page,
+	}) => {
+		// @e2e external-sources::bind-rejects-untrusted-source
+		const trusted = await configGet(TRUSTED_KEY);
+		await configSet(TRUSTED_KEY, JSON.stringify(["forgejo:fixtureowner/*"]));
+		await configSet(`source.${BIND_APP}`, "");
+		try {
+			const card = await connectCardFor(page, BIND_APP);
+			// NcSelect splits this option's text, so it is found by a word.
+			await card.getByRole("combobox").nth(1).click();
+			await page.getByRole("option").filter({ hasText: "Gitea" }).click();
+			await card.getByLabel("Owner", { exact: true }).fill("untrusted");
+			await card.getByLabel("Repository", { exact: true }).fill(BIND_APP);
+
+			const answered = page.waitForResponse(
+				(r) =>
+					r.request().method() === "POST" &&
+					r.url().includes(`/api/source/${BIND_APP}/bind`),
+			);
+			await card.getByRole("button", { name: "Bind source" }).click();
+			expect((await answered).status()).toBe(403);
+
+			await expect(card).toContainText(
+				'Source "forgejo:untrusted/text" is not in the trusted-source allowlist',
+			);
+			await expect(card).not.toContainText("Bound to forgejo:untrusted");
+			await expect(card).toContainText("Current source: appstore");
+			expect(await configGet(`source.${BIND_APP}`)).toBe("");
+		} finally {
+			await configSet(TRUSTED_KEY, trusted);
+		}
+	});
+
 	test("Codeberg is not offered, an old Codeberg binding still works", async ({
 		page,
 	}) => {
