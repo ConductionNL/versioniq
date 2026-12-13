@@ -780,14 +780,20 @@ export async function runJob(classSubstring: string): Promise<void> {
 	// Anchoring on `OCA\Versioniq\` cut the match from 2 rows to 1 on that
 	// instance. `%\\%` still allows either sub-namespace (BackgroundJob today,
 	// Cron before #231), so a future move within the app keeps working.
+	//
+	// The namespace is checked here rather than in the LIKE pattern: a
+	// backslash in a LIKE pattern is an escape character on MySQL and
+	// PostgreSQL but a literal on SQLite, so the escaped namespace prefix matched
+	// nothing on a SQLite instance and every job test failed as "no row".
 	const rows = (
 		await sql(
-			`SELECT id, class FROM oc_jobs WHERE class LIKE 'OCA\\\\Versioniq\\\\%${classSubstring}%'`,
+			`SELECT id, class FROM oc_jobs WHERE class LIKE '%${classSubstring}%'`,
 		)
 	)
 		.split("\n")
 		.map((line) => line.trim())
-		.filter((line) => line.length > 0);
+		.filter((line) => line.length > 0)
+		.filter((line) => (line.split("\t")[1] ?? "").trim().startsWith("OCA\\Versioniq\\"));
 
 	if (rows.length === 0) {
 		throw new Error(
