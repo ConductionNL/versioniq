@@ -388,3 +388,7 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 - Operation vocabulary is an open string set (`[a-z_]{1,32}`); this spec defines `install` and `bind_source`, extended by the "Pin lifecycle operations are audited" requirement above with `pin`, `unpin`, `pin_drift` (no schema change — same table, same `GET /api/audit` read path).
 - Downgrade vs upgrade is derived from comparing `from_version`/`to_version`; no separate operation value is needed.
 - This app deliberately stores audit state locally (no OpenRegister) — it wraps NC installer internals and keeps its DB surface minimal (`pats` + `audit`).
+
+#### Scenario: A non-admin cannot read the security report
+- WHEN a user who is not an admin requests the security report
+- THEN the answer is 403

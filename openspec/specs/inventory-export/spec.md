@@ -30,6 +30,10 @@ The system MUST export the Nextcloud server and every installed app, each with i
 - **WHEN** an admin runs `occ versioniq:sbom --format=spdx --output=/srv/sbom.json`
 - **THEN** the file MUST be valid SPDX 2.3 JSON and the exit code MUST be 0
 
+#### Scenario: A non-admin gets no SBOM
+- WHEN a user who is not an admin requests the SBOM endpoint
+- THEN the answer is 403 and carries no inventory
+
 ### Requirement: Every update leaves an SBOM of the state it produced
 
 After every successful real install, the system MUST write an SBOM of the new state and keep it with that install's history row. A dry run MUST NOT write one. Failing to write it MUST NOT fail or change the install result. The system MUST keep the newest 200 copies unless the admin sets another number.

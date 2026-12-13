@@ -306,7 +306,7 @@ test.describe("upgrade migration preview", () => {
 		await resetFixture(page);
 	});
 
-	// @e2e safety-upgrade-migration-preview::an-admin-sees-a-table-change-before-the-upgrade
+	// @e2e migration-safety::an-admin-sees-a-large-table-change-before-the-upgrade
 	test("previewing the upgrade to a release with a migration lists the step and its table", async ({
 		page,
 	}) => {

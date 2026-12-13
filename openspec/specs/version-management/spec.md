@@ -251,6 +251,12 @@ The system MUST allow an admin to install any available version of an app, repla
 - WHEN the admin installs another version of it
 - THEN the app MUST be enabled only for the group `finance` afterwards
 
+#### Scenario: Install anyway past the declared maximum
+- GIVEN a version whose declared maximum server version is below the running one
+- WHEN an admin installs it
+- THEN the install is refused as incompatible and the card offers "Install anyway"
+- AND with "Install anyway" the version installs and the card says it was forced past its maximum
+
 ### Requirement: Debug Mode [MVP]
 
 The system MUST provide a debug mode that returns detailed installation logs for troubleshooting. Debug mode controls diagnostic verbosity only. The install endpoint MUST accept an independent boolean `dryRun` parameter that triggers the dry-run path regardless of `debug`. For backward compatibility, `debug=1` **without** an explicit `dryRun` parameter MUST keep implying a dry-run (deprecated, documented); `debug=1&dryRun=0` MUST perform a real install with verbose diagnostics.

@@ -263,7 +263,7 @@ test.describe("installing past the declared maximum", () => {
 		await clearOverride();
 	});
 
-	// @e2e install-force-incompatible::install-anyway-past-the-maximum
+	// @e2e version-management::install-anyway-past-the-declared-maximum
 	// @e2e version-management::an-admin-runs-an-app-on-a-major-its-publisher-has-not-declared-yet
 	test("a version past its declared maximum is refused, installs with Install anyway, and the card says so", async ({
 		page,

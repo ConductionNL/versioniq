@@ -139,6 +139,11 @@ After a successful real install that changes an app's version, the system MUST d
 - **WHEN** the install completes and the event is dispatched
 - **THEN** the pin MUST read 2.4.0 with no drift, and no drift notification MUST be sent
 
+#### Scenario: With the switch off no user is told
+- GIVEN the switch to tell users about updates is off
+- WHEN an admin updates an app through Versioniq
+- THEN no user gets a notification about it
+
 ### Requirement: An admin translates release notes into their language
 
 Each version entry MUST say which language its release notes are in, or that the language is unknown. When the notes are not in the admin's language and the instance has a translation provider, the release notes disclosure MUST offer "Translate to {language}". The translated text MUST be labelled as a machine translation, MUST be stored so the same notes are translated once, and the original MUST stay reachable. Without a provider the button MUST NOT show.

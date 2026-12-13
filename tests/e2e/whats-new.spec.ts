@@ -127,7 +127,7 @@ test.describe("users hear about updates made through Versioniq", () => {
 		}
 	});
 
-	// @e2e changelog-visibility::users-hear-what-changed-after-an-update-through-versioniq
+	// @e2e changelog-visibility::with-the-switch-off-no-user-is-told
 	test("with the switch off an update notifies no user", async ({
 		page,
 		baseURL,
