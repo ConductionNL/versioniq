@@ -464,7 +464,7 @@ The admin UI MUST present a tab/section switcher with at least the sections Apps
 - **WHEN** the admin selects an app and views its versions
 - **THEN** the existing version list and install flow MUST behave as before this change
 
-#### Scenario: Non-admin user is blocked
+#### Scenario: Non-admin user is blocked (tabbed admin UI in the settings context [MVP])
 
 @e2e tests/e2e/shell.spec.ts
 
