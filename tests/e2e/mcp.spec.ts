@@ -49,7 +49,7 @@ test.describe("MCP tools through OpenRegister", () => {
 		test.skip(!/"openregister"\s*:/.test(enabled), "OpenRegister is not enabled on this instance");
 	});
 
-	// @e2e admin-mcp-assistant::openregister-discovers-the-provider
+	// @e2e assistant-tools::openregister-discovers-the-provider
 	test("OpenRegister's McpToolsService resolves the provider and lists five read-only tools for an admin", async () => {
 		const asAdmin = await discovered(NC_ADMIN_USER);
 		expect(asAdmin.provider, "VersioniqToolProvider among the providers").toBe(1);
@@ -57,7 +57,7 @@ test.describe("MCP tools through OpenRegister", () => {
 		expect(asAdmin.readOnly).toBe(true);
 	});
 
-	// @e2e admin-mcp-assistant::no-tools-without-an-admin
+	// @e2e assistant-tools::a-non-admin-gets-nothing
 	test("without an admin session the provider lists no tools", async () => {
 		const asNobody = await discovered("");
 		expect(asNobody.ids).toEqual([]);

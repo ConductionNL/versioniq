@@ -94,7 +94,7 @@ test.describe("upgrade readiness", () => {
 		);
 	});
 
-	// @e2e upgrade-readiness::a-non-admin-cannot-read-or-queue-a-check
+	// @e2e upgrade-readiness::a-non-admin-cannot-start-a-check
 	test("a non-admin gets 403 on reading and queueing a check", async ({
 		baseURL,
 	}) => {

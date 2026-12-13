@@ -120,7 +120,7 @@ test.describe("withdrawn versions", () => {
 		expect((await occ("config:app:get", FIXTURE_APP, "installed_version")).trim()).toBe("1.0.0");
 	});
 
-	// @e2e withdrawn-and-revoked::a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	// @e2e withdrawn-and-revoked::a-listing-that-fails-marks-nothing-withdrawn
 	test("a listing that fails marks nothing withdrawn", async ({ page }) => {
 		await fixtureControl(page, "repo", {
 			repo: "fixtureowner/fixtureapp",

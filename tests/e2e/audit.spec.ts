@@ -90,7 +90,7 @@ test.describe("security updates in the history and the report", () => {
 		}).catch(() => undefined);
 	});
 
-	// @e2e audit::the-security-filter-and-report-name-the-fix
+	// @e2e audit-trail::an-update-resolves-an-advisory
 	test("an update that fixes an advisory is named in the history and counted in the report", async ({
 		page,
 	}) => {
@@ -139,7 +139,7 @@ test.describe("security updates in the history and the report", () => {
 		);
 	});
 
-	// @e2e audit::a-non-admin-cannot-read-the-security-report
+	// @e2e audit-trail::a-non-admin-cannot-read-the-security-report
 	test("a non-admin gets 403 from the security report", async ({ baseURL }) => {
 		await occ("user:delete", "report-e2e-user");
 		await execInInstance(

@@ -197,7 +197,7 @@ test.describe("new release alerts", () => {
 		}
 	});
 
-	// @e2e alert-webhooks::every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+	// @e2e alert-webhooks::a-webhook-target-receives-a-new-release-alert
 	test("a webhook target receives the new_release delivery", async ({
 		page,
 	}) => {

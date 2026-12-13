@@ -238,6 +238,11 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 - **WHEN** alice asks for the state of 23 September
 - **THEN** the plan MUST be built from the snapshot of 20 September and MUST say so
 
+#### Scenario: An admin rolls back to a snapshot
+- GIVEN an admin took a snapshot between two installs of an app
+- WHEN they roll back to that snapshot
+- THEN the app runs the version the snapshot recorded
+
 ### Requirement: A dry run of an upgrade previews the database changes
 
 For an upgrade, a dry run MUST list the target's migration steps that Nextcloud has not recorded as run for the app, reading the recorded steps from the database and falling back to a file comparison marked as an estimate when it cannot. For each step it MUST list the actions the step declares with Nextcloud's migration attributes, or else the tables it names, and MUST say when the step also moves data. For each existing table a step changes it MUST give the current row count and a size class (`new`, `small` under 100,000 rows, `large` up to 1,000,000, `very_large` above), and MUST NOT state a duration in seconds. It MUST list the repair steps the target runs after its migrations. The dry run MUST NOT load the target's classes or change the database. The picker MUST offer "Preview database changes" on a selected upgrade, and `occ versioniq:install --dry-run` MUST print the same preview and carry it in `--json`.
