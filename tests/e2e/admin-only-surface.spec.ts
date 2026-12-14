@@ -3,7 +3,7 @@
 import type { Browser, Page } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
-import { execInInstance, occ, openSettings, SETTINGS_URL, settingsTabs } from "./helpers.ts";
+import { execInInstance, occ, SETTINGS_URL, settingsTabs } from "./helpers.ts";
 
 /**
  * Where the Versioniq UI lives, and who can reach it, driven through a browser.
