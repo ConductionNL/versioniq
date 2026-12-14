@@ -2596,7 +2596,7 @@ class ApiController extends OCSController {
 	/**
 	 * Store the instance's minimum age when the request sent one.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	private function storeMinAgeDays(?int $minAgeDays): void {
 		if ($minAgeDays !== null) {
@@ -2608,7 +2608,7 @@ class ApiController extends OCSController {
 	 * The optional `minAgeDays` parameter: null when absent or empty, the
 	 * number when it is a whole number from 0 to 90, false otherwise.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	private function optionalMinAgeDays(): int|false|null {
 		/** @var mixed $value */

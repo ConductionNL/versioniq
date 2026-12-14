@@ -74,7 +74,7 @@ class OsvClient {
 	 * or the detail-call cap), so the caller can say so instead of reading
 	 * them as clean. `error` is why the run stopped early, or null.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 * @param list<array{name: string, version: string}> $libraries
 	 * @return array{findings: array<string, list<array{package: string, version: string, id: string, cveIds: list<string>, severity: string, summary: string, fixedIn: ?string, url: string, malicious: bool}>>, unchecked: list<string>, asked: int, error: ?string}
 	 */
@@ -94,7 +94,7 @@ class OsvClient {
 	/**
 	 * The API base: the stored https override, else the public OSV API.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public function apiBase(): string {
 		$stored = rtrim(trim($this->appConfig->getValueString(Application::APP_ID, InstanceSettings::KEY_OSV_API_BASE, '')), '/');
@@ -484,7 +484,7 @@ class OsvClient {
 	 * The key a library's findings are stored under.
 	 *
 	 * @param array{name: string, version: string} $library
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public static function key(array $library): string {
 		return $library['name'] . '@' . $library['version'];

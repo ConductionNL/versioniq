@@ -110,7 +110,7 @@ describe('App card', () => {
 		expect(wrapper.find('[data-app-id="dossiq"] [data-testid="app-known-issue"]').exists()).toBe(false)
 	})
 
-	// @spec openspec/changes/audit-external-changes
+	// @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	it('says an update left an app disabled, with Enable only when it runs on this server', async () => {
 		appsAnswer = [
 			{ id: 'forms', label: 'Forms', isCore: false, installedVersion: '4.3.0', state: 'disabled' },
@@ -139,7 +139,7 @@ describe('App card', () => {
 		expect(notes.find('[data-testid="app-enable-button"]').exists()).toBe(true)
 	})
 
-	// @spec openspec/changes/advisories-bundled-libraries
+	// @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	it('badges an app whose bundled libraries have an advisory, linking to the Bundled libraries block', async () => {
 		advisoriesAnswer = {
 			advisories: {},

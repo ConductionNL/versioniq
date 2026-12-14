@@ -40,7 +40,7 @@ class LibraryAdvisoryStore {
 	/**
 	 * Stores a completed check and the moment it completed.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 * @param array<string, array{manifest: ?string, checked: int, skipped: int, error: ?string, findings: list<array<string, mixed>>}> $libraries per app id
 	 */
 	public function save(array $libraries, int $checkedAt): void {
@@ -57,7 +57,7 @@ class LibraryAdvisoryStore {
 	 * The stored snapshot, or an empty map with a null `checkedAt` when no
 	 * check has completed.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 * @return array{libraries: array<string, mixed>, checkedAt: ?int}
 	 */
 	public function read(): array {

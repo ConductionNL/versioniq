@@ -17,7 +17,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * old enough to install.
  *
  * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
- * @spec openspec/changes/releases-minimum-age
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
  */
 final class PlanSubject {
 	/** The minimum age's verdict; null holds nothing back (releases-minimum-age D3). */
@@ -37,7 +37,7 @@ final class PlanSubject {
 	/**
 	 * This subject with the minimum age's verdict on its versions.
 	 *
-	 * @spec openspec/changes/releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
 	 */
 	public function withAge(AgeVerdict $age): self {
 		$copy = clone $this;
@@ -52,7 +52,7 @@ final class PlanSubject {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
 	 */
 	public function bypassAdvisoriesFor(string $version): array {
 		$age = $this->age;
@@ -65,7 +65,7 @@ final class PlanSubject {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
 	 */
 	public function installable(): array {
 		return $this->age?->eligible ?? $this->available;

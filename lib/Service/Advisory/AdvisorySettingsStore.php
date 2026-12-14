@@ -142,14 +142,14 @@ class AdvisorySettingsStore implements AdvisorySettingsStoreInterface {
 	 * Defaults to OFF: the check sends library names and versions to an
 	 * outside service, which an admin decides to allow.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public function isLibraryCheckEnabled(): bool {
 		return $this->config->getValueBool(Application::APP_ID, self::CONFIG_LIBRARIES_ENABLED, false);
 	}
 
 	/**
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public function setLibraryCheckEnabled(bool $enabled): void {
 		$this->config->setValueBool(Application::APP_ID, self::CONFIG_LIBRARIES_ENABLED, $enabled);

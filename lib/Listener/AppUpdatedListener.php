@@ -48,7 +48,7 @@ class AppUpdatedListener implements IEventListener {
 	 * the change in the history for every app.
 	 *
 	 * @spec openspec/specs/version-pinning/spec.md
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function handle(Event $event): void {
 		if (!($event instanceof AppUpdateEvent)) {

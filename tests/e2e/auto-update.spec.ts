@@ -444,7 +444,7 @@ test.describe("update groups and run limits", () => {
  * released two days ago; with a minimum age of seven days and level `minor`,
  * the next update is 1.0.1 and 1.1.0 waits until five days from now.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 test.describe("the minimum age in the plan", () => {
 	const DAY = 24 * 60 * 60 * 1000;

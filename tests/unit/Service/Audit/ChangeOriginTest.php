@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Who made a change and what triggered it.
  *
- * @spec openspec/changes/audit-external-changes
+ * @spec openspec/changes/archive/2026-11-17-audit-external-changes
  * @covers \OCA\Versioniq\Service\Audit\ChangeOrigin
  */
 final class ChangeOriginTest extends TestCase {

@@ -107,7 +107,7 @@ describe('PolicySelector', () => {
 		expect(wrapper.find('[data-testid="policy-disabled-hint"]').text()).not.toContain('\u2014')
 	})
 
-	// @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	it('saves the app\'s own minimum age, and empty as the instance value', async () => {
 		const wrapper = shallowMount(PolicySelector, {
 			props: { appId: 'openregister', level: 'patch', autoUpdateEnabled: true, minAgeDays: null, instanceMinAgeDays: 7 },

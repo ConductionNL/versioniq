@@ -35,7 +35,7 @@ class ExternalChangeReconciler {
 	/**
 	 * Compares, records what changed, and stores what is now seen.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function reconcile(): void {
 		$now = $this->seenState->installedApps();

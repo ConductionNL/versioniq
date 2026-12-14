@@ -599,7 +599,7 @@ final class AdvisoryServiceTest extends TestCase {
 	 * A bundled-library finding has no app version known to fix it, so it
 	 * must never move the app's own advisory state (advisories-bundled-libraries).
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public function testALibraryFindingLeavesTheAppStateAtNone(): void {
 		$stored = [];

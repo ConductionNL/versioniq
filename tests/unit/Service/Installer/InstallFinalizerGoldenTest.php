@@ -270,7 +270,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	 * Versioniq's own install updates what it last saw, so the hourly check
 	 * never records it again (audit-external-changes).
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function testASuccessfulInstallIsRememberedAsSeen(): void {
 		$seen = $this->createMock(SeenStateStore::class);
@@ -289,7 +289,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	 * A seen state that cannot be written does not fail the install that
 	 * already succeeded; it is logged.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function testASeenStateThatCannotBeWrittenIsLoggedNotFatal(): void {
 		$seen = $this->createMock(SeenStateStore::class);
@@ -309,7 +309,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function testAFailedInstallIsNotRememberedAsSeen(): void {
 		$seen = $this->createMock(SeenStateStore::class);

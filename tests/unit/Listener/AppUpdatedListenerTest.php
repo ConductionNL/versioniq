@@ -91,7 +91,7 @@ final class AppUpdatedListenerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function testAnUnpinnedAppUpdateIsRecordedWithItsActorAndTrigger(): void {
 		$rows = [];
@@ -109,7 +109,7 @@ final class AppUpdatedListenerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function testAPinnedAppIsRecordedNextToItsDrift(): void {
 		$rows = [];
@@ -126,7 +126,7 @@ final class AppUpdatedListenerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function testAnUnchangedVersionIsNotRecordedTwice(): void {
 		$rows = [];
@@ -141,7 +141,7 @@ final class AppUpdatedListenerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function testAFailingRecorderNeverFailsTheUpdate(): void {
 		$appManager = $this->createMock(IAppManager::class);

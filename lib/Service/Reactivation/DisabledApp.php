@@ -35,7 +35,7 @@ final class DisabledApp {
 	/**
 	 * Whether Versioniq last saw the app enabled.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function wasEnabled(): bool {
 		return $this->seen !== null && $this->seen['enabled'];
