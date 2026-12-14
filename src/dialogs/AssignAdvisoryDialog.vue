@@ -46,7 +46,7 @@ watch(() => props.open, (isOpen) => {
  *
  * @param assignee `user:{uid}`, `group:{gid}` or ''.
  */
-async function send (assignee: string): Promise<void> {
+async function send (assignee: string): Promise<boolean | void> {
 	saving.value = true
 	error.value = ''
 	try {
@@ -57,12 +57,13 @@ async function send (assignee: string): Promise<void> {
 		)
 		if (apiError) {
 			error.value = apiError
-			return
+			return false
 		}
 		emit('assigned', payload.triage ?? {})
 		emit('update:open', false)
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : t('versioniq', 'Could not assign this advisory.')
+		return false
 	} finally {
 		saving.value = false
 	}
