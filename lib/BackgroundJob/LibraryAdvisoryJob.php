@@ -50,7 +50,7 @@ class LibraryAdvisoryJob extends TimedJob {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 * @param mixed $argument
 	 */
 	protected function run($argument): void {
@@ -69,7 +69,7 @@ class LibraryAdvisoryJob extends TimedJob {
 	 * Scans every enabled app, asks OSV once for all distinct libraries, and
 	 * stores the result per app (see {@see LibraryAdvisoryCheck}).
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 */
 	public function checkAll(): void {
 		$this->check->checkAll($this->time->getTime());

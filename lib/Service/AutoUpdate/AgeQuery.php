@@ -17,7 +17,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * minimum age and the moment ages are measured at, the installed version,
  * and the versions its source lists, by version.
  *
- * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
  */
 final class AgeQuery {
 	/**
@@ -33,7 +33,7 @@ final class AgeQuery {
 	/**
 	 * @param list<array{version: string, releasedAt?: ?string}> $entries The versions the app's source lists
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
 	 */
 	public static function of(PlanTarget $target, string $installedVersion, array $entries): self {
 		$byVersion = [];
@@ -47,7 +47,7 @@ final class AgeQuery {
 	/**
 	 * The moment ages are measured at: the run's, else now.
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
 	 */
 	public function now(): \DateTimeImmutable {
 		return $this->target->now ?? new \DateTimeImmutable('now', new \DateTimeZone('UTC'));

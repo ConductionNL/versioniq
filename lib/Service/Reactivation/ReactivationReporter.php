@@ -36,7 +36,7 @@ class ReactivationReporter {
 	/**
 	 * Raises the left-disabled notification for every admin.
 	 *
-	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @param array<string, string> $subject The notification's subject parameters.
 	 */
 	public function leftDisabled(string $appId, array $subject): void {
@@ -49,7 +49,7 @@ class ReactivationReporter {
 	/**
 	 * Logs that an app an update left disabled could not be enabled again.
 	 *
-	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function enableFailed(string $appId, string $message): void {
 		$this->logger->warning('ReactivationService: could not re-enable an app an update left disabled', ['appId' => $appId, 'message' => $message]);

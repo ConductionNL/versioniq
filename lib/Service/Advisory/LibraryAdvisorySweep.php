@@ -37,7 +37,7 @@ class LibraryAdvisorySweep {
 	/**
 	 * The scan of every enabled app and OSV's answer for their libraries.
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 * @return array{scans: array<string, array{manifest: ?string, libraries: list<array{name: string, version: string}>, skipped: int}>, result: array{findings: array<string, list<array<string, mixed>>>, unchecked: list<string>, asked: int, error: ?string}}
 	 */
 	public function sweep(): array {

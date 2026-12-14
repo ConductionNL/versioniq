@@ -51,7 +51,7 @@ class ReactivationService {
 	/**
 	 * Whether the admin let Versioniq re-enable apps an update left off. Off by default.
 	 *
-	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function isAutomatic(): bool {
 		return $this->services->config->getValueBool(Application::APP_ID, InstanceSettings::KEY_REACTIVATE_AUTO, false);
@@ -61,7 +61,7 @@ class ReactivationService {
 	 * Handles a disable Nextcloud reported for the current process; null
 	 * before the first hourly check wrote a baseline.
 	 *
-	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @return string|null One of the outcome constants, or null without a baseline.
 	 */
 	public function disabledNow(string $appId): ?string {
@@ -76,7 +76,7 @@ class ReactivationService {
 	/**
 	 * Handles an app found disabled.
 	 *
-	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @param DisabledApp $app The app, with what was last seen of it and of the server.
 	 * @param ChangeOrigin $origin Who disabled it, as far as known, and what triggered it.
 	 * @return string One of the outcome constants.
