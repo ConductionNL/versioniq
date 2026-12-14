@@ -531,6 +531,7 @@ class ApiController extends OCSController {
 	 * @return DataResponse<Http::STATUS_OK, array{trustedPatterns: list<string>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_UNPROCESSABLE_ENTITY, array{message: string}, array{}>
 	 *
 	 * 200: The full trusted-pattern list after the addition
+	 * 400: The forge is retired or the pattern is invalid
 	 * 403: Caller is not an administrator
 	 * 422: The pattern is not forge-qualified or is otherwise unacceptable
 	 *
@@ -2368,6 +2369,7 @@ class ApiController extends OCSController {
 	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: A page of audit entries, newest first
+	 * 400: The from/to period or its time zone is invalid
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
