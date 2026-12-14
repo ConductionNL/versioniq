@@ -524,6 +524,7 @@ test.describe("background jobs", () => {
 	test("the reconcile job records no drift while the installed version matches the pin", async ({
 		page,
 	}) => {
+		// @e2e version-pinning::no-drift-while-versions-match
 		// Installed 1.0.0 and pinned at 1.0.0 — reconcile must leave the pin clean.
 		await occ(
 			"config:app:set",
