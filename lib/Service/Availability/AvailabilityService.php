@@ -166,10 +166,10 @@ class AvailabilityService implements AvailabilityServiceInterface {
 		}
 
 		if (($listing['hasError'] ?? false) === true) {
-			return [[], (string)($listing['error'] ?? 'The source did not answer.'), $sourceId];
+			return [[], $listing['error'] ?? 'The source did not answer.', $sourceId];
 		}
 
-		$versions = is_array($listing['availableVersions'] ?? null) ? array_values($listing['availableVersions']) : [];
+		$versions = is_array($listing['availableVersions'] ?? null) ? $listing['availableVersions'] : [];
 
 		return [$versions, null, is_string($listing['sourceId'] ?? null) ? $listing['sourceId'] : $sourceId];
 	}
@@ -210,7 +210,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 		$sourceId = is_string($listing['sourceId'] ?? null) ? $listing['sourceId'] : $check->sourceId;
 		if ($error === null) {
 			/** @var list<array<string, mixed>> $versions */
-			$this->listings[$appId] = ['installedVersion' => $check->installedVersion, 'versions' => array_values($versions)];
+			$this->listings[$appId] = ['installedVersion' => $check->installedVersion, 'versions' => $versions];
 		}
 
 		$judged = $this->recordWithdrawals($appId, $error === null ? $versions : []);
@@ -231,9 +231,11 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * @param array<string, mixed> $listing
 	 */
 	private static function listingError(array $listing): ?string {
-		return ($listing['hasError'] ?? false) === true
-			? ($listing['error'] ?? 'The source did not answer.')
-			: null;
+		if (($listing['hasError'] ?? false) !== true) {
+			return null;
+		}
+
+		return is_string($listing['error'] ?? null) ? (string)$listing['error'] : 'The source did not answer.';
 	}
 
 	/**
@@ -310,8 +312,10 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 */
 	private function withArchived(string $appId, array $entry): array {
 		if (isset($entry['lifecycle']) && $this->lifecycle !== null) {
-			$entry['lifecycle']['archived'] = $entry['error'] === null ? $this->lifecycle->signals->archived($appId) : null;
-			$entry['lifecycle']['endOfSupport'] = $entry['error'] === null ? $this->lifecycle->signals->endOfSupport($appId) : null;
+			$lifecycle = is_array($entry['lifecycle']) ? $entry['lifecycle'] : [];
+			$lifecycle['archived'] = $entry['error'] === null ? $this->lifecycle->signals->archived($appId) : null;
+			$lifecycle['endOfSupport'] = $entry['error'] === null ? $this->lifecycle->signals->endOfSupport($appId) : null;
+			$entry['lifecycle'] = $lifecycle;
 		}
 
 		return $entry;
@@ -374,8 +378,9 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	private static function listedVersions(array $versions): array {
 		$listed = [];
 		foreach ($versions as $entry) {
-			if (is_string($entry['version'] ?? null) && trim($entry['version']) !== '') {
-				$listed[] = trim($entry['version']);
+			$version = is_string($entry['version'] ?? null) ? trim((string)$entry['version']) : '';
+			if ($version !== '') {
+				$listed[] = $version;
 			}
 		}
 
