@@ -105,6 +105,8 @@ class ActivityPublisher {
 	 * IEvent::setObject() takes an int id only (string|int since 33). The
 	 * object name carries the app id on every version. Passing the string to
 	 * 32 threw a TypeError, so no version change reached the stream there.
+	 *
+	 * @spec openspec/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
 	 */
 	public static function objectIdFor(string $appId): string|int {
 		static $acceptsString = null;
