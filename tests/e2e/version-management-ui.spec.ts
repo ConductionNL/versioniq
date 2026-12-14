@@ -79,6 +79,7 @@ test.describe("version management in the page", () => {
 	});
 
 	// @e2e version-management::install-a-newer-version-upgrade
+	// @e2e version-management::existing-appsversions-flow-preserved
 	// @e2e version-management::clean-install-reports-installed
 	test("updating from the picker installs the newer version and reports it installed", async ({ page }) => {
 		await openSettings(page);
