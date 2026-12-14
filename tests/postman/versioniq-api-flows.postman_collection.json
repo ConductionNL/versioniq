@@ -4197,6 +4197,419 @@
 			]
 		},
 		{
+			"name": "40 default release channel: set, refuse, restore",
+			"item": [
+				{
+					"name": "GET channels names the default channel",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channels",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channels"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with a default from the channel list\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.channels).to.include.members([\"server\", \"stable\", \"beta\", \"lts\"]);",
+									"    pm.expect(d.channels).to.include(d.default);",
+									"    pm.collectionVariables.set(\"default_channel\", d.default);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT channel makes beta the default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"beta\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with beta as the default\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.default).to.equal(\"beta\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET channels shows beta as the default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channels",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channels"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"the stored default is beta\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.default).to.equal(\"beta\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT channel refuses an unknown channel and keeps the default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"newman-bogus\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400 naming the channel\", function () {",
+									"    pm.response.to.have.status(400);",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"newman-bogus\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT v1/channel makes stable the default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/v1/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"v1",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"stable\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with stable as the default\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.default).to.equal(\"stable\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT channel restores the original default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"{{default_channel}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with the original default\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.default).to.equal(pm.collectionVariables.get(\"default_channel\"));",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "99 teardown",
 			"item": [
 				{
@@ -4397,6 +4810,10 @@
 		},
 		{
 			"key": "pinned_version",
+			"value": ""
+		},
+		{
+			"key": "default_channel",
 			"value": ""
 		}
 	]
