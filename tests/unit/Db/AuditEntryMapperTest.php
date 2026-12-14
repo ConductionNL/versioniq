@@ -83,6 +83,9 @@ final class AuditEntryMapperTest extends TestCase {
 
 		$result = $this->createMock(IResult::class);
 		$result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+		// QBMapper reads rows with fetch() before Nextcloud 35 and fetchAssociative()
+		// from 35 (info.xml supports 32-35); each gets the same rows.
+		$result->method('fetch')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
 		$result->method('fetchOne')->willReturnOnConsecutiveCalls(...array_merge($ones, [false]));
 		$result->method('closeCursor')->willReturnCallback(function (): bool {
 			$this->log[] = ['closeCursor'];
