@@ -18,6 +18,8 @@ use OCA\Versioniq\Db\AuditEntryMapper;
  * target version. The picker shows them next to each version, and
  * `GET /api/app/{appId}/outcomes` returns them so another Versioniq can add
  * them to its own.
+ *
+ * @psalm-api
  */
 final class InstallOutcomes {
 	/** The counts of a version nothing was installed as. */

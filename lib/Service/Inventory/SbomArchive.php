@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
  * reaches the install.
  *
  * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+ *
+ * @psalm-api
  */
 class SbomArchive {
 	public const FOLDER = 'sbom';

@@ -29,6 +29,8 @@ use OCP\IUserSession;
  * administrators only, guarded like SettingsController.
  *
  * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ *
+ * @psalm-api
  */
 class ReportController extends OCSController {
 	public function __construct(

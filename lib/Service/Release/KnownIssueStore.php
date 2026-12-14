@@ -27,6 +27,8 @@ use OCP\IAppConfig;
  * audited as `settings`.
  *
  * @psalm-type KnownIssue = array{text: string, workaround: string, link: ?string, addedBy: string, addedAt: string}
+ *
+ * @psalm-api
  */
 class KnownIssueStore {
 	public const KEY_PREFIX = 'known_issues.';

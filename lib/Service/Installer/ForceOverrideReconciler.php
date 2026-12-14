@@ -33,6 +33,8 @@ use Throwable;
  * and tells the admins. An entry without a Versioniq record is never touched.
  *
  * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ *
+ * @psalm-api
  */
 class ForceOverrideReconciler {
 	use NotifiesAdmins;

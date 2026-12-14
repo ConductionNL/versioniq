@@ -24,6 +24,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * inventory as an SBOM, on stdout or into a file (inventory-export-sbom-metrics D5).
  *
  * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ *
+ * @psalm-api
  */
 class ExportSbom extends Command {
 	public function __construct(

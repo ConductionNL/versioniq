@@ -28,6 +28,8 @@ use OCP\IUserSession;
  * D5). Admin-only: an SBOM names every version that runs.
  *
  * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ *
+ * @psalm-api
  */
 class SbomController extends OCSController {
 	public function __construct(

@@ -26,6 +26,8 @@ use Psr\Log\LoggerInterface;
  * the operation; with the activity app disabled publishing does nothing.
  *
  * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+ *
+ * @psalm-api
  */
 class ActivityPublisher {
 	public function __construct(

@@ -21,6 +21,8 @@ use OCP\Notification\IManager;
  * a webhook has no recipient language).
  *
  * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ *
+ * @psalm-api
  */
 class AlertText {
 	public function __construct(

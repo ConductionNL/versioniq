@@ -26,6 +26,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * (install-multi-instance-promotion design D8). Exits with the
  * `versioniq:install` code of the first failure, 10 when the waiting period is
  * not met and 11 when the connection is unknown or cannot be read.
+ *
+ * @psalm-api
  */
 class PromoteVersion extends Command {
 	public const EXIT_OK = 0;

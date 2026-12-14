@@ -30,6 +30,8 @@ use Throwable;
  * called out of support on a guess.
  *
  * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ *
+ * @psalm-api
  */
 class ServerEolFeed {
 	public const DEFAULT_FEED_URL = 'https://endoflife.date/api/nextcloud.json';

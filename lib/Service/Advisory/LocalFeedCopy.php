@@ -29,6 +29,8 @@ use OCP\IAppConfig;
  * previous copy stays in use.
  *
  * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+ *
+ * @psalm-api
  */
 class LocalFeedCopy {
 	public const FOLDER = 'advisories';
