@@ -266,7 +266,7 @@ class ConnectionReportService {
 	 * @param string|null $error Why the check stopped early, or null.
 	 * @return bool True when a report was sent.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 */
 	public function osvChecked(int $asked, int $unchecked, ?string $error): bool {
 		return $this->reportThrottled(self::KEY_OSV, $this->describeOsvCheck($asked, $unchecked, $error));
@@ -280,7 +280,7 @@ class ConnectionReportService {
 	 * @param string|null $error Why the check stopped early, or null.
 	 * @return array{0: string, 1: string} The status and the message.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 */
 	public function describeOsvCheck(int $asked, int $unchecked, ?string $error): array {
 		if ($error === null) {

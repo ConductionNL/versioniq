@@ -46,7 +46,7 @@ class SeenStateStore {
 	 * The stored record, or null when no baseline was written yet or the
 	 * stored value is unreadable (then the next hourly check writes a new one).
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @return SeenState|null
 	 */
 	public function read(): ?array {
@@ -71,7 +71,7 @@ class SeenStateStore {
 	/**
 	 * Every app with an installed version, enabled or not, as now seen.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @return array<string, SeenApp>
 	 */
 	public function installedApps(): array {
@@ -92,7 +92,7 @@ class SeenStateStore {
 	 * Stores a new version of one app, keeping whether it was seen enabled,
 	 * or asking the app manager for an app not seen before.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function rememberVersion(string $appId, string $version): void {
 		$this->rememberApp($appId, ['version' => $version, 'enabled' => $this->app($appId)['enabled'] ?? $this->appManager->isEnabledForAnyone($appId)]);
@@ -101,7 +101,7 @@ class SeenStateStore {
 	/**
 	 * Whether a baseline exists.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function hasBaseline(): bool {
 		return $this->read() !== null;
@@ -110,7 +110,7 @@ class SeenStateStore {
 	/**
 	 * Replaces the whole record.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @param SeenState $state
 	 */
 	public function write(array $state): void {
@@ -124,7 +124,7 @@ class SeenStateStore {
 	/**
 	 * What was last seen of one app, or null.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @return SeenApp|null
 	 */
 	public function app(string $appId): ?array {
@@ -134,7 +134,7 @@ class SeenStateStore {
 	/**
 	 * Stores what is now seen of one app. Does nothing before the baseline.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @param SeenApp $app Its version and whether it is enabled.
 	 */
 	public function rememberApp(string $appId, array $app): void {
@@ -152,7 +152,7 @@ class SeenStateStore {
 	/**
 	 * Remembers that an update left the app disabled, for its card.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @param LeftDisabled $leftDisabled
 	 */
 	public function markDisabledByUpdate(string $appId, array $leftDisabled): void {
@@ -167,7 +167,7 @@ class SeenStateStore {
 	/**
 	 * The apps an update left disabled, by app id.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @return array<string, LeftDisabled>
 	 */
 	public function disabledByUpdate(): array {
