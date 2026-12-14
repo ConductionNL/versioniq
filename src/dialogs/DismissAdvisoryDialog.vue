@@ -70,7 +70,9 @@ const canSave = computed(() => reason.value !== ''
 /**
  * Sends the dismissal and hands the triage map after it to the parent.
  */
-async function confirmDismiss (): Promise<void> {
+// NcDialog closes itself after a callback that does not return false, so a
+// refusal returns false to keep the dialog open with the error shown.
+async function confirmDismiss (): Promise<boolean | void> {
 	saving.value = true
 	error.value = ''
 	try {
@@ -81,12 +83,13 @@ async function confirmDismiss (): Promise<void> {
 		)
 		if (apiError) {
 			error.value = apiError
-			return
+			return false
 		}
 		emit('dismissed', payload.triage ?? {})
 		emit('update:open', false)
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : t('versioniq', 'Could not dismiss this advisory.')
+		return false
 	} finally {
 		saving.value = false
 	}
