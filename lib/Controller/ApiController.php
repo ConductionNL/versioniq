@@ -528,7 +528,7 @@ class ApiController extends OCSController {
 	 *
 	 * @param string|null $repo Restrict the pattern to a single repository; omit or leave blank to trust the whole owner
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array{trustedPatterns: list<string>}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_UNPROCESSABLE_ENTITY, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{trustedPatterns: list<string>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_UNPROCESSABLE_ENTITY, array{message: string}, array{}>
 	 *
 	 * 200: The full trusted-pattern list after the addition
 	 * 403: Caller is not an administrator
@@ -2365,7 +2365,7 @@ class ApiController extends OCSController {
 	 *
 	 * @param mixed $securityOnly `1`/`0` (or `true`/`false`): only the security-relevant entries; OMIT for all
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: A page of audit entries, newest first
 	 * 403: Caller is not an administrator
