@@ -823,4 +823,59 @@ test.describe("advisory compliance freshness", () => {
 		);
 		await expect(server.getByTestId("advisory-item")).toHaveCount(0);
 	});
+
+	// @e2e security-advisory-correlation::an-advisory-without-a-cve-id-says-so
+	test("a stored advisory with a GHSA id and no CVE id shows the GHSA id and No CVE id", async ({
+		page,
+	}) => {
+		const ID = "GHSA-e2e0-nocv-0001";
+		const row = {
+			appId: "files",
+			installedVersion: "1.0.0",
+			state: "available",
+			// A target that has advisories none of which affect the installed
+			// version lists them in both places (AdvisoryService::evaluate).
+			advisories: [
+				{
+					id: ID,
+					severity: "low",
+					summary: "Fixture advisory without a CVE",
+				},
+			],
+			recommendedVersion: null,
+			error: null,
+			fixStatus: null,
+			history: [
+				{
+					id: ID,
+					severity: "low",
+					summary: "Fixture advisory without a CVE",
+					cveIds: [],
+					publishedAt: "2025-11-02T00:00:00Z",
+					url: null,
+					affectsInstalled: false,
+				},
+			],
+		};
+		await occ(
+			"config:app:set",
+			"versioniq",
+			SNAPSHOT_KEY,
+			`--value=${JSON.stringify({ files: row })}`,
+		);
+		await occ(
+			"config:app:set",
+			"versioniq",
+			CHECKED_AT_KEY,
+			`--value=${Math.floor(Date.now() / 1000) - 60}`,
+		);
+		await openSettings(page);
+		await openTab(page, "Advisories");
+		const entry = page
+			.getByTestId("advisory-item")
+			.filter({ hasText: ID });
+		await expect(entry).toBeVisible();
+		await expect(entry.getByTestId("advisory-cve")).toHaveText("No CVE id");
+		await expect(entry.getByTestId("advisory-date")).toHaveText("2025-11-02");
+	});
 });
