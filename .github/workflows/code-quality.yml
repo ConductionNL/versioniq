@@ -49,7 +49,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request')
+    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Ceiling for the shared quality pipeline: GitHub validates the called
     # workflow's job permissions against this grant, so it must cover the most
     # any nested job declares.
