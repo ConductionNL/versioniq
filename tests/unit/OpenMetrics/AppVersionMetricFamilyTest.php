@@ -14,6 +14,7 @@ namespace OCA\Versioniq\Tests\Unit\OpenMetrics;
 use OCA\Versioniq\OpenMetrics\AppVersionMetricFamily;
 use OCA\Versioniq\Service\Availability\AvailabilityResultStore;
 use OCA\Versioniq\Service\Inventory\InventoryBuilder;
+use OCP\OpenMetrics\IMetricFamily;
 use OCP\OpenMetrics\Metric;
 use OCP\OpenMetrics\MetricType;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,20 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
  */
 final class AppVersionMetricFamilyTest extends TestCase {
+
+	/**
+	 * OCP\OpenMetrics arrived in Nextcloud 33; on the stable32 legs the interface the family
+	 * implements does not exist there, so these cases only run where it does.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		if (interface_exists(IMetricFamily::class) === false) {
+			$this->markTestSkipped('OCP\\OpenMetrics is not available on this Nextcloud version (it arrived in 33).');
+		}
+	}//end setUp()
+
 	/**
 	 * @param array{updates: array<string, mixed>, checkedAt: ?int} $snapshot
 	 */
