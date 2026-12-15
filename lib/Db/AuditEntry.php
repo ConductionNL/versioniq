@@ -116,7 +116,26 @@ class AuditEntry extends Entity implements JsonSerializable {
 		}
 
 		$decoded = json_decode($this->advisories, true);
+		if (!is_array($decoded)) {
+			return null;
+		}
 
-		return is_array($decoded) ? array_values($decoded) : null;
+		$advisories = [];
+		/** @var mixed $advisory */
+		foreach ($decoded as $advisory) {
+			if (!is_array($advisory)) {
+				continue;
+			}
+			/** @var mixed $id */
+			$id = $advisory['id'] ?? null;
+			/** @var mixed $severity */
+			$severity = $advisory['severity'] ?? null;
+			$advisories[] = [
+				'id' => is_scalar($id) ? (string)$id : '',
+				'severity' => is_string($severity) ? $severity : 'unknown',
+			];
+		}
+
+		return $advisories;
 	}
 }

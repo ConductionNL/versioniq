@@ -4,12 +4,10 @@
     <MixedArgument>
       <code><![CDATA[$category]]></code>
       <code><![CDATA[$hint]]></code>
-      <code><![CDATA[$toVersion]]></code>
     </MixedArgument>
     <MixedAssignment>
       <code><![CDATA[$category]]></code>
       <code><![CDATA[$hint]]></code>
-      <code><![CDATA[$toVersion]]></code>
     </MixedAssignment>
   </file>
   <file src="lib/Command/InstallVersion.php">
@@ -20,9 +18,6 @@
       <code><![CDATA[$payload['toVersion']]]></code>
       <code><![CDATA[$payload['updateType']]]></code>
     </MixedArgument>
-    <UnnecessaryVarAnnotation>
-      <code><![CDATA[array<string, mixed>]]></code>
-    </UnnecessaryVarAnnotation>
   </file>
   <file src="lib/Command/ListVersions.php">
     <InvalidArgument>
