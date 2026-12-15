@@ -353,7 +353,29 @@ class AppBackupStore {
 		if (!is_array($meta)) {
 			return null;
 		}
-		// The fields every backup has; a meta file without them is not one.
+		$required = self::requiredMeta($meta);
+		if ($required === null) {
+			return null;
+		}
+		/** @var mixed $enabled */
+		$enabled = $meta['enabled'] ?? null;
+		/** @var mixed $sizeBytes */
+		$sizeBytes = $meta['sizeBytes'] ?? null;
+
+		return $required + [
+			'enabled' => is_string($enabled) ? $enabled : 'no',
+			'sizeBytes' => is_int($sizeBytes) ? $sizeBytes : 0,
+			'tables' => self::metaTables($meta),
+		];
+	}
+
+	/**
+	 * The fields every backup has, or null when decoded meta lacks one: then it is not a backup.
+	 *
+	 * @param array<array-key, mixed> $meta
+	 * @return array{appId: string, version: string, createdAt: int, keptUntil: int}|null
+	 */
+	private static function requiredMeta(array $meta): ?array {
 		/** @var mixed $appId */
 		$appId = $meta['appId'] ?? null;
 		/** @var mixed $version */
@@ -365,10 +387,17 @@ class AppBackupStore {
 		if (!is_string($appId) || !is_string($version) || !is_int($createdAt) || !is_int($keptUntil)) {
 			return null;
 		}
-		/** @var mixed $enabled */
-		$enabled = $meta['enabled'] ?? null;
-		/** @var mixed $sizeBytes */
-		$sizeBytes = $meta['sizeBytes'] ?? null;
+
+		return ['appId' => $appId, 'version' => $version, 'createdAt' => $createdAt, 'keptUntil' => $keptUntil];
+	}
+
+	/**
+	 * The table names in decoded meta; anything that is not a string is dropped.
+	 *
+	 * @param array<array-key, mixed> $meta
+	 * @return list<string>
+	 */
+	private static function metaTables(array $meta): array {
 		$tables = [];
 		/** @var mixed $table */
 		foreach ((array)($meta['tables'] ?? []) as $table) {
@@ -377,15 +406,7 @@ class AppBackupStore {
 			}
 		}
 
-		return [
-			'appId' => $appId,
-			'version' => $version,
-			'enabled' => is_string($enabled) ? $enabled : 'no',
-			'createdAt' => $createdAt,
-			'keptUntil' => $keptUntil,
-			'sizeBytes' => is_int($sizeBytes) ? $sizeBytes : 0,
-			'tables' => $tables,
-		];
+		return $tables;
 	}
 
 	private static function removeTree(string $path): void {
