@@ -57,11 +57,12 @@ class PromotionPlanner {
 		}
 
 		$read = $fresh ? $this->freshRead($connection) : $this->reader->cached($connection);
-		if (self::unreadable($read, $fresh)) {
+		$manifest = $read['manifest'];
+		if ($manifest === null || self::unreadable($read, $fresh)) {
 			return new PromotionRefusal(PromotionService::REFUSED_UNREADABLE, Http::STATUS_BAD_GATEWAY, $read['error'] ?? RemoteInstanceReader::ERROR_UNREADABLE);
 		}
 
-		$remote = self::remoteApp($read['manifest'], $appId);
+		$remote = self::remoteApp($manifest, $appId);
 
 		return $remote === null
 			? new PromotionRefusal(PromotionService::REFUSED_NOT_ON_REMOTE, Http::STATUS_CONFLICT, sprintf('%s does not run %s.', $connection->name, $appId))
