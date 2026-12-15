@@ -25,6 +25,8 @@ use OCP\Migration\SimpleMigrationStep;
  * back-filled. Guarded by hasColumn, so a re-run changes nothing.
  *
  * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+ *
+ * @psalm-api
  */
 class Version1005Date20261114090000 extends SimpleMigrationStep {
 	/**

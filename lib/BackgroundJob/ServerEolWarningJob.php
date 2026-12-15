@@ -20,6 +20,8 @@ use Psr\Log\LoggerInterface;
  * Daily: warn the admins before the running server major leaves support.
  *
  * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ *
+ * @psalm-api
  */
 class ServerEolWarningJob extends TimedJob {
 	private const INTERVAL_SECONDS = 24 * 60 * 60;

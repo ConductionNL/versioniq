@@ -21,6 +21,8 @@ use OCP\IAppConfig;
  * silent on the Automatic updates overview.
  *
  * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+ *
+ * @psalm-api
  */
 class SecurityHoldStore {
 	public const CONFIG_KEY = 'auto_update_security_holds';

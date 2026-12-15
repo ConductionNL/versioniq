@@ -19,6 +19,8 @@ use OCP\IL10N;
  * on for the stream, off for mail, and both changeable by each admin.
  *
  * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+ *
+ * @psalm-api
  */
 class Setting extends ActivitySettings {
 	public function __construct(

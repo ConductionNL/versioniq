@@ -18,6 +18,8 @@ namespace OCA\Versioniq\Service\Audit;
  * `field: before -> after`, and only the fields that changed.
  *
  * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+ *
+ * @psalm-api
  */
 final class RuleChangeAuditor {
 	/** The app id the instance-wide settings rows are recorded under. */

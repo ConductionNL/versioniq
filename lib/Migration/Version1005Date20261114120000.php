@@ -23,6 +23,8 @@ use OCP\Migration\SimpleMigrationStep;
  * unknown.
  *
  * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+ *
+ * @psalm-api
  */
 class Version1005Date20261114120000 extends SimpleMigrationStep {
 	/**

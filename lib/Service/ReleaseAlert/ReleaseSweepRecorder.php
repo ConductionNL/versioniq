@@ -21,6 +21,8 @@ use OCA\Versioniq\Service\Availability\AvailabilityResultStore;
  * both store their sweep through here.
  *
  * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+ *
+ * @psalm-api
  */
 class ReleaseSweepRecorder implements ReleaseSweepRecorderInterface {
 	public function __construct(

@@ -28,6 +28,8 @@ use Throwable;
  * that is down never breaks an install. Without a token nothing is recorded.
  *
  * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+ *
+ * @psalm-api
  */
 class InstallProgress {
 	/** The cache namespace. */

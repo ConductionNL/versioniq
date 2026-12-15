@@ -29,6 +29,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * automatic installer.
  *
  * @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+ *
+ * @psalm-api
  */
 class AutoUpdate extends Command {
 	public function __construct(
