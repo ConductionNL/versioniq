@@ -78,6 +78,7 @@ class SnapshotStore {
 	 */
 	private function decoded(string $id, string $raw): ?InstanceSnapshot {
 		try {
+			/** @var mixed $payload */
 			$payload = json_decode($raw, true, self::JSON_DEPTH, JSON_THROW_ON_ERROR);
 
 			return is_array($payload) ? InstanceSnapshot::fromArray($payload) : null;
@@ -100,6 +101,7 @@ class SnapshotStore {
 			return [];
 		}
 		try {
+			/** @var mixed $lines */
 			$lines = json_decode($raw, true, self::JSON_DEPTH, JSON_THROW_ON_ERROR);
 		} catch (\JsonException $error) {
 			$this->logger->warning('SnapshotStore: malformed snapshot index, treating as empty', ['exception' => $error]);
@@ -191,13 +193,20 @@ class SnapshotStore {
 	 * @return array{id: string, takenAt: string, reason: string, name: ?string, appCount: int}|null
 	 */
 	private static function indexLine(mixed $line): ?array {
-		if (!is_array($line) || !is_string($line['id'] ?? null) || !is_string($line['takenAt'] ?? null)) {
+		if (!is_array($line)) {
+			return null;
+		}
+		/** @var mixed $id */
+		$id = $line['id'] ?? null;
+		/** @var mixed $takenAt */
+		$takenAt = $line['takenAt'] ?? null;
+		if (!is_string($id) || !is_string($takenAt)) {
 			return null;
 		}
 
 		return [
-			'id' => $line['id'],
-			'takenAt' => $line['takenAt'],
+			'id' => $id,
+			'takenAt' => $takenAt,
 			'reason' => (string)($line['reason'] ?? ''),
 			'name' => InstanceSnapshot::stringOrNull($line['name'] ?? null),
 			'appCount' => (int)($line['appCount'] ?? 0),

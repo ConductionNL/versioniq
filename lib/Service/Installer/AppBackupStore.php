@@ -267,8 +267,8 @@ class AppBackupStore {
 			new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
 			\RecursiveIteratorIterator::SELF_FIRST,
 		);
+		/** @var \SplFileInfo $item */
 		foreach ($items as $item) {
-			/** @var \SplFileInfo $item */
 			$relative = substr($item->getPathname(), strlen($root) + 1);
 			if ($item->isDir()) {
 				$zip->addEmptyDir($relative);
@@ -345,35 +345,47 @@ class AppBackupStore {
 	 */
 	private function readMeta(ISimpleFolder $folder): ?array {
 		try {
+			/** @var mixed $meta */
 			$meta = json_decode($folder->getFile(self::META)->getContent(), true, 16, JSON_THROW_ON_ERROR);
 		} catch (NotFoundException|\JsonException) {
 			return null;
 		}
-		if (!is_array($meta) || !self::isWellFormed($meta)) {
+		if (!is_array($meta)) {
 			return null;
+		}
+		// The fields every backup has; a meta file without them is not one.
+		/** @var mixed $appId */
+		$appId = $meta['appId'] ?? null;
+		/** @var mixed $version */
+		$version = $meta['version'] ?? null;
+		/** @var mixed $createdAt */
+		$createdAt = $meta['createdAt'] ?? null;
+		/** @var mixed $keptUntil */
+		$keptUntil = $meta['keptUntil'] ?? null;
+		if (!is_string($appId) || !is_string($version) || !is_int($createdAt) || !is_int($keptUntil)) {
+			return null;
+		}
+		/** @var mixed $enabled */
+		$enabled = $meta['enabled'] ?? null;
+		/** @var mixed $sizeBytes */
+		$sizeBytes = $meta['sizeBytes'] ?? null;
+		$tables = [];
+		/** @var mixed $table */
+		foreach ((array)($meta['tables'] ?? []) as $table) {
+			if (is_string($table)) {
+				$tables[] = $table;
+			}
 		}
 
 		return [
-			'appId' => $meta['appId'],
-			'version' => $meta['version'],
-			'enabled' => is_string($meta['enabled'] ?? null) ? $meta['enabled'] : 'no',
-			'createdAt' => $meta['createdAt'],
-			'keptUntil' => $meta['keptUntil'],
-			'sizeBytes' => is_int($meta['sizeBytes'] ?? null) ? $meta['sizeBytes'] : 0,
-			'tables' => array_values(array_filter((array)($meta['tables'] ?? []), 'is_string')),
+			'appId' => $appId,
+			'version' => $version,
+			'enabled' => is_string($enabled) ? $enabled : 'no',
+			'createdAt' => $createdAt,
+			'keptUntil' => $keptUntil,
+			'sizeBytes' => is_int($sizeBytes) ? $sizeBytes : 0,
+			'tables' => $tables,
 		];
-	}
-
-	/**
-	 * Whether decoded meta carries the fields every backup has.
-	 *
-	 * @param array<array-key, mixed> $meta
-	 */
-	private static function isWellFormed(array $meta): bool {
-		return is_string($meta['appId'] ?? null)
-			&& is_string($meta['version'] ?? null)
-			&& is_int($meta['createdAt'] ?? null)
-			&& is_int($meta['keptUntil'] ?? null);
 	}
 
 	private static function removeTree(string $path): void {
@@ -384,8 +396,8 @@ class AppBackupStore {
 			new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS),
 			\RecursiveIteratorIterator::CHILD_FIRST,
 		);
+		/** @var \SplFileInfo $item */
 		foreach ($items as $item) {
-			/** @var \SplFileInfo $item */
 			$item->isDir() && !$item->isLink() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
 		}
 		@rmdir($path);

@@ -73,9 +73,14 @@ final class PlanRun {
 	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
 	 */
 	public function rowOf(string $appId): ?array {
+		/** @var mixed $row */
 		$row = $this->rows[$appId] ?? null;
+		if (!is_array($row)) {
+			return null;
+		}
 
-		return is_array($row) ? $row : null;
+		/** @var array<string, mixed> $row A decoded advisory row: keys are field names. */
+		return $row;
 	}
 
 	/**
