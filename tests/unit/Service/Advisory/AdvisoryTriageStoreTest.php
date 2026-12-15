@@ -113,4 +113,10 @@ final class AdvisoryTriageStoreTest extends TestCase {
 		$this->assertSame(0, $this->store()->stampAndPrune(['a|1'], '2026-09-01T00:00:00+00:00'));
 		$this->assertSame([], $this->stored);
 	}
+	public function testAStoredTimeIsReadOrNull(): void {
+		$this->assertSame('2026-09-27T10:05:00+00:00', AdvisoryTriageStore::time('2026-09-27T10:05:00+00:00')?->format(DATE_ATOM));
+		$this->assertNull(AdvisoryTriageStore::time('not a time at all'));
+		$this->assertNull(AdvisoryTriageStore::time(''));
+		$this->assertNull(AdvisoryTriageStore::time(1790000000));
+	}
 }

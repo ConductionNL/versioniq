@@ -134,6 +134,30 @@ final class ProposalStoreTest extends TestCase {
 		$this->assertSame(['calendar' => 'pinned'], $read['reasons']);
 	}
 
+	public function testMalformedStoredEntriesAreSkippedAndTheWellFormedRead(): void {
+		$this->config->values[ProposalStore::KEY] = json_encode(['proposals' => [
+			'scalar' => 'not a proposal',
+			'openregister' => $this->proposal('2.3.4', '')->toArray(),
+		]]);
+		$this->config->values[ProposalStore::DECISIONS_KEY] = json_encode([
+			'deck' => [
+				'approved' => ['version' => '1.9.3', 'by' => 42, 'at' => '2026-07-02T00:00:00+00:00'],
+				'declined' => [
+					'1.9.3' => 'not a decline',
+					'1.9.4' => ['by' => 'alice', 'at' => null, 'reason' => 'x'],
+					'1.9.5' => ['by' => 'alice', 'at' => '2026-07-02T00:00:00+00:00', 'reason' => 'kept'],
+				],
+			],
+		]);
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertSame(['openregister'], array_keys($this->store->read()['proposals']));
+		$this->assertNull($this->store->approval('deck'));
+		$this->assertNull($this->store->declineOf('deck', '1.9.3'));
+		$this->assertNull($this->store->declineOf('deck', '1.9.4'));
+		$this->assertSame('kept', $this->store->declineOf('deck', '1.9.5')['reason'] ?? null);
+	}
+
 	private function proposal(string $toVersion, string $notes): ProposedUpdate {
 		return new ProposedUpdate('openregister', '2.3.0', $toVersion, 'patch', ProposedUpdate::STATUS_PLANNED, '2026-07-01T00:00:00+00:00', '2026-07-02T01:00:00+00:00', null, $notes);
 	}

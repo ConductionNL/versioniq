@@ -60,7 +60,7 @@ async function rowsByKey(
 }
 
 test.describe("Integrations over the connection registry", () => {
-	// @e2e openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#the-tab-lists-only-the-rows-of-versioniq
+	// @e2e admin-integrations::the-tab-lists-only-the-rows-of-versioniq
 	test("lists the declared connections, all of them versioniq's", async ({
 		page,
 	}) => {
@@ -85,7 +85,7 @@ test.describe("Integrations over the connection registry", () => {
 		}
 	});
 
-	// @e2e openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#add-integration-goes-to-integriq
+	// @e2e admin-integrations::add-integration-goes-to-integriq
 	test("sends Add integration to integriq instead of offering a form", async ({
 		page,
 	}) => {
@@ -101,7 +101,7 @@ test.describe("Integrations over the connection registry", () => {
 		]);
 	});
 
-	// @e2e openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#a-settings-link-opens-the-tab-that-holds-its-anchor
+	// @e2e admin-integrations::a-settings-link-opens-the-tab-that-holds-its-anchor
 	test("a settings link opens the tab that holds its anchor", async ({ page }) => {
 		const byKey = await rowsByKey(page.request);
 		expect(String(byKey.github?.settingsUrl ?? "")).toBe(

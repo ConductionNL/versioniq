@@ -215,4 +215,32 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 
 		self::assertSame(['skip', 'no_candidate', null], [$row['action'], $row['reason'], $row['toVersion']]);
 	}
+
+	public function testAnAppWhoseVersionCannotBeReadIsNotInstalled(): void {
+		$this->apps = $this->createMock(IAppManager::class);
+		$this->apps->method('getAppVersion')->willThrowException(new \RuntimeException('no such app'));
+		$this->installer->expects(self::never())->method('getAppVersions');
+
+		$row = $this->plan(['openregister' => self::policy('all')])[0];
+
+		self::assertSame(['skip', 'not_installed', null], [$row['action'], $row['reason'], $row['fromVersion']]);
+	}
+
+	public function testASourceThatThrowsIsASourceError(): void {
+		$this->installer = $this->createMock(InstallerService::class);
+		$this->installer->method('isManageableApp')->willReturn(true);
+		$this->installer->method('getAppVersions')->willThrowException(new \RuntimeException('timeout'));
+
+		$row = $this->plan(['openregister' => self::policy('all')])[0];
+
+		self::assertSame(['skip', 'source_error', '2.3.0', null], [$row['action'], $row['reason'], $row['fromVersion'], $row['toVersion']]);
+	}
+
+	public function testWithoutAProposalStoreAnUnattemptedCandidateWouldInstall(): void {
+		$this->ledger->method('hasAttempted')->willReturn(false);
+
+		$row = $this->plan(['openregister' => self::policy('patch', true)], false)[0];
+
+		self::assertSame(['install', null, '2.3.4'], [$row['action'], $row['reason'], $row['toVersion']]);
+	}
 }

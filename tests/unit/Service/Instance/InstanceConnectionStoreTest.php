@@ -178,4 +178,24 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertSame(['name' => 'Production', 'stage' => 'production', 'order' => 2], $store->self());
 		self::assertSame([], $store->all(), 'the self entry is not a connection');
 	}
+
+	public function testAnOverlongNameForThisInstanceIsRefused(): void {
+		$store = $this->store();
+
+		try {
+			$store->setSelf(['name' => str_repeat('n', 81), 'stage' => 'production', 'order' => 0]);
+			self::fail('an 81-character name was accepted');
+		} catch (InvalidArgumentException $error) {
+			self::assertSame('Enter a name of at most 80 characters.', $error->getMessage());
+		}
+		self::assertArrayNotHasKey('instance.self', $this->config);
+	}
+
+	public function testTheSelfEntryAndAMalformedIdAreNoConnection(): void {
+		$store = $this->store();
+		$store->setSelf(['name' => 'Production', 'stage' => 'production', 'order' => 2]);
+
+		self::assertNull($store->get('self'));
+		self::assertNull($store->get('../etc'));
+	}
 }

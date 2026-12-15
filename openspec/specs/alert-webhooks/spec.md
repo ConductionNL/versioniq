@@ -47,3 +47,8 @@ Every alert Versioniq raises as a notification, for security advisories, automat
 - **WHEN** the nightly job raises three alerts
 - **THEN** the job MUST finish without waiting for the target
 - **AND** after three failed attempts per alert the target MUST show the last error
+
+#### Scenario: A webhook target receives a new release alert
+- GIVEN a webhook target subscribed to new releases
+- WHEN Versioniq sees a new release of an installed app
+- THEN the target receives a `new_release` delivery for that app

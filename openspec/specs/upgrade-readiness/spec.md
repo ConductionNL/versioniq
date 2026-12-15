@@ -38,6 +38,11 @@ The system MUST let an admin check every installed app against a target Nextclou
 - **WHEN** they call `POST /ocs/v2.php/apps/versioniq/api/readiness`
 - **THEN** the response MUST be 403 and no job MUST be queued
 
+#### Scenario: An admin checks readiness for the running major
+- GIVEN an admin on the readiness page
+- WHEN they check against the server major that is running
+- THEN every installed app is listed, each in a group by its result
+
 ### Requirement: A forge release's ranges are read without downloading the release
 
 For a forge-bound app, the system MUST read the server and PHP range of a listed release from `appinfo/info.xml` at the release tag on the forge, when neither a stored range nor a cached archive exists, and MUST store the answer so the same release is not read again. A release without a readable `info.xml` MUST be stored as having no range and MUST read unknown, never incompatible.

@@ -152,6 +152,7 @@ final class BranchAwareRangeTest extends TestCase {
 	public function testABranchAbandonedWithoutAFixIsStillAffected(): void {
 		self::assertSame('5.2.7', $this->range->resolvePatch('4.9.0', ['5.2.7']), 'major 4 has no fix; 5.2.7 is the only exit');
 		self::assertSame('3.0.0', $this->range->resolvePatch('2.0.0', ['3.0.0', '4.0.0', '5.0.0']));
+		self::assertSame('3.0.0', $this->range->resolvePatch('2.0.0', ['5.0.0', '4.0.0', '3.0.0']), 'the lowest patch, in whatever order they are listed');
 	}
 
 	/**

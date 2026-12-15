@@ -60,6 +60,16 @@ class MinimumAgeRuleTest extends TestCase {
 		$this->assertFalse($rule->isHeld('mail', ['version' => '2.0.0', 'releasedAt' => null], 7, self::at('2026-11-14T00:00:00+00:00')));
 	}
 
+	public function testAnUnreadableReleaseDateCountsFromTheFirstSighting(): void {
+		$this->stored[FirstSeenStore::KEY_PREFIX . 'mail'] = json_encode(['2.0.0' => '2026-11-01T00:00:00+00:00']);
+		$rule = new MinimumAgeRule($this->store());
+
+		$this->assertEquals(
+			self::at('2026-11-01T00:00:00+00:00'),
+			$rule->releasedAt('mail', ['version' => '2.0.0', 'releasedAt' => 'not a date'], self::at('2026-11-14T00:00:00+00:00')),
+		);
+	}
+
 	public function testAnUndatedVersionSeenNowIsHeldAndRecorded(): void {
 		$rule = new MinimumAgeRule($this->store());
 		$now = self::at('2026-11-14T09:30:00+01:00');

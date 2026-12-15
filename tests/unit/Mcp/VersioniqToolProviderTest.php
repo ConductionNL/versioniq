@@ -207,6 +207,21 @@ final class VersioniqToolProviderTest extends TestCase {
 	}
 
 	/**
+	 * A check that could not finish says so, and an app with no advisory
+	 * at all says nothing concerns it.
+	 */
+	public function testExplainAdvisorySaysWhenTheCheckFailedOrNothingConcernsTheApp(): void {
+		$provider = $this->provider();
+		$this->advisories->method('read')->willReturn(['checkedAt' => 1763000000, 'advisories' => [
+			'deck' => ['installedVersion' => '1.2.0', 'state' => 'none', 'advisories' => [], 'recommendedVersion' => null, 'error' => 'The forge did not answer.'],
+			'forms' => ['installedVersion' => '4.0.0', 'state' => 'none', 'advisories' => [], 'recommendedVersion' => null, 'error' => ''],
+		]]);
+
+		$this->assertSame('The advisory check could not finish for this app: The forge did not answer.', $provider->invokeTool('versioniq.explainAdvisory', ['appId' => 'deck'])['reason']);
+		$this->assertSame('No published advisory concerns this app.', $provider->invokeTool('versioniq.explainAdvisory', ['appId' => 'forms'])['reason']);
+	}
+
+	/**
 	 * listPendingUpdates is the stored availability snapshot as it is.
 	 */
 	public function testListPendingUpdatesReadsTheSnapshot(): void {
@@ -227,6 +242,7 @@ final class VersioniqToolProviderTest extends TestCase {
 				? ['installedVersion' => '1.2.0', 'source' => 'appstore', 'versions' => [
 					['version' => '1.3.0', 'changelog' => 'long text', 'serverCompatible' => true, 'releasedAt' => '2026-10-01', 'recordedSha' => null, 'cachedOffline' => false],
 					['version' => '1.2.0', 'changelog' => null, 'recordedSha' => 'abc', 'cachedOffline' => true],
+					'not a version entry',
 				]]
 				: ['installedVersion' => null, 'source' => 'github', 'versions' => [], 'hasError' => true, 'error' => 'Source unreachable']
 		);

@@ -54,10 +54,10 @@ final class InstallerForceIncompatibleTest extends TestCase {
 
 	private ForceOverrideStore&MockObject $overrides;
 
-	private function service(bool $installerFails = false, bool $added = true): InstallerService {
+	private function service(bool $installerFails = false, bool $added = true, string $serverVersion = '33.0.2.1'): InstallerService {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
-		$config->method('getSystemValueString')->willReturnCallback(static fn (string $key, string $default = ''): string => $key === 'version' ? '33.0.2.1' : $default);
+		$config->method('getSystemValueString')->willReturnCallback(static fn (string $key, string $default = ''): string => $key === 'version' ? $serverVersion : $default);
 		$config->method('setSystemValue')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->calls[] = 'system.' . $key . '=' . var_export($value, true);
 		});
@@ -183,5 +183,16 @@ final class InstallerForceIncompatibleTest extends TestCase {
 
 		$this->assertArrayNotHasKey('forceIncompatible', $result['payload']);
 		$this->assertSame(['system.maintenance=true', 'installer', 'system.maintenance=false'], $this->calls);
+	}
+
+	/**
+	 * Without a readable server version there is no major to record the
+	 * override against: the install goes ahead and nothing is recorded.
+	 */
+	public function testAForcedInstallOnAnUnreadableServerVersionRecordsNothing(): void {
+		$result = $this->service(serverVersion: 'master')->installAppVersion(self::request(force: true));
+
+		$this->assertSame(200, $result['statusCode']);
+		$this->assertSame(['system.maintenance=true', 'apply hermiq', 'installer', 'system.maintenance=false'], $this->calls);
 	}
 }

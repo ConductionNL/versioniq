@@ -43,6 +43,16 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 - **THEN** `policy.openregister` MUST record level `security`, setBy alice
 - **AND** the card MUST show the policy as security fixes only
 
+#### Scenario: An app without a policy follows the default
+- GIVEN the instance default level is `patch` and an app has no stored policy
+- WHEN the nightly job runs in the window and a patch release of that app is available
+- THEN the job installs the patch release, as for a patch policy
+
+#### Scenario: The default at none changes nothing
+- GIVEN the instance default level is `none` and an app has no stored policy
+- WHEN the nightly job runs in the window and a newer release of that app is available
+- THEN the app is left at its installed version
+
 ### Requirement: Nightly policy execution through the standard installer [MVP]
 
 A `TimedJob` that wakes every 15 minutes MUST, once per opening of the window, when `auto_update_enabled` is true and the current time in Nextcloud's `default_timezone` (UTC when unset or invalid) is inside `auto_update_window` (default `01:00-05:00`): for every app with policy level ≠ none — skip pinned apps entirely; list versions from the app's bound source; select the highest available version that is (a) strictly newer than installed, (b) compatible, (c) within the policy level (patch: same major.minor; minor: same major; all: any); and install it via `InstallerService::installAppVersion` with all standard verification, backup/restore, and outcome classification. The job MUST never downgrade, MUST attempt a given (appId, version) at most once (recording attempts), and MUST proceed to the next app after any failure.
@@ -104,7 +114,6 @@ Each attempted install MUST produce an admin notification: success (app, old →
 
 #### Scenario: Failure notification carries the classification
 
-@e2e exclude tests/e2e/jobs.spec.ts ("a failed auto-update attempt is not retried") asserts an auto_update_failure notification reaches admins, but not its hint; the category-derived hint is covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php (testFailedInstallRecordsTheAttemptAndNotifiesWithTheClassification).
 
 - GIVEN the 2.3.4 install fails with category `checksum_mismatch`
 - THEN admins MUST receive a failure notification naming the category-derived hint
@@ -415,8 +424,6 @@ An admin MUST be able to set, through the Apps tab and `PUT /api/auto-update/set
 
 #### Scenario: A limit out of range is refused
 
-@e2e exclude covered by tests/unit/Controller/ApiTest.php.
-
 - **GIVEN** an admin enters 0 as the per-run limit
 - **WHEN** they save the automatic update settings
 - **THEN** the response MUST be 400 and the stored limit MUST NOT change
@@ -452,8 +459,6 @@ The system MUST classify each candidate version by the step from the installed v
 - **AND** no major update MUST run on 12 October
 
 #### Scenario: A bad schedule is refused whole
-
-@e2e exclude covered by tests/unit/Controller/ApiTest.php.
 
 - **GIVEN** an admin sends a schedule with day 8 for minors and a new window `02:00-04:00`
 - **WHEN** they call `PUT /ocs/v2.php/apps/versioniq/api/auto-update/settings`
@@ -495,11 +500,15 @@ For an app on level `security` the nightly job MUST install a version only when 
 
 #### Scenario: A fix behind a major is explained, not installed
 
-@e2e exclude the forge fixture builds no release on a second major line; covered by SecurityCandidateTest and AutoUpdateOverview.spec.ts.
 
 - **GIVEN** `deck` 1.9.2 on level `security`, affected, with recommended version 2.0.1
 - **WHEN** the admin opens the Apps tab after the next run
 - **THEN** the overview MUST say the fix for `deck` needs a major update and was not installed
+
+#### Scenario: The advisory check alone changes no version
+- GIVEN an advisory names the installed version of an app
+- WHEN only the advisory check runs, or the nightly job runs for an app without a policy
+- THEN no app changes version
 
 ### Requirement: An admin records a patch policy and security fixes go first
 

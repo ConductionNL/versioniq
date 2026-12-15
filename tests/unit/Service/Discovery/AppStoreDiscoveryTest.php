@@ -219,4 +219,35 @@ final class AppStoreDiscoveryTest extends TestCase {
 		);
 		$this->assertSame(['mail', 'x1'], $ranked);
 	}
+
+	/**
+	 * A catalogue number too large for a float decodes to INF, which cannot
+	 * be encoded again: the search still answers, and nothing is cached.
+	 */
+	public function testACatalogueThatCannotBeEncodedIsServedButNotCached(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueInt')->willReturn(0);
+		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+		$config->expects($this->never())->method('setValueString');
+		$config->expects($this->never())->method('setValueInt');
+
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getBody')->willReturn('[{"id":"openregister","name":"Open Register","isFeatured":1e400}]');
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturn($response);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+		$timeFactory = $this->createMock(ITimeFactory::class);
+		$timeFactory->method('getTime')->willReturn(2_000_000_000);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'AppStoreDiscovery: could not cache catalog',
+			$this->callback(static fn (array $context): bool => is_string($context['errorMessage'] ?? null) && $context['errorMessage'] !== ''),
+		);
+
+		$hits = (new AppStoreDiscovery($clientService, $config, $timeFactory, $logger))->search('register')->hits;
+
+		$this->assertSame(['openregister'], array_map(static fn ($hit): string => $hit->appId, $hits));
+	}
 }

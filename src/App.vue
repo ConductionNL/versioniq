@@ -969,6 +969,10 @@ const outsidePolicyFor = (appId: string): boolean => isOutsidePolicy(pendingUpda
 // a client that pins its own bounds drifts from the server the first time the
 // range changes, and then rejects values the server would have accepted.
 const advisoryIntervalInput = ref('6')
+// A number field's v-model holds a number once the admin types in it, so the
+// interval is always read as text: `.trim()` on that number threw while
+// rendering and took the whole advisory settings card off the page.
+const advisoryIntervalText = (): string => String(advisoryIntervalInput.value).trim()
 const advisoryDigestEnabled = ref(true)
 const advisoryLibrariesEnabled = ref(false)
 const advisorySavedLibraries = ref(false)
@@ -986,7 +990,7 @@ const advisorySettingsError = ref('')
 const advisorySettingsNotice = ref('')
 
 const isAdvisoryIntervalValid = computed((): boolean => {
-	const raw = advisoryIntervalInput.value.trim()
+	const raw = advisoryIntervalText()
 	if (!/^\d+$/.test(raw)) {
 		return false
 	}
@@ -995,7 +999,7 @@ const isAdvisoryIntervalValid = computed((): boolean => {
 })
 
 const isAdvisorySettingsDirty = computed((): boolean =>
-	advisoryIntervalInput.value.trim() !== advisorySavedInterval.value
+	advisoryIntervalText() !== advisorySavedInterval.value
 	|| advisoryDigestEnabled.value !== advisorySavedDigest.value
 	|| advisoryLibrariesEnabled.value !== advisorySavedLibraries.value
 	|| advisoryNcscEnabled.value !== advisorySavedNcsc.value)
@@ -1063,7 +1067,7 @@ async function saveAdvisorySettings (): Promise<void> {
 			method: 'PUT',
 			headers: { ...ocsHeaders, 'Content-Type': 'application/json', Accept: 'application/json' },
 			body: JSON.stringify({
-				intervalHours: advisoryIntervalInput.value.trim(),
+				intervalHours: advisoryIntervalText(),
 				// '1'/'0' rather than a JSON boolean: PHP casts a JSON `false`
 				// to '' and the server would read that as "unspecified".
 				digestEnabled: advisoryDigestEnabled.value ? '1' : '0',
@@ -4428,7 +4432,7 @@ watch(dryRunEnabled, () => {
 											role="status"
 											aria-live="polite">
 											<NcLoadingIcon :size="20" />
-											<span>{{ t('versioniq', 'Fetching available versions from the source — this can take a few seconds…') }}</span>
+											<span>{{ t('versioniq', 'Fetching available versions from the source. This can take a few seconds…') }}</span>
 										</p>
 										<p v-if="availableSource" :class="$style.note">
 											{{ t('versioniq', 'Versions source: {source}', { source: availableSource }) }}

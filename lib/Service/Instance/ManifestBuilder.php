@@ -28,6 +28,8 @@ use OCP\IURLGenerator;
  *
  * @psalm-type ManifestApp = array{appId:string,installedVersion:?string,state:string,sourceId:?string,sha256:?string,runningSince:?string}
  * @psalm-type InstanceManifest = array{instanceName:string,stage:string,serverVersion:string,versioniqVersion:string,apps:list<ManifestApp>}
+ *
+ * @psalm-api
  */
 class ManifestBuilder implements ManifestBuilderInterface {
 	public function __construct(

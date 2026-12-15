@@ -24,6 +24,8 @@ use OCP\BackgroundJob\QueuedJob;
  * records the failure on the target; a success is recorded as well.
  *
  * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ *
+ * @psalm-api
  */
 class WebhookDeliveryJob extends QueuedJob {
 	public const MAX_ATTEMPTS = 3;

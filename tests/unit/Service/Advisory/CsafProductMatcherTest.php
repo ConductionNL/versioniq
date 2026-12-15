@@ -89,4 +89,28 @@ class CsafProductMatcherTest extends TestCase {
 		$this->assertSame([], $this->matcher()->targets([]));
 		$this->assertSame([], $this->matcher()->targets(['vulnerabilities' => 'x', 'product_tree' => 'y']));
 	}
+
+	public function testAKnownAffectedProductWithoutAProductTreeHasNoTargets(): void {
+		$this->assertSame([], $this->matcher()->targets([
+			'vulnerabilities' => [['product_status' => ['known_affected' => ['CSAFPID-0001']]]],
+			'product_tree' => 'not a tree',
+		]));
+	}
+
+	public function testAVersionBranchWithoutANameCoversAnUnstatedRange(): void {
+		$targets = $this->matcher()->targets([
+			'vulnerabilities' => [['product_status' => ['known_affected' => ['CSAFPID-0001']]]],
+			'product_tree' => ['branches' => [[
+				'category' => 'vendor',
+				'name' => 'Nextcloud GmbH',
+				'branches' => [[
+					'category' => 'product_name',
+					'name' => 'Nextcloud Server',
+					'branches' => [['category' => 'product_version', 'name' => '  ', 'product' => ['product_id' => 'CSAFPID-0001']]],
+				]],
+			]]],
+		]);
+
+		$this->assertSame([['target' => ':server', 'range' => null, 'productIds' => ['CSAFPID-0001']]], $targets);
+	}
 }

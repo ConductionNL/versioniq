@@ -577,4 +577,20 @@ final class InstallVersionTest extends TestCase {
 		$progress->stage('after');
 		self::assertSame(['after'], $heard, 'the command removed its listener, so a new one hears only what follows');
 	}
+
+	public function testACheckEntryThatIsNotAnObjectIsNotPrinted(): void {
+		$result = self::dryRunWithChecks('passed');
+		array_unshift($result['payload']['checks'], 'not a check');
+		$installer = $this->createMock(InstallerService::class);
+		$installer->method('isManageableApp')->willReturn(true);
+		$installer->method('installAppVersion')->willReturn($result);
+
+		$tester = new CommandTester(new InstallVersion($installer));
+
+		self::assertSame(0, $tester->execute(['appId' => 'openregister', 'version' => '2.4.0', '--dry-run' => true]));
+		$display = $tester->getDisplay();
+		self::assertStringNotContainsString('not a check', $display);
+		self::assertSame(2, substr_count($display, "\n  ["), 'only the two real checks are printed');
+		self::assertStringContainsString('[passed] Lint (command)', $display);
+	}
 }

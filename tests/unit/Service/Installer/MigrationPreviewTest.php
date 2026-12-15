@@ -139,6 +139,28 @@ final class MigrationPreviewTest extends TestCase {
 		]], $preview['steps']);
 	}
 
+	public function testAStepFileThatCannotBeReadDescribesNothing(): void {
+		$target = $this->app('target', []);
+		// A broken symlink matches the step glob but is no readable file.
+		$link = $target . '/lib/Migration/Version2040Date20260201000000.php';
+		symlink($this->root . '/missing.php', $link);
+
+		try {
+			$preview = $this->preview([])->build('openregister', null, $target);
+		} finally {
+			unlink($link);
+		}
+
+		self::assertNotNull($preview);
+		self::assertSame([[
+			'name' => 'Version2040Date20260201000000',
+			'actions' => [],
+			'tables' => [],
+			'dataStep' => false,
+			'describes' => false,
+		]], $preview['steps']);
+	}
+
 	public function testTheRepairStepsAreListedInOrderWithoutSchemaChanges(): void {
 		$info = <<<'XML'
 			<?xml version="1.0"?>

@@ -190,7 +190,7 @@ test.describe("occ CLI", () => {
 		expect(code).not.toBe(0);
 	});
 
-	// @e2e autoupdate-default-and-config-file::policies-export-and-import
+	// @e2e auto-update-policies::an-admin-reviews-a-policy-change-before-applying-it
 	test("exports the policies, and imports an edited level with --dry-run (no change) and without it (change and audit row)", async () => {
 		const file = "/tmp/versioniq-e2e-policies.json";
 		await occ(
@@ -235,7 +235,7 @@ test.describe("occ CLI", () => {
 		}
 	});
 
-	// @e2e install-bulk-rollback::occ-takes-a-snapshot-and-checks-a-rollback
+	// @e2e cli-commands::a-dry-run-changes-nothing
 	test("takes a named snapshot and checks a rollback to it without changing anything", async ({
 		page,
 	}) => {
@@ -305,7 +305,7 @@ test.describe("occ CLI", () => {
 	});
 	// @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
 	test("versioniq:auto-update --dry-run --json plans 1.0.1 and installs nothing", async ({ page }) => {
-		// @e2e cli-commands::dry-run-the-automatic-update-policy
+		// @e2e cli-commands::a-script-previews-tonights-run
 		const put = await page.request.put(
 			`/ocs/v2.php/apps/versioniq/api/app/${FIXTURE_APP}/policy?format=json`,
 			{ headers: { "OCS-APIRequest": "true", "Content-Type": "application/json" }, data: { level: "patch" } },

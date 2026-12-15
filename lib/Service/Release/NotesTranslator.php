@@ -33,6 +33,8 @@ use Throwable;
  * costs the provider nothing.
  *
  * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+ *
+ * @psalm-api
  */
 class NotesTranslator {
 	/** App-config key prefix of a kept translation. */

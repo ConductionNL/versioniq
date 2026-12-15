@@ -19,6 +19,7 @@ use OCA\Versioniq\Service\Advisory\AdvisorySourceInterface;
 use OCA\Versioniq\Service\Advisory\BranchAwareRange;
 use OCA\Versioniq\Service\Advisory\FixStatus;
 use OCA\Versioniq\Service\Advisory\LibraryAdvisoryStore;
+use OCA\Versioniq\Service\Advisory\NcscAdvisoryFeed;
 use OCA\Versioniq\Service\Advisory\NextcloudAdvisoryFeed;
 use OCA\Versioniq\Service\Advisory\ServerVersionProvider;
 use OCA\Versioniq\Service\Source\ForgeReleaseSource;
@@ -624,5 +625,137 @@ final class AdvisoryServiceTest extends TestCase {
 		// The service has no way to read the library snapshot at all.
 		$parameters = (new \ReflectionMethod(AdvisoryService::class, '__construct'))->getParameters();
 		$this->assertNotContains(LibraryAdvisoryStore::class, array_map(static fn (\ReflectionParameter $p): string => (string)$p->getType(), $parameters));
+	}
+	/**
+	 * Clause semantics: an empty clause is no constraint, `>` and a bare
+	 * version (equality) are honoured, and an explicit `=` too.
+	 */
+	public function testEmptyGreaterThanAndBareClausesAllMatch(): void {
+		$service = $this->service();
+
+		$affected = $service->evaluate('1.2.0', [$this->advisory('GHSA-c1', ['  ', '> 1.0.0', '1.2.0'], '1.3.0')], ['1.3.0']);
+		$this->assertSame(AdvisoryService::STATE_VULNERABLE, $affected['state']);
+		$this->assertSame('1.3.0', $affected['recommendedVersion']);
+
+		$equal = $service->evaluate('1.2.0', [$this->advisory('GHSA-c2', ['= 1.2.0'], null)], []);
+		$this->assertSame(AdvisoryService::STATE_VULNERABLE, $equal['state']);
+
+		$notGreater = $service->evaluate('1.0.0', [$this->advisory('GHSA-c3', ['> 1.0.0'], null)], []);
+		$this->assertSame(AdvisoryService::STATE_AVAILABLE, $notGreater['state']);
+
+		$otherVersion = $service->evaluate('1.2.1', [$this->advisory('GHSA-c4', ['1.2.0'], null)], []);
+		$this->assertSame(AdvisoryService::STATE_AVAILABLE, $otherVersion['state']);
+	}
+
+	/**
+	 * An unreadable clause (a line break inside it) fails safe: it does not
+	 * mark the installed version affected.
+	 */
+	public function testAnUnreadableClauseDoesNotMarkTheVersionAffected(): void {
+		$result = $this->service()->evaluate('1.2.0', [$this->advisory('GHSA-bad', ["< 2.0.0\n3"], null)], []);
+
+		$this->assertSame(AdvisoryService::STATE_AVAILABLE, $result['state']);
+		$this->assertSame(['GHSA-bad'], array_column($result['advisories'], 'id'));
+	}
+
+	/**
+	 * An app whose version cannot be read is not installed: an empty `none`
+	 * row without a version, and no source is asked for anything.
+	 */
+	public function testAnAppWhoseVersionCannotBeReadIsAnEmptyRow(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppVersion')->willThrowException(new \RuntimeException('no such app'));
+		$source = $this->createMock(SourceInterface::class);
+		$source->expects($this->never())->method('listVersions');
+		$registry = $this->createMock(SourceRegistry::class);
+		$registry->method('get')->willReturn($source);
+
+		$service = $this->buildByName(AdvisoryService::class, [
+			'sourceRegistry' => $registry,
+			'bindingStore' => $this->createMock(SourceBindingStore::class),
+			'appManager' => $appManager,
+			'advisoryFeed' => $this->quietFeed(),
+			'branchRange' => new BranchAwareRange(),
+			'serverVersion' => $this->createMock(ServerVersionProvider::class),
+			'logger' => $this->createMock(LoggerInterface::class),
+		]);
+
+		$this->assertSame([
+			'appId' => 'ghost',
+			'installedVersion' => null,
+			'state' => AdvisoryService::STATE_NONE,
+			'advisories' => [],
+			'recommendedVersion' => null,
+			'error' => null,
+			'history' => [],
+			'fixStatus' => null,
+		], $service->correlate('ghost', [$this->feedAdvisory('GHSA-x', ['9.9.9'])]));
+	}
+
+	/**
+	 * A source that throws while listing versions for the fix status costs
+	 * the row only the explanation; the failure is logged at info.
+	 *
+	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#2.1
+	 */
+	public function testASourceThatThrowsListingVersionsIsLoggedAndTheStateKept(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn('3.6.0');
+		$source = $this->createMock(SourceInterface::class);
+		$source->expects($this->once())->method('listVersions')->willThrowException(new \RuntimeException('store down'));
+		$registry = $this->createMock(SourceRegistry::class);
+		$registry->method('get')->willReturn($source);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'AdvisoryService: versions for the fix status could not be listed',
+			['app' => 'mail', 'message' => 'store down'],
+		);
+
+		$service = $this->buildByName(AdvisoryService::class, [
+			'sourceRegistry' => $registry,
+			'bindingStore' => $this->createMock(SourceBindingStore::class),
+			'appManager' => $appManager,
+			'advisoryFeed' => $this->quietFeed(),
+			'branchRange' => new BranchAwareRange(),
+			'serverVersion' => $this->createMock(ServerVersionProvider::class),
+			'logger' => $logger,
+		]);
+
+		$mail = $service->correlate('mail', [$this->feedAdvisory('GHSA-aaaa', ['3.7.25'])]);
+
+		$this->assertSame(AdvisoryService::STATE_VULNERABLE, $mail['state']);
+		$this->assertSame('3.7.25', $mail['recommendedVersion']);
+		$this->assertSame(FixStatus::NOT_IN_SOURCE, $mail['fixStatus']);
+	}
+
+	/**
+	 * NCSC-NL read only in part: logged, and what was read is still used.
+	 *
+	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 */
+	public function testAPartialNcscReadIsLogged(): void {
+		$ncsc = $this->createMock(NcscAdvisoryFeed::class);
+		$ncsc->method('isEnabled')->willReturn(true);
+		$ncsc->expects($this->once())->method('fetchAll')->willReturn(['advisories' => [], 'error' => 'NCSC-NL page 3 timed out']);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getEnabledApps')->willReturn([]);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'AdvisoryService: the NCSC-NL advisories could not be read in full',
+			['message' => 'NCSC-NL page 3 timed out'],
+		);
+
+		$service = $this->buildByName(AdvisoryService::class, [
+			'sourceRegistry' => $this->createMock(SourceRegistry::class),
+			'bindingStore' => $this->createMock(SourceBindingStore::class),
+			'appManager' => $appManager,
+			'advisoryFeed' => $this->quietFeed(),
+			'branchRange' => new BranchAwareRange(),
+			'serverVersion' => $this->createMock(ServerVersionProvider::class),
+			'ncscFeed' => $ncsc,
+			'logger' => $logger,
+		]);
+
+		$this->assertSame([], $service->correlateAll(60.0));
 	}
 }

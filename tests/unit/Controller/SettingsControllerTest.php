@@ -223,7 +223,7 @@ final class SettingsControllerTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $upload
 	 */
-	private function importController(bool $admin, LocalFeedCopy $copy, ?array $upload, ?AuditLogger $audit = null): SettingsController {
+	private function importController(bool $admin, ?LocalFeedCopy $copy, ?array $upload, ?AuditLogger $audit = null): SettingsController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getUploadedFile')->with('file')->willReturn($upload);
 		$user = $this->createMock(IUser::class);
@@ -307,5 +307,15 @@ final class SettingsControllerTest extends TestCase {
 		$copy->expects(self::never())->method('import');
 
 		self::assertSame(403, $this->importController(false, $copy, $this->upload('[]'))->importAdvisoryFeedCopy()->getStatus());
+	}
+
+	public function testWithoutALocalCopyServiceTheImportIsRefusedAndNotAudited(): void {
+		$audit = $this->getMockBuilder(AuditLogger::class)->disableOriginalConstructor()->onlyMethods(['record'])->getMock();
+		$audit->expects(self::never())->method('record');
+
+		$response = $this->importController(true, null, $this->upload('[]'), $audit)->importAdvisoryFeedCopy();
+
+		self::assertSame(400, $response->getStatus());
+		self::assertSame(['message' => 'The local advisory copy is not available.'], $response->getData());
 	}
 }

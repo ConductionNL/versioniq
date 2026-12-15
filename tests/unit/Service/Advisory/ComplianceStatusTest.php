@@ -17,6 +17,8 @@ use PHPUnit\Framework\TestCase;
  * advisories-per-app-detail D4: one patch compliance status for the instance.
  *
  * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+ * @covers \OCA\Versioniq\Service\Advisory\ComplianceStatus
+ * @covers \OCA\Versioniq\Service\Advisory\AdvisorySeverity
  */
 final class ComplianceStatusTest extends TestCase {
 	private const CHECKED = 1_790_000_000;
@@ -94,5 +96,19 @@ final class ComplianceStatusTest extends TestCase {
 			'unreached' => 0,
 			'checkedAt' => self::CHECKED,
 		], $status);
+	}
+
+	public function testARowThatIsNotAnObjectIsSkippedAndUnreadableAdvisoriesCountAsUnknown(): void {
+		$rows = [
+			'broken' => 'not a row',
+			'mail' => ['state' => AdvisoryService::STATE_VULNERABLE, 'advisories' => 'not a list'],
+		];
+
+		$status = ComplianceStatus::from($rows, self::CHECKED, self::INTERVAL, self::CHECKED + 60);
+
+		self::assertSame('not_compliant', $status['status']);
+		self::assertSame(['mail'], $status['affectedIds']);
+		self::assertSame(['unknown' => 1], $status['bySeverity']);
+		self::assertSame(0, $status['unreached']);
 	}
 }

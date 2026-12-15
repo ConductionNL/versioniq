@@ -33,6 +33,8 @@ use Psr\Log\LoggerInterface;
  * own app id, so an entry another writer added in between is kept.
  *
  * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ *
+ * @psalm-api
  */
 class ForceOverrideStore {
 	/** @use AppConfigJsonRecords<ForceOverride> */

@@ -28,6 +28,8 @@ use OCP\Security\ISecureRandom;
  * under a random token, for one hour. Nothing is installed here.
  *
  * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
+ *
+ * @psalm-api
  */
 class UploadedArchive {
 	/** The app data folder that holds the uploads. */

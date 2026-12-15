@@ -110,7 +110,7 @@ onMounted(loadSummary)
 					<div :class="$style.rowInfo">
 						<code>{{ app.appId }}</code>
 						<span :class="$style.rowMeta">
-							{{ t('versioniq', '{count} cached — {size}', { count: app.versions.length, size: formatSize(app.sizeBytes) }) }}
+							{{ t('versioniq', '{count} cached, {size}', { count: app.versions.length, size: formatSize(app.sizeBytes) }) }}
 						</span>
 					</div>
 					<NcButton variant="tertiary" :disabled="clearing !== null" @click="clearCache(app.appId)">

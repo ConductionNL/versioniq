@@ -22,6 +22,8 @@ use XMLWriter;
  * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
  *
  * @psalm-import-type ReleaseEvent from ReleaseEventDetector
+ *
+ * @psalm-api
  */
 class ReleaseFeed implements ReleaseFeedInterface {
 	public function __construct(

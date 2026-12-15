@@ -524,6 +524,7 @@ test.describe("background jobs", () => {
 	test("the reconcile job records no drift while the installed version matches the pin", async ({
 		page,
 	}) => {
+		// @e2e version-pinning::no-drift-while-versions-match
 		// Installed 1.0.0 and pinned at 1.0.0 — reconcile must leave the pin clean.
 		await occ(
 			"config:app:set",
@@ -645,7 +646,7 @@ test.describe("security fixes in the auto-update job", () => {
 		await runJob("AdvisoryRefreshJob").catch(() => undefined);
 	});
 
-	// @e2e autoupdate-security-first::the-advisory-check-changes-no-version
+	// @e2e auto-update-policies::the-advisory-check-alone-changes-no-version
 	test("the advisory check alone changes no version, nor does the job without a policy", async ({
 		page,
 	}) => {
@@ -657,7 +658,7 @@ test.describe("security fixes in the auto-update job", () => {
 		expect(await installed(), "no policy: nothing installs").toBe("1.0.0");
 	});
 
-	// @e2e autoupdate-security-first::security-level-installs-the-fix
+	// @e2e auto-update-policies::an-affected-app-gets-its-fix
 	test("on level security the job installs the fix", async ({ page }) => {
 		await advisories(page, [advisory("high")]);
 		await setLevel(page, "security");
@@ -667,7 +668,7 @@ test.describe("security fixes in the auto-update job", () => {
 		expect(await installed()).toBe("1.0.1");
 	});
 
-	// @e2e autoupdate-security-first::security-level-without-an-advisory-installs-nothing
+	// @e2e auto-update-policies::an-unaffected-app-is-left-alone
 	test("on level security without an advisory the job installs nothing", async ({ page }) => {
 		await advisories(page, []);
 		await setLevel(page, "security");
@@ -677,7 +678,7 @@ test.describe("security fixes in the auto-update job", () => {
 		expect(await installed()).toBe("1.0.0");
 	});
 
-	// @e2e autoupdate-security-first::patch-updates-by-hand-hold-the-fix
+	// @e2e auto-update-policies::a-by-hand-kind-is-never-automatic
 	test("with patch updates set to by hand, level patch installs nothing", async ({ page }) => {
 		await advisories(page, [advisory("high")]);
 		await patchPolicy(page, { regular: { patch: "manual" } });
@@ -688,7 +689,7 @@ test.describe("security fixes in the auto-update job", () => {
 		expect(await installed()).toBe("1.0.0");
 	});
 
-	// @e2e autoupdate-security-first::a-critical-fix-goes-at-the-next-window
+	// @e2e auto-update-policies::a-critical-fix-does-not-wait-for-its-kinds-day
 	test("a critical fix set to the next window installs on level minor while minors are not due today", async ({
 		page,
 	}) => {
@@ -845,7 +846,7 @@ test.describe("background jobs: proposed updates", () => {
 	});
 
 	test("an approved 1.0.1 installs", async ({ page }) => {
-		// @e2e auto-update-policies::an-approved-version-installs
+		// @e2e auto-update-policies::an-approved-version-installs-a-newer-one-waits
 		await policy(page, true);
 		await runJob("AvailabilityRefreshJob");
 		await decide(page, "approve", "1.0.1");
@@ -857,7 +858,7 @@ test.describe("background jobs: proposed updates", () => {
 	});
 
 	test("after approving 1.0.1 a newer 1.0.2 installs nothing", async ({ page }) => {
-		// @e2e auto-update-policies::approval-is-for-the-exact-version
+		// @e2e auto-update-policies::an-approved-version-installs-a-newer-one-waits
 		await policy(page, true);
 		await runJob("AvailabilityRefreshJob");
 		await decide(page, "approve", "1.0.1");
@@ -888,7 +889,7 @@ test.describe("background jobs: proposed updates", () => {
 	test("a notice period announces the update to the admin and the notice group, and holds it", async ({
 		page,
 	}) => {
-		// @e2e auto-update-policies::a-notice-period-announces-and-holds-the-update
+		// @e2e auto-update-policies::functional-administrators-hear-two-weeks-ahead
 		await occ("user:delete", NOTICE_USER);
 		await execInInstance(
 			["php", "occ", "user:add", "--password-from-env", NOTICE_USER],
@@ -1003,7 +1004,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
 		}
 	});
 
-	// @e2e auto-update-policies::a-group-installs-in-order
+	// @e2e auto-update-policies::a-group-updates-in-order
 	test("a group installs both members, in the group's order", async ({ page }) => {
 		// fixtureapp2 first: not the alphabetical order, so the order is the group's.
 		await setGroups(page, [{ name: "Fixture pair", apps: [FIXTURE_APP2, FIXTURE_APP] }]);
@@ -1016,7 +1017,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
 		expect(await installedAfter(before)).toEqual([FIXTURE_APP2, FIXTURE_APP]);
 	});
 
-	// @e2e auto-update-policies::a-failed-member-stops-the-group
+	// @e2e auto-update-policies::a-failure-stops-the-group
 	test("a failed first member leaves the second untouched", async ({ page }) => {
 		await setGroups(page, [{ name: "Fixture pair", apps: [FIXTURE_APP2, FIXTURE_APP] }]);
 		await fixtureControl(page, "asset", { asset: "fixtureapp2-1.0.1.tar.gz", status: 404 });
@@ -1027,7 +1028,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
 		expect(await installedOf(FIXTURE_APP), "the member after it is not attempted").toBe("1.0.0");
 	});
 
-	// @e2e auto-update-policies::a-pinned-member-holds-the-group
+	// @e2e auto-update-policies::a-pin-on-one-member-holds-the-group
 	test("a pin on one member holds the whole group", async ({ page }) => {
 		await setGroups(page, [{ name: "Fixture pair", apps: [FIXTURE_APP, FIXTURE_APP2] }]);
 		const pin = await page.request.put(
@@ -1042,7 +1043,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
 		expect(await installedOf(FIXTURE_APP2), "pinned").toBe("1.0.0");
 	});
 
-	// @e2e auto-update-policies::a-run-limit-defers-the-rest
+	// @e2e auto-update-policies::a-per-run-limit-holds-the-rest-back
 	test("with a per-run limit of 1 and no group, one app installs and the next run installs the other", async () => {
 		await occ("config:app:set", "versioniq", "auto_update.max_per_run", "--value", "1");
 

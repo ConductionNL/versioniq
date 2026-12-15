@@ -326,6 +326,14 @@ final class ApiTest extends TestCase {
 		$this->assertSame(403, $controller->removeKnownIssue('openregister', '2.4.1', 0)->getStatus());
 	}
 
+	public function testKnownIssueEndpointsWithoutAStoreAreUnavailable(): void {
+		$controller = $this->buildAdminController($this->createMock(InstallerService::class), $this->createMock(IRequest::class));
+
+		$response = $controller->addKnownIssue('openregister', '2.4.1', 'Broken');
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame(['message' => 'Known issues are not available.'], $response->getData());
+	}
+
 	/**
 	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
@@ -457,6 +465,26 @@ final class ApiTest extends TestCase {
 		$response = $this->buildController()->pinApp('openregister');
 
 		$this->assertSame(403, $response->getStatus());
+	}
+
+	public function testPinAppRejectsAnAppNextcloudReportsAsVersionZero(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default = null): mixed => $default
+		);
+
+		// IAppManager::getAppVersion() answers '0' for an app without an info.xml.
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn('0');
+
+		$pinStore = $this->createMock(PinStore::class);
+		$pinStore->expects($this->never())->method('set');
+
+		$installer = $this->createMock(InstallerService::class);
+		$response = $this->buildAdminController($installer, $request, null, $pinStore, $appManager)->pinApp('newman-missing-app');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['message' => 'App is not installed.'], $response->getData());
 	}
 
 	public function testUnpinAppForbiddenForNonAdmin(): void {
@@ -1039,6 +1067,43 @@ final class ApiTest extends TestCase {
 		$this->assertStringContainsString('defaultLevel must be one of', $response->getData()['message']);
 	}
 
+	public function testTheNamesGetAnswersWithAreCheckedNotDropped(): void {
+		foreach ([['autoUpdateWindow' => 'bogus'], ['autoUpdateDefaultLevel' => 'everything']] as $params) {
+			$settingsStore = $this->settingsStoreMock();
+			$settingsStore->expects($this->never())->method('setWindow');
+			$settingsStore->expects($this->never())->method('setDefaultLevel');
+			$settingsStore->expects($this->never())->method('setEnabled');
+
+			$response = $this->buildAdminController($this->createMock(InstallerService::class), $this->paramsRequest($params), null, null, null, 'admin', null, $settingsStore)->updateAutoUpdateSettings();
+
+			$this->assertSame(400, $response->getStatus(), (string)json_encode($params));
+		}
+	}
+
+	public function testTheNamesGetAnswersWithAreStored(): void {
+		$settingsStore = $this->settingsStoreMock();
+		$settingsStore->expects($this->once())->method('setWindow')->with('22:00-04:00');
+		$settingsStore->expects($this->once())->method('setDefaultLevel')->with('minor');
+		$settingsStore->expects($this->once())->method('setEnabled')->with(false);
+		$settingsStore->method('getTimeZoneName')->willReturn('UTC');
+
+		$request = $this->paramsRequest(['autoUpdateWindow' => '22:00-04:00', 'autoUpdateDefaultLevel' => 'minor', 'autoUpdateEnabled' => false, 'autoUpdateTimeZone' => 'UTC']);
+		$response = $this->buildAdminController($this->createMock(InstallerService::class), $request, null, null, null, 'admin', null, $settingsStore)->updateAutoUpdateSettings();
+
+		$this->assertSame(200, $response->getStatus());
+	}
+
+	public function testAnotherTimeZoneIsRefusedAndWritesNothing(): void {
+		$settingsStore = $this->settingsStoreMock();
+		$settingsStore->expects($this->never())->method('setWindow');
+
+		$request = $this->paramsRequest(['autoUpdateTimeZone' => 'Mars/Olympus', 'window' => '22:00-04:00']);
+		$response = $this->buildAdminController($this->createMock(InstallerService::class), $request, null, null, null, 'admin', null, $settingsStore)->updateAutoUpdateSettings();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertStringContainsString('default_timezone', $response->getData()['message']);
+	}
+
 	/**
 	 * A PolicySource whose config.php names a temporary file holding $json.
 	 */
@@ -1431,6 +1496,17 @@ final class ApiTest extends TestCase {
 		$this->assertSame(400, $response->getStatus());
 	}
 
+	public function testSkipAndUnskipWithoutASkipListAreUnavailable(): void {
+		$controller = $this->buildAdminController($this->createMock(InstallerService::class), $this->requestWith([]), null, null, null, 'admin');
+
+		$skipped = $controller->skipVersion('openregister', '2.3.4');
+		$this->assertSame(503, $skipped->getStatus());
+		$this->assertSame(['message' => 'The skip list is not available.'], $skipped->getData());
+		$unskipped = $controller->unskipVersion('openregister', '2.3.4');
+		$this->assertSame(503, $unskipped->getStatus());
+		$this->assertSame(['message' => 'The skip list is not available.'], $unskipped->getData());
+	}
+
 	public function testUnskipAndListTheSkips(): void {
 		$skipList = $this->createMock(SkipList::class);
 		$skipList->expects($this->once())->method('unskip')->with('openregister', '2.3.4', 'admin')->willReturn(true);
@@ -1602,6 +1678,23 @@ final class ApiTest extends TestCase {
 		$this->assertSame(['message' => 'The restore failed: Could not unpack the app folder backup.'], $response->getData());
 	}
 
+	public function testRestoreAppWithoutARestorerIsUnavailable(): void {
+		$response = $this->restoreController(null, true)->restoreApp('dossiq');
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame(['message' => 'Restoring is not available.', 'code' => 'no_backup'], $response->getData());
+	}
+
+	public function testRestoreAppRefusesAnInvalidAppId(): void {
+		$restorer = $this->createMock(AppRestorer::class);
+		$restorer->expects($this->once())->method('restore')->with('../x')->willThrowException(new \InvalidArgumentException('Invalid app id.'));
+
+		$response = $this->restoreController($restorer, true)->restoreApp('../x');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['message' => 'Invalid app id.'], $response->getData());
+	}
+
 	public function testTheRestoreRouteRequiresPasswordConfirmation(): void {
 		$method = new ReflectionMethod(ApiController::class, 'restoreApp');
 		$attributes = array_map(static fn ($attribute): string => $attribute->getName(), $method->getAttributes());
@@ -1609,7 +1702,7 @@ final class ApiTest extends TestCase {
 		$this->assertContains(\OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired::class, $attributes);
 	}
 
-	private function restoreController(AppRestorer $restorer, bool $isAdmin): ApiController {
+	private function restoreController(?AppRestorer $restorer, bool $isAdmin): ApiController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$session = $this->createMock(IUserSession::class);

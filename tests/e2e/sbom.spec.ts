@@ -39,7 +39,7 @@ test.describe("SBOM downloads", () => {
 		await resetFixtureApp(page);
 	});
 
-	// @e2e inventory-export-sbom-metrics::an-install-row-downloads-its-sbom
+	// @e2e inventory-export::an-auditor-gets-the-sbom-of-one-update
 	test("an install keeps an SBOM, and its History row downloads it", async ({ page }) => {
 		const installed = await installFixture(page, "1.0.1");
 		expect(installed.status, JSON.stringify(installed.body)).toBe(0);
@@ -64,7 +64,7 @@ test.describe("SBOM downloads", () => {
 		expect(app?.version, "the SBOM holds the version the install left").toBe("1.0.1");
 	});
 
-	// @e2e inventory-export-sbom-metrics::the-inventory-exports-in-both-formats
+	// @e2e inventory-export::an-admin-downloads-a-cyclonedx-sbom
 	test("the Export SBOM menu downloads CycloneDX and SPDX", async ({ page }) => {
 		await openSettings(page);
 		const history = await openTab(page, "History");
@@ -87,7 +87,7 @@ test.describe("SBOM downloads", () => {
 		expect(doc.packages.map((pkg: { name: string }) => pkg.name)).toContain(FIXTURE_APP);
 	});
 
-	// @e2e inventory-export-sbom-metrics::a-non-admin-gets-no-sbom
+	// @e2e inventory-export::a-non-admin-gets-no-sbom
 	test("a non-admin gets 403 from the SBOM endpoint", async ({ baseURL }) => {
 		await occ("user:delete", "sbom-e2e-user");
 		await execInInstance(

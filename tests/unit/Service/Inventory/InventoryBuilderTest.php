@@ -44,13 +44,20 @@ class InventoryBuilderTest extends TestCase {
 			self::card('mail', 'disabled', '5.1.0'),
 			self::card('openregister', 'enabled', '0.2.10'),
 			self::card('deck', 'notInstalled', null),
+			self::card('broken', 'enabled', '1.0.0'),
 		]);
 
 		$bindings = $this->createMock(SourceBindingStore::class);
 		$bindings->method('get')->willReturnCallback(
-			static fn (string $appId): ?SourceBinding => $appId === 'openregister'
-				? SourceBinding::github('ConductionNL', 'OpenRegister')->withRecordedSha('0.2.10', self::SHA)
-				: null
+			static function (string $appId): ?SourceBinding {
+				if ($appId === 'broken') {
+					throw new \RuntimeException('unreadable binding');
+				}
+
+				return $appId === 'openregister'
+					? SourceBinding::github('ConductionNL', 'OpenRegister')->withRecordedSha('0.2.10', self::SHA)
+					: null;
+			}
 		);
 
 		$appManager = $this->createMock(IAppManager::class);
@@ -58,6 +65,7 @@ class InventoryBuilderTest extends TestCase {
 			static fn (string $appId): ?array => match ($appId) {
 				'files' => ['licence' => 'agpl'],
 				'mail' => ['licence' => ['AGPL-3.0-or-later', 'MIT']],
+				'broken' => throw new \RuntimeException('unreadable info.xml'),
 				default => [],
 			}
 		);
@@ -72,7 +80,7 @@ class InventoryBuilderTest extends TestCase {
 		$inventory = $this->builder()->build();
 
 		$this->assertSame(['name' => 'nextcloud-server', 'version' => '32.0.1', 'purl' => 'pkg:generic/nextcloud-server@32.0.1'], $inventory['server']);
-		$this->assertSame(['files', 'mail', 'openregister'], array_column($inventory['apps'], 'id'));
+		$this->assertSame(['files', 'mail', 'openregister', 'broken'], array_column($inventory['apps'], 'id'));
 	}
 
 	public function testAShippedAppStoreApp(): void {
@@ -99,5 +107,15 @@ class InventoryBuilderTest extends TestCase {
 		$this->assertSame(self::SHA, $openregister['sha256']);
 		$this->assertSame('pkg:github/conductionnl/openregister@0.2.10', $openregister['purl']);
 		$this->assertNull($openregister['licence']);
+	}
+
+	public function testAnAppWhoseBindingAndInfoCannotBeReadIsListedAsAnAppStoreAppWithoutLicence(): void {
+		$broken = $this->builder()->build()['apps'][3];
+
+		$this->assertSame(
+			['id' => 'broken', 'name' => 'Broken', 'version' => '1.0.0', 'licence' => null, 'shipped' => false,
+				'source' => 'appstore', 'sha256' => null, 'purl' => 'pkg:generic/nextcloud-app/broken@1.0.0'],
+			$broken
+		);
 	}
 }

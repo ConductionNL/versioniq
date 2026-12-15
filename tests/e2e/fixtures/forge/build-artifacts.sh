@@ -9,8 +9,10 @@ mkdir -p "$OUT"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 
 infoxml() { # appid version [min-version max-version]
-  local ns=ForgeFixtureApp name="Forge Fixture App"
-  [ "$1" = fixtureapp2 ] && ns=ForgeFixtureAppTwo name="Forge Fixture App Two"
+  local ns=ForgeFixtureApp name="Forge Fixture App" links="<bugs>https://example.test/issues</bugs>"
+  # fixtureapp2 declares a website and no bug tracker (version-management:
+  # an app without a bug tracker shows no "Report a problem" link).
+  [ "$1" = fixtureapp2 ] && ns=ForgeFixtureAppTwo name="Forge Fixture App Two" links="<website>https://example.test/fixtureapp2</website>"
   cat <<XML
 <?xml version="1.0"?>
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
@@ -23,7 +25,7 @@ infoxml() { # appid version [min-version max-version]
 	<author>Conduction B.V.</author>
 	<namespace>$ns</namespace>
 	<category>tools</category>
-	<bugs>https://example.test/issues</bugs>
+	$links
 	<dependencies>
 		<nextcloud min-version="${3:-31}" max-version="${4:-35}"/>
 	</dependencies>

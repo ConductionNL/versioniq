@@ -87,6 +87,31 @@ final class PatManagerTest extends TestCase {
 		$this->assertNotNull($pat->getLastUsedAt());
 	}
 
+	public function testAFailedLastUsedUpdateDoesNotBreakTheCallback(): void {
+		$pat = new Pat();
+		$pat->setEncryptedToken('encrypted-blob');
+
+		$mapper = $this->createMock(PatMapper::class);
+		$mapper->expects($this->once())->method('update')->with($pat)->willThrowException(new \OCP\DB\Exception('database is read-only'));
+
+		$crypto = $this->createMock(ICrypto::class);
+		$crypto->method('decrypt')->willReturn('plaintext-token');
+
+		$result = (new PatManager($mapper, $crypto))->useToken($pat, static fn (string $plaintext): string => 'used ' . $plaintext);
+
+		$this->assertSame('used plaintext-token', $result);
+		$this->assertNotNull($pat->getLastUsedAt());
+	}
+
+	public function testDeleteRemovesTheRow(): void {
+		$pat = new Pat();
+		$deleted = new Pat();
+		$mapper = $this->createMock(PatMapper::class);
+		$mapper->expects($this->once())->method('delete')->with($pat)->willReturn($deleted);
+
+		$this->assertSame($deleted, (new PatManager($mapper, $this->createMock(ICrypto::class)))->delete($pat));
+	}
+
 	public function testRefreshValidationPersistsScopesAndExpiry(): void {
 		$pat = new Pat();
 		$mapper = $this->createMock(PatMapper::class);

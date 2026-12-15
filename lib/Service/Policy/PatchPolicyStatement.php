@@ -21,6 +21,8 @@ use OCP\IL10N;
  * these lines and offers the same lines as a text download.
  *
  * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ *
+ * @psalm-api
  */
 class PatchPolicyStatement {
 	public function __construct(
@@ -59,9 +61,8 @@ class PatchPolicyStatement {
 	private function securityLine(string $severity, array $row): string {
 		$line = $this->l->t('%1$s: %2$s', [$this->severityLabel($severity), $this->securityHandlingText($row['handling'])]);
 		if ($row['deadlineDays'] !== null) {
-			// The label stays outside the plural: the platform's plural formatter
-			// (Symfony's) reads a leading "Word:" as a rule name and drops it, so
-			// n('Deadline: %n days.') rendered as "3 days.".
+			// Not one n() string: Nextcloud's plural handling strips a leading
+			// "Word:" label from a string that carries %n ("3 days.").
 			$line .= ' ' . $this->l->t('Deadline: %s', [$this->l->n('%n day.', '%n days.', $row['deadlineDays'])]);
 		}
 
@@ -78,7 +79,7 @@ class PatchPolicyStatement {
 
 	private function changedLine(string $setBy, string $setAt): string {
 		try {
-			$date = (string)$this->l->l('date', new \DateTimeImmutable($setAt), ['width' => 'long']);
+			$date = (string)$this->l->l('date', new \DateTime($setAt), ['width' => 'long']);
 		} catch (\Exception) {
 			$date = $setAt;
 		}

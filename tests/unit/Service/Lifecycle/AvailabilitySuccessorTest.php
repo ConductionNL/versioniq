@@ -28,7 +28,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(AvailabilityService::class)]
 #[UsesClass(AppVersionCheck::class)]
-#[UsesClass(LifecycleCard::class)]
+#[CoversClass(LifecycleCard::class)]
 final class AvailabilitySuccessorTest extends TestCase {
 	private function installer(): InstallerService {
 		$installer = $this->createMock(InstallerService::class);

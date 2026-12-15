@@ -80,6 +80,21 @@ final class PromoteVersionTest extends TestCase {
 		self::assertStringContainsString('9 days are left', $tester->getDisplay());
 	}
 
+	public function testAFailureGoesToTheErrorOutputAndSuccessToTheOutput(): void {
+		$tester = $this->tester([
+			'openregister' => self::promoted(),
+			'opencatalogi' => ['statusCode' => 409, 'payload' => ['code' => 'waiting_period', 'daysLeft' => 9, 'message' => '9 days are left in the waiting period of 14 days.']],
+		]);
+
+		$exit = $tester->execute(['connection' => 'acceptance', 'appIds' => ['openregister', 'opencatalogi']], ['capture_stderr_separately' => true]);
+
+		self::assertSame(10, $exit);
+		self::assertStringContainsString('openregister: promoted from Acceptance', $tester->getDisplay());
+		self::assertStringNotContainsString('9 days are left', $tester->getDisplay());
+		self::assertStringContainsString('9 days are left', $tester->getErrorOutput());
+		self::assertStringNotContainsString('openregister', $tester->getErrorOutput());
+	}
+
 	public function testAnUnknownOrUnreadableConnectionExitsEleven(): void {
 		$unknown = $this->tester(['openregister' => ['statusCode' => 404, 'payload' => ['code' => 'unknown_connection', 'message' => 'No connection named x.']]]);
 		self::assertSame(11, $unknown->execute(['connection' => 'x', 'appIds' => ['openregister']]));

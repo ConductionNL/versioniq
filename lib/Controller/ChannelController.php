@@ -16,6 +16,7 @@ use InvalidArgumentException;
 use OCA\Versioniq\Service\Channel\ChannelAuditor;
 use OCA\Versioniq\Service\Channel\ChannelStore;
 use OCA\Versioniq\Service\Channel\ReleaseChannel;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
@@ -45,6 +46,7 @@ class ChannelController extends OCSController {
 		private ChannelAuditor $auditor,
 		private IGroupManager $groupManager,
 		private IUserSession $userSession,
+		private IAppManager $appManager,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -110,7 +112,7 @@ class ChannelController extends OCSController {
 	 * @return DataResponse<Http::STATUS_OK, array{channels: list<string>, default: string, apps: array<string, string>, ltsLines: array<string, list<string>>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: The app's channel is set
-	 * 400: The channel or the app id is unknown
+	 * 400: The channel or the app id is unknown, or the app is not installed
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
@@ -119,7 +121,7 @@ class ChannelController extends OCSController {
 	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/channel')]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1/app/{appId}/channel', postfix: 'v1')]
 	public function setAppChannel(string $appId, string $channel = ''): DataResponse {
-		return $this->appRefusal($appId) ?? $this->changeAppChannel($appId, $channel);
+		return $this->appRefusal($appId) ?? $this->notInstalledRefusal($appId) ?? $this->changeAppChannel($appId, $channel);
 	}
 
 	/**
@@ -183,7 +185,7 @@ class ChannelController extends OCSController {
 	 * @return DataResponse<Http::STATUS_OK, array{channels: list<string>, default: string, apps: array<string, string>, ltsLines: array<string, list<string>>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: The lines are set
-	 * 400: A line is not `major` or `major.minor`, or the app id is unknown
+	 * 400: A line is not `major` or `major.minor`, the app id is unknown, or the app is not installed
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
@@ -192,7 +194,7 @@ class ChannelController extends OCSController {
 	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/lts-lines')]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1/app/{appId}/lts-lines', postfix: 'v1')]
 	public function setLtsLines(string $appId, array|string $lines = []): DataResponse {
-		return $this->appRefusal($appId) ?? $this->changeLtsLines($appId, $lines);
+		return $this->appRefusal($appId) ?? $this->notInstalledRefusal($appId) ?? $this->changeLtsLines($appId, $lines);
 	}
 
 	/**
@@ -270,6 +272,24 @@ class ChannelController extends OCSController {
 	 *
 	 * @return DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>|null
 	 */
+	/**
+	 * 400 for a well-formed app id that is not installed, as pinning answers;
+	 * clearing stays allowed so a channel left by a removed app can be tidied.
+	 */
+	private function notInstalledRefusal(string $appId): ?DataResponse {
+		try {
+			$version = $this->appManager->getAppVersion($appId, false);
+		} catch (\Exception) {
+			$version = '';
+		}
+		// Nextcloud answers '0' for an app it has no info.xml for.
+		if ($version === '' || $version === '0') {
+			return new DataResponse(['message' => 'App is not installed.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return null;
+	}
+
 	private function appRefusal(string $appId): ?DataResponse {
 		if (!$this->isAdmin()) {
 			return self::forbidden();

@@ -98,7 +98,7 @@ const buttons = [
 		@update:open="(value: boolean) => emit('update:open', value)">
 		<div :class="$style.body">
 			<NcNoteCard type="info">
-				{{ t('versioniq', 'Pins are enforced inside Versioniq and monitored elsewhere — Nextcloud\'s own updater can still update this app. If that happens you will be notified and offered a one-click re-pin.') }}
+				{{ t('versioniq', 'Pins are enforced inside Versioniq and monitored elsewhere: Nextcloud\'s own updater can still update this app. If that happens you will be notified and offered a one-click re-pin.') }}
 			</NcNoteCard>
 			<NcTextField
 				:modelValue="reason"

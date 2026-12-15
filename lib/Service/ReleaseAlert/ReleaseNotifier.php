@@ -24,6 +24,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
  *
  * @psalm-import-type ReleaseEvent from ReleaseEventDetector
+ *
+ * @psalm-api
  */
 class ReleaseNotifier {
 	use NotifiesAdmins;

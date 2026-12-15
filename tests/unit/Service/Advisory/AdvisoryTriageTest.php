@@ -120,4 +120,15 @@ final class AdvisoryTriageTest extends TestCase {
 		$this->assertSame($owner, $row['advisories'][0]['assignee']);
 		$this->assertSame(['type' => 'user', 'id' => 'bob'], $row['dismissedAdvisories'][0]['assignee']);
 	}
+	public function testTheDismissedIdsOfATriagedRowAreASet(): void {
+		$row = (new AdvisoryTriage(['openregister|GHSA-1111' => ['dismissal' => self::dismissal()]], self::NOW))->apply(self::vulnerable());
+
+		$this->assertSame(['GHSA-1111' => true], AdvisoryTriage::dismissedIds($row));
+		$this->assertSame(['GHSA-9' => true], AdvisoryTriage::dismissedIds(['dismissedAdvisories' => [['id' => 'GHSA-9'], ['id' => 7], 'odd', ['summary' => 'x']]]));
+	}
+
+	public function testARowWithoutADismissedListHasNoDismissedIds(): void {
+		$this->assertSame([], AdvisoryTriage::dismissedIds(['dismissedAdvisories' => 'not a list']));
+		$this->assertSame([], AdvisoryTriage::dismissedIds([]));
+	}
 }

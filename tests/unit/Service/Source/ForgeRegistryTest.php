@@ -221,4 +221,14 @@ final class ForgeRegistryTest extends TestCase {
 			}
 		}
 	}
+
+	public function testIdsListsEveryRegisteredForge(): void {
+		$ids = $this->registry()->ids();
+		sort($ids);
+		self::assertSame(['codeberg', 'github', 'gitlab'], $ids);
+
+		$withForgejo = $this->registry(['forge.forgejo.web_base' => 'https://git.example.org'])->ids();
+		sort($withForgejo);
+		self::assertSame(['codeberg', 'forgejo', 'github', 'gitlab'], $withForgejo);
+	}
 }

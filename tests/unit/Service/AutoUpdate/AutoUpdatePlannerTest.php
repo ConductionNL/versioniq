@@ -32,6 +32,7 @@ use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCA\Versioniq\Service\Pin\Pin;
 use OCA\Versioniq\Service\Pin\PinStore;
+use OCA\Versioniq\Service\Policy\PatchPolicy;
 use OCA\Versioniq\Service\Policy\PatchPolicyStore;
 use OCA\Versioniq\Service\Policy\Policy;
 use OCA\Versioniq\Service\Policy\PolicyStore;
@@ -399,5 +400,85 @@ final class AutoUpdatePlannerTest extends TestCase {
 
 		$this->assertSame(['a1', 'a2'], array_map(static fn (AutoUpdateMember $member): string => $member->appId, $plan->installable()));
 		$this->assertSame(AutoUpdateMember::REASON_LIMIT, $plan->members[2]->reason);
+	}
+
+	/**
+	 * A fresh snapshot in which the app is pinned to a vulnerable version
+	 * and 1.0.2 fixes a critical advisory.
+	 *
+	 * @return array{rows: array<string, mixed>, fresh: bool}
+	 */
+	private static function vulnerable(string $appId, bool $fresh = true): array {
+		return ['rows' => [$appId => [
+			'state' => 'pinned-to-vulnerable',
+			'recommendedVersion' => '1.0.2',
+			'advisories' => ['GHSA-1' => ['severity' => 'critical']],
+		]], 'fresh' => $fresh];
+	}
+
+	private static function criticalHandledAs(string $handling): PatchPolicy {
+		return PatchPolicy::fromArray(['security' => ['critical' => ['deadlineDays' => null, 'handling' => $handling]]]);
+	}
+
+	/**
+	 * @param array<string, string> $levels
+	 */
+	private function securityPlan(array $levels, string $handling, bool $fresh = true): \OCA\Versioniq\Service\AutoUpdate\AutoUpdatePlan {
+		$this->pins->method('get')->willReturn(null);
+		$this->withSources(array_fill_keys(array_keys($levels), ['availableVersions' => [['version' => '1.0.1'], ['version' => '1.0.2']], 'hasError' => false]));
+		$this->ledger->method('hasAttempted')->willReturn(false);
+
+		return $this->planner()->plan(self::vulnerable('vuln', $fresh), self::criticalHandledAs($handling), $levels, new \DateTimeImmutable('2026-11-15T02:00:00+00:00'));
+	}
+
+	public function testAFixThePatchPolicySetsToByHandIsHeld(): void {
+		$plan = $this->securityPlan(['vuln' => Policy::LEVEL_SECURITY], PatchPolicy::HANDLING_MANUAL);
+
+		$this->assertSame([['vuln', AutoUpdateMember::REASON_HELD, null]], self::runOrder($plan));
+		$this->assertSame('1.0.2', $plan->members[0]->candidate);
+		$this->assertSame(['vuln' => SecurityHoldStore::REASON_MANUAL], $plan->securityHolds);
+	}
+
+	public function testAFixHandledAtTheNextWindowRunsAheadOfEveryOtherApp(): void {
+		$plan = $this->securityPlan(['other' => Policy::LEVEL_PATCH, 'vuln' => Policy::LEVEL_SECURITY], PatchPolicy::HANDLING_NEXT_WINDOW);
+
+		$this->assertSame(['vuln', 'other'], array_map(static fn (AutoUpdateMember $member): string => $member->appId, $plan->members));
+		$this->assertSame('1.0.2', $plan->members[0]->candidate);
+		$this->assertTrue($plan->members[0]->nextWindowFix);
+		$this->assertFalse($plan->members[1]->nextWindowFix);
+		$this->assertSame([], $plan->securityHolds);
+	}
+
+	public function testAScheduledFixInstallsWithTheOtherUpdatesForASecurityApp(): void {
+		$plan = $this->securityPlan(['other' => Policy::LEVEL_PATCH, 'vuln' => Policy::LEVEL_SECURITY], PatchPolicy::HANDLING_SCHEDULED);
+
+		$this->assertSame([['other', null, null], ['vuln', null, null]], self::runOrder($plan));
+		$this->assertSame('1.0.2', $plan->members[1]->candidate);
+		$this->assertFalse($plan->members[1]->nextWindowFix);
+	}
+
+	public function testAScheduledFixWithinAPatchLevelTakesTheUsualUpdate(): void {
+		$plan = $this->securityPlan(['vuln' => Policy::LEVEL_PATCH], PatchPolicy::HANDLING_SCHEDULED);
+
+		$this->assertSame([['vuln', null, null]], self::runOrder($plan));
+		$this->assertSame('1.0.2', $plan->members[0]->candidate);
+		$this->assertFalse($plan->members[0]->nextWindowFix);
+	}
+
+	public function testAFixWithinAPatchLevelHandledAtTheNextWindowGoesFirst(): void {
+		$plan = $this->securityPlan(['vuln' => Policy::LEVEL_PATCH], PatchPolicy::HANDLING_NEXT_WINDOW);
+
+		$this->assertSame('1.0.2', $plan->members[0]->candidate);
+		$this->assertTrue($plan->members[0]->nextWindowFix);
+	}
+
+	public function testASecurityAppOnAStaleSnapshotIsHeldWithNoCandidate(): void {
+		$this->logger->expects($this->once())->method('info')->with('AutoUpdateJob: no security fix installed', ['appId' => 'vuln', 'reason' => 'stale']);
+
+		$plan = $this->securityPlan(['vuln' => Policy::LEVEL_SECURITY], PatchPolicy::HANDLING_NEXT_WINDOW, false);
+
+		$this->assertSame([['vuln', AutoUpdateMember::REASON_NO_CANDIDATE, null]], self::runOrder($plan));
+		$this->assertNull($plan->members[0]->candidate);
+		$this->assertSame(['vuln' => 'stale'], $plan->securityHolds);
 	}
 }

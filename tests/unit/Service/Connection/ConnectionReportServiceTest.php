@@ -33,6 +33,7 @@ use RuntimeException;
  * integriq is not installed.
  *
  * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+ * @covers \OCA\Versioniq\Service\Connection\ConnectionReportService
  */
 final class ConnectionReportServiceTest extends TestCase {
 	private IEventDispatcher&MockObject $dispatcher;
@@ -324,5 +325,90 @@ final class ConnectionReportServiceTest extends TestCase {
 		self::assertTrue($this->service()->osvChecked(41, 0, null));
 
 		self::assertSame(['report:osv:configured'], $this->sentSummary());
+	}
+
+	public function testAnNcscReadIsReportedUnderTheNcscKey(): void {
+		self::assertTrue($this->service()->ncscFeedRead(['read' => 3, 'matched' => 1, 'error' => null]));
+
+		self::assertSame(['report:ncsc:configured'], $this->sentSummary());
+		self::assertSame('configured|' . $this->now, $this->config['versioniq/connection_report.ncsc']);
+	}
+
+	public function testAnUnreadableMemoSendsNothingAndLogs(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willThrowException(new RuntimeException('db locked'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('Versioniq: could not read the last connection report', ['key' => 'appstore', 'exception' => 'db locked']);
+
+		$service = new ConnectionReportService($this->dispatcher, $appConfig, $this->time, $this->logger);
+
+		self::assertFalse($service->appStoreFetched(true, ''));
+		self::assertSame([], $this->sentSummary());
+	}
+
+	public function testAMemoThatCannotBeWrittenStillCountsAsSent(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->method('setValueString')->willThrowException(new RuntimeException('read-only'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('Versioniq: could not record a connection report', ['key' => 'osv', 'exception' => 'read-only']);
+
+		$service = new ConnectionReportService($this->dispatcher, $appConfig, $this->time, $this->logger);
+
+		self::assertTrue($service->osvChecked(2, 0, null));
+		self::assertSame(['report:osv:configured'], $this->sentSummary());
+	}
+
+	public function testAMemoThatCannotBeClearedStillCountsAsRefreshed(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('deleteKey')->willThrowException(new RuntimeException('read-only'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('Versioniq: could not clear a connection report', ['key' => 'github', 'exception' => 'read-only']);
+
+		$service = new ConnectionReportService($this->dispatcher, $appConfig, $this->time, $this->logger);
+
+		self::assertTrue($service->forgeTokenRemoved('github'));
+		self::assertSame(['refresh:github'], $this->sentSummary());
+	}
+
+	public function testWithOnlyTheRefreshEventATokenSaveRefreshesButReportsNothing(): void {
+		$service = new class($this->dispatcher, $this->appConfig, $this->time, $this->logger) extends ConnectionReportService {
+			protected function resolveEventClass(string $eventClass): ?string {
+				return $eventClass === self::REFRESH_EVENT ? $eventClass : null;
+			}
+		};
+
+		self::assertFalse($service->forgeTokenSaved('github'));
+		self::assertSame(['refresh:github'], $this->sentSummary());
+		self::assertSame([], $this->config);
+	}
+
+	public function testAnEventClassThatIsNotAnEventIsNotSent(): void {
+		$service = new class($this->dispatcher, $this->appConfig, $this->time, $this->logger) extends ConnectionReportService {
+			protected function resolveEventClass(string $eventClass): ?string {
+				return NotAnEvent::class;
+			}
+		};
+
+		self::assertFalse($service->appStoreFetched(true, ''));
+		self::assertSame([], $this->sent);
+		self::assertSame([], $this->config);
+	}
+
+	public function testAnApiBaseWithoutAHostIsNamedGithub(): void {
+		self::assertSame(['error', 'Versioniq could not reach GitHub.'], $this->service()->describeForgeAnswer('not a url', null));
+	}
+}
+
+/**
+ * A class with the event's constructor that is not an Event.
+ */
+final class NotAnEvent {
+	public function __construct(
+		public string $app,
+		public string $key,
+		public string $status = '',
+		public string $message = '',
+	) {
 	}
 }

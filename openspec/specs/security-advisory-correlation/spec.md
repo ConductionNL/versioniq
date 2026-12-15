@@ -147,8 +147,6 @@ An advisory without a patched-version list MUST keep the range evaluation. Code:
 
 #### Scenario: Several lower bounds do not hide an affected version
 
-@e2e exclude covered by tests/unit/Service/Advisory/BranchAwareRangeTest.php.
-
 - **GIVEN** an advisory whose range reads ">= 3.5.0, >= 3.7.0, >= 4.1.0, >= 4.3.0" and whose patched versions are 3.7.25, 5.5.16, 5.6.20 and 5.7.13
 - **WHEN** the installed version is 3.6.0
 - **THEN** the app MUST be reported as affected
@@ -197,8 +195,6 @@ render the subject as "Weekly security advisory digest". Code:
 - **AND** the next run within seven days MUST NOT send another
 
 #### Scenario: A switched-off digest stays silent
-
-@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryDigestNotifierTest.php.
 
 - **GIVEN** the admin switched the digest off
 - **WHEN** the advisory refresh job runs
@@ -275,15 +271,12 @@ When an admin switched on the library check (off by default, with the setting st
 
 #### Scenario: An app without a manifest is named, not skipped silently
 
-@e2e exclude covered by BundledLibraryScannerTest and BundledLibrariesSection.spec.ts.
 
 - **GIVEN** the library check is on and `calendar` ships no `vendor/composer/installed.json`
 - **WHEN** the admin opens the Advisories tab after the job ran
 - **THEN** the `calendar` block MUST say that no library manifest was found, so its libraries were not checked
 
 #### Scenario: Nothing is sent while the check is off
-
-@e2e exclude covered by LibraryAdvisoryJobTest.
 
 - **GIVEN** an admin never switched on the library check
 - **WHEN** the daily library job runs
@@ -313,15 +306,11 @@ When an admin switched on NCSC-NL checks (off by default), the advisory sweep MU
 
 #### Scenario: The same CVE is counted once
 
-@e2e exclude covered by AdvisoryServiceTest.
-
 - **GIVEN** a Nextcloud advisory and an NCSC-NL advisory for the server that both name the same CVE id
 - **WHEN** the advisory sweep runs
 - **THEN** the server block MUST show one advisory carrying both ids
 
 #### Scenario: Off by default
-
-@e2e exclude covered by AdvisoryServiceTest.
 
 - **GIVEN** an admin never switched on NCSC-NL checks
 - **WHEN** the advisory sweep runs
@@ -342,7 +331,6 @@ The advisory sweep MUST keep, for every stored advisory, its CVE ids, its public
 
 #### Scenario: An advisory without a CVE id says so
 
-@e2e exclude covered by AdvisoriesPanel.spec.ts.
 
 - **GIVEN** a stored advisory with a GHSA id and no CVE id
 - **WHEN** the Advisories tab renders it
@@ -362,7 +350,6 @@ For every target whose installed version is affected, the sweep MUST record a fi
 
 #### Scenario: The fix needs a newer Nextcloud
 
-@e2e exclude needs an App Store release that is incompatible with the CI server; covered by FixStatusTest.
 
 - **GIVEN** `calendar` is affected, the fix is 4.8.0, and the App Store marks 4.8.0 and every later release incompatible with this server
 - **WHEN** the admin opens the Advisories tab
@@ -383,7 +370,6 @@ For every target whose installed version is affected, the sweep MUST record a fi
 
 #### Scenario: An old check is not reported as compliant
 
-@e2e exclude needs a check older than twice the interval, and the e2e run cannot age it; covered by ComplianceStatusTest.
 
 - **GIVEN** the advisory interval is 6 hours and the last check completed 13 hours ago with nothing affected
 - **WHEN** the admin opens the Apps tab
@@ -413,8 +399,6 @@ An admin MUST be able to dismiss one stored advisory for one app, or for the ser
 
 #### Scenario: A planned fix needs an end date
 
-@e2e exclude covered by AdvisoryTriageControllerTest.
-
 - **GIVEN** an admin dismisses an advisory with reason `fix_planned` and no end date
 - **WHEN** the request reaches `POST /api/advisory-triage/dismiss`
 - **THEN** the response MUST be 400 and nothing MUST be stored
@@ -433,8 +417,6 @@ An admin MUST be able to assign a stored advisory to a user in the admin group o
 - **AND** bob MUST see it when he filters the Advisories tab on "Assigned to me"
 
 #### Scenario: A non-admin cannot be the owner
-
-@e2e exclude covered by AdvisoryTriageControllerTest.
 
 - **GIVEN** `carol` is not an admin
 - **WHEN** an admin assigns an advisory to `user:carol`

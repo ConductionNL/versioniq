@@ -17,8 +17,14 @@ name: Release
 
 on:
   push:
-    branches: [main, beta, development]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      release-type:
+        description: "beta (main or stableX.Y), rc or stable (stableX.Y only)"
+        required: true
+        type: choice
+        options: [beta, rc, stable]
 
 # Releases publish artifacts. A cancelled release is neither a success nor a
 # rollback — it is a half-published version — so queued runs wait rather than
@@ -38,13 +44,14 @@ permissions:
 # the `app_versions` entry is retired.
 jobs:
   unstable:
-    if: github.ref == 'refs/heads/development'
+    if: github.event_name == 'push'
     permissions:
       contents: write
       pull-requests: write
     uses: ConductionNL/.github/.github/workflows/release.yml@main
     with:
       release-type: unstable
+      branch-model: main
       app-name: versioniq
       previous-app-id: app_versions
       # The packaged folder must match <id> in appinfo/info.xml, which is
@@ -53,30 +60,15 @@ jobs:
       node-version: "24"
     secrets: inherit
 
-  beta:
-    if: github.ref == 'refs/heads/beta'
+  release:
+    if: github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
       pull-requests: write
     uses: ConductionNL/.github/.github/workflows/release.yml@main
     with:
-      release-type: beta
-      app-name: versioniq
-      previous-app-id: app_versions
-      # The packaged folder must match <id> in appinfo/info.xml, which is
-      # `versioniq`. Renamed in lockstep with that id: a tarball whose folder
-      # name disagrees with the id inside it will not install.
-      node-version: "24"
-    secrets: inherit
-
-  stable:
-    if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-      pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@main
-    with:
-      release-type: stable
+      release-type: ${{ inputs.release-type }}
+      branch-model: main
       app-name: versioniq
       previous-app-id: app_versions
       # The packaged folder must match <id> in appinfo/info.xml, which is

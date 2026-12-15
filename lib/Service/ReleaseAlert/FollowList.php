@@ -25,6 +25,8 @@ use OCP\IAppConfig;
  * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
  *
  * @psalm-type FollowEntry = array{appId: string, sourceId: ?string, addedBy: string, addedAt: string}
+ *
+ * @psalm-api
  */
 class FollowList {
 	public const KEY = 'release_alerts.follow';

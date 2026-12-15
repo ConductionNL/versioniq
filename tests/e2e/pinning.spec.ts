@@ -34,6 +34,8 @@ test.describe("version pinning", () => {
 	test("pin the installed version, then unpin — both audited", async ({
 		page,
 	}) => {
+		// @e2e audit-trail::pin-is-audited
+		// @e2e audit-trail::unpin-is-audited
 		await openSettings(page);
 		await chooseApp(page, APP);
 		await versionsLoaded(page);
@@ -78,6 +80,9 @@ test.describe("version pinning", () => {
 		await expect(pinRow.first()).toBeVisible();
 		await expect(pinRow.first()).toContainText("admin");
 		await expect(pinRow.first()).toContainText(APP);
+		// operation=pin, to_version = the pinned version, status=success.
+		await expect(pinRow.first()).toContainText(`→ ${pin.version}`);
+		await expect(pinRow.first()).toContainText("success");
 
 		// --- Unpin -----------------------------------------------------------
 		await openTab(page, "Apps");
@@ -90,11 +95,14 @@ test.describe("version pinning", () => {
 			.toBeNull();
 
 		await openTab(page, "History");
-		await expect(
-			page
-				.locator("[data-testid=history-row][data-operation=unpin]")
-				.first(),
-		).toBeVisible();
+		const unpinRow = page
+			.locator("[data-testid=history-row][data-operation=unpin]")
+			.first();
+		await expect(unpinRow).toBeVisible();
+		// operation=unpin, from_version = the version that was pinned.
+		await expect(unpinRow).toContainText(`${pin.version} →`);
+		await expect(unpinRow).toContainText("admin");
+		await expect(unpinRow).toContainText("success");
 	});
 
 	test("a pinned app shows who pinned it and when", async ({ page }) => {

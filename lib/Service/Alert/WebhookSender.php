@@ -26,6 +26,8 @@ use OCP\IConfig;
  * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
  *
  * @psalm-type Alert = array{kind: string, subject: string, parameters: array<string, mixed>, text: string}
+ *
+ * @psalm-api
  */
 class WebhookSender implements WebhookSenderInterface {
 	public const TIMEOUT_SECONDS = 10;

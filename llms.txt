@@ -48,6 +48,16 @@ Versioniq is an admin-only Nextcloud app with a PHP backend in `lib/` and a Vue 
 - [Interface language](openspec/specs/interface-language/spec.md): translatable strings and the Dutch catalogue
 - [Platform properties](openspec/specs/platform-properties/spec.md): runs inside Nextcloud with no hosted service behind it
 - [Source license headers](openspec/specs/source-license-headers/spec.md): EUPL-1.2 headers on PHP sources
+- [Admin settings tabs](openspec/specs/admin-settings-tabs/spec.md): the tab strip on the admin page, one tab mounted at a time
+- [Alert webhooks](openspec/specs/alert-webhooks/spec.md): sending alerts to a chat channel or a monitoring system
+- [Assistant tools](openspec/specs/assistant-tools/spec.md): answering assistant questions about versions, advisories and pending updates
+- [Inventory export](openspec/specs/inventory-export/spec.md): the list of what runs on the instance, in a standard format
+- [Lifecycle signals](openspec/specs/lifecycle-signals/spec.md): abandoned or unsupported apps and servers, and moving an app to its successor
+- [Multi-instance](openspec/specs/multi-instance/spec.md): versions across connected instances and promoting a package between stages
+- [Release alerts](openspec/specs/release-alerts/spec.md): new versions Nextcloud does not announce, following an app, and a release feed
+- [Update checks](openspec/specs/update-checks/spec.md): checks that must pass before an update, and an honest dry run
+- [Upgrade readiness](openspec/specs/upgrade-readiness/spec.md): which apps are ready for a Nextcloud or PHP upgrade
+- [Withdrawn and revoked releases](openspec/specs/withdrawn-and-revoked/spec.md): code that lost the trust it was installed with
 
 ## Optional
 

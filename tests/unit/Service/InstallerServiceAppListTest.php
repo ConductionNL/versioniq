@@ -226,6 +226,26 @@ final class InstallerServiceAppListTest extends TestCase {
 	}
 
 	/**
+	 * An author element with only attributes names nobody: its mail address
+	 * is never read as a name (inventory-app-details-card D2).
+	 *
+	 * @spec openspec/changes/inventory-app-details-card/tasks.md#1-payload
+	 */
+	public function testAnAuthorWithOnlyAttributesNamesNobody(): void {
+		\OC_App::$allApps = [
+			['id' => 'deck', 'name' => 'Deck', 'author' => ['@attributes' => ['mail' => 'julius@example.org']]],
+		];
+
+		try {
+			$apps = $this->appsById();
+		} finally {
+			\OC_App::$allApps = [];
+		}
+
+		self::assertSame('', $apps['deck']['author']);
+	}
+
+	/**
 	 * The card says when an app runs under an override: `forcedOn` for one
 	 * Versioniq set, `compatibilityOverridden` for one someone else set, and
 	 * `serverTooNew` on a disabled app only its maximum keeps off

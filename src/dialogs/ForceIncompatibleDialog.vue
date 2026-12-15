@@ -33,25 +33,20 @@ function choose (accept: boolean): void {
 	emit('resolve', accept)
 }
 
-const buttons = computed(() => [
-	{
-		label: t('versioniq', 'Cancel'),
-		type: 'tertiary' as const,
-		callback: () => choose(false),
-	},
-	{
-		label: props.mode === 'install' ? t('versioniq', 'Install anyway') : t('versioniq', 'Enable anyway'),
-		variant: 'error' as const,
-		callback: () => choose(true),
-	},
-])
+const primaryLabel = computed(() => props.mode === 'install' ? t('versioniq', 'Install anyway') : t('versioniq', 'Enable anyway'))
 </script>
 
 <template>
 	<CnDialog
 		:open="open"
 		:name="t('versioniq', 'Run {appId} {version} on a Nextcloud it does not declare', { appId, version })"
-		:buttons="buttons"
+		variant="danger"
+		width="confirm"
+		showClose
+		:cancelLabel="t('versioniq', 'Cancel')"
+		:primaryLabel="primaryLabel"
+		@close="choose(false)"
+		@primary="choose(true)"
 		@update:open="(value: boolean) => { if (!value) { choose(false) } }">
 		<p :class="$style.text" data-testid="force-warning">
 			{{ t('versioniq', 'The publisher of {appId} {version} has not declared support for this Nextcloud version. Versioniq can add {appId} to Nextcloud\'s compatibility override (app_install_overwrite), so Nextcloud ignores the declared maximum. The app may not work, and it can break pages or background jobs that use it.', { appId, version }) }}

@@ -86,6 +86,7 @@ class AdvisoryTriageController extends OCSController {
 	 * @return DataResponse<Http::STATUS_OK, array{triage: array<string, mixed>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND, array{message: string}, array{}>
 	 *
 	 * 200: The triage map after the reopen
+	 * 400: The request cannot be accepted; nothing was stored
 	 * 403: Caller is not an administrator
 	 * 404: The stored advisory check holds no such advisory for this app
 	 *

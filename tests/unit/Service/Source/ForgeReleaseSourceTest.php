@@ -12,6 +12,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Source;
 require_once __DIR__ . '/../../Support/BuildsByParameterName.php';
 
 use Exception;
+use OCA\Versioniq\Db\Pat;
 use OCA\Versioniq\Service\Pat\PatManager;
 use OCA\Versioniq\Service\Pat\PatResolver;
 use OCA\Versioniq\Service\Source\ForgeRegistry;
@@ -25,6 +26,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+/**
+ * @covers \OCA\Versioniq\Service\Source\ForgeReleaseSource
+ */
 final class ForgeReleaseSourceTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -579,5 +583,63 @@ final class ForgeReleaseSourceTest extends TestCase {
 			],
 			$result['advisories']
 		);
+	}
+
+	public function testItIsTheExternalForgeReleaseSource(): void {
+		$source = $this->buildSource($this->createMock(IClient::class));
+
+		$this->assertSame('github-release', $source->getKind());
+		$this->assertSame('external', $source->getInstallerKind());
+	}
+
+	public function testOnlyAForgeWithRepositoryAdvisoriesPublishesThem(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->never())->method('get');
+		$source = $this->buildSource($client);
+
+		$this->assertTrue($source->publishesAdvisories(SourceBinding::github('ConductionNL', 'hermiq')));
+		$this->assertFalse($source->publishesAdvisories(SourceBinding::gitlab('group/hermiq')));
+		$this->assertFalse($source->publishesAdvisories(SourceBinding::appStore()));
+	}
+
+	public function testAGitlabBoundAppSaysItCouldNotLookForAdvisories(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->never())->method('get');
+
+		$result = $this->buildSource($client)->listAdvisories('hermiq', SourceBinding::gitlab('group/hermiq'));
+
+		$this->assertSame(['advisories' => [], 'error' => 'gitlab publishes no repository security advisories.'], $result);
+	}
+
+	public function testTheArchivedLookupSendsTheSavedToken(): void {
+		$options = [];
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturnCallback(function (string $url, array $requestOptions) use (&$options): IResponse {
+			$options = $requestOptions;
+
+			return $this->mockResponse(200, '{"archived": true}');
+		});
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+		$pat = $this->createMock(Pat::class);
+		$patResolver = $this->createMock(PatResolver::class);
+		$patResolver->method('findFor')->with('github', 'ConductionNL/oldapp', null)->willReturn($pat);
+		$patManager = $this->createMock(PatManager::class);
+		$patManager->expects($this->once())->method('useToken')->with($pat)
+			->willReturnCallback(static fn (Pat $used, callable $callback): mixed => $callback('s3cret'));
+		$userSession = $this->createMock(IUserSession::class);
+
+		$source = $this->buildByName(ForgeReleaseSource::class, [
+			'clientService' => $clientService,
+			'logger' => $this->createMock(LoggerInterface::class),
+			'patResolver' => $patResolver,
+			'patManager' => $patManager,
+			'userSession' => $userSession,
+			'forgeRegistry' => new ForgeRegistry($this->createMock(\OCP\IAppConfig::class)),
+			'config' => $this->createMock(\OCP\IConfig::class),
+		]);
+
+		$this->assertTrue($source->isArchived(SourceBinding::github('ConductionNL', 'oldapp')));
+		$this->assertStringEndsWith(' s3cret', $options['headers']['Authorization'] ?? '');
 	}
 }

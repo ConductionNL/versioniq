@@ -208,6 +208,24 @@ class ApiContractMiddlewareTest extends TestCase {
 	}//end testStandardProtocolPathIsUntouched()
 
 	/**
+	 * A request URI that does not carry the path info gives the successor without a front-controller prefix.
+	 *
+	 * @return void
+	 */
+	public function testSuccessorWithoutTheFrontControllerInTheUri(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getPathInfo')->willReturn('/apps/versioniq/api/things/7');
+		$request->method('getRequestUri')->willReturn('/rewritten/elsewhere');
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn('1.2.3');
+
+		$response = (new ApiContractMiddleware(request: $request, appManager: $appManager))
+			->afterController(controller: null, methodName: 'any', response: new JSONResponse(data: []));
+
+		$this->assertSame(expected: '</apps/versioniq/api/v1/things/7>; rel="successor-version"', actual: $this->headersOf(response: $response)['Link']);
+	}//end testSuccessorWithoutTheFrontControllerInTheUri()
+
+	/**
 	 * The headers a response set, read without the server container that
 	 * Response::getHeaders() needs.
 	 *

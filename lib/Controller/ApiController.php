@@ -838,6 +838,8 @@ class ApiController extends OCSController {
 	 * The stages of a running or just finished install (admin-only); see
 	 * install-live-progress, "An admin sees each stage of an install while it runs".
 	 *
+	 * @param string $token The progress token the install request carried
+	 *
 	 * @return DataResponse<Http::STATUS_OK, array{stages: list<array<string, mixed>>, outcome: ?string}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND, array{message: string}, array{}>
 	 *
 	 * 200: The progress record
@@ -1054,7 +1056,8 @@ class ApiController extends OCSController {
 		} catch (\Exception) {
 			$installedVersion = '';
 		}
-		if ($installedVersion === '') {
+		// Nextcloud answers '0' for an app it has no info.xml for, so '0' is "not installed" too.
+		if ($installedVersion === '' || $installedVersion === '0') {
 			return new DataResponse(['message' => 'App is not installed.'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -1402,6 +1405,7 @@ class ApiController extends OCSController {
 	 *
 	 * @param string $appId The app to set a policy for
 	 * @param string|null $requireApproval `1`/`0`: install only versions an admin approved; OMIT to keep the current value
+	 * @param mixed $holdManual `1`/`0` (or `true`/`false`): hold the app's manual installs too; OMIT to keep the current value
 	 *
 	 * @return DataResponse<Http::STATUS_OK, array{appId: string, policy: array<string, mixed>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT, array{message: string}, array{}>
 	 *
@@ -1416,7 +1420,7 @@ class ApiController extends OCSController {
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/policy')]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1/app/{appId}/policy', postfix: 'v1')]
-	public function setPolicy(string $appId, ?string $requireApproval = null): DataResponse {
+	public function setPolicy(string $appId, ?string $requireApproval = null, mixed $holdManual = null): DataResponse {
 		$user = $this->adminUser();
 		if (!$user instanceof IUser) {
 			return $user;
@@ -1443,7 +1447,7 @@ class ApiController extends OCSController {
 		);
 		// Left out, the switch keeps its stored value (pinning-ranges-and-skips).
 		$holdManual = $this->readBinaryBool(
-			$this->request->getParam('holdManual'),
+			$holdManual ?? $this->rawParam('holdManual'),
 			$this->autoUpdate->policyStore->get($appId)?->holdManual ?? false
 		);
 		$minAgeDays = $this->optionalMinAgeDays();
@@ -1508,6 +1512,8 @@ class ApiController extends OCSController {
 	 * or an app this instance cannot manage is refused with 400 and nothing
 	 * changes.
 	 *
+	 * @param mixed $groups The complete list of update groups that replaces the stored one
+	 *
 	 * @return DataResponse<Http::STATUS_OK, array{groups: list<array<string, mixed>>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: The stored groups
@@ -1519,7 +1525,7 @@ class ApiController extends OCSController {
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/auto-update/groups')]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1/auto-update/groups', postfix: 'v1')]
-	public function updateAutoUpdateGroups(): DataResponse {
+	public function updateAutoUpdateGroups(mixed $groups = null): DataResponse {
 		$user = $this->adminUser();
 		if (!$user instanceof IUser) {
 			return $user;
@@ -1527,7 +1533,7 @@ class ApiController extends OCSController {
 
 		try {
 			$groups = UpdateGroupInput::parse(
-				$this->request->getParam('groups'),
+				$groups ?? $this->rawParam('groups'),
 				fn (string $appId): bool => $this->install->installerService->isManageableApp($appId),
 				['by' => $user->getUID(), 'at' => $this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM)],
 			);
@@ -1559,11 +1565,12 @@ class ApiController extends OCSController {
 	 * @param string|null $enabled `1`/`0` to set the global kill switch; OMIT to leave it untouched
 	 * @param string|null $noticeDays Days a planned update is announced before it installs, 0 to 60 (0 is off); OMIT to leave it untouched
 	 * @param string|null $noticeGroup Group whose members are told of planned updates besides the admins, empty to clear; OMIT to leave it untouched
+	 * @param mixed $schedule The automatic update schedule (autoupdate-schedules); OMIT to leave it untouched
 	 *
 	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT, array{message: string}, array{}>
 	 *
 	 * 200: The stored global settings
-	 * 400: The maintenance window is malformed, the default level is unknown, the notice period is outside 0 to 60 days, the notice group does not exist, or minAgeDays is outside 0 to 90
+	 * 400: The maintenance window is malformed, the default level is unknown, autoUpdateTimeZone differs from Nextcloud's default_timezone, the notice period is outside 0 to 60 days, the notice group does not exist, or minAgeDays is outside 0 to 90
 	 * 403: Caller is not an administrator
 	 * 409: The settings are read from the policy file config.php names
 	 *
@@ -1574,7 +1581,7 @@ class ApiController extends OCSController {
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/auto-update/settings')]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1/auto-update/settings', postfix: 'v1')]
-	public function updateAutoUpdateSettings(?string $enabled = null, ?string $noticeDays = null, ?string $noticeGroup = null): DataResponse {
+	public function updateAutoUpdateSettings(?string $enabled = null, ?string $noticeDays = null, ?string $noticeGroup = null, mixed $schedule = null): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
@@ -1596,15 +1603,20 @@ class ApiController extends OCSController {
 		// 200 and changed nothing. The caller now sends '1'/'0', and this is
 		// the belt to that braces: any client that sends a bare `false` still
 		// gets the behaviour it asked for.
+		// GET names these autoUpdateEnabled/Window/DefaultLevel; a client that sends
+		// those names back has them checked and stored, not silently dropped.
+		$enabled ??= $this->optionalStringParam('autoUpdateEnabled');
 		$enabledParam = ($enabled === '') ? '0' : $enabled;
-		$windowParam = $this->stringParam('window', '');
+		$windowParam = $this->stringParam('window', $this->stringParam('autoUpdateWindow', ''));
 
 		// The window and the schedule are checked in full before anything is written, so a bad
 		// one leaves the switch and the window as they were (autoupdate-schedules, D6).
 		/** @var mixed $scheduleParam */
-		$scheduleParam = $this->request->getParam('schedule');
-		$defaultLevelParam = $this->stringParam('defaultLevel', '');
-		$problem = $this->autoUpdateSettingsProblem($windowParam, $scheduleParam) ?? $this->defaultLevelProblem($defaultLevelParam);
+		$scheduleParam = $schedule ?? $this->rawParam('schedule');
+		$defaultLevelParam = $this->stringParam('defaultLevel', $this->stringParam('autoUpdateDefaultLevel', ''));
+		$problem = $this->autoUpdateSettingsProblem($windowParam, $scheduleParam)
+			?? $this->defaultLevelProblem($defaultLevelParam)
+			?? $this->timeZoneProblem();
 		if ($problem !== null) {
 			return $problem;
 		}
@@ -1674,6 +1686,38 @@ class ApiController extends OCSController {
 		if ($windowParam !== '') {
 			$settings->setWindow($windowParam);
 		}
+	}
+
+	/**
+	 * 400 for an autoUpdateTimeZone other than the one in force: it follows
+	 * Nextcloud's default_timezone and cannot be set here. Sending it back unchanged is fine.
+	 */
+	private function timeZoneProblem(): ?DataResponse {
+		$zone = $this->optionalStringParam('autoUpdateTimeZone');
+		if ($zone === null || $zone === '' || $zone === $this->autoUpdate->settingsStore->getTimeZoneName()) {
+			return null;
+		}
+
+		return new DataResponse(
+			['message' => "autoUpdateTimeZone follows Nextcloud's default_timezone and cannot be set here."],
+			Http::STATUS_BAD_REQUEST
+		);
+	}
+
+	/**
+	 * A request parameter as a trimmed string, or null when it was not sent.
+	 */
+	private function optionalStringParam(string $name): ?string {
+		/** @var mixed $value */
+		$value = $this->request->getParam($name);
+		if ($value === null) {
+			return null;
+		}
+		if (is_bool($value)) {
+			return $value ? '1' : '0';
+		}
+
+		return is_scalar($value) ? trim((string)$value) : null;
 	}
 
 	/**
@@ -2319,6 +2363,8 @@ class ApiController extends OCSController {
 	 * No mutation endpoint exists for this resource — the retention prune job
 	 * is the only deletion path.
 	 *
+	 * @param mixed $securityOnly `1`/`0` (or `true`/`false`): only the security-relevant entries; OMIT for all
+	 *
 	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: A page of audit entries, newest first
@@ -2328,7 +2374,7 @@ class ApiController extends OCSController {
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/audit')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/audit', postfix: 'v1')]
-	public function auditLog(): DataResponse {
+	public function auditLog(mixed $securityOnly = null): DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
@@ -2342,7 +2388,7 @@ class ApiController extends OCSController {
 		$from = $this->stringParam('from', '');
 		$to = $this->stringParam('to', '');
 		$operation = $this->stringParam('operation', '');
-		$securityOnly = $this->readBinaryBool($this->request->getParam('securityOnly'), false);
+		$securityOnly = $this->readBinaryBool($securityOnly ?? $this->rawParam('securityOnly'), false);
 		if ($from === '' && $to === '' && $operation === '' && $securityOnly === false) {
 			$entries = in_array($origin, self::AUDIT_ORIGINS, true)
 				? $this->reports->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset, $origin)
@@ -2631,6 +2677,13 @@ class ApiController extends OCSController {
 		];
 
 		return in_array($status, $known, true) ? $status : $fallback;
+	}
+
+	/**
+	 * A request parameter exactly as sent, or null when it was not sent.
+	 */
+	private function rawParam(string $name): mixed {
+		return $this->request->getParam($name);
 	}
 
 	private function readBinaryBool(mixed $value, bool $default): bool {

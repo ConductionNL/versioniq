@@ -151,4 +151,30 @@ final class SnapshotStoreTest extends TestCase {
 		$this->assertSame('s25', $this->store->latestAtOrBefore(SnapshotStore::endOfDay('2026-09-25'))?->id);
 		$this->assertNull($this->store->latestAtOrBefore(SnapshotStore::endOfDay('2026-09-19')));
 	}
+	/**
+	 * No id and the index's own key are never read as a snapshot.
+	 */
+	public function testAnEmptyIdOrTheIndexKeyIsNoSnapshot(): void {
+		$this->store->save($this->snapshot(1));
+		$this->values['snapshot.'] = $this->values['snapshot.s001'];
+
+		$this->assertNull($this->store->get(''));
+		$this->assertNull($this->store->get('index'));
+		$this->assertNotNull($this->store->get('s001'));
+	}
+
+	/**
+	 * An index that is not JSON is logged and read as empty.
+	 */
+	public function testAMalformedIndexIsLoggedAndReadAsEmpty(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('{not json');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'SnapshotStore: malformed snapshot index, treating as empty',
+			$this->callback(static fn (array $context): bool => ($context['exception'] ?? null) instanceof \JsonException),
+		);
+
+		$this->assertSame([], (new SnapshotStore($config, $logger))->index());
+	}
 }

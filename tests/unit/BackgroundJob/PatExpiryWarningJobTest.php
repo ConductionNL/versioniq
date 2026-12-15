@@ -103,6 +103,22 @@ final class PatExpiryWarningJobTest extends TestCase {
 		$this->assertTrue($pat->hasWarnedThreshold(PatExpiryEvaluator::THRESHOLD_14D));
 	}
 
+	public function testATokenFarFromExpiryIsNotNotified(): void {
+		$pat = $this->pat(1, '2027-08-04 00:00:00');
+		$mapper = $this->createMock(PatMapper::class);
+		$mapper->method('findAll')->willReturn([$pat]);
+		$mapper->expects($this->never())->method('update');
+
+		$evaluator = $this->createMock(PatExpiryEvaluator::class);
+		$evaluator->expects($this->once())->method('highestCrossedThreshold')->willReturn(null);
+		$evaluator->expects($this->never())->method('daysRemaining');
+
+		$notifier = $this->createMock(PatExpiryNotifier::class);
+		$notifier->expects($this->never())->method('notify');
+
+		$this->invokeRun($this->job($mapper, $evaluator, $notifier));
+	}
+
 	public function testAlreadyWarnedThresholdIsNotRenotified(): void {
 		$pat = $this->pat(1, '2026-08-04 00:00:00', ['14d']);
 		$mapper = $this->createMock(PatMapper::class);

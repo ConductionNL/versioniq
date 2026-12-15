@@ -117,13 +117,28 @@ const FOLDED_INTO: Partial<Record<TabName, TabName>> = {
 };
 
 /**
+ * The label a tab carries on screen when it differs from its name here:
+ * boards VqBeveiligingsadviezen and VqEnvironments call them "Security
+ * advisories" and "Environments" (#942).
+ */
+const TAB_LABEL: Partial<Record<TabName, string>> = {
+	Advisories: "Security advisories",
+	Instances: "Environments",
+};
+
+/** The on-screen label of a tab, for `tabName()`. */
+export function tabLabel(tab: TabName): string {
+	return TAB_LABEL[tab] ?? tab;
+}
+
+/**
  * Switches to a top-level tab and returns its panel locator. The Apps tab is
  * the shell's first tab: its content sits under the version card, outside the
  * strip's own (empty) panel, so the panel is found by its id.
  */
 export async function openTab(page: Page, tab: TabName) {
 	await settingsTabs(page)
-		.getByRole("tab", { name: tabName(FOLDED_INTO[tab] ?? tab) })
+		.getByRole("tab", { name: tabName(tabLabel(FOLDED_INTO[tab] ?? tab)) })
 		.click();
 	const panel = page.locator(PANEL_IDS[tab]);
 	await expect(panel).toBeVisible();
@@ -782,14 +797,20 @@ export async function runJob(classSubstring: string): Promise<void> {
 	// Anchoring on `OCA\Versioniq\` cut the match from 2 rows to 1 on that
 	// instance. `%\\%` still allows either sub-namespace (BackgroundJob today,
 	// Cron before #231), so a future move within the app keeps working.
+	//
+	// The namespace is checked here rather than in the LIKE pattern: a
+	// backslash in a LIKE pattern is an escape character on MySQL and
+	// PostgreSQL but a literal on SQLite, so the escaped namespace prefix matched
+	// nothing on a SQLite instance and every job test failed as "no row".
 	const rows = (
 		await sql(
-			`SELECT id, class FROM oc_jobs WHERE class LIKE 'OCA\\\\Versioniq\\\\%${classSubstring}%'`,
+			`SELECT id, class FROM oc_jobs WHERE class LIKE '%${classSubstring}%'`,
 		)
 	)
 		.split("\n")
 		.map((line) => line.trim())
-		.filter((line) => line.length > 0);
+		.filter((line) => line.length > 0)
+		.filter((line) => (line.split("\t")[1] ?? "").trim().startsWith("OCA\\Versioniq\\"));
 
 	if (rows.length === 0) {
 		throw new Error(

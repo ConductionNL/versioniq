@@ -42,6 +42,9 @@ final class SbomArchiveTest extends TestCase {
 	/** @var list<string> */
 	private array $deleted = [];
 
+	/** Whether reading the `sbom` folder fails for a reason other than its absence. */
+	private bool $folderUnreadable = false;
+
 	private function file(string $name): ISimpleFile {
 		$file = $this->createMock(ISimpleFile::class);
 		$file->method('getName')->willReturn($name);
@@ -77,6 +80,9 @@ final class SbomArchiveTest extends TestCase {
 		$folder = $this->folder();
 		$appData = $this->createMock(IAppData::class);
 		$appData->method('getFolder')->with('sbom')->willReturnCallback(function () use ($folder): ISimpleFolder {
+			if ($this->folderUnreadable) {
+				throw new \RuntimeException('storage offline');
+			}
 			if (!$this->folderExists) {
 				throw new NotFoundException('sbom');
 			}
@@ -164,5 +170,22 @@ final class SbomArchiveTest extends TestCase {
 	public function testAKeepBelowOneStillKeepsTheNewest(): void {
 		self::assertSame(1, $this->archive(null, keep: 0)->keep());
 		self::assertSame(200, $this->archive(null)->keep());
+	}
+
+	public function testAFolderThatCannotBeListedIsLoggedAndMeansNoCopies(): void {
+		$this->folderUnreadable = true;
+		$error = null;
+		$log = $this->createMock(LoggerInterface::class);
+		$log->expects(self::once())->method('warning')->with(
+			'SbomArchive: the kept SBOMs could not be listed',
+			self::callback(static function (array $context) use (&$error): bool {
+				$error = $context['exception'] ?? null;
+				return true;
+			}),
+		);
+
+		self::assertSame([], $this->archive(null, log: $log)->storedIds());
+		self::assertInstanceOf(\RuntimeException::class, $error);
+		self::assertSame('storage offline', $error->getMessage());
 	}
 }

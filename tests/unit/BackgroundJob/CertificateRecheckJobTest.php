@@ -198,6 +198,20 @@ final class CertificateRecheckJobTest extends TestCase {
 		self::assertSame([], $this->sent);
 	}
 
+	public function testARecheckThatThrowsIsLoggedAndRespondsToNothing(): void {
+		$list = $this->createMock(RevocationList::class);
+		$list->expects($this->once())->method('refreshIfDue');
+		$list->method('current')->willThrowException(new \RuntimeException('shipped list unreadable'));
+		$responder = $this->createMock(RevokedAppResponder::class);
+		$responder->expects($this->never())->method('respond');
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('CertificateRecheckJob: the certificate recheck failed', ['message' => 'shipped list unreadable']);
+
+		$job = new CertificateRecheckJob(new JobRuntime($this->createMock(ITimeFactory::class), $logger), $list, $this->createMock(InstalledCertificateCheck::class), $responder);
+		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
+	}
+
 	private function runJob(bool $writeApps = true): void {
 		if ($writeApps) {
 			$this->writeApps();

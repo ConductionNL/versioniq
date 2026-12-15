@@ -64,4 +64,17 @@ final class ReleaseAlertSettingsTest extends ReleaseAlertTestCase {
 
 		self::assertSame([self::event('hermiq', '1.5.0')], $settings->releases());
 	}
+
+	public function testFollowingWithoutAFollowListIsRefusedAndNothingAudited(): void {
+		$settings = $this->settings();
+		self::assertSame([], $settings->follows());
+
+		try {
+			$settings->follow('hermiq', null, 'alice');
+			self::fail('Expected a refusal');
+		} catch (\InvalidArgumentException $error) {
+			self::assertSame('Following apps is not available.', $error->getMessage());
+		}
+		self::assertSame([], $this->audited);
+	}
 }

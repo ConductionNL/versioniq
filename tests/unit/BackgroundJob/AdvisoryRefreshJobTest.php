@@ -195,6 +195,57 @@ final class AdvisoryRefreshJobTest extends TestCase {
 	}
 
 	/**
+	 * Raised notifications and a sent digest are logged with their counts.
+	 */
+	public function testLogsRaisedNotificationsAndTheSentDigest(): void {
+		$correlations = ['notes' => $this->correlation('notes')];
+		$service = $this->createMock(AdvisoryService::class);
+		$service->method('correlateAll')->willReturn($correlations);
+
+		$notifier = $this->createMock(AdvisoryNotifier::class);
+		$notifier->method('notifyNewAdvisories')->with($correlations)->willReturn(2);
+		$digest = $this->createMock(AdvisoryDigestNotifier::class);
+		$digest->method('sendIfDue')->willReturn(3);
+
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('info')->willReturnCallback(static function (string $message, array $context) use (&$logged): void {
+			$logged[] = [$message, $context];
+		});
+		$logger->expects($this->never())->method('error');
+
+		$this->runJob($service, $this->createMock(AdvisoryResultStore::class), $notifier, $logger, digestNotifier: $digest);
+
+		$this->assertContains(['AdvisoryRefreshJob: raised advisory notifications', ['count' => 2]], $logged);
+		$this->assertContains(['AdvisoryRefreshJob: sent the weekly advisory digest', ['recipients' => 3]], $logged);
+	}
+
+	/**
+	 * A failed sweep whose failure cannot be recorded either is logged twice
+	 * and still never throws out of the job.
+	 */
+	public function testAFailureToRecordTheFailedSweepIsLogged(): void {
+		$service = $this->createMock(AdvisoryService::class);
+		$service->method('correlateAll')->willThrowException(new \RuntimeException('forge unreachable'));
+
+		$store = $this->createMock(AdvisoryResultStore::class);
+		$store->expects($this->once())->method('saveFailure')->willThrowException(new \RuntimeException('config is read-only'));
+
+		$errors = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(static function (string $message, array $context) use (&$errors): void {
+			$errors[] = [$message, $context];
+		});
+
+		$this->runJob($service, $store, null, $logger);
+
+		$this->assertSame([
+			['AdvisoryRefreshJob: refresh failed', ['message' => 'forge unreachable']],
+			['AdvisoryRefreshJob: could not record the failed sweep', ['message' => 'config is read-only']],
+		], $errors);
+	}
+
+	/**
 	 * The new snapshot is handed to the exposure tracker after it is saved,
 	 * and a tracker failure is logged without stopping the notifications
 	 * (audit-security-reports D1).

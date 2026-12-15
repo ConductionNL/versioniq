@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * The incremental NCSC-NL read (advisories-ncsc-feed tasks 1.3 and 2.3).
  *
  * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @covers \OCA\Versioniq\Service\Advisory\NcscAdvisoryFeed
  */
 final class NcscAdvisoryFeedTest extends TestCase {
 	private const BASE = 'https://csaf.example.org/v2/';
@@ -47,14 +48,18 @@ final class NcscAdvisoryFeedTest extends TestCase {
 	private array $reports = [];
 
 	/**
-	 * @param array<string, array{0: int, 1: string}> $responses Status and body per URL.
+	 * @param array<string, array{0: int, 1: string}|\Throwable> $responses Status and body per URL, or what the request throws.
 	 * @param list<int> $times The clock, one reading per call; the last repeats.
 	 */
 	private function feed(array $responses, array $times = [self::NOW]): NcscAdvisoryFeed {
 		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(function (string $url) use ($responses): IResponse {
 			$this->requested[] = $url;
-			[$status, $body] = $responses[$url] ?? [404, ''];
+			$answer = $responses[$url] ?? [404, ''];
+			if ($answer instanceof \Throwable) {
+				throw $answer;
+			}
+			[$status, $body] = $answer;
 			$response = $this->createMock(IResponse::class);
 			$response->method('getStatusCode')->willReturn($status);
 			$response->method('getBody')->willReturn($body);
@@ -73,6 +78,9 @@ final class NcscAdvisoryFeedTest extends TestCase {
 
 			return true;
 		});
+		$config->method('getValueBool')->willReturnCallback(
+			fn (string $app, string $key, bool $default = false): bool => (bool)($this->stored[$key] ?? $default),
+		);
 		$config->method('setValueBool')->willReturnCallback(function (string $app, string $key, bool $value): bool {
 			$this->stored[$key] = $value;
 
@@ -256,5 +264,32 @@ final class NcscAdvisoryFeedTest extends TestCase {
 		$feed->fetchAll();
 
 		self::assertSame([self::BASE . 'changes.csv'], $this->requested);
+	}
+
+	public function testTheChecksAreOffUntilAnAdminSwitchesThemOn(): void {
+		self::assertFalse($this->feed([])->isEnabled());
+
+		$this->stored['advisory.ncsc_enabled'] = true;
+		self::assertTrue($this->feed([])->isEnabled());
+	}
+
+	public function testAChangesListThatCannotBeFetchedReportsWhy(): void {
+		$feed = $this->feed([self::BASE . 'changes.csv' => new \RuntimeException('cURL error 6: could not resolve host')]);
+
+		$result = $feed->fetchAll();
+
+		self::assertSame('Could not read the NCSC-NL advisories: cURL error 6: could not resolve host', $result['error']);
+		self::assertSame([], $result['advisories']);
+		self::assertFalse($this->stored[NcscAdvisoryFeed::CONFIG_CAUGHT_UP]);
+	}
+
+	public function testALineWithoutAReadableTimeIsIgnored(): void {
+		$feed = $this->feed([self::BASE . 'changes.csv' => [200, '"2026/a.json","not a time"']]);
+
+		$result = $feed->fetchAll();
+
+		self::assertNull($result['error']);
+		self::assertSame([self::BASE . 'changes.csv'], $this->requested);
+		self::assertSame([['read' => 0, 'matched' => 0, 'error' => null]], $this->reports);
 	}
 }

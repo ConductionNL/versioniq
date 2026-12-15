@@ -105,4 +105,11 @@ final class RuleChangeAuditorTest extends TestCase {
 
 		self::assertSame('window: none -> 02:00-04:00', $this->rows[0]['message']);
 	}
+
+	public function testAFieldThatWasNotSetBeforeReadsNone(): void {
+		$this->auditor()->advisorySettings('alice', ['digestEnabled' => true], ['intervalHours' => 6, 'digestEnabled' => true]);
+
+		self::assertCount(1, $this->rows);
+		self::assertSame('intervalHours: none -> 6', $this->rows[0]['message']);
+	}
 }

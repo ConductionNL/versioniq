@@ -18,6 +18,7 @@ use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
+use OCA\Versioniq\Service\Installer\InstallProgress;
 use OCA\Versioniq\Service\Installer\MigrationDiffer;
 use OCA\Versioniq\Service\Pat\PatManager;
 use OCA\Versioniq\Service\Pat\PatResolver;
@@ -47,7 +48,7 @@ use Throwable;
 final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 	use BuildsByParameterName;
 
-	/** @var list<array{url: string, authorization: ?string}> */
+	/** @var list<array{url: string, authorization: ?string, progress: mixed}> */
 	private array $requests = [];
 	private string $tempDir;
 
@@ -73,10 +74,10 @@ final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 	 *
 	 * @param array<string, string> $release The resolved release payload.
 	 */
-	private function install(array $release, string $forge = 'github', string $forgejoWeb = ''): void {
+	private function install(array $release, string $forge = 'github', string $forgejoWeb = '', ?InstallProgress $progress = null): void {
 		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(function (string $url, array $options): never {
-			$this->requests[] = ['url' => $url, 'authorization' => $options['headers']['Authorization'] ?? null];
+			$this->requests[] = ['url' => $url, 'authorization' => $options['headers']['Authorization'] ?? null, 'progress' => $options['progress'] ?? null];
 			if (isset($options['sink']) && is_string($options['sink'])) {
 				file_put_contents($options['sink'], 'not an archive');
 			}
@@ -131,6 +132,7 @@ final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 			'migrationDiffer' => $this->createMock(MigrationDiffer::class),
 			'artifactCache' => $artifactCache,
 			'forgeRegistry' => new ForgeRegistry($forgeConfig),
+			'progress' => $progress,
 		]);
 
 		try {
@@ -163,6 +165,24 @@ final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 		$this->assertNull($auth['https://downloads.example.org/privateapp-1.2.0.tar.gz']);
 		$this->assertArrayHasKey('https://downloads.example.org/privateapp-1.2.0.tar.gz.sha256', $auth, 'the checksum was never requested');
 		$this->assertNull($auth['https://downloads.example.org/privateapp-1.2.0.tar.gz.sha256']);
+	}
+
+	public function testADownloadReportsItsProgressWhenAFeedIsAttached(): void {
+		$callback = static function (mixed $total, mixed $done): void {
+		};
+		$progress = $this->createMock(InstallProgress::class);
+		$progress->expects($this->atLeastOnce())->method('downloadProgress')->willReturn($callback);
+
+		$this->install(['download' => 'https://downloads.example.org/privateapp-1.2.0.tar.gz'], progress: $progress);
+
+		$this->assertSame('https://downloads.example.org/privateapp-1.2.0.tar.gz', $this->requests[0]['url']);
+		$this->assertSame($callback, $this->requests[0]['progress']);
+	}
+
+	public function testWithoutAFeedADownloadReportsNoProgress(): void {
+		$this->install(['download' => 'https://downloads.example.org/privateapp-1.2.0.tar.gz']);
+
+		$this->assertNull($this->requests[0]['progress']);
 	}
 
 	public function testAChecksumOnAnotherHostIsFetchedWithoutTheToken(): void {

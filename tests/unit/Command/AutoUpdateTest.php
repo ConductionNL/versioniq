@@ -44,12 +44,12 @@ final class AutoUpdateTest extends TestCase {
 	private InstallerService&MockObject $installer;
 	private AttemptLedger&MockObject $ledger;
 
-	private function tester(bool $enabled, string $now = '2026-07-23T14:00:00+00:00'): CommandTester {
+	private function tester(bool $enabled, string $now = '2026-07-23T14:00:00+00:00', string $window = '01:00-05:00', bool $withPolicy = true): CommandTester {
 		$policies = $this->createMock(PolicyStore::class);
-		$policies->method('all')->willReturn(['openregister' => new Policy('patch', 'admin', '2026-07-01T00:00:00+00:00')]);
+		$policies->method('all')->willReturn($withPolicy ? ['openregister' => new Policy('patch', 'admin', '2026-07-01T00:00:00+00:00')] : []);
 		$settings = $this->createMock(AutoUpdateSettingsStore::class);
 		$settings->method('isEnabled')->willReturn($enabled);
-		$settings->method('getWindow')->willReturn('01:00-05:00');
+		$settings->method('getWindow')->willReturn($window);
 		$settings->method('getTimeZoneName')->willReturn('UTC');
 		$this->ledger = $this->createMock(AttemptLedger::class);
 		$this->installer = $this->createMock(InstallerService::class);
@@ -97,6 +97,16 @@ final class AutoUpdateTest extends TestCase {
 		self::assertStringContainsString('Automatic updates are off', $display);
 		self::assertStringContainsString('openregister', $display);
 		self::assertStringContainsString('2.3.4', $display);
+	}
+
+	public function testAWindowThatNeverOpensAndNoPoliciesAreSaidInTheTable(): void {
+		$tester = $this->tester(true, window: 'never', withPolicy: false);
+
+		self::assertSame(0, $tester->execute(['--dry-run' => true]));
+		$display = $tester->getDisplay();
+		self::assertStringContainsString('Next run: the window never opens', $display);
+		self::assertStringContainsString('No app has an automatic update policy.', $display);
+		self::assertStringNotContainsString('Would install', $display);
 	}
 
 	public function testWithoutDryRunNothingRuns(): void {

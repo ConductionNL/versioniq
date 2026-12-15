@@ -20,6 +20,8 @@ use OCP\ITempManager;
  * check, the unsigned-upload setting and a temporary file to install from.
  *
  * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+ *
+ * @psalm-api
  */
 final class UploadSupport {
 	public function __construct(

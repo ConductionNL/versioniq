@@ -17,6 +17,7 @@ use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCA\Versioniq\Service\Channel\ChannelAuditor;
 use OCA\Versioniq\Service\Channel\ChannelStore;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -67,7 +68,12 @@ final class ChannelControllerTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->with('beheerder')->willReturn($admin);
 
-		return new ChannelController('versioniq', $this->createMock(IRequest::class), new ChannelStore($appConfig), new ChannelAuditor($audit, $session), $groups, $session);
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getAppVersion')->willReturnCallback(
+			static fn (string $appId): string => $appId === 'newman_missing_app' ? '0' : '2.4.1',
+		);
+
+		return new ChannelController('versioniq', $this->createMock(IRequest::class), new ChannelStore($appConfig), new ChannelAuditor($audit, $session), $groups, $session, $apps);
 	}
 
 	public function testANonAdminIsRefusedEverywhereAndNothingChanges(): void {
@@ -139,6 +145,18 @@ final class ChannelControllerTest extends TestCase {
 			['actor' => 'beheerder', 'appId' => 'hermiq', 'operation' => 'settings', 'status' => 'success', 'message' => 'Release channel changed from default to beta'],
 			['actor' => 'beheerder', 'appId' => 'hermiq', 'operation' => 'settings', 'status' => 'success', 'message' => 'Release channel changed from beta to default'],
 		], $this->audits, 'clearing a channel the app does not have records nothing');
+	}
+
+	public function testAWellFormedAppIdThatIsNotInstalledGetsNoChannelOrLines(): void {
+		$controller = $this->controller();
+
+		$channel = $controller->setAppChannel('newman_missing_app', 'beta');
+		self::assertSame(400, $channel->getStatus());
+		self::assertSame(['message' => 'App is not installed.'], $channel->getData());
+		self::assertSame(400, $controller->setLtsLines('newman_missing_app', ['2.3'])->getStatus());
+		self::assertSame(200, $controller->clearAppChannel('newman_missing_app')->getStatus(), 'clearing tidies a removed app');
+		self::assertSame([], $this->config);
+		self::assertSame([], $this->audits);
 	}
 
 	public function testAMalformedAppIdIsRefused(): void {

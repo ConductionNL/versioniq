@@ -61,7 +61,7 @@ final class AutoUpdatePlanJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
-	private function job(): AutoUpdatePlanJob {
+	private function job(bool $withPlanner = true): AutoUpdatePlanJob {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1_790_000_000);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-11-14T12:00:00+00:00'));
@@ -81,7 +81,7 @@ final class AutoUpdatePlanJobTest extends TestCase {
 				),
 				$this->createMock(\OCA\Versioniq\Service\AutoUpdate\UpdateGroupStore::class),
 			),
-			new AutoUpdateInstall($this->installer, $this->apps, new CandidateSelector(), $this->createMock(\OCA\Versioniq\Service\Checks\CheckRunner::class), $this->createMock(\OCA\Versioniq\Service\Installer\FailureClassifier::class), $this->planner),
+			new AutoUpdateInstall($this->installer, $this->apps, new CandidateSelector(), $this->createMock(\OCA\Versioniq\Service\Checks\CheckRunner::class), $this->createMock(\OCA\Versioniq\Service\Installer\FailureClassifier::class), $withPlanner ? $this->planner : null),
 			$this->store,
 		);
 	}
@@ -211,5 +211,25 @@ final class AutoUpdatePlanJobTest extends TestCase {
 		$this->store->expects($this->once())->method('save')->with([], 1_790_000_000);
 
 		$this->runJob();
+	}
+
+	public function testWithoutAPlannerAnInstalledAppIsRecordedAsFailed(): void {
+		$this->policies->method('all')->willReturn(['deck' => self::policy(Policy::LEVEL_PATCH, 3)]);
+		$this->pins->method('get')->willReturn(null);
+		$this->installer->method('isManageableApp')->willReturn(true);
+		$this->apps->method('getAppVersion')->willReturn('1.0.0');
+		$this->installer->method('getAppVersions')->willReturn(['availableVersions' => [['version' => '1.0.1', 'releasedAt' => '2026-11-10T00:00:00+00:00']], 'hasError' => false]);
+		$saved = null;
+		$this->store->expects($this->once())->method('save')->willReturnCallback(static function (array $plans) use (&$saved): void {
+			$saved = $plans;
+		});
+
+		$job = $this->job(false);
+		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
+
+		$this->assertSame(['deck'], array_keys($saved));
+		$this->assertSame(AutoUpdatePlanJob::STATE_FAILED, $saved['deck']['state']);
+		$this->assertSame('1.0.0', $saved['deck']['installedVersion']);
+		$this->assertSame(3, $saved['deck']['minAgeDays']);
 	}
 }

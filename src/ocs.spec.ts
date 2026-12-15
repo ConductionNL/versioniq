@@ -94,6 +94,12 @@ describe('ocsGet', () => {
 		expect(await ocsGet('/x')).toEqual({ payload: { message: 'Forbidden' }, error: 'Forbidden' })
 	})
 
+	it('reports the payload message when the meta message is empty', async () => {
+		fetchMock.mockResolvedValue(jsonResponse({ ocs: { meta: { status: 'failure', statuscode: 422, message: '' }, data: { message: 'A concrete owner is required.' } } }))
+
+		expect(await ocsGet('/x')).toEqual({ payload: { message: 'A concrete owner is required.' }, error: 'A concrete owner is required.' })
+	})
+
 	it('treats a status code from 400 up as failure even when the status says ok', async () => {
 		fetchMock.mockResolvedValueOnce(jsonResponse({ ocs: { meta: { status: 'ok', statuscode: 400 }, data: [] } }))
 		fetchMock.mockResolvedValueOnce(jsonResponse({ ocs: { meta: { status: 'ok', statuscode: 399 }, data: [] } }))

@@ -384,7 +384,7 @@ The admin UI MUST surface source binding so an admin can view an app's current b
 
 #### Scenario: Bind a Codeberg repo via the UI
 
-@e2e tests/e2e/panels.spec.ts
+@e2e tests/e2e/external-sources.spec.ts
 
 - **GIVEN** an admin opens the Sources tab and selects an installed app
 - **WHEN** the admin opens the forge choice
@@ -393,7 +393,7 @@ The admin UI MUST surface source binding so an admin can view an app's current b
 
 #### Scenario: Bind a GitHub repo via the UI
 
-@e2e tests/e2e/panels.spec.ts
+@e2e tests/e2e/external-sources.spec.ts
 
 - **GIVEN** an admin opens the Sources tab and selects an installed app
 - **WHEN** the admin chooses forge `github`, enters owner `ConductionNL` and repo `openregister`, and submits
@@ -402,7 +402,7 @@ The admin UI MUST surface source binding so an admin can view an app's current b
 
 #### Scenario: Current binding displayed
 
-@e2e tests/e2e/panels.spec.ts
+@e2e tests/e2e/external-sources.spec.ts
 
 - **GIVEN** an app is bound to `github:ConductionNL/openregister`
 - **WHEN** the admin opens the Sources tab for that app
@@ -419,7 +419,7 @@ The admin UI MUST surface source binding so an admin can view an app's current b
 
 #### Scenario: Allowlist surfaced for both forges
 
-@e2e tests/e2e/panels.spec.ts
+@e2e tests/e2e/external-sources.spec.ts
 
 - **GIVEN** the allowlist contains `github:ConductionNL/*` and a stored `codeberg:Conduction/*`
 - **WHEN** the admin opens the Trusted sources tab
@@ -443,7 +443,7 @@ the next install only, without changing the app's binding.
 
 #### Scenario: A one-off source from the picker
 
-@e2e tests/e2e/versions.spec.ts
+@e2e tests/e2e/external-sources.spec.ts
 
 - **GIVEN** an app bound to the App Store
 - **WHEN** the admin enters `github:owner/repo` under "Use another source this once" and loads versions
@@ -456,11 +456,15 @@ Every app card MUST name the source of its installed version, apart from the bou
 
 #### Scenario: A version put in place outside Versioniq
 
+@e2e tests/e2e/external-sources.spec.ts
+
 - **GIVEN** Versioniq last installed Deck 1.14.1 from the App Store and the instance now runs Deck 1.15.0
 - **WHEN** an admin opens the Apps tab
 - **THEN** the Deck card MUST say Deck was set to 1.15.0 outside Versioniq
 
 #### Scenario: A version installed from GitHub on an unbound app
+
+@e2e tests/e2e/external-sources.spec.ts
 
 - **GIVEN** an admin installed Pipelinq 1.12.0 once from GitHub with a one-off source, and the app stays bound to the App Store
 - **WHEN** the admin opens the Apps tab
@@ -481,6 +485,8 @@ An admin MUST be able to set one self-hosted Forgejo or Gitea host on the Source
 
 #### Scenario: A host that is not plain https is refused
 
+@e2e tests/e2e/external-sources.spec.ts
+
 - **WHEN** an admin sets `http://git.example.org` or `https://user:secret@git.example.org` as the Forgejo host
 - **THEN** the response MUST be 400 and the stored host MUST stay as it was
 
@@ -498,6 +504,8 @@ An admin MUST be able to bind an app to `gitlab:{path}`, where the path is a Git
 - **AND** installing one MUST download the release asset link that matches the pattern
 
 #### Scenario: A traversal path is refused
+
+@e2e tests/e2e/external-sources.spec.ts
 
 - **WHEN** an admin tries to bind an app to `gitlab:group/../other`
 - **THEN** the binding MUST be refused with 400 and nothing MUST be stored

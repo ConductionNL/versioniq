@@ -54,7 +54,7 @@ test.describe("proposed updates", () => {
 	test("the update check proposes 1.0.1 with its notes, and an admin approves it on the page", async ({
 		page,
 	}) => {
-		// @e2e auto-update-policies::an-admin-approves-a-proposed-update
+		// @e2e auto-update-policies::an-admin-approves-on-the-page
 		await requireApprovalOnPatch(page);
 		await runJob("AvailabilityRefreshJob");
 
@@ -71,6 +71,10 @@ test.describe("proposed updates", () => {
 
 		await proposal.getByTestId("proposal-approve").click();
 		await expect(proposal.getByTestId("proposal-status")).toContainText("Approved by admin");
+		// "Approved by alice" WITH the date: the status names the day it was approved.
+		const year = String(new Date().getFullYear());
+		await expect(proposal.getByTestId("proposal-status")).toContainText(/Approved by admin on .+/);
+		await expect(proposal.getByTestId("proposal-status")).toContainText(year);
 
 		// The decision is stored, not only shown.
 		const listed = await page.request.get(
@@ -78,10 +82,47 @@ test.describe("proposed updates", () => {
 			{ headers: OCS },
 		);
 		expect(JSON.stringify(await listed.json())).toContain('"approvedBy":"admin"');
+
+		// The History tab lists a proposal_approve entry for the approved version.
+		const history = await openTab(page, "History");
+		const entry = history
+			.locator('[data-testid="history-row"][data-operation="proposal_approve"]')
+			.filter({ hasText: "1.0.1" })
+			.first();
+		await expect(entry).toBeVisible();
+	});
+
+	test("the panel shows what installs at the next window, its kind, notes and when it was computed", async ({
+		page,
+	}) => {
+		// @e2e auto-update-policies::an-admin-sees-what-installs-at-the-next-window
+		const put = await page.request.put(
+			`/ocs/v2.php/apps/versioniq/api/app/${FIXTURE_APP}/policy?format=json`,
+			{ headers: OCS, data: { level: "patch" } },
+		);
+		expect(put.ok(), "setting the policy should succeed").toBeTruthy();
+		await occ("config:app:set", "versioniq", "auto_update_enabled", "--value", "1");
+		try {
+			await runJob("AvailabilityRefreshJob");
+
+			await openSettings(page);
+			const apps = await openTab(page, "Automatic updates");
+			await expect(apps.getByTestId("proposed-updates-computed")).toContainText(
+				"Computed at the last update check",
+			);
+			const proposal = apps.getByTestId(`proposal-${FIXTURE_APP}`);
+			await expect(proposal).toContainText("1.0.0 to 1.0.1");
+			await expect(proposal.getByTestId("proposal-kind")).toHaveText(/a patch update/);
+			await expect(proposal.getByTestId("proposal-status")).toContainText("planned for");
+			await proposal.getByTestId("proposal-notes-toggle").click();
+			await expect(proposal.getByTestId("proposal-notes")).not.toBeEmpty();
+		} finally {
+			await occ("config:app:delete", "versioniq", "auto_update_enabled");
+		}
 	});
 
 	test("a pinned app gets no proposal and the panel says why", async ({ page }) => {
-		// @e2e auto-update-policies::a-pinned-app-is-not-proposed
+		// @e2e auto-update-policies::apps-without-a-proposal-say-why
 		await requireApprovalOnPatch(page);
 		const pin = await page.request.put(
 			`/ocs/v2.php/apps/versioniq/api/app/${FIXTURE_APP}/pin?format=json`,

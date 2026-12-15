@@ -13,13 +13,31 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({
 	default: {
 		name: 'NcDialog',
-		props: ['open', 'name', 'buttons'],
-		emits: ['update:open'],
-		template: '<div v-if="open" :data-name="name"><slot /><button v-for="b in buttons" :key="b.label" :data-label="b.label" @click="b.callback()">{{ b.label }}</button><button data-label="dismiss" @click="$emit(\'update:open\', false)">x</button></div>',
+		props: ['open', 'name', 'variant', 'showClose', 'cancelLabel', 'primaryLabel', 'loading'],
+		emits: ['update:open', 'close', 'primary'],
+		template: '<div v-if="open" :data-name="name"><slot /><button v-if="showClose !== undefined && showClose !== false" data-cn-dialog-cancel :disabled="loading" @click="$emit(\'close\')">{{ cancelLabel }}</button><button v-if="primaryLabel" :data-variant="variant" :disabled="loading" @click="$emit(\'primary\')">{{ primaryLabel }}</button><button data-label="dismiss" @click="$emit(\'update:open\', false)">x</button></div>',
 	},
 }))
 
 const props = { open: true, appId: 'hermiq', version: '1.4.0', mode: 'install' as const }
+
+
+/**
+ * A footer button by its label, or the stub's dismiss control.
+ *
+ * @param wrapper The mounted dialog.
+ * @param label The button label, or 'dismiss'.
+ */
+function button (wrapper: ReturnType<typeof mount>, label: string) {
+	if (label === 'dismiss') {
+		return wrapper.find('[data-label="dismiss"]')
+	}
+	const found = wrapper.findAll('button').find((candidate) => candidate.text() === label)
+	if (!found) {
+		throw new Error(`no button labelled ${label}`)
+	}
+	return found
+}
 
 describe('ForceIncompatibleDialog', () => {
 	it('warns what the override does and that it is lifted at the next major', () => {
@@ -43,7 +61,7 @@ describe('ForceIncompatibleDialog', () => {
 	] as const)('in %s mode the confirm button reads %s and resolves true', async (mode, label) => {
 		const wrapper = mount(ForceIncompatibleDialog, { props: { ...props, mode } })
 
-		await wrapper.find(`[data-label="${label}"]`).trigger('click')
+		await button(wrapper, label).trigger('click')
 
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 		expect(wrapper.emitted('resolve')).toEqual([[true]])
@@ -52,7 +70,7 @@ describe('ForceIncompatibleDialog', () => {
 	it.each(['Cancel', 'dismiss'])('%s resolves false', async (label) => {
 		const wrapper = mount(ForceIncompatibleDialog, { props })
 
-		await wrapper.find(`[data-label="${label}"]`).trigger('click')
+		await button(wrapper, label).trigger('click')
 
 		expect(wrapper.emitted('resolve')).toEqual([[false]])
 	})

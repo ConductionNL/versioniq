@@ -45,8 +45,6 @@ The system MUST display all currently installed Nextcloud apps with their name, 
 
 #### Scenario: One-click enable through Nextcloud's own endpoint
 
-@e2e exclude enabling needs a disabled app and the admin's password typed into a dialog on the test instance; covered by src/utils/enableApp.spec.ts and src/dialogs/EnableAppDialog.spec.ts.
-
 - GIVEN `calendar` is installed and disabled, or was just installed and Nextcloud has not enabled it
 - WHEN the admin clicks Enable on its card or in the install result, and enters their password
 - THEN the page MUST call Nextcloud's own `POST /ocs/v2.php/cloud/apps/calendar` (provisioning API, admin-only) with the password as the Basic credentials its strict password confirmation requires
@@ -253,6 +251,12 @@ The system MUST allow an admin to install any available version of an app, repla
 - WHEN the admin installs another version of it
 - THEN the app MUST be enabled only for the group `finance` afterwards
 
+#### Scenario: Install anyway past the declared maximum
+- GIVEN a version whose declared maximum server version is below the running one
+- WHEN an admin installs it
+- THEN the install is refused as incompatible and the card offers "Install anyway"
+- AND with "Install anyway" the version installs and the card says it was forced past its maximum
+
 ### Requirement: Debug Mode [MVP]
 
 The system MUST provide a debug mode that returns detailed installation logs for troubleshooting. Debug mode controls diagnostic verbosity only. The install endpoint MUST accept an independent boolean `dryRun` parameter that triggers the dry-run path regardless of `debug`. For backward compatibility, `debug=1` **without** an explicit `dryRun` parameter MUST keep implying a dry-run (deprecated, documented); `debug=1&dryRun=0` MUST perform a real install with verbose diagnostics.
@@ -437,7 +441,7 @@ The admin UI MUST present a tab/section switcher with at least the sections Apps
 
 - **GIVEN** an admin opens Settings → Administration → Versioniq
 - **WHEN** the panel loads
-- **THEN** the UI MUST display a tab/section switcher with Apps, Sources, Tokens, and Trusted sources
+- **THEN** the UI MUST display a tab/section switcher with Apps, Sources and Tokens, with Trusted sources drawn as a card of the Sources tab (board VqSources)
 - **AND** the Apps tab (the existing apps → versions → install view) MUST be selected by default
 
 #### Scenario: Switching tabs
@@ -466,7 +470,7 @@ The admin UI MUST present a tab/section switcher with at least the sections Apps
 - **WHEN** the admin selects an app and views its versions
 - **THEN** the existing version list and install flow MUST behave as before this change
 
-#### Scenario: Non-admin user is blocked
+#### Scenario: Non-admin user is blocked (tabbed admin UI in the settings context [MVP])
 
 @e2e tests/e2e/shell.spec.ts
 
@@ -501,8 +505,6 @@ the browser over lists already loaded; no request is sent. Code: `src/App.vue` (
 `filteredVersions`, the `app-filter` input and the "Filter versions" input).
 
 #### Scenario: Filtering the app list by name or id
-
-@e2e exclude the filters are pure computed properties over the loaded list; an e2e run would need a fixed set of installed apps the shared CI instance does not guarantee.
 
 - **GIVEN** the Apps tab lists `calendar`, `contacts` and `openregister`
 - **WHEN** the admin types `REG` in the app search field
@@ -540,8 +542,6 @@ accessible name, and every data table MUST mark its column headers with `scope="
 
 #### Scenario: The skip link reaches the content
 
-@e2e exclude the skip link is a plain anchor to #versioniq-main; asserted by reading the template, no browser behaviour of our own to test.
-
 - **GIVEN** a keyboard user lands on the settings page
 - **WHEN** they press Tab once and then Enter
 - **THEN** the "Skip to main content" link MUST have been visible
@@ -578,8 +578,6 @@ Every route that changes state MUST ask the admin to confirm their password firs
 - **AND** without the password the request MUST be refused and nothing MUST change
 
 #### Scenario: Reading needs no password
-
-@e2e exclude covered by tests/unit/Controller/PasswordConfirmationTest.php.
 
 - **WHEN** the admin opens the Apps tab or lists the versions of an app
 - **THEN** no password MUST be asked
@@ -778,7 +776,6 @@ While an install runs, the Apps tab MUST show its stages as they start and end: 
 - **GIVEN** an admin installs a forge release whose checksum does not match
 - **WHEN** the checksum stage fails
 - **THEN** the checklist MUST mark "Checking the checksum" as failed and show no later stage as done
-
 
 ## User Stories
 

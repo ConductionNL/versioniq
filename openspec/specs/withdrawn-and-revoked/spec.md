@@ -47,3 +47,8 @@ When a source listing succeeds and no longer contains the installed version, the
 - **GIVEN** the App Store withdrew `openregister` 2.4.0, and the store is unreachable so the stale cached catalogue still lists 2.4.0
 - **WHEN** an admin tries to install `openregister` 2.4.0
 - **THEN** the install MUST be refused with category `withdrawn` and a hint to pick another version
+
+#### Scenario: A listing that fails marks nothing withdrawn
+- GIVEN the app's source cannot be listed
+- WHEN Versioniq rechecks the installed version
+- THEN the version is not marked withdrawn

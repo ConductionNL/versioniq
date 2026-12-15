@@ -151,4 +151,25 @@ PHP);
 	public function testAnUnreadableFileIsNull(): void {
 		$this->assertNull((new MigrationAttributeReader())->read($this->root . '/Version0Missing.php'));
 	}
+
+	public function testAnEscapedQuoteInsideAnArgumentDoesNotEndIt(): void {
+		$file = $this->step(<<<'PHP'
+use OCP\Migration\Attributes\CreateTable;
+
+#[CreateTable(table: 'fixture_items', description: 'It\'s (still) one argument, really')]
+PHP);
+
+		$actions = (new MigrationAttributeReader())->read($file)['actions'];
+
+		$this->assertSame([['attribute' => 'CreateTable', 'table' => 'fixture_items', 'name' => '', 'description' => "It's (still) one argument, really"]], $actions);
+	}
+
+	public function testAFileWithoutMethodBodiesOrAClosedAttributeDescribesNothing(): void {
+		$file = $this->root . '/VersionInterface.php';
+		file_put_contents($file, "<?php\ninterface VersionFixture {\n\tpublic function changeSchema(\$output);\n}\n#[\\OCP\\Migration\\Attributes\\CreateTable(table: 'never_closed'\n");
+
+		$read = (new MigrationAttributeReader())->read($file);
+
+		$this->assertSame(['actions' => [], 'tables' => [], 'dataStep' => false, 'describes' => false], $read);
+	}
 }

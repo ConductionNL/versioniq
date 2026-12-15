@@ -256,11 +256,15 @@ test.describe("installing past the declared maximum", () => {
 	});
 
 	test.afterEach(async ({ page }) => {
-		await clearOverride();
+		// Move back to 1.0.0 while the override still holds: with it cleared
+		// first, the installer refuses to replace the forced 1.0.2 and the app
+		// stays on it for every later test.
 		await resetFixtureApp(page);
+		await clearOverride();
 	});
 
-	// @e2e install-force-incompatible::install-anyway-past-the-maximum
+	// @e2e version-management::install-anyway-past-the-declared-maximum
+	// @e2e version-management::an-admin-runs-an-app-on-a-major-its-publisher-has-not-declared-yet
 	test("a version past its declared maximum is refused, installs with Install anyway, and the card says so", async ({
 		page,
 	}) => {
@@ -304,7 +308,9 @@ test.describe("installing past the declared maximum", () => {
 			.locator("article")
 			.filter({ has: page.getByText(FIXTURE_APP, { exact: true }) })
 			.first();
-		await expect(card.getByTestId("app-override-notice")).toContainText("Forced to run on Nextcloud");
+		await expect(card.getByTestId("app-override-notice")).toContainText(
+			/Forced to run on Nextcloud \d+\. Lifted at the next major upgrade\./,
+		);
 	});
 });
 

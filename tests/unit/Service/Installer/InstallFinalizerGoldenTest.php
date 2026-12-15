@@ -286,6 +286,29 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	}
 
 	/**
+	 * A seen state that cannot be written does not fail the install that
+	 * already succeeded; it is logged.
+	 *
+	 * @spec openspec/changes/audit-external-changes
+	 */
+	public function testASeenStateThatCannotBeWrittenIsLoggedNotFatal(): void {
+		$seen = $this->createMock(SeenStateStore::class);
+		$seen->expects(self::once())->method('rememberApp')->willThrowException(new \RuntimeException('app config locked'));
+
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => null, 'previous' => '', 'appVersion' => '',
+			'appInfo' => ['types' => []], 'throwAt' => null, 'noChild' => true, 'seenState' => $seen,
+		]);
+
+		self::assertSame('someapp', $outcome['returned']);
+		self::assertContains(
+			['log.warning', 'InstallFinalizer: could not update the seen state', ['appId' => 'someapp', 'message' => 'app config locked']],
+			$outcome['calls'],
+		);
+	}
+
+	/**
 	 * @spec openspec/changes/audit-external-changes
 	 */
 	public function testAFailedInstallIsNotRememberedAsSeen(): void {

@@ -19,6 +19,8 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * the new release the hold exists for.
  *
  * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ *
+ * @psalm-api
  */
 class MinimumAgeRule {
 	public function __construct(

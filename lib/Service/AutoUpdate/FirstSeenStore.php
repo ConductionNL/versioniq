@@ -20,6 +20,8 @@ use OCP\IAppConfig;
  * ISO 8601 UTC, written once and pruned to the versions the source still lists.
  *
  * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ *
+ * @psalm-api
  */
 class FirstSeenStore {
 	public const KEY_PREFIX = 'first_seen.';

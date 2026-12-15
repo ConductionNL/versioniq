@@ -74,6 +74,14 @@ final class SourceBindingTest extends TestCase {
 		$this->assertSame('*.tar.gz', $binding->getAssetPattern());
 	}
 
+	public function testARecordedDigestMapThatIsNotAMapReadsAsEmpty(): void {
+		$binding = SourceBinding::fromArray(['kind' => SourceBinding::KIND_GITHUB_RELEASE, 'owner' => 'a', 'repo' => 'b', 'sha256' => 'deadbeef']);
+
+		$this->assertSame([], $binding->getRecordedShaMap());
+		$this->assertNull($binding->getRecordedSha('1.0.0'));
+		$this->assertArrayNotHasKey('sha256', $binding->toArray());
+	}
+
 	public function testCodebergFactoryIdAndForge(): void {
 		$binding = SourceBinding::codeberg('Conduction', 'pipelinq');
 

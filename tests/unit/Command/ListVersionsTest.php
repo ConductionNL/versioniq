@@ -253,4 +253,36 @@ final class ListVersionsTest extends TestCase {
 
 		self::assertSame(0, $exitCode);
 	}
+
+	/**
+	 * An app that is not installed has nothing to compare with: the
+	 * relative column stays blank for every version.
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md
+	 */
+	public function testAVersionOfAnAppThatIsNotInstalledIsNotMarkedRelative(): void {
+		$installer = $this->createMock(InstallerService::class);
+		$installer->method('getAppVersions')->willReturn([
+			'installedVersion' => null,
+			'availableVersions' => [['version' => '2.0.0', 'recordedSha' => 'abc123']],
+			'versions' => [],
+			'source' => 'appstore',
+			'sourceId' => 'appstore',
+			'statusCode' => Http::STATUS_OK,
+			'hasError' => false,
+		]);
+
+		$tester = new CommandTester(new ListVersions($installer));
+
+		self::assertSame(0, $tester->execute(['appId' => 'forms']));
+		$display = $tester->getDisplay();
+		self::assertStringContainsString('Installed version: (not installed)', $display);
+		$row = null;
+		foreach (explode("\n", $display) as $line) {
+			if (str_contains($line, 'abc123')) {
+				$row = array_map('trim', explode('|', trim(trim($line), '|')));
+			}
+		}
+		self::assertSame(['2.0.0', '', 'unknown', 'unknown', 'abc123', ''], $row);
+	}
 }

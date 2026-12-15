@@ -306,7 +306,7 @@ test.describe("upgrade migration preview", () => {
 		await resetFixture(page);
 	});
 
-	// @e2e safety-upgrade-migration-preview::an-admin-sees-a-table-change-before-the-upgrade
+	// @e2e migration-safety::an-admin-sees-a-large-table-change-before-the-upgrade
 	test("previewing the upgrade to a release with a migration lists the step and its table", async ({
 		page,
 	}) => {
@@ -333,7 +333,7 @@ test.describe("upgrade migration preview", () => {
 		expect(await installed()).toBe("1.0.0");
 	});
 
-	// @e2e safety-upgrade-migration-preview::an-upgrade-without-schema-steps
+	// @e2e migration-safety::an-upgrade-without-schema-steps
 	test("previewing an upgrade without migration steps says there are no database changes", async ({
 		page,
 	}) => {
@@ -354,7 +354,7 @@ test.describe("upgrade migration preview", () => {
 		await expect(panel.getByTestId("migration-preview-step")).toHaveCount(0);
 	});
 
-	// @e2e safety-upgrade-migration-preview::a-script-reads-the-preview
+	// @e2e migration-safety::a-script-reads-the-preview
 	test("occ versioniq:install --dry-run --json carries the preview", async () => {
 		const { stdout } = await execInInstance([
 			"php",
@@ -442,7 +442,7 @@ test.describe("update checks in the dry run", () => {
 		return row;
 	}
 
-	// @e2e safety-update-checks::a-ci-verdict-blocks-an-untested-version
+	// @e2e update-checks::a-ci-verdict-blocks-an-untested-version
 	test("a 404 verdict fails the dry run of one version and a 200 verdict passes another", async ({
 		page,
 	}) => {

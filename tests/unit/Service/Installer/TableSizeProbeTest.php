@@ -28,7 +28,7 @@ final class TableSizeProbeTest extends TestCase {
 	/**
 	 * A connection whose tables hold these row counts; a table mapped to null throws on count.
 	 *
-	 * @param array<string, int|null> $rows
+	 * @param array<string, int|string|null> $rows
 	 */
 	private function probe(array $rows): TableSizeProbe {
 		$db = $this->createMock(IDBConnection::class);
@@ -102,5 +102,12 @@ final class TableSizeProbeTest extends TestCase {
 
 		$this->assertSame(['name' => 'locked_t', 'rows' => null, 'sizeClass' => 'unknown'], $probed[0]);
 		$this->assertSame('small', $probed[1]['sizeClass']);
+	}
+
+	public function testACountThatIsNotANumberIsSizeUnknown(): void {
+		$probed = $this->probe(['odd_t' => 'n/a'])->probe(['odd_t']);
+
+		$this->assertSame([['name' => 'odd_t', 'rows' => null, 'sizeClass' => 'unknown']], $probed);
+		$this->assertSame(['odd_t'], $this->counted);
 	}
 }

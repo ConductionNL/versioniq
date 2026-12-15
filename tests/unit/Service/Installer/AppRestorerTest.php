@@ -111,6 +111,30 @@ final class AppRestorerTest extends TestCase {
 		$this->restorer($store, $this->createMock(AppTableDumper::class), $this->createMock(IAppConfig::class), $this->createMock(AuditLogger::class))->restore('../etc');
 	}
 
+	public function testAnUnreadableInstalledVersionIsAuditedAsNoFromVersionWithoutTheSystemUser(): void {
+		$store = $this->createMock(AppBackupStore::class);
+		$store->method('latest')->willReturn(self::BACKUP);
+		$store->method('tables')->willReturn([]);
+		$dumper = $this->createMock(AppTableDumper::class);
+		$dumper->method('restore')->willReturn(0);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppVersion')->willThrowException(new \RuntimeException('app folder gone'));
+		$appManager->method('getAppPath')->willReturn('/apps/dossiq');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$audit = $this->createMock(AuditLogger::class);
+		$audit->expects($this->once())->method('record')->with(
+			new AuditSubject('system', 'dossiq', 'restore'),
+			new AuditedVersions(null, '0.4.48', null),
+			'success',
+			$this->anything(),
+		);
+
+		$result = (new AppRestorer($store, $dumper, $appManager, $this->createMock(IAppConfig::class), $audit, $session))->restore('dossiq');
+
+		$this->assertSame('0.4.48', $result['version']);
+	}
+
 	private function restorer(AppBackupStore $store, AppTableDumper $dumper, IAppConfig $appConfig, AuditLogger $audit): AppRestorer {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppVersion')->with('dossiq')->willReturn('0.4.50');

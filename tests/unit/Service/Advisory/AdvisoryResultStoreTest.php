@@ -123,4 +123,27 @@ final class AdvisoryResultStoreTest extends TestCase {
 		// NAN is not encodable by json_encode, so this reaches the catch.
 		$this->store($config, $logger)->save(['broken' => ['value' => NAN]], 1_700_000_000);
 	}
+
+	/**
+	 * A sweep that failed as a whole records its status and time and keeps
+	 * the stored snapshot.
+	 */
+	public function testASweepFailureRecordsTheStatusAndTimeWithoutTouchingTheSnapshot(): void {
+		$strings = [];
+		$ints = [];
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('setValueString')->willReturnCallback(static function (string $app, string $key, string $value) use (&$strings): bool {
+			$strings[$key] = $value;
+			return true;
+		});
+		$config->method('setValueInt')->willReturnCallback(static function (string $app, string $key, int $value) use (&$ints): bool {
+			$ints[$key] = $value;
+			return true;
+		});
+
+		$this->store($config)->saveFailure(1_700_000_123);
+
+		$this->assertSame(['advisory.results.status' => 'failed', 'advisory.results.errors' => '[]'], $strings);
+		$this->assertSame(['advisory.results.failedAt' => 1_700_000_123], $ints);
+	}
 }

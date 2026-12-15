@@ -147,8 +147,10 @@ async function toggleShare (pat: Pat): Promise<void> {
 	error.value = ''
 	loading.value = true
 	try {
+		// The API takes the flag as `1`/`0` (openapi.json): a JSON boolean
+		// does not fit its string parameter and Nextcloud answers 400.
 		const { error: apiError } = await ocsWrite<{ pat?: Pat }>('PATCH', `${PATS}/${pat.id}`, {
-			sharedWithAdmins: !pat.sharedWithAdmins,
+			sharedWithAdmins: pat.sharedWithAdmins ? '0' : '1',
 		})
 		if (apiError) {
 			error.value = apiError
@@ -275,7 +277,7 @@ onMounted(loadPats)
 			</NcNoteCard>
 			<NcTextField v-model="label" :label="t('versioniq', 'Label')" placeholder="Conduction private repos" />
 			<NcTextField v-model="owner" :label="t('versioniq', 'Owner')" placeholder="ConductionNL" />
-			<NcTextField v-model="repo" :label="t('versioniq', 'Repository (optional — blank covers the whole owner)')" placeholder="openregister" />
+			<NcTextField v-model="repo" :label="t('versioniq', 'Repository (optional; blank covers the whole owner)')" placeholder="openregister" />
 			<NcTextField v-model="token"
 				type="password"
 				:label="t('versioniq', 'Token')"

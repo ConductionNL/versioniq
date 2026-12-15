@@ -105,4 +105,18 @@ final class SecurityCandidateTest extends TestCase {
 		$this->assertFalse(SecurityCandidate::isFresh(null, $now, $sixHours));
 		$this->assertFalse(SecurityCandidate::isFresh(0, $now, $sixHours));
 	}
+
+	public function testTheListedFixIsTheRecommendationTheSourceListsEvenAcrossAMajor(): void {
+		$run = new PlanRun(['openregister' => self::affected('3.0.1')], true, PatchPolicy::none());
+
+		$this->assertSame('3.0.1', SecurityCandidate::listedFix(new PlanSubject('openregister', 'all', '2.3.4', ['2.4.0', '3.0.1']), $run));
+		$this->assertNull(SecurityCandidate::listedFix(new PlanSubject('openregister', 'all', '2.3.4', ['2.4.0']), $run));
+	}
+
+	public function testThereIsNoListedFixFromAStaleSnapshotOrForAnUnaffectedApp(): void {
+		$subject = new PlanSubject('openregister', 'all', '2.3.4', ['2.3.5']);
+
+		$this->assertNull(SecurityCandidate::listedFix($subject, new PlanRun(['openregister' => self::affected('2.3.5')], false, PatchPolicy::none())));
+		$this->assertNull(SecurityCandidate::listedFix($subject, new PlanRun([], true, PatchPolicy::none())));
+	}
 }

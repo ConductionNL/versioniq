@@ -13,6 +13,7 @@ require_once __DIR__ . '/../Service/Lifecycle/InMemoryAppConfig.php';
 
 use OCA\Versioniq\BackgroundJob\JobRuntime;
 use OCA\Versioniq\BackgroundJob\ServerEolWarningJob;
+use OCA\Versioniq\Kernel\Contracts\ServerEolWarnerInterface;
 use OCA\Versioniq\Service\AdminNotice;
 use OCA\Versioniq\Service\AdminNotificationServices;
 use OCA\Versioniq\Service\Advisory\ServerVersionProvider;
@@ -29,6 +30,7 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -164,5 +166,15 @@ final class ServerEolWarningJobTest extends TestCase {
 
 		$this->assertCount(4, $this->sent);
 		$this->assertSame('2027-06-30', $this->sent[3]['parameters']['date']);
+	}
+
+	public function testAFailedCheckIsLoggedAndDoesNotFailTheJob(): void {
+		$warner = $this->createMock(ServerEolWarnerInterface::class);
+		$warner->expects($this->once())->method('warnIfDue')->willThrowException(new \RuntimeException('feed down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('ServerEolWarningJob: the end-of-life check failed', ['message' => 'feed down']);
+
+		$job = new ServerEolWarningJob(new JobRuntime($this->createMock(ITimeFactory::class), $logger), $warner);
+		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
 }

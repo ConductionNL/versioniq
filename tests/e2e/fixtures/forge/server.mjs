@@ -37,7 +37,8 @@ const PUBLIC_BASE = process.env.PUBLIC_BASE || `http://forge-fixture:${PORT}`;
 // make those assertions pass while proving nothing.
 //
 // `notes` carries several releases because versions.spec walks the list,
-// selects an older release and asserts the downgrade guard refuses it.
+// selects an older release and asserts the downgrade guard refuses it; two of
+// them carry the store's `created` date.
 const APPSTORE_CATALOG = [
 	{
 		id: "notes",
@@ -45,9 +46,19 @@ const APPSTORE_CATALOG = [
 		summary: { en: "Take notes, sync them with your devices" },
 		website: "https://github.com/nextcloud/notes",
 		releases: [
-			{ version: "4.13.0", isNightly: false },
-			{ version: "4.12.0", isNightly: false },
-			{ version: "4.11.0", isNightly: false },
+			// 4.13.0 declares a PHP no server runs, 4.12.0 a Nextcloud no server
+			// runs yet (a minimum, which an override cannot lift); both only
+			// change the marks on their rows.
+			{ version: "4.13.0", isNightly: false, phpVersionSpec: ">=99.0.0" },
+			// Release dates either side of a summer, for the rollback-by-date
+			// scenario of version-management.
+			{
+				version: "4.12.0",
+				isNightly: false,
+				created: "2026-07-20T09:00:00+00:00",
+				platformVersionSpec: ">=99.0.0 <100.0.0",
+			},
+			{ version: "4.11.0", isNightly: false, created: "2026-05-12T09:00:00+00:00" },
 			{ version: "4.10.1", isNightly: false },
 		],
 	},
@@ -186,6 +197,10 @@ function releaseJson(repo) {
 			{
 				name: r.asset,
 				browser_download_url: `${PUBLIC_BASE}/dl/${r.asset}`,
+				// How often the asset was downloaded, when a spec sets it.
+				...(r.downloads !== undefined
+					? { download_count: r.downloads }
+					: {}),
 			},
 		];
 		if (r.sha) {

@@ -145,4 +145,25 @@ final class UpgradeReadinessServiceTest extends TestCase {
 		self::assertNull(VersionRanges::admits(['platformSpec' => '', 'phpSpec' => '>=8.1'], ['server' => '33', 'php' => '8.2']));
 		self::assertNull(VersionRanges::admits(['platformSpec' => '>=30', 'phpSpec' => 'php8'], ['server' => '33', 'php' => '8.2']));
 	}
+	/**
+	 * An app manager that cannot read the installed info.xml leaves the
+	 * installed version's ranges unknown: a newer listed version that runs
+	 * still means updateFirst, and none means unknown rather than blocked.
+	 */
+	public function testAnUnreadableInstalledInfoIsAnUnknownRange(): void {
+		$installer = $this->createMock(InstallerService::class);
+		$installer->method('getInstalledApps')->willReturn([self::app('brokeninfo', '1.0.0'), self::app('stuck', '1.0.0')]);
+		$installer->method('getAppVersions')->willReturnCallback(static fn (string $appId): array => $appId === 'brokeninfo'
+			? ['statusCode' => 200, 'versions' => [['version' => '1.2.0', 'platformSpec' => '>=32.0.0 <=34', 'phpSpec' => '>=8.1']]]
+			: ['statusCode' => 200, 'versions' => [['version' => '1.1.0', 'platformSpec' => '>=28.0.0 <=31']]]);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->expects($this->exactly(2))->method('getAppInfo')->willThrowException(new \RuntimeException('info.xml unreadable'));
+
+		$report = (new UpgradeReadinessService($installer, $appManager))->check('33', '8.2');
+
+		self::assertSame(
+			[['brokeninfo', 'updateFirst', '1.2.0'], ['stuck', 'unknown', null]],
+			array_map(static fn (array $row): array => [$row['id'], $row['verdict'], $row['version']], $report['apps'])
+		);
+	}
 }

@@ -109,6 +109,18 @@ final class LifecycleSignalsTest extends TestCase {
 		$this->assertNull($signals->archived('deck'));
 	}
 
+	public function testABindingTheRegistryCannotResolveIsUnknown(): void {
+		$store = $this->createMock(SourceBindingStore::class);
+		$store->method('get')->willReturn(SourceBinding::github('ConductionNL', 'gone'));
+		$registry = $this->createMock(SourceRegistry::class);
+		$registry->expects($this->once())->method('get')->willThrowException(new \InvalidArgumentException('no driver for this binding'));
+		[$appConfig] = InMemoryAppConfig::for($this, []);
+
+		$signals = new LifecycleSignals($appConfig, $this->createMock(ITimeFactory::class), new SourceLookup($registry, $store));
+
+		$this->assertNull($signals->archived('gone'));
+	}
+
 	public function testWithoutTheSourcesNothingIsAsked(): void {
 		$this->assertNull($this->signals()->archived('deck'));
 	}

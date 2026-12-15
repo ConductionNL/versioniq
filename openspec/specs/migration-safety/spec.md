@@ -97,8 +97,6 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 
 #### Scenario: One-click rollback target
 
-@e2e exclude the Roll-back-to-last-known-good UI action needs installed!=lkg; the lkg record is e2e-covered and the action is covered by App.vue vitest.
-
 - GIVEN installed 2.6.0 (broken) and `lkg.openregister` = 2.5.0
 - WHEN the admin clicks "Roll back to last known good"
 - THEN the standard install flow for 2.5.0 MUST start, presenting the downgrade dialog with the migration diff
@@ -153,8 +151,6 @@ automatic-update job, which share `InstallerService`. Code: `lib/Service/Install
 - **AND** maintenance mode MUST be off again when the response returns
 
 #### Scenario: A dry run leaves maintenance mode alone
-
-@e2e exclude covered by tests/unit/Service/InstallerDryRunSideEffectsTest.php.
 
 - **GIVEN** maintenance mode is off
 - **WHEN** the admin runs a dry run of an install
@@ -241,6 +237,11 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 - **GIVEN** snapshots taken on 20 and 25 September
 - **WHEN** alice asks for the state of 23 September
 - **THEN** the plan MUST be built from the snapshot of 20 September and MUST say so
+
+#### Scenario: An admin rolls back to a snapshot
+- GIVEN an admin took a snapshot between two installs of an app
+- WHEN they roll back to that snapshot
+- THEN the app runs the version the snapshot recorded
 
 ### Requirement: A dry run of an upgrade previews the database changes
 

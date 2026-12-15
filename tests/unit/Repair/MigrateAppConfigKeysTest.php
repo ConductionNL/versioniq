@@ -63,6 +63,12 @@ final class MigrateAppConfigKeysTest extends TestCase {
 		], $this->calls);
 	}
 
+	public function testTheStepNamesTheCopyItMakes(): void {
+		$step = new MigrateAppConfigKeys($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame('Copy Versioniq app configuration from the app_versions namespace to versioniq', $step->getName());
+	}
+
 	public function testNothingStoredIsNothingToDo(): void {
 		$this->runStep(keys: [], stored: [], throwOn: null);
 

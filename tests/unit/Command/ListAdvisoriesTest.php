@@ -142,4 +142,55 @@ final class ListAdvisoriesTest extends TestCase {
 		self::assertSame('Unknown: 2 apps could not be checked.', ListAdvisories::statusLine(['status' => 'unknown', 'reason' => 'unreached', 'affected' => 0, 'bySeverity' => [], 'unreached' => 2]));
 		self::assertSame('Not compliant: 2 apps run an affected version (1 critical, 1 medium).', ListAdvisories::statusLine(['status' => 'not_compliant', 'reason' => null, 'affected' => 2, 'bySeverity' => ['critical' => 1, 'medium' => 1], 'unreached' => 0]));
 	}
+	/**
+	 * The table line that names this advisory id, cells trimmed.
+	 *
+	 * @return list<string>
+	 */
+	private static function tableLine(string $display, string $needle): array {
+		foreach (explode("\n", $display) as $line) {
+			if (str_contains($line, $needle) && str_starts_with(trim($line), '|')) {
+				return array_map('trim', explode('|', trim(trim($line), '|')));
+			}
+		}
+		self::fail('No table line contains ' . $needle);
+	}
+
+	/**
+	 * Each reason an affected target has no installable fix is named after
+	 * the dash, a pin holding the app below the fix wins, and a target with
+	 * an error and no history reads "not checked".
+	 *
+	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 */
+	public function testTheTableNamesWhyAnAffectedTargetHasNoFix(): void {
+		$row = static fn (string $app, ?string $fixStatus, ?string $fix, array $history, ?string $error = null): array => [
+			'appId' => $app,
+			'installedVersion' => '1.0.0',
+			'state' => $history === [] ? AdvisoryService::STATE_NONE : AdvisoryService::STATE_VULNERABLE,
+			'advisories' => [],
+			'recommendedVersion' => $fix,
+			'error' => $error,
+			'fixStatus' => $fixStatus,
+			'history' => $history,
+		];
+		$rows = [
+			'pinned' => $row('pinned', FixStatus::INSTALLABLE, '2.0.0', [self::history('GHSA-pin', null, true)]),
+			'nofix' => $row('nofix', FixStatus::NO_FIX_PUBLISHED, null, [self::history('GHSA-nofix', null, true), 'not a record']),
+			'elsewhere' => $row('elsewhere', FixStatus::NOT_IN_SOURCE, '1.0.2', [self::history('GHSA-elsewhere', null, true)]),
+			'newer' => $row('newer', FixStatus::NEEDS_NEWER_SERVER, '1.1.0', [self::history('GHSA-newer', null, true)]),
+			'unreached' => $row('unreached', null, null, [], 'store down'),
+		];
+		$tester = $this->tester($rows, self::CHECKED, ['pinned' => new Pin('1.0.0', 'admin', '2026-11-01T00:00:00+00:00')]);
+
+		self::assertSame(0, $tester->execute([]));
+		$display = $tester->getDisplay();
+
+		self::assertSame(['pinned', '1.0.0', 'GHSA-pin', 'no CVE id', 'date unknown', 'medium', 'affected - a pin holds it below the fix 2.0.0'], self::tableLine($display, 'GHSA-pin'));
+		self::assertSame('affected - no fixed version is published yet', self::tableLine($display, 'GHSA-nofix')[6]);
+		self::assertSame('affected - the fix is not offered by the bound source', self::tableLine($display, 'GHSA-elsewhere')[6]);
+		self::assertSame('affected - the fix needs a newer Nextcloud', self::tableLine($display, 'GHSA-newer')[6]);
+		self::assertSame(['unreached', '1.0.0', '', '', '', '', 'not checked: store down'], self::tableLine($display, 'unreached'));
+		self::assertStringNotContainsString('not a record', $display);
+	}
 }

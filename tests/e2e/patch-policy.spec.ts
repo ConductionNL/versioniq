@@ -26,7 +26,7 @@ test.describe("patch policy", () => {
 			.catch(() => undefined);
 	});
 
-	// @e2e autoupdate-security-first::an-admin-records-a-patch-policy
+	// @e2e auto-update-policies::an-admin-records-the-policy
 	test("an admin saves a critical deadline of 3 days, reloads, and sees the sentence and their name", async ({
 		page,
 	}) => {
@@ -38,6 +38,7 @@ test.describe("patch policy", () => {
 
 		await panel.getByTestId("patch-policy-handling-critical").selectOption("next_window");
 		await panel.getByTestId("patch-policy-deadline-critical").fill("3");
+		await panel.getByTestId("patch-policy-regular-major").selectOption("manual");
 		await panel.getByTestId("patch-policy-save").click();
 
 		const password = page.locator('[role="dialog"] input[type="password"]').first();
@@ -58,9 +59,16 @@ test.describe("patch policy", () => {
 		);
 		await expect(statement).toContainText(`Last changed by ${NC_ADMIN_USER} on`);
 		await expect(reloaded.getByTestId("patch-policy-deadline-critical")).toHaveValue("3");
+		await expect(statement).toContainText("Major updates: installed by hand only.");
+
+		// The History tab lists the change, by the admin who made it.
+		const history = await openTab(page, "History");
+		const entry = history.locator('[data-testid="history-row"][data-operation="patch_policy"]').first();
+		await expect(entry).toBeVisible();
+		await expect(entry).toContainText(NC_ADMIN_USER);
 	});
 
-	// @e2e autoupdate-security-first::an-app-takes-security-fixes-only
+	// @e2e auto-update-policies::set-a-security-only-policy
 	test("an admin sets one app to Security fixes only", async ({ page }) => {
 		await openSettings(page);
 		await openTab(page, "Apps");
@@ -70,9 +78,8 @@ test.describe("patch policy", () => {
 			.filter({ has: page.getByText(APP, { exact: true }) })
 			.first();
 		await card.getByTestId("policy-select").click();
-		// The ellipsised option splits its text ("Security f" + "ixes only"), so its
-		// accessible name has a space in it; the full label is its title.
-		await page.getByRole("listbox").getByTitle("Security fixes only", { exact: true }).click();
+		// NcSelect splits the label into highlight spans, so match the text, not the accessible name.
+		await page.getByRole("option").filter({ hasText: /^\s*Security fixes only\s*$/ }).click();
 
 		await expect
 			.poll(async () => appConfigValue(page, `policy.${APP}`), { timeout: 20_000 })

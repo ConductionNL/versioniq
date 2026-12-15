@@ -75,7 +75,7 @@ When the admin selects a target version different from the installed one, the UI
 
 #### Scenario: Upgrade range aggregation
 
-@e2e exclude the installed->target range aggregation is covered by ChangelogRangePanel vitest.
+@e2e tests/e2e/changelog.spec.ts
 
 - GIVEN `openregister` installed at 2.3.0 and target 2.5.0 selected, with releases 2.4.0 and 2.5.0 in between
 - WHEN the aggregate panel renders
@@ -83,7 +83,7 @@ When the admin selects a target version different from the installed one, the UI
 
 #### Scenario: Downgrade shows what is being undone
 
-@e2e exclude the downgrade range ordering is covered by ChangelogRangePanel vitest.
+@e2e tests/e2e/changelog.spec.ts
 
 - GIVEN installed 2.5.0 and target 2.3.0
 - WHEN the aggregate panel renders
@@ -142,6 +142,11 @@ After a successful real install that changes an app's version, the system MUST d
 - **GIVEN** `openregister` is pinned to 2.3.0 and an admin installs 2.4.0 with override re-pin
 - **WHEN** the install completes and the event is dispatched
 - **THEN** the pin MUST read 2.4.0 with no drift, and no drift notification MUST be sent
+
+#### Scenario: With the switch off no user is told
+- GIVEN the switch to tell users about updates is off
+- WHEN an admin updates an app through Versioniq
+- THEN no user gets a notification about it
 
 ### Requirement: An admin translates release notes into their language
 

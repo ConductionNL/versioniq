@@ -29,7 +29,7 @@ final class PatchPolicyStatementTest extends TestCase {
 		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array)$parameters));
 		$l->method('n')->willReturnCallback(static fn (string $singular, string $plural, int $count): string => str_replace('%n', (string)$count, $count === 1 ? $singular : $plural));
-		$l->method('l')->willReturnCallback(static fn (string $type, mixed $data): string => $data instanceof \DateTimeInterface ? $data->format('j F Y') : '');
+		$l->method('l')->willReturnCallback(static fn (string $type, mixed $data): string => $data instanceof \DateTime ? $data->format('j F Y') : '1 January 1970');
 
 		return new PatchPolicyStatement($l);
 	}

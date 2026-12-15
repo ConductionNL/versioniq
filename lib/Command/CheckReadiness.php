@@ -25,6 +25,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * judge: the exit code is 0 whatever the verdicts, 1 only for bad targets.
  *
  * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ *
+ * @psalm-api
  */
 class CheckReadiness extends Command {
 	private const VERDICT_LABELS = [

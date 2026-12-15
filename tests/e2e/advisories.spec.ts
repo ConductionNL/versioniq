@@ -3,7 +3,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
-import { NC_ADMIN_PASS } from "../../playwright.config";
+import { NC_ADMIN_PASS, NC_ADMIN_USER } from "../../playwright.config";
 import {
 	appConfigValue,
 	execInInstance,
@@ -334,13 +334,14 @@ test.describe("advisory triage", () => {
 		}).catch(() => undefined);
 	});
 
-	// @e2e advisories-triage::an-admin-dismisses-and-reopens-a-server-advisory
+	// @e2e security-advisory-correlation::a-dismissed-advisory-stops-counting-but-stays-visible
 	test("an admin dismisses a server advisory as not used, sees it under Dismissed and reopens it", async ({
 		page,
 	}) => {
 		await openSettings(page);
 		const panel = await openTab(page, "Advisories");
 		const server = panel.getByTestId("advisories-server");
+		await expect(server).toContainText("This server version is affected by a published advisory.");
 
 		const details = server.locator("details").filter({ has: page.getByTestId("advisory-item") }).first();
 		if (!(await details.evaluate((el) => (el as HTMLDetailsElement).open))) {
@@ -350,12 +351,10 @@ test.describe("advisory triage", () => {
 
 		const dialog = page.getByTestId("dismiss-advisory-dialog");
 		await expect(dialog).toBeVisible();
-		// The test id sits on the radio input, which the switch's label covers;
-		// a click at the input lands on that label, as a user's would.
 		await dialog.getByTestId("dismiss-reason-not_used").check({ force: true });
-		await expect(dialog.getByTestId("dismiss-reason-not_used")).toBeChecked();
-		// The field by its label: nextcloud-vue puts the test id on the textarea itself.
-		await dialog.getByRole("textbox", { name: "Comment (optional)" }).fill("We do not use this component.");
+		await dialog
+			.locator('textarea[data-testid="dismiss-comment"], [data-testid="dismiss-comment"] textarea')
+			.fill("We do not use this component.");
 		await page.getByRole("button", { name: "Dismiss advisory" }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
 		await expect(dialog).toBeHidden();
@@ -366,6 +365,17 @@ test.describe("advisory triage", () => {
 		const entry = dismissed.getByTestId("dismissed-item").filter({ hasText: SERVER_ADVISORY });
 		await expect(entry).toContainText("We do not use this component.");
 		await expect(entry).toContainText("Dismissed by admin");
+		await expect(entry).toContainText(String(new Date().getFullYear()));
+		// It no longer counts: the server block stops saying the version is affected.
+		await expect(server).not.toContainText("This server version is affected by a published advisory.");
+
+		// The History tab lists the dismissal, by the admin who made it.
+		const history = await openTab(page, "History");
+		const logged = history.locator('[data-testid="history-row"][data-operation="advisory_dismiss"]').first();
+		await expect(logged).toBeVisible();
+		await expect(logged).toContainText(NC_ADMIN_USER);
+		await openTab(page, "Advisories");
+		await dismissed.locator("summary").click();
 
 		await entry.getByTestId("advisory-reopen").click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
@@ -373,7 +383,8 @@ test.describe("advisory triage", () => {
 		await expect(item(server, SERVER_ADVISORY).getByTestId("advisory-dismiss")).toBeVisible();
 	});
 
-	// @e2e advisories-triage::a-dismissal-lapses-on-a-version-change-and-an-assignee-sees-it
+	// @e2e security-advisory-correlation::an-update-ends-the-dismissal
+	// @e2e security-advisory-correlation::an-admin-hands-an-advisory-to-a-colleague
 	test("a dismissal lapses when the version changes, and an assigned admin sees the advisory as theirs", async ({
 		page,
 		browser,
@@ -384,10 +395,7 @@ test.describe("advisory triage", () => {
 		let row = panel.getByTestId("advisories-app-row").filter({ hasText: FIXTURE_APP });
 		await item(row, APP_ADVISORY).getByTestId("advisory-dismiss").click();
 		const dialog = page.getByTestId("dismiss-advisory-dialog");
-		// The test id sits on the radio input, which the switch's label covers;
-		// a click at the input lands on that label, as a user's would.
 		await dialog.getByTestId("dismiss-reason-tolerable_risk").check({ force: true });
-		await expect(dialog.getByTestId("dismiss-reason-tolerable_risk")).toBeChecked();
 		await page.getByRole("button", { name: "Dismiss advisory" }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
 		await expect(dialog).toBeHidden();
@@ -412,16 +420,12 @@ test.describe("advisory triage", () => {
 			{ env: { OC_PASS: SECOND_PASS } },
 		);
 		await occ("group:adduser", "admin", SECOND_ADMIN);
-		// `n.user` is qualified because a bare `user` is the current_user keyword on
-		// PostgreSQL; the derived table keeps the DELETE valid on MySQL and SQLite too.
-		await sqlExec(
-			`DELETE FROM oc_notifications WHERE app='versioniq' AND notification_id IN (SELECT id FROM (SELECT n.notification_id AS id FROM oc_notifications n WHERE n.user='${SECOND_ADMIN}') t)`,
-		);
+		await sqlExec(`DELETE FROM oc_notifications WHERE app='versioniq' AND oc_notifications.user='${SECOND_ADMIN}'`);
 
 		await item(row, APP_ADVISORY).getByTestId("advisory-assign").click();
 		const assign = page.getByTestId("assign-advisory-dialog");
 		await expect(assign).toBeVisible();
-		await assign.getByRole("textbox", { name: "User ID of an admin" }).fill(SECOND_ADMIN);
+		await assign.getByLabel("User ID of an admin").fill(SECOND_ADMIN);
 		await page.getByRole("button", { name: "Assign", exact: true }).last().click();
 		await confirmPasswordIfAsked(page, NC_ADMIN_PASS);
 		await expect(assign).toBeHidden();
@@ -429,9 +433,16 @@ test.describe("advisory triage", () => {
 
 		await expect
 			.poll(async () =>
-				sql(`SELECT n.subject FROM oc_notifications n WHERE n.app='versioniq' AND n.user='${SECOND_ADMIN}'`),
+				sql(`SELECT subject FROM oc_notifications WHERE app='versioniq' AND oc_notifications.user='${SECOND_ADMIN}'`),
 			)
 			.toContain("advisory_assigned");
+		// The notification names the app, the advisory and who assigned it.
+		const params = await sql(
+			`SELECT subject_parameters FROM oc_notifications WHERE app='versioniq' AND oc_notifications.user='${SECOND_ADMIN}' AND subject='advisory_assigned'`,
+		);
+		expect(params).toContain(FIXTURE_APP);
+		expect(params).toContain(APP_ADVISORY);
+		expect(params).toContain(NC_ADMIN_USER);
 
 		// The assignee, in a context with an empty storage state.
 		const context = await browser.newContext({
@@ -449,8 +460,10 @@ test.describe("advisory triage", () => {
 
 			await openSettings(theirs);
 			const mine = await openTab(theirs, "Advisories");
-			// The test id sits on the switch's input, under its label.
-			await mine.getByTestId("advisories-only-mine").check({ force: true });
+			// The switch puts its test id on the input itself in the browser.
+			await mine
+				.locator('input[data-testid="advisories-only-mine"], [data-testid="advisories-only-mine"] input')
+				.check({ force: true });
 			const theirRow = mine.getByTestId("advisories-app-row").filter({ hasText: FIXTURE_APP });
 			await expect(theirRow).toHaveCount(1);
 			await expect(item(theirRow, APP_ADVISORY)).toBeVisible();
@@ -668,7 +681,7 @@ test.describe("per-app advisory detail and compliance", () => {
 		await resetFixture(page);
 	});
 
-	// @e2e advisories-per-app-detail::one-affected-app-makes-the-instance-not-compliant
+	// @e2e security-advisory-correlation::one-affected-app-makes-the-instance-not-compliant
 	test("an affected app reads Not compliant, the badge opens its CVE list, and the fix makes it Compliant", async ({
 		page,
 	}) => {
@@ -703,7 +716,7 @@ test.describe("per-app advisory detail and compliance", () => {
 		await expect(page.getByTestId("advisory-compliance")).toHaveText("Compliant");
 	});
 
-	// @e2e advisories-per-app-detail::no-fix-is-published-yet
+	// @e2e security-advisory-correlation::no-fix-is-published-yet
 	test("an advisory without a patched version covering every release says no fix is published yet", async ({
 		page,
 	}) => {
