@@ -118,7 +118,7 @@ class ActivityPublisher {
 			$acceptsString = $type === null || in_array('string', $names, true) || in_array('mixed', $names, true);
 		}
 
-		return $acceptsString ? $appId : 0;
+		return $acceptsString === true ? $appId : 0;
 	}
 
 	/** The level a policy row set, read from its `level: before -> after` message. */
