@@ -38,7 +38,7 @@ final class FixStatus {
 	 * fix is a server upgrade, which no app source lists.
 	 *
 	 * @param array<string, mixed> $row
-	 * @param list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, releasedAt?: ?string, downloads?: ?int, sourcePreRelease?: true, sourceLts?: true}> $versions The versions the bound source listed
+	 * @param list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}> $versions The versions the bound source listed
 	 *
 	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
 	 */
@@ -61,7 +61,7 @@ final class FixStatus {
 	/**
 	 * The status of an app's published fix against the versions its source lists.
 	 *
-	 * @param list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, releasedAt?: ?string, downloads?: ?int, sourcePreRelease?: true, sourceLts?: true}> $versions The versions the bound source listed
+	 * @param list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}> $versions The versions the bound source listed
 	 * @param string $fix The fixed version
 	 *
 	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
@@ -130,7 +130,7 @@ final class FixStatus {
 	/**
 	 * Whether the source lists exactly this version.
 	 *
-	 * @param list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, releasedAt?: ?string, downloads?: ?int, sourcePreRelease?: true, sourceLts?: true}> $versions
+	 * @param list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}> $versions
 	 *
 	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#2.1
 	 */

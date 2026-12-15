@@ -160,7 +160,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 *
 	 * @param array<string, mixed> $evaluated
 	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
-	 * @return list<array{version: string, changelog: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, releasedAt?: ?string, downloads?: ?int, sourcePreRelease?: true, sourceLts?: true}>
+	 * @return list<array{version: string, changelog: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}>
 	 *
 	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#2.1
 	 */

@@ -50,7 +50,7 @@ interface SourceInterface {
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @spec openspec/specs/changelog-visibility/spec.md
 	 * @spec openspec/specs/version-management/spec.md
-	 * @return array{versions: list<array{version: string, changelog: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, releasedAt?: ?string, downloads?: ?int, sourcePreRelease?: true, sourceLts?: true}>, error: ?string}
+	 * @return array{versions: list<array{version: string, changelog: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}>, error: ?string}
 	 */
 	public function listVersions(string $appId, SourceBinding $binding): array;
 

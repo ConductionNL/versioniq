@@ -158,10 +158,11 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 */
 	private static function platformSpecs(array $releases): array {
 		$specs = [];
+		/** @var mixed $release */
 		foreach ($releases as $release) {
-			$spec = is_array($release) ? ($release['platformVersionSpec'] ?? null) : null;
-			if (is_string($spec) && trim($spec) !== '') {
-				$specs[trim($spec)] = true;
+			$spec = is_array($release) ? self::trimmedSpec($release['platformVersionSpec'] ?? null) : null;
+			if ($spec !== null) {
+				$specs[$spec] = true;
 			}
 		}
 
@@ -784,15 +785,22 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
 	 */
 	private static function rangeFields(array $release): array {
-		$platform = $release['platformVersionSpec'] ?? null;
-		$php = $release['phpVersionSpec'] ?? null;
-		$php = is_string($php) && trim($php) !== '' ? trim($php) : null;
+		$platform = self::trimmedSpec($release['platformVersionSpec'] ?? null);
+		$php = self::trimmedSpec($release['phpVersionSpec'] ?? null);
 
 		return [
-			'platformSpec' => is_string($platform) && trim($platform) !== '' ? trim($platform) : null,
+			'platformSpec' => $platform,
 			'phpSpec' => $php,
 			'phpCompatible' => $php === null ? null : self::satisfiesPhpSpec(PHP_VERSION, $php),
 		];
+	}
+
+	/**
+	 * A range read from the catalogue: the trimmed string, or null when it is
+	 * missing, not a string or blank.
+	 */
+	private static function trimmedSpec(mixed $value): ?string {
+		return is_string($value) && trim($value) !== '' ? trim($value) : null;
 	}
 
 	/**
@@ -838,9 +846,9 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 			}
 		}
 		$known['releasedAt'] ??= $entry['releasedAt'];
-		foreach (['platformSpec', 'phpSpec', 'phpCompatible'] as $key) {
-			$known[$key] ??= $entry[$key] ?? null;
-		}
+		$known['platformSpec'] ??= $entry['platformSpec'] ?? null;
+		$known['phpSpec'] ??= $entry['phpSpec'] ?? null;
+		$known['phpCompatible'] ??= $entry['phpCompatible'] ?? null;
 		if (isset($entry['sourcePreRelease'])) {
 			$known['sourcePreRelease'] = true;
 		}
