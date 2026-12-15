@@ -422,12 +422,12 @@ test.describe("occ versioniq:readiness", () => {
 });
 
 /**
- * The release channel from the command line. These need no forge fixture:
- * the channel is plain app config on the instance.
+ * Commands from the command line that need no forge fixture:
+ * the release channel and the automatic update switch are plain app config.
  *
  * @spec openspec/specs/release-channels/spec.md
  */
-test.describe("occ release channel", () => {
+test.describe("occ commands that need no forge fixture", () => {
 	test.afterEach(async () => {
 		await occ("versioniq:channel", "hermiq", "default");
 	});
@@ -454,5 +454,38 @@ test.describe("occ release channel", () => {
 		}
 
 		expect((await occ("versioniq:channel")).stdout).toBe(before.stdout);
+	});
+
+	// @e2e cli-commands::unknown-app
+	test("exits non-zero for an unknown app and says why", async () => {
+		const result = await execInInstance(["php", "occ", "versioniq:versions", "nope"]);
+		expect(result.code).not.toBe(0);
+		expect(`${result.stdout}${result.stderr}`).toMatch(/not available/i);
+	});
+
+	// @e2e cli-commands::self-management-refused
+	test("refuses to install Versioniq through itself, naming why", async () => {
+		const result = await execInInstance(["php", "occ", "versioniq:install", "versioniq", "1.0.0"]);
+		expect(result.code).not.toBe(0);
+		expect(`${result.stdout}${result.stderr}`).toMatch(/cannot be installed or updated from Versioniq/);
+	});
+
+	// @e2e cli-commands::automation-off-is-not-reported-as-nothing-to-do
+	test("prints the plan under an off notice and exits 1 when automatic updates are off", async () => {
+		const previous = await occ("config:app:get", "versioniq", "auto_update_enabled");
+		await occ("config:app:set", "versioniq", "auto_update_enabled", "--value=no");
+		try {
+			const result = await occ("versioniq:auto-update", "--dry-run");
+			expect(result.code).toBe(1);
+			const lines = result.stdout.split("\n");
+			expect(lines[0]).toMatch(/Automatic updates are off/);
+			expect(lines.length).toBeGreaterThan(1);
+		} finally {
+			if (previous.code === 0) {
+				await occ("config:app:set", "versioniq", "auto_update_enabled", `--value=${previous.stdout.trim()}`);
+			} else {
+				await occ("config:app:delete", "versioniq", "auto_update_enabled");
+			}
+		}
 	});
 });
