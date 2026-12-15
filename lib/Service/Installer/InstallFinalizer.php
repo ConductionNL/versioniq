@@ -161,7 +161,7 @@ class InstallFinalizer {
 	 * recorded a second time as a change made outside Versioniq. Reached only
 	 * after a successful install.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 * @param array{version: string, enabled: bool} $seen The installed version and whether it is enabled.
 	 */
 	private function rememberInstall(string $appId, array $seen): void {

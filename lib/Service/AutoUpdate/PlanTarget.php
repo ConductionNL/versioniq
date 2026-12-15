@@ -16,8 +16,8 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * minimum age its versions must reach, before anything about its installed or
  * available versions is known.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
- * @spec openspec/changes/releases-minimum-age
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
  */
 final class PlanTarget {
 	/**

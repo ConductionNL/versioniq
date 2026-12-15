@@ -26,8 +26,8 @@ import {
  * check records the resolution, and both the History tab's "Security updates
  * only" filter and the security report then name that fix.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
  */
 
 /** The fixture advisory: affects every fixtureapp before 1.0.1. */

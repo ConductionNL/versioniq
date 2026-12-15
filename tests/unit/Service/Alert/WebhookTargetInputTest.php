@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * the stored target, and the secret kept unless a new one is sent.
  *
  * @covers \OCA\Versioniq\Service\Alert\WebhookTargetInput
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  */
 final class WebhookTargetInputTest extends TestCase {
 	private const VALID = ['name' => ' Ops chat ', 'url' => ' https://chat.example.org/hooks/abc ', 'format' => 'chat', 'kinds' => ['security', 'security', 'token', 3], 'enabled' => false];

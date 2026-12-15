@@ -507,7 +507,7 @@ describe('App panel hand-overs', () => {
 describe('App promotion rollback', () => {
 	// install-multi-instance-promotion D6: the rollback a promotion result
 	// offers runs on the Apps tab through the standard last-known-good flow.
-	// @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	// @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	it('opens the Apps tab and starts the install of the earlier version', async () => {
 		const { wrapper, vm, calls } = await mountPage()
 		await openTab(vm, 'instances')

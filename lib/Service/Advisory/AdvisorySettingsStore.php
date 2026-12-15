@@ -105,7 +105,7 @@ class AdvisorySettingsStore implements AdvisorySettingsStoreInterface {
 	/**
 	 * Whether the sweep also reads NCSC-NL's advisories; off until an admin switches it on.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	public function isNcscEnabled(): bool {
 		return $this->config->getValueBool(Application::APP_ID, self::CONFIG_NCSC_ENABLED, false);
@@ -114,7 +114,7 @@ class AdvisorySettingsStore implements AdvisorySettingsStoreInterface {
 	/**
 	 * Switch the NCSC-NL check on or off.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	public function setNcscEnabled(bool $enabled): void {
 		$this->config->setValueBool(Application::APP_ID, self::CONFIG_NCSC_ENABLED, $enabled);
@@ -124,7 +124,7 @@ class AdvisorySettingsStore implements AdvisorySettingsStoreInterface {
 	 * How far the NCSC-NL read got: the newest changes.csv time processed
 	 * (null before the first read) and whether the last sweep caught up.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @return array{readUpTo: ?string, caughtUp: bool}
 	 */
 	public function ncscStatus(): array {
@@ -142,14 +142,14 @@ class AdvisorySettingsStore implements AdvisorySettingsStoreInterface {
 	 * Defaults to OFF: the check sends library names and versions to an
 	 * outside service, which an admin decides to allow.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public function isLibraryCheckEnabled(): bool {
 		return $this->config->getValueBool(Application::APP_ID, self::CONFIG_LIBRARIES_ENABLED, false);
 	}
 
 	/**
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public function setLibraryCheckEnabled(bool $enabled): void {
 		$this->config->setValueBool(Application::APP_ID, self::CONFIG_LIBRARIES_ENABLED, $enabled);

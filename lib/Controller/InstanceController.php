@@ -64,7 +64,7 @@ class InstanceController extends OCSController {
 	 * 200: This instance and the connections in chain order
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/instances')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/instances', postfix: 'v1')]
@@ -88,7 +88,7 @@ class InstanceController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 503: Remote reads are not available on this instance
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
 	 */
 	#[ApiRoute(verb: 'POST', url: '/api/instances/refresh')]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/instances/refresh', postfix: 'v1')]
@@ -116,7 +116,7 @@ class InstanceController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 503: The manifest cannot be built on this instance
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/design.md
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/instance/manifest')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/instance/manifest', postfix: 'v1')]
@@ -142,7 +142,7 @@ class InstanceController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 503: Remote reads are not available on this instance
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/app/{appId}/outcomes/instances')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/app/{appId}/outcomes/instances', postfix: 'v1')]
@@ -174,7 +174,7 @@ class InstanceController extends OCSController {
 	 * 502: The connection has no readable manifest
 	 * 503: Promotion is not available on this instance
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	 * @psalm-suppress InvalidReturnType
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/app/{appId}/promote')]
@@ -217,8 +217,8 @@ class InstanceController extends OCSController {
 	 * 502: The connection could not be read
 	 * 503: Promotion is not available on this instance
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 * @psalm-suppress InvalidReturnType
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
@@ -256,7 +256,7 @@ class InstanceController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 409: A connection with this id exists
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/instances')]
@@ -282,7 +282,7 @@ class InstanceController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: No such connection
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/instances/{id}')]
@@ -301,7 +301,7 @@ class InstanceController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: No such connection
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/instances/{id}')]
@@ -325,7 +325,7 @@ class InstanceController extends OCSController {
 	 * Add or change a connection for an administrator: 403 for anyone else,
 	 * 409 when an added id exists, 404 when a changed one does not.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @param array<string, mixed> $fields The connection's fields, its password included
 	 * @param bool $creating Whether this adds the connection
 	 */
@@ -343,7 +343,7 @@ class InstanceController extends OCSController {
 	/**
 	 * Why a write may not go ahead, or null when it may.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @param string $id The connection id
 	 * @param bool $creating Whether this adds the connection
 	 */
@@ -402,7 +402,7 @@ class InstanceController extends OCSController {
 	/**
 	 * Read one connection's manifest now; a read that throws keeps its last manifest.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
 	 * @return array{manifest: ?array<string, mixed>, fetchedAt: ?string, error: ?string, checkedAt: ?string}|null
 	 */
 	private function readNow(InstanceConnection $connection): ?array {

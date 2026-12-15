@@ -162,7 +162,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
 	 * @return list<array{version: string, changelog: ?string, serverCompatible?: ?bool, releasedAt?: ?string}>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#2.1
 	 */
 	private function versionsForFix(array $evaluated, array $app): array {
 		if (($evaluated['state'] ?? null) !== self::STATE_VULNERABLE || ($evaluated['recommendedVersion'] ?? null) === null) {
@@ -238,7 +238,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * admin switched NCSC-NL checks on; otherwise the feed as it is, and no
 	 * request goes to NCSC-NL.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<string, list<array<string, mixed>>> $feed The Nextcloud feed's records per target.
 	 * @return array<string, list<array<string, mixed>>>
 	 */
@@ -525,7 +525,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * @param list<bool> $affects Per advisory, in the same order
 	 * @return list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
 	 */
 	private function history(array $advisories, array $affects): array {
 		$history = [];
@@ -544,7 +544,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * @param array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool} $a
 	 * @param array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool} $b
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.2
 	 */
 	private static function newestFirst(array $a, array $b): int {
 		$byDate = strcmp((string)$b['publishedAt'], (string)$a['publishedAt']);
@@ -720,7 +720,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
 	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $feedAdvisories The feed's advisories for this app.
 	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
-	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
 	 */
 	private function withoutAdvisorySource(array $app, array $feedAdvisories): array {
 		$reason = sprintf('No advisory source: %s publishes no repository security advisories.', $app['binding']->getForge());

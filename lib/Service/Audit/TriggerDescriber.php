@@ -41,7 +41,7 @@ class TriggerDescriber {
 	 * Who made a change in the current process, the signed-in user's uid or
 	 * `system`, and what triggered it.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function origin(): ChangeOrigin {
 		return new ChangeOrigin($this->describe(), $this->userSession->getUser()?->getUID() ?? ExternalChangeRecorder::SYSTEM);
@@ -50,7 +50,7 @@ class TriggerDescriber {
 	/**
 	 * The trigger of the current process.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function describe(): string {
 		if (PHP_SAPI === 'cli') {
@@ -70,7 +70,7 @@ class TriggerDescriber {
 	 * A command line as text: the script's base name (so `occ`, not its path)
 	 * and its arguments, secrets redacted, at most 200 characters.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 * @param list<string> $argv
 	 */
 	public static function describeCommand(array $argv): string {
@@ -110,7 +110,7 @@ class TriggerDescriber {
 	/**
 	 * A web request as its method and path, without the query string.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public static function describeRequest(string $method, string $uri): string {
 		$path = explode('?', $uri, 2)[0];

@@ -34,7 +34,7 @@ use Throwable;
  * status changes, or when the last one for that key is an hour old. A refresh
  * clears that record, so the first outcome after a save always goes out.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
  * @psalm-api
  */
 class ConnectionReportService {
@@ -96,7 +96,7 @@ class ConnectionReportService {
 	 * @param bool $readable Whether a 200 body could be read.
 	 * @return bool True when a report was sent.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function forgeAnswered(string $forgeId, string $apiBaseUrl, ?int $httpStatus, bool $readable = true): bool {
 		if ($forgeId !== self::REPORTED_FORGE) {
@@ -122,7 +122,7 @@ class ConnectionReportService {
 	 * @param bool $readable Whether a 200 body could be read.
 	 * @return array{0: string, 1: string}|null The status and the message, or null.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function describeForgeAnswer(string $apiBaseUrl, ?int $httpStatus, bool $readable = true): ?array {
 		$host = $this->hostOf($apiBaseUrl, 'GitHub');
@@ -163,7 +163,7 @@ class ConnectionReportService {
 	 * @param string $failure The last failure, when none did.
 	 * @return bool True when a report was sent.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function appStoreFetched(bool $answered, string $failure): bool {
 		return $this->reportThrottled(self::KEY_APPSTORE, $this->describeAppStoreFetch($answered, $failure));
@@ -176,7 +176,7 @@ class ConnectionReportService {
 	 * @param string $failure The last failure, when none did.
 	 * @return array{0: string, 1: string} The status and the message.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function describeAppStoreFetch(bool $answered, string $failure): array {
 		if ($answered) {
@@ -198,7 +198,7 @@ class ConnectionReportService {
 	 * @param string|null $error Why the read stopped, or null when it finished.
 	 * @return bool True when a report was sent.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function advisoryFeedRead(int $read, ?string $error): bool {
 		return $this->reportThrottled(self::KEY_ADVISORIES, $this->describeAdvisoryRead($read, $error));
@@ -211,7 +211,7 @@ class ConnectionReportService {
 	 * @param string|null $error Why the read stopped, or null when it finished.
 	 * @return array{0: string, 1: string} The status and the message.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function describeAdvisoryRead(int $read, ?string $error): array {
 		if ($error === null) {
@@ -230,7 +230,7 @@ class ConnectionReportService {
 	 * read and how many named a Nextcloud product, so a product name the map
 	 * does not resolve shows as a gap rather than silence.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array{read: int, matched: int, error: ?string} $outcome The read.
 	 */
 	public function ncscFeedRead(array $outcome): bool {
@@ -240,7 +240,7 @@ class ConnectionReportService {
 	/**
 	 * What an advisory check says about the NCSC-NL connection.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array{read: int, matched: int, error: ?string} $outcome The read.
 	 * @return array{0: string, 1: string} The status and the message.
 	 */
@@ -266,7 +266,7 @@ class ConnectionReportService {
 	 * @param string|null $error Why the check stopped early, or null.
 	 * @return bool True when a report was sent.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public function osvChecked(int $asked, int $unchecked, ?string $error): bool {
 		return $this->reportThrottled(self::KEY_OSV, $this->describeOsvCheck($asked, $unchecked, $error));
@@ -280,7 +280,7 @@ class ConnectionReportService {
 	 * @param string|null $error Why the check stopped early, or null.
 	 * @return array{0: string, 1: string} The status and the message.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public function describeOsvCheck(int $asked, int $unchecked, ?string $error): array {
 		if ($error === null) {
@@ -305,7 +305,7 @@ class ConnectionReportService {
 	 * @param string $forgeId The forge the token belongs to.
 	 * @return bool True when the report was sent.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function forgeTokenSaved(string $forgeId): bool {
 		if ($forgeId !== self::REPORTED_FORGE) {
@@ -325,7 +325,7 @@ class ConnectionReportService {
 	 * @param string $forgeId The forge the token belonged to.
 	 * @return bool True when the refresh was sent.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function forgeTokenRemoved(string $forgeId): bool {
 		if ($forgeId !== self::REPORTED_FORGE) {
@@ -341,7 +341,7 @@ class ConnectionReportService {
 	 * @param string $eventClass The fully qualified class name.
 	 * @return class-string|null The class name to instantiate, or null when absent.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	protected function resolveEventClass(string $eventClass): ?string {
 		if (!class_exists($eventClass)) {

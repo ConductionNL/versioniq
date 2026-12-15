@@ -20,7 +20,7 @@ namespace OCA\Versioniq\Service\ReleaseAlert;
  * the previous snapshot did not hold, and the very first snapshot set a
  * baseline and raise nothing.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
  *
  * @psalm-type ReleaseEvent = array{appId: string, version: string, sourceId: ?string, compatible: bool, releasedAt: ?int, detectedAt: int}
  */
@@ -36,7 +36,7 @@ class ReleaseEventDetector {
 	/**
 	 * The new releases in $current against $previous, in the order of $current.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
 	 * @param array<string, mixed> $previous The previous snapshot's apps, empty for the first sweep.
 	 * @param array<string, mixed> $current The snapshot just stored.
 	 * @return list<ReleaseEvent>

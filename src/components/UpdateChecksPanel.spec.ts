@@ -2,7 +2,7 @@ import type { UpdateChecks } from './UpdateChecksPanel.vue'
 
 // SPDX-License-Identifier: EUPL-1.2
 // Covers the update checks on the Settings tab (safety-update-checks 4.1):
-// @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+// @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import UpdateChecksPanel from './UpdateChecksPanel.vue'

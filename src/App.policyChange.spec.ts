@@ -117,7 +117,7 @@ describe('App onPolicyChange', () => {
 	})
 
 	// autoupdate-default-and-config-file: with another default, Off is a policy of its own.
-	// @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	it('stores Off as a policy while the default is another level', async () => {
 		const calls: Call[] = []
 		vi.stubGlobal('fetch', vi.fn(policyFetch(calls, 'ok')))

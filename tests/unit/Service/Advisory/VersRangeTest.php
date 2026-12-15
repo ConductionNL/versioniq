@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The `vers:` ranges CSAF documents carry (advisories-ncsc-feed D4).
  *
- * @spec openspec/changes/advisories-ncsc-feed/design.md
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
  */
 class VersRangeTest extends TestCase {
 

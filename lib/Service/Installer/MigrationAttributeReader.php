@@ -28,7 +28,7 @@ namespace OCA\Versioniq\Service\Installer;
  *
  * See design.md D2 of the `safety-upgrade-migration-preview` change.
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  * @psalm-api
  */
 class MigrationAttributeReader {
@@ -58,7 +58,7 @@ class MigrationAttributeReader {
 	 * `describes` is false when the step names no attribute, no table and moves
 	 * no data: the page then says the step does not describe what it changes.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 * @return array{actions: list<array{attribute: string, table: string, name: string, description: string}>, tables: list<string>, dataStep: bool, describes: bool}|null
 	 */
 	public function read(string $file): ?array {

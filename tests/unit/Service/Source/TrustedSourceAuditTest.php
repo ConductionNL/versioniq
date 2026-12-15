@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Versioniq\Service\Source\TrustedSourceList
  * @uses \OCA\Versioniq\Service\Source\SourceBindingStore
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
  */
 final class TrustedSourceAuditTest extends TestCase {
 	private string $stored = '';

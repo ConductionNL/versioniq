@@ -5,7 +5,7 @@
 // names of the history operations, the trigger line, and the notice on the
 // card of an app an update left disabled.
 //
-// @spec openspec/changes/audit-external-changes
+// @spec openspec/changes/archive/2026-11-17-audit-external-changes
 
 import { t } from '@nextcloud/l10n'
 
@@ -23,7 +23,7 @@ const TRIGGERED_OPERATIONS = new Set(['external_update', 'external_disable'])
  * The readable name of a history operation; an unknown one shows as stored.
  *
  * @param operation The stored operation name.
- * @spec openspec/changes/audit-external-changes
+ * @spec openspec/changes/archive/2026-11-17-audit-external-changes
  */
 export function operationLabel (operation: string): string {
 	const labels: Record<string, string> = {
@@ -47,7 +47,7 @@ export function operationLabel (operation: string): string {
  *
  * @param operation The stored operation name.
  * @param message The stored message, if any.
- * @spec openspec/changes/audit-external-changes
+ * @spec openspec/changes/archive/2026-11-17-audit-external-changes
  */
 export function historyMessage (operation: string, message: string | null): string {
 	if (message === null || message === '') {
@@ -61,7 +61,7 @@ export function historyMessage (operation: string, message: string | null): stri
  * The notice on the card of an app an update left disabled.
  *
  * @param mark What the server remembered about it.
- * @spec openspec/changes/audit-external-changes
+ * @spec openspec/changes/archive/2026-11-17-audit-external-changes
  */
 export function leftDisabledNotice (mark: LeftDisabled): string {
 	const notice = t('versioniq', 'Disabled by the update to {version}', { version: mark.toVersion })
@@ -79,7 +79,7 @@ export function leftDisabledNotice (mark: LeftDisabled): string {
  * The left-disabled marks from the apps payload; an empty map arrives as a list.
  *
  * @param raw The `disabledByUpdate` field as received.
- * @spec openspec/changes/audit-external-changes
+ * @spec openspec/changes/archive/2026-11-17-audit-external-changes
  */
 export function leftDisabledMarks (raw: unknown): Record<string, LeftDisabled> {
 	return raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, LeftDisabled> : {}

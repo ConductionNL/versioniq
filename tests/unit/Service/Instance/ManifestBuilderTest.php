@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Versioniq\Service\Instance\InstanceConnectionStore
  * @uses \OCA\Versioniq\Service\Source\SourceBinding
  * @uses \OCA\Versioniq\Db\AuditEntry
- * @spec openspec/changes/install-multi-instance-promotion/design.md
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md
  */
 final class ManifestBuilderTest extends TestCase {
 	private const FORGE_SHA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';

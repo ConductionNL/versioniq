@@ -41,7 +41,7 @@ class ExternalChangeRecorder {
 	 * was last seen, and remembers the new version. Nothing is recorded before
 	 * the first hourly check wrote a baseline.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 * @return bool True when a row was written.
 	 */
 	public function versionChanged(string $appId, string $newVersion): bool {
@@ -63,7 +63,7 @@ class ExternalChangeRecorder {
 	/**
 	 * Writes one `external_update` row; a null version is an app that appeared or went away.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function recordUpdate(AppVersionChange $change, ChangeOrigin $origin): void {
 		$this->auditLogger->record(
@@ -77,7 +77,7 @@ class ExternalChangeRecorder {
 	/**
 	 * Writes one `external_disable` row: an app switched off without a version change.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function recordDisable(AppVersionChange $change, ChangeOrigin $origin): void {
 		$this->auditLogger->record(
@@ -92,7 +92,7 @@ class ExternalChangeRecorder {
 	 * Writes one `reactivate` row with its outcome: succeeded when $error is
 	 * null, else failed with that error.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function recordReactivate(AppVersionChange $change, ?string $error): void {
 		$this->auditLogger->record(
@@ -107,7 +107,7 @@ class ExternalChangeRecorder {
 	 * Who made the change in the current process (the signed-in user's uid,
 	 * or `system`) and what triggered it.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public function origin(): ChangeOrigin {
 		return $this->triggers->origin();

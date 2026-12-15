@@ -10,7 +10,7 @@ import { normalizeSeverity, severityLabel } from '../utils/advisories.ts'
  * were checked, each finding with its fixed version and what the admin can
  * do, or that the app ships no manifest to check.
  *
- * @spec openspec/changes/advisories-bundled-libraries
+ * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
  */
 defineProps<{
 	appId: string

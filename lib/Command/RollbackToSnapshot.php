@@ -35,7 +35,7 @@ use Symfony\Component\Console\Question\ConfirmationQuestion;
  * succeeded, else with the `versioniq:install` exit code of the first failed
  * step.
  *
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  * @psalm-api
  */
 class RollbackToSnapshot extends Command {
@@ -50,7 +50,7 @@ class RollbackToSnapshot extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	protected function configure(): void {
 		$this
@@ -67,7 +67,7 @@ class RollbackToSnapshot extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$snapshot = $this->resolveSnapshot($input, $output);

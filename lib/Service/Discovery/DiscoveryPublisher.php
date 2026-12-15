@@ -14,7 +14,7 @@ namespace OCA\Versioniq\Service\Discovery;
 /**
  * Who a provider says publishes a hit, and whether the App Store features it.
  *
- * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+ * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
  */
 final class DiscoveryPublisher {
 	public function __construct(

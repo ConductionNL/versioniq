@@ -28,7 +28,7 @@ use OCP\IAppConfig;
  * A file that does not parse is refused before anything is written, so the
  * previous copy stays in use.
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
  *
  * @psalm-api
  */
@@ -59,7 +59,7 @@ class LocalFeedCopy {
 	 * @return array{copiedAt: int, records: int} The state of the new copy.
 	 * @throws InvalidArgumentException When the file is not a valid feed; nothing is written.
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/tasks.md
 	 */
 	public function import(string $content, int $now): array {
 		$records = self::validated($content);
@@ -78,7 +78,7 @@ class LocalFeedCopy {
 	 *
 	 * @return list<array<array-key, mixed>>|null
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/tasks.md
 	 */
 	public function records(): ?array {
 		try {
@@ -92,7 +92,7 @@ class LocalFeedCopy {
 	/**
 	 * When the copy was imported, or null when there is none.
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/tasks.md
 	 */
 	public function copiedAt(): ?int {
 		$copiedAt = $this->config->getValueInt(Application::APP_ID, self::CONFIG_COPIED_AT, 0);
@@ -104,7 +104,7 @@ class LocalFeedCopy {
 	 * Whether a copy imported at $copiedAt is older than 30 days at $now. No
 	 * copy is not stale; it is missing.
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 	 */
 	public static function isStale(?int $copiedAt, int $now): bool {
 		return $copiedAt !== null && ($now - $copiedAt) > self::MAX_AGE_DAYS * 86400;
@@ -117,7 +117,7 @@ class LocalFeedCopy {
 	 * @return list<array<array-key, mixed>>
 	 * @throws InvalidArgumentException With the reason the file is refused.
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 	 */
 	public static function validated(string $content): array {
 		try {

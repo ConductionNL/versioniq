@@ -69,7 +69,7 @@ final class InstanceSettingsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function testTheRevocationListAddressDefaultsAndAnEmptyOneSwitchesFetchingOff(): void {
 		$settings = $this->store()->read();
@@ -92,7 +92,7 @@ final class InstanceSettingsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function testABadRevocationListAddressOrSwitchChangesNothing(): void {
 		foreach ([['crlUrl' => 'ftp://example.org/root.crl'], ['crlUrl' => 'https://example.org/root.crl', 'disableRevoked' => 'maybe']] as $fields) {
@@ -275,7 +275,7 @@ final class InstanceSettingsTest extends TestCase {
 	/**
 	 * install-manual-upload D4: unsigned uploads are off until an admin turns them on.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.3
 	 */
 	public function testUnsignedUploadsAreOffUntilTurnedOn(): void {
 		$store = $this->store();
@@ -298,7 +298,7 @@ final class InstanceSettingsTest extends TestCase {
 	/**
 	 * Anything but true, false, 1 or 0 is refused, and nothing is written.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.3
 	 */
 	public function testTheUnsignedUploadSwitchRefusesOtherValues(): void {
 		foreach (['yes', '', 'on', '2'] as $value) {
@@ -350,7 +350,7 @@ final class InstanceSettingsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 */
 	public function testTheWaitingPeriodIsReadAndSavedThroughTheSettings(): void {
 		$store = $this->store();
@@ -367,7 +367,7 @@ final class InstanceSettingsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 */
 	public function testTheWaitingPeriodRefuses91AndLeavesEverythingElse(): void {
 		$store = $this->store();
@@ -445,7 +445,7 @@ final class InstanceSettingsTest extends TestCase {
 	 * until the admin switches it off; anything but on or off is refused and
 	 * writes nothing.
 	 *
-	 * @spec openspec/changes/releases-notes-reach/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/tasks.md#task-1.2
 	 */
 	public function testTheUserNoticeSwitchIsOnByDefaultAndCanBeTurnedOff(): void {
 		$store = $this->store();
@@ -460,7 +460,7 @@ final class InstanceSettingsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-notes-reach/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/tasks.md#task-1.2
 	 */
 	public function testAnUnclearUserNoticeValueIsRefusedAndNothingIsWritten(): void {
 		try {
@@ -476,7 +476,7 @@ final class InstanceSettingsTest extends TestCase {
 	/**
 	 * The installer reads the same key the page writes.
 	 *
-	 * @spec openspec/changes/releases-notes-reach/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/tasks.md#task-1.2
 	 */
 	public function testThePageAndTheInstallerShareTheKey(): void {
 		self::assertSame(\OCA\Versioniq\Service\InstallerService::KEY_NOTIFY_USERS_ON_UPDATE, InstanceSettings::KEY_NOTIFY_USERS_ON_UPDATE);
@@ -484,7 +484,7 @@ final class InstanceSettingsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
 	 */
 	public function testTheOsvBaseDefaultsToThePublicApiAndMustBeHttps(): void {
 		$settings = $this->store()->read();

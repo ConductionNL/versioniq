@@ -128,7 +128,7 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * Each card names the info.xml authors and carries the marks a named
 	 * source backs for its binding.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public function testACardNamesThePublisherAndItsTrustMarks(): void {
 		\OC_App::$allApps = [
@@ -229,7 +229,7 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * An author element with only attributes names nobody: its mail address
 	 * is never read as a name (inventory-app-details-card D2).
 	 *
-	 * @spec openspec/changes/inventory-app-details-card/tasks.md#1-payload
+	 * @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#1-payload
 	 */
 	public function testAnAuthorWithOnlyAttributesNamesNobody(): void {
 		\OC_App::$allApps = [

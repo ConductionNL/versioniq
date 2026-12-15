@@ -25,7 +25,7 @@ use OCP\OpenMetrics\MetricType;
  * lines it is behind (`unknown` before the first availability sweep). On
  * Nextcloud 32 the `<openmetrics>` entry is ignored and this class never loads.
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
  *
  * @psalm-api
  */
@@ -41,7 +41,7 @@ class AppVersionMetricFamily implements IMetricFamily {
 	/**
 	 * The metric family name.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
 	 */
 	public function name(): string {
 		return self::NAME;
@@ -50,7 +50,7 @@ class AppVersionMetricFamily implements IMetricFamily {
 	/**
 	 * A gauge: one value per app.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
 	 */
 	public function type(): MetricType {
 		return MetricType::gauge;
@@ -59,7 +59,7 @@ class AppVersionMetricFamily implements IMetricFamily {
 	/**
 	 * No unit: the samples are versions.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
 	 */
 	public function unit(): string {
 		return '';
@@ -68,7 +68,7 @@ class AppVersionMetricFamily implements IMetricFamily {
 	/**
 	 * The help text of the metric family.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
 	 */
 	public function help(): string {
 		return 'Installed app versions, one sample per app';
@@ -79,7 +79,7 @@ class AppVersionMetricFamily implements IMetricFamily {
 	 *
 	 * @return Generator<Metric>
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
 	 */
 	public function metrics(): Generator {
 		$behind = $this->linesBehind();

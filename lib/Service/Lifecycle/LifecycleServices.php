@@ -19,7 +19,7 @@ use OCA\Versioniq\Service\Advisory\ServerVersionProvider;
  * end-of-life date, the successor list and the replacement of an app with
  * its successor (inventory-lifecycle-signals, design D3 to D5).
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  *
  * @psalm-api
  */

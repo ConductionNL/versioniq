@@ -226,7 +226,7 @@ test.describe("forge installs (fixture-backed)", () => {
  * seeds the cache with one forced install from occ and moves back to 1.0.0
  * before driving the page.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  */
 test.describe("installing past the declared maximum", () => {
 	const RELEASES = [

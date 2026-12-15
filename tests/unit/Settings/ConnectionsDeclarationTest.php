@@ -32,7 +32,7 @@ use RecursiveIteratorIterator;
  * was also validated against the schema itself, fetched from integriq
  * `development` with `gh api`, when this test was written.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-001-versioniq-declares-its-outside-connections-in-one-static-file
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-001-versioniq-declares-its-outside-connections-in-one-static-file
  */
 final class ConnectionsDeclarationTest extends TestCase {
 	/** @var array<string, string> The fields the schema allows on one connection, with their JSON type. */

@@ -43,7 +43,7 @@ use Throwable;
  * asset or checksum URL named. The token belongs to one forge; a release that
  * links an asset elsewhere must not hand that host the token.
  *
- * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.3
  */
 final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 	use BuildsByParameterName;

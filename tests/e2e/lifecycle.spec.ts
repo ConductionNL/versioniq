@@ -25,7 +25,7 @@ import {
  * fixtureapp2 1.2.0 first and only then disables fixtureapp; a successor
  * download that fails its checksum leaves fixtureapp enabled.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  */
 
 const SUCCESSOR_SOURCE = `forgejo:fixtureowner/${FIXTURE_APP2}`;

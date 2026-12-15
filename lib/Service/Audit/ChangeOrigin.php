@@ -26,7 +26,7 @@ final class ChangeOrigin {
 	/**
 	 * A change the hourly comparison found: no event reported it.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes
 	 */
 	public static function hourly(): self {
 		return new self(ExternalChangeRecorder::HOURLY_TRIGGER, ExternalChangeRecorder::SYSTEM);

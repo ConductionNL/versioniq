@@ -44,7 +44,7 @@ class CandidateSelector {
 	 * Versions in `$skipped` are dropped before choosing, so the next qualifying
 	 * version is chosen instead (pinning-ranges-and-skips D2).
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 * @param list<string> $availableVersions
 	 * @param list<string> $skipped Versions an admin skipped.
 	 */
@@ -74,7 +74,7 @@ class CandidateSelector {
 	 * version: the range rule the nightly job applies, and the one a policy
 	 * that holds manual installs applies to them.
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
 	 */
 	public function withinLevel(string $installedVersion, string $candidate, string $level): bool {
 		if ($level === Policy::LEVEL_ALL) {

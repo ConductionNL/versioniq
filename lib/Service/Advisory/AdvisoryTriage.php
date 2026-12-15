@@ -33,8 +33,8 @@ use DateTimeImmutable;
  * ignored and the advisory counts again. Each kept advisory carries its owner
  * as `assignee` when one is set.
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
  *
  * @psalm-api
  */
@@ -50,7 +50,7 @@ final class AdvisoryTriage {
 	 * @param array<string, array<string, mixed>> $triage The triage map, keyed `{appId}|{advisoryId}`.
 	 * @param string $now ISO 8601 time to judge end dates by.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	public function __construct(
 		private readonly array $triage,
@@ -62,7 +62,7 @@ final class AdvisoryTriage {
 	/**
 	 * Apply the triage map to one snapshot row.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, mixed> $row One row of the snapshot.
 	 * @return array<string, mixed> The row with `dismissedAdvisories` and the state worked out again.
 	 */
@@ -81,7 +81,7 @@ final class AdvisoryTriage {
 	/**
 	 * The ids of the advisories a triaged row holds as dismissed, as a set.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, mixed> $row A row returned by {@see apply()}.
 	 * @return array<string, true>
 	 */
@@ -105,7 +105,7 @@ final class AdvisoryTriage {
 	 * Split a row's advisories into the ones that count and the ones a dismissal
 	 * still holds for, each carrying its owner when one is set.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 	 * @param array<string, mixed> $row One row of the snapshot.
 	 * @return array{0: list<mixed>, 1: list<mixed>} The kept and the dismissed advisories.
 	 */
@@ -132,7 +132,7 @@ final class AdvisoryTriage {
 	/**
 	 * The triage entry of one advisory of a row, or an empty one.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, mixed> $row The row.
 	 * @param mixed $advisory The advisory.
 	 * @return array<string, mixed>
@@ -147,7 +147,7 @@ final class AdvisoryTriage {
 	 * The state of a row whose every advisory is dismissed: vulnerable becomes
 	 * available (and loses the recommendation), available becomes none.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, mixed> $row The row.
 	 * @return array<string, mixed>
 	 */
@@ -166,7 +166,7 @@ final class AdvisoryTriage {
 	/**
 	 * Whether a dismissal still holds for the installed version.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param mixed $dismissal The stored dismissal, if any.
 	 * @param mixed $installed The installed version.
 	 */
@@ -182,7 +182,7 @@ final class AdvisoryTriage {
 	 * Whether a dismissal's end date is still ahead. No end date holds for good;
 	 * an end date that cannot be read counts as passed, so the advisory counts again.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param mixed $until The end date.
 	 */
 	private function stillOpen(mixed $until): bool {

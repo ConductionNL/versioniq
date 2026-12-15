@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * The `advisories` column is added to the audit table when missing and the
  * step changes nothing when it is there (audit-security-reports D2).
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
  */
 final class Version1005Date20261114090000Test extends TestCase {
 	private function migrate(bool $hasTable, bool $hasColumn, ?array &$added): ?ISchemaWrapper {
