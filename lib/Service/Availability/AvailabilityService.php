@@ -169,7 +169,8 @@ class AvailabilityService implements AvailabilityServiceInterface {
 			return [[], $listing['error'] ?? 'The source did not answer.', $sourceId];
 		}
 
-		$versions = is_array($listing['availableVersions'] ?? null) ? $listing['availableVersions'] : [];
+		// array_values: getAppVersions() declares a list but its filters keep keys.
+		$versions = is_array($listing['availableVersions'] ?? null) ? array_values($listing['availableVersions']) : [];
 
 		return [$versions, null, is_string($listing['sourceId'] ?? null) ? $listing['sourceId'] : $sourceId];
 	}
@@ -209,8 +210,9 @@ class AvailabilityService implements AvailabilityServiceInterface {
 		$versions = $error === null && is_array($listing['availableVersions'] ?? null) ? $listing['availableVersions'] : [];
 		$sourceId = is_string($listing['sourceId'] ?? null) ? $listing['sourceId'] : $check->sourceId;
 		if ($error === null) {
+			// array_values: the listing's filters keep keys although it is declared a list.
 			/** @var list<array<string, mixed>> $versions */
-			$this->listings[$appId] = ['installedVersion' => $check->installedVersion, 'versions' => $versions];
+			$this->listings[$appId] = ['installedVersion' => $check->installedVersion, 'versions' => array_values($versions)];
 		}
 
 		$judged = $this->recordWithdrawals($appId, $error === null ? $versions : []);
