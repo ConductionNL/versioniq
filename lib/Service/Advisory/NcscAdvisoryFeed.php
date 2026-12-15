@@ -135,13 +135,16 @@ class NcscAdvisoryFeed {
 	 * @param array{document: ?array<array-key, mixed>, url: string} $found The document and its URL.
 	 */
 	private function indexDocument(NcscRead $read, array $found): void {
-		$targets = $found['document'] === null ? [] : $this->matcher->targets($found['document']);
-		$entry = $targets === [] ? null : NcscDocument::entry($found['document'], ['targets' => $targets, 'url' => $found['url']]);
-		if ($entry === null) {
+		$document = $found['document'];
+		$targets = $document === null ? [] : $this->matcher->targets($document);
+		$entry = $document === null || $targets === [] ? null : NcscDocument::entry($document, ['targets' => $targets, 'url' => $found['url']]);
+		// NcscDocument::entry() answers null unless the id is a non-empty string.
+		$id = $entry['id'] ?? null;
+		if ($entry === null || !is_string($id)) {
 			return;
 		}
 
-		$read->index[$entry['id']] = $entry;
+		$read->index[$id] = $entry;
 		$read->matched++;
 	}
 
@@ -156,7 +159,14 @@ class NcscAdvisoryFeed {
 	private function pending(array $lines, string $cursor): array {
 		$after = self::time($cursor) ?? (new DateTimeImmutable('@' . $this->time->getTime()))->modify('-' . self::FIRST_READ_DAYS . ' days');
 		$pending = array_values(array_filter($lines, static fn (array $line): bool => self::time($line[1]) > $after));
-		usort($pending, static fn (array $a, array $b): int => self::time($a[1]) <=> self::time($b[1]));
+		usort(
+			$pending,
+			/**
+			 * @param array{0: string, 1: string} $a
+			 * @param array{0: string, 1: string} $b
+			 */
+			static fn (array $a, array $b): int => self::time($a[1]) <=> self::time($b[1])
+		);
 
 		return $pending;
 	}
@@ -192,8 +202,8 @@ class NcscAdvisoryFeed {
 	 */
 	private static function changeLine(string $raw): ?array {
 		$fields = str_getcsv(trim($raw), ',', '"', '');
-		$path = (string)($fields[0] ?? '');
-		$changed = (string)($fields[1] ?? '');
+		$path = $fields[0] ?? '';
+		$changed = $fields[1] ?? '';
 		if (!str_ends_with($path, '.json') || str_contains($path, '..') || self::time($changed) === null) {
 			return null;
 		}
@@ -213,6 +223,7 @@ class NcscAdvisoryFeed {
 			return $response['error'];
 		}
 
+		/** @var mixed $decoded */
 		$decoded = json_decode((string)$response['body'], true);
 
 		return is_array($decoded) ? $decoded : null;
@@ -259,9 +270,15 @@ class NcscAdvisoryFeed {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function storedIndex(): array {
+		/** @var mixed $decoded */
 		$decoded = json_decode($this->config->getValueString(Application::APP_ID, self::CONFIG_INDEX, '{}', lazy: true), true);
+		if (!is_array($decoded)) {
+			return [];
+		}
 
-		return is_array($decoded) ? array_filter($decoded, is_array(...)) : [];
+		// The index is stored by advisory id (a JSON object of entries), so every kept key is a string.
+		/** @var array<string, array<string, mixed>> */
+		return array_filter($decoded, is_array(...));
 	}
 
 	/**
