@@ -268,13 +268,10 @@ class ChannelController extends OCSController {
 	}
 
 	/**
-	 * The refusal of a change to an app's settings: 403 for a non-admin, 400 for a malformed app id; null when it may go ahead.
-	 *
-	 * @return DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>|null
-	 */
-	/**
 	 * 400 for a well-formed app id that is not installed, as pinning answers;
 	 * clearing stays allowed so a channel left by a removed app can be tidied.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
 	private function notInstalledRefusal(string $appId): ?DataResponse {
 		try {
@@ -290,6 +287,11 @@ class ChannelController extends OCSController {
 		return null;
 	}
 
+	/**
+	 * The refusal of a change to an app's settings: 403 for a non-admin, 400 for a malformed app id; null when it may go ahead.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>|null
+	 */
 	private function appRefusal(string $appId): ?DataResponse {
 		if (!$this->isAdmin()) {
 			return self::forbidden();
