@@ -23,6 +23,8 @@ use OCA\Versioniq\Service\Source\SourceBinding;
  * reached included, leaves it unsigned, which is the stricter path.
  *
  * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+ *
+ * @psalm-api
  */
 class StoreSignatureCheck {
 	public function __construct(

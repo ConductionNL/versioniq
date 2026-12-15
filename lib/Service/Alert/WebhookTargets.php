@@ -20,6 +20,8 @@ use InvalidArgumentException;
  *
  * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  * @psalm-import-type TargetView from WebhookTargetStore
+ *
+ * @psalm-api
  */
 class WebhookTargets {
 	public const TEST_ALERT = ['kind' => 'test', 'subject' => 'test', 'parameters' => [], 'text' => 'Test message from Versioniq: this webhook target works.'];

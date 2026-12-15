@@ -22,6 +22,8 @@ use Psr\Log\LoggerInterface;
  * raised the alert, and it never throws into the notifier that called it.
  *
  * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ *
+ * @psalm-api
  */
 class AlertDispatcher {
 	/** The alert kind of each notification subject. */

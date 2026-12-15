@@ -28,6 +28,8 @@ use Throwable;
  * @psalm-type Inventory = array{server:array{name:string,version:string,purl:string},apps:list<InventoryApp>}
  *
  * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ *
+ * @psalm-api
  */
 class InventoryBuilder {
 	public function __construct(

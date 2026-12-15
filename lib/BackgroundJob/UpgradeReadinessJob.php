@@ -24,6 +24,8 @@ use Throwable;
  * targets: `{server: string, php: string}`.
  *
  * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ *
+ * @psalm-api
  */
 class UpgradeReadinessJob extends QueuedJob {
 	public function __construct(

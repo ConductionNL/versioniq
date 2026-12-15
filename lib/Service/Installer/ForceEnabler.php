@@ -24,6 +24,8 @@ use Throwable;
  * Versioniq added it; a success records the override and writes its audit row.
  *
  * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ *
+ * @psalm-api
  */
 class ForceEnabler {
 	public function __construct(

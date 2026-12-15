@@ -21,6 +21,8 @@ use OCP\Security\ISecureRandom;
  * here, with this instance's id, the time and a fresh UUID.
  *
  * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ *
+ * @psalm-api
  */
 class SbomExporter {
 	/** The media type of each format. */

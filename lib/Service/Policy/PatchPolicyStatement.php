@@ -21,6 +21,8 @@ use OCP\IL10N;
  * these lines and offers the same lines as a text download.
  *
  * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ *
+ * @psalm-api
  */
 class PatchPolicyStatement {
 	public function __construct(

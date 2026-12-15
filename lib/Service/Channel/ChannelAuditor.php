@@ -21,6 +21,8 @@ use OCP\IUserSession;
  * Records a channel change in the audit trail as operation `settings`, by the signed-in admin.
  *
  * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+ *
+ * @psalm-api
  */
 class ChannelAuditor {
 	public function __construct(
