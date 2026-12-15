@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Service\Installer;
 
+use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
@@ -33,6 +34,12 @@ final class InstallerGoldenSupport {
 	 * @param array<string, object> $services
 	 */
 	public static function useServices(array $services): void {
+		if (!self::isUnitOnly()) {
+			// A loaded server types OC::$server as OC\Server, so no stand-in can be
+			// assigned; these cases run on the unit-only bootstrap.
+			TestCase::markTestSkipped('Runs on the unit-only bootstrap, whose server container it replaces.');
+		}
+
 		// The installer analyses an archive's dependencies through the
 		// platform's analyzer (stubbed: nothing missing unless a test says so).
 		$services += [\OC\App\DependencyAnalyzer::class => new \OC\App\DependencyAnalyzer()];
@@ -54,7 +61,9 @@ final class InstallerGoldenSupport {
 	}
 
 	public static function resetServices(): void {
-		\OC::$server = null;
+		if (self::isUnitOnly()) {
+			\OC::$server = null;
+		}
 	}
 
 	/**

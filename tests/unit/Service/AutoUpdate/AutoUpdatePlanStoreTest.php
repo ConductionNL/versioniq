@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  *
  * @uses \OCA\Versioniq\Service\Settings\StoredSnapshot
  */

@@ -65,6 +65,8 @@ test.describe("instances", () => {
 		const context = await playwrightRequest.newContext({
 			baseURL,
 			storageState: undefined,
+			// Nextcloud answers an unauthenticated OCS call with a 401 that
+			// carries no Basic challenge, so the credentials must go up front.
 			httpCredentials: { username: USER, password: PASS, send: "always" },
 		});
 		try {

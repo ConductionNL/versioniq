@@ -716,7 +716,7 @@ test.describe("security fixes in the auto-update job", () => {
  * The hourly reconcile job records version changes and disables that no
  * Versioniq event reported.
  *
- * @spec openspec/changes/audit-external-changes/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-17-audit-external-changes/specs/audit-trail/spec.md
  */
 test.describe("external changes", () => {
 	const HOURLY_TRIGGER =

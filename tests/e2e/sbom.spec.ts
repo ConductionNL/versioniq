@@ -98,6 +98,8 @@ test.describe("SBOM downloads", () => {
 		const context = await playwrightRequest.newContext({
 			baseURL,
 			storageState: { cookies: [], origins: [] },
+			// Nextcloud answers an unauthenticated OCS call with a 401 that
+			// carries no Basic challenge, so the credentials must go up front.
 			httpCredentials: { username: "sbom-e2e-user", password: "sbomUserPass123", send: "always" },
 		});
 		try {

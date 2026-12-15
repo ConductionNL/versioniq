@@ -528,9 +528,10 @@ class ApiController extends OCSController {
 	 *
 	 * @param string|null $repo Restrict the pattern to a single repository; omit or leave blank to trust the whole owner
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array{trustedPatterns: list<string>}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_UNPROCESSABLE_ENTITY, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{trustedPatterns: list<string>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_UNPROCESSABLE_ENTITY, array{message: string}, array{}>
 	 *
 	 * 200: The full trusted-pattern list after the addition
+	 * 400: The forge is retired or the pattern is invalid
 	 * 403: Caller is not an administrator
 	 * 422: The pattern is not forge-qualified or is otherwise unacceptable
 	 *
@@ -2365,9 +2366,10 @@ class ApiController extends OCSController {
 	 *
 	 * @param mixed $securityOnly `1`/`0` (or `true`/`false`): only the security-relevant entries; OMIT for all
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: A page of audit entries, newest first
+	 * 400: The from/to period or its time zone is invalid
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
@@ -2596,7 +2598,7 @@ class ApiController extends OCSController {
 	/**
 	 * Store the instance's minimum age when the request sent one.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	private function storeMinAgeDays(?int $minAgeDays): void {
 		if ($minAgeDays !== null) {
@@ -2608,7 +2610,7 @@ class ApiController extends OCSController {
 	 * The optional `minAgeDays` parameter: null when absent or empty, the
 	 * number when it is a whole number from 0 to 90, false otherwise.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	private function optionalMinAgeDays(): int|false|null {
 		/** @var mixed $value */

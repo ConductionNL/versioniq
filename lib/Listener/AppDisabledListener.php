@@ -36,7 +36,7 @@ class AppDisabledListener implements IEventListener {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function handle(Event $event): void {
 		if (!($event instanceof AppDisableEvent)) {
