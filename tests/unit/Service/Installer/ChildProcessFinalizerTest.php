@@ -451,8 +451,9 @@ final class ChildProcessFinalizerTest extends TestCase {
 	}
 
 	public function testTheConfigSyncIsSkippedWithoutAConfigDirectory(): void {
-		// Nothing booted a server in this process, so \OC::$configDir is unset.
-		\OC::$configDir = null;
+		// No config directory known (a server types the property as string, so
+		// empty rather than null stands for 'unset'); tearDown restores it.
+		\OC::$configDir = '';
 		$this->config->expects($this->never())->method('setSystemValues');
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains('could not read config/config.php, or it has no `version` key'));
