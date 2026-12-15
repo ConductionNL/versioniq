@@ -4,7 +4,7 @@
 // The bundled-library snapshot the daily OSV check stores per app, as
 // `GET /api/advisories` returns it under `libraries`.
 //
-// @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
+// @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 
 import { t } from '@nextcloud/l10n'
 
@@ -35,7 +35,7 @@ export const BUNDLED_LIBRARIES_ANCHOR = 'section-bundled-libraries'
  * Whether an app's last library check found anything, for the card badge.
  *
  * @param check The app's entry in the snapshot, if any.
- * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
+ * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
  */
 export function hasLibraryFindings (check: LibraryCheck | null | undefined): boolean {
 	return Array.isArray(check?.findings) && check.findings.length > 0
@@ -45,7 +45,7 @@ export function hasLibraryFindings (check: LibraryCheck | null | undefined): boo
  * The apps to list, sorted with the ones carrying findings first, then by id.
  *
  * @param snapshot The stored snapshot per app id.
- * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
+ * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
  */
 export function libraryRows (snapshot: Record<string, LibraryCheck>): Array<{ appId: string, check: LibraryCheck }> {
 	return Object.entries(snapshot)
@@ -59,7 +59,7 @@ export function libraryRows (snapshot: Record<string, LibraryCheck>): Array<{ ap
  *
  * @param checkedAt Unix seconds of the last completed check, or null.
  * @param nowSeconds Current time in unix seconds.
- * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
+ * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
  */
 export function librariesFreshnessLabel (checkedAt: number | null, nowSeconds: number): string {
 	if (checkedAt === null) {

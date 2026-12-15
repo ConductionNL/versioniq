@@ -33,7 +33,7 @@ class LibraryAdvisoryCheck {
 	/**
 	 * Check every enabled app's libraries and store the result.
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 * @param int $now The time the check completes, stored as `checkedAt`.
 	 */
 	public function checkAll(int $now): void {

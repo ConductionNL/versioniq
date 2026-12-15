@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// @spec openspec/changes/archive/2026-11-17-audit-external-changes
+// @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 import { describe, expect, it, vi } from 'vitest'
 import { historyMessage, leftDisabledMarks, leftDisabledNotice, operationLabel } from './externalChanges.ts'
 

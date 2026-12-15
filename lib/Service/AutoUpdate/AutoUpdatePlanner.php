@@ -52,10 +52,10 @@ final class AutoUpdatePlanner {
 	 * @param array<string, string>|null $levels The level per app; null reads the stored policies.
 	 * @param \DateTimeImmutable|null $now The run's time; now when null.
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
-	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
-	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
+	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
 	 */
 	public function plan(array $advisories = ['rows' => [], 'fresh' => false], ?PatchPolicy $patchPolicy = null, ?array $levels = null, ?\DateTimeImmutable $now = null): AutoUpdatePlan {
 		return $this->planRun(new PlanRun($advisories['rows'], $advisories['fresh'], $patchPolicy ?? PatchPolicy::none()), $levels, $now);
@@ -66,7 +66,7 @@ final class AutoUpdatePlanner {
 	 * from its stored policy, and never in file mode, where the stores are not
 	 * the source (autoupdate-default-and-config-file D4).
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
 	 */
 	private function minAgeDaysOf(string $appId): ?int {
 		if ($this->stores->policySource?->filePath() !== null) {
@@ -184,7 +184,7 @@ final class AutoUpdatePlanner {
 	 *
 	 * @param list<array{version: string, releasedAt: ?string}> $entries The source's versions.
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
 	 */
 	private function subjectWithAges(PlanTarget $target, string $installedVersion, array $entries): PlanSubject {
 		$available = array_column($entries, 'version');
@@ -365,7 +365,7 @@ final class AutoUpdatePlanner {
 	 *
 	 * @return list<array{version: string, releasedAt: ?string}>|null
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
 	 */
 	private function availableEntries(string $appId): ?array {
 		$result = $this->install->installerService->getAppVersions($appId);

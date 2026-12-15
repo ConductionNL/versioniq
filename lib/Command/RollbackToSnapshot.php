@@ -224,9 +224,13 @@ class RollbackToSnapshot extends Command {
 	 */
 	private static function orphanedLine(array $outcome): string {
 		$payload = is_array($outcome['payload']) ? $outcome['payload'] : [];
-		$migrations = is_array($payload['orphanedMigrations'] ?? null) ? $payload['orphanedMigrations'] : [];
+		/** @var mixed $migrations */
+		$migrations = $payload['orphanedMigrations'] ?? null;
+		if (!is_array($migrations) || $migrations === []) {
+			return 'no migrations orphaned';
+		}
 
-		return $migrations === [] ? 'no migrations orphaned' : 'would orphan ' . implode(', ', array_map('strval', $migrations));
+		return 'would orphan ' . implode(', ', array_map(static fn (mixed $migration): string => is_scalar($migration) ? (string)$migration : '', $migrations));
 	}
 
 	/**
@@ -234,7 +238,9 @@ class RollbackToSnapshot extends Command {
 	 */
 	private function printOutcome(OutputInterface $output, array $outcome): void {
 		$payload = is_array($outcome['payload']) ? $outcome['payload'] : [];
-		$message = is_string($payload['message'] ?? null) ? ': ' . $payload['message'] : '';
+		/** @var mixed $failure */
+		$failure = $payload['message'] ?? null;
+		$message = is_string($failure) ? ': ' . $failure : '';
 		$output->writeln(sprintf('%s %s -> %s %s%s', (string)$outcome['appId'], (string)$outcome['from'], (string)$outcome['to'], (string)$outcome['outcome'], $outcome['outcome'] === 'failed' ? $message : ''));
 	}
 

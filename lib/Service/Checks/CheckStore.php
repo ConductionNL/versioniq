@@ -104,6 +104,7 @@ class CheckStore {
 		}
 
 		$checks = [];
+		/** @var mixed $entry */
 		foreach ($decoded as $entry) {
 			$check = is_array($entry) ? self::storedVerdict($entry) : null;
 			if ($check === null) {
@@ -136,6 +137,7 @@ class CheckStore {
 		}
 
 		$checks = [];
+		/** @var mixed $entry */
 		foreach ($value as $index => $entry) {
 			$check = is_array($entry) ? $this->configuredCommand($entry) : null;
 			if ($check === null) {
@@ -202,7 +204,9 @@ class CheckStore {
 			throw new InvalidArgumentException(sprintf('The apps of check "%s" must be app ids.', $name));
 		}
 
-		$id = is_string($entry['id'] ?? null) ? $entry['id'] : '';
+		/** @var mixed $sentId */
+		$sentId = $entry['id'] ?? null;
+		$id = is_string($sentId) ? $sentId : '';
 		$previous = $existing[$id] ?? null;
 		if ($previous === null) {
 			$id = bin2hex(random_bytes(6));
@@ -261,8 +265,12 @@ class CheckStore {
 		if (!is_string($name) || trim($name) === '' || !is_string($url) || trim($url) === '') {
 			return null;
 		}
-		$id = is_string($entry['id'] ?? null) && $entry['id'] !== '' ? $entry['id'] : substr(hash('sha256', $name . "\n" . $url), 0, 12);
-		$token = is_string($entry['token'] ?? null) && $entry['token'] !== '' ? $entry['token'] : null;
+		/** @var mixed $storedId */
+		$storedId = $entry['id'] ?? null;
+		$id = is_string($storedId) && $storedId !== '' ? $storedId : substr(hash('sha256', $name . "\n" . $url), 0, 12);
+		/** @var mixed $storedToken */
+		$storedToken = $entry['token'] ?? null;
+		$token = is_string($storedToken) && $storedToken !== '' ? $storedToken : null;
 
 		return UpdateCheck::verdict($id, trim($name), trim($url), self::appList($entry['apps'] ?? []) ?? [], $token);
 	}
@@ -281,6 +289,7 @@ class CheckStore {
 				return null;
 			}
 		}
+		/** @var list<string> $command */
 		if (trim($command[0]) === '') {
 			return null;
 		}
@@ -290,7 +299,6 @@ class CheckStore {
 			return null;
 		}
 
-		/** @var list<string> $command */
 		return UpdateCheck::command(trim($name), $command, $apps, $timeout);
 	}
 
@@ -322,7 +330,8 @@ class CheckStore {
 	 */
 	private static function appList(mixed $apps): ?array {
 		if (is_string($apps)) {
-			$apps = preg_split('/[\s,]+/', $apps, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+			$split = preg_split('/[\s,]+/', $apps, -1, PREG_SPLIT_NO_EMPTY);
+			$apps = $split === false ? [] : $split;
 		}
 		if (!is_array($apps)) {
 			return null;

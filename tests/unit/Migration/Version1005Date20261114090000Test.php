@@ -28,11 +28,13 @@ use PHPUnit\Framework\TestCase;
 final class Version1005Date20261114090000Test extends TestCase {
 	private function migrate(bool $hasTable, bool $hasColumn, ?array &$added): ?ISchemaWrapper {
 		$added = [];
-		$table = $this->createMock(ITable::class);
+		// OCP\DB\Schema\ITable/IColumn are Nextcloud 35's; before that the schema
+		// hands out Doctrine's Table and Column (info.xml supports 32-35).
+		$table = $this->createMock(self::schemaType(ITable::class, 'Doctrine\\DBAL\\Schema\\Table'));
 		$table->method('hasColumn')->with('advisories')->willReturn($hasColumn);
-		$table->method('addColumn')->willReturnCallback(function (string $name, $type, array $options = []) use (&$added): IColumn {
+		$table->method('addColumn')->willReturnCallback(function (string $name, $type, array $options = []) use (&$added): object {
 			$added[] = [$name, $type, $options];
-			return $this->createMock(IColumn::class);
+			return $this->createMock(self::schemaType(IColumn::class, 'Doctrine\\DBAL\\Schema\\Column'));
 		});
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->with('app_versions_audit')->willReturn($hasTable);
@@ -56,5 +58,14 @@ final class Version1005Date20261114090000Test extends TestCase {
 	public function testNothingChangesWithoutTheTable(): void {
 		$this->assertNull($this->migrate(false, false, $added));
 		$this->assertSame([], $added);
+	}
+
+	/**
+	 * The OCP schema interface when the server has it (35+), else Doctrine's class.
+	 *
+	 * @return class-string
+	 */
+	private static function schemaType(string $ocp, string $doctrine): string {
+		return interface_exists($ocp) ? $ocp : $doctrine;
 	}
 }

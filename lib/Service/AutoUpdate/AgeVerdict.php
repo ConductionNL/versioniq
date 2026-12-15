@@ -17,7 +17,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * the in-level versions past the minimum age, an admin's exception and a
  * security fix let through early, and that fix with its advisory ids.
  *
- * @spec openspec/changes/archive/2026-11-24-releases-minimum-age
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
  */
 final class AgeVerdict {
 	/**

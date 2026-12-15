@@ -73,19 +73,37 @@ function formatTime (iso: string | null): string {
 }
 
 /**
+ * @param proposal An approved proposal.
+ * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ */
+function approvedText (proposal: Proposal): string {
+	const user = proposal.approvedBy ?? ''
+	return proposal.approvedAt
+		? t('versioniq', 'Approved by {user} on {date}', { user, date: formatTime(proposal.approvedAt) })
+		: t('versioniq', 'Approved by {user}', { user })
+}
+
+/**
+ * @param proposal A declined proposal.
+ * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ */
+function declinedText (proposal: Proposal): string {
+	const user = proposal.declinedBy ?? ''
+	return proposal.declineReason
+		? t('versioniq', 'Declined by {user}: {reason}', { user, reason: proposal.declineReason })
+		: t('versioniq', 'Declined by {user}', { user })
+}
+
+/**
  * @param proposal The proposal.
  * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 function statusText (proposal: Proposal): string {
 	switch (proposal.status) {
 	case 'approved':
-		return proposal.approvedAt
-			? t('versioniq', 'Approved by {user} on {date}', { user: proposal.approvedBy ?? '', date: formatTime(proposal.approvedAt) })
-			: t('versioniq', 'Approved by {user}', { user: proposal.approvedBy ?? '' })
+		return approvedText(proposal)
 	case 'declined':
-		return proposal.declineReason
-			? t('versioniq', 'Declined by {user}: {reason}', { user: proposal.declinedBy ?? '', reason: proposal.declineReason })
-			: t('versioniq', 'Declined by {user}', { user: proposal.declinedBy ?? '' })
+		return declinedText(proposal)
 	case 'awaiting_approval':
 		return t('versioniq', 'Awaiting approval since {date}', { date: formatTime(proposal.proposedAt) })
 	case 'in_notice':

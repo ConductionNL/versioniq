@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // The bundled-library section of one app on the Advisories tab, and the
 // Bundled libraries block that holds it (advisories-bundled-libraries).
-// @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries
+// @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import AdvisoriesPanel from './AdvisoriesPanel.vue'

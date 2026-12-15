@@ -35,10 +35,10 @@ final class InstanceSnapshot {
 	 * @throws \InvalidArgumentException without an id, a time or who took it, or with an unknown reason
 	 */
 	public function __construct(array $meta, public readonly array $apps) {
-		$this->id = (string)($meta['id'] ?? '');
-		$this->takenAt = (string)($meta['takenAt'] ?? '');
-		$this->takenBy = (string)($meta['takenBy'] ?? '');
-		$this->reason = (string)($meta['reason'] ?? '');
+		$this->id = $meta['id'] ?? '';
+		$this->takenAt = $meta['takenAt'] ?? '';
+		$this->takenBy = $meta['takenBy'] ?? '';
+		$this->reason = $meta['reason'] ?? '';
 		$this->name = self::stringOrNull($meta['name'] ?? null);
 		$this->assertValid();
 	}
@@ -68,7 +68,11 @@ final class InstanceSnapshot {
 	 */
 	public static function fromArray(array $payload): self {
 		$apps = [];
+		/** @var mixed $app */
 		foreach ((array)($payload['apps'] ?? []) as $appId => $app) {
+			if (!is_string($appId)) {
+				throw new \InvalidArgumentException('Malformed app entry in snapshot');
+			}
 			$apps[$appId] = self::storedApp($appId, $app);
 		}
 		$name = self::stringOrNull($payload['name'] ?? null);
@@ -139,12 +143,14 @@ final class InstanceSnapshot {
 	 * @return array{version: string, sourceId: ?string, enabled: bool}
 	 */
 	private static function storedApp(mixed $appId, mixed $app): array {
-		if (!is_string($appId) || !is_array($app) || !is_string($app['version'] ?? null)) {
+		/** @var mixed $version */
+		$version = is_array($app) ? ($app['version'] ?? null) : null;
+		if (!is_string($appId) || !is_array($app) || !is_string($version)) {
 			throw new \InvalidArgumentException('Malformed app entry in snapshot');
 		}
 
 		return [
-			'version' => $app['version'],
+			'version' => $version,
 			'sourceId' => self::stringOrNull($app['sourceId'] ?? null),
 			'enabled' => (bool)($app['enabled'] ?? false),
 		];

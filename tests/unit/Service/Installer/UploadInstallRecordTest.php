@@ -91,6 +91,7 @@ final class UploadInstallRecordTest extends TestCase {
 	}
 
 	public function testAnUnsignedUploadIsAuditedAndCachedUnderTheUploadSource(): void {
+		self::requireServerStandIn();
 		$archive = $this->archive();
 		$binding = SourceBinding::github('acme', 'myapp');
 
@@ -118,6 +119,7 @@ final class UploadInstallRecordTest extends TestCase {
 	}
 
 	public function testAnUploadWhoseShaChangedIsAuditedAsAFailureAndNotCached(): void {
+		self::requireServerStandIn();
 		$archive = $this->archive();
 
 		try {
@@ -175,6 +177,7 @@ final class UploadInstallRecordTest extends TestCase {
 	}
 
 	public function testAnUploadThatIsGoneIsRefusedAndAuditedAsAFailure(): void {
+		self::requireServerStandIn();
 		try {
 			$this->quietly(fn (): array => $this->externalInstaller()->installLocalArchive('myapp', '2.0.0', new LocalArchive($this->root . '/gone.tar.gz', str_repeat('0', 64)), SourceBinding::appStore()));
 			self::fail('An archive that cannot be read was installed.');
@@ -189,6 +192,7 @@ final class UploadInstallRecordTest extends TestCase {
 	}
 
 	public function testADryRunOfAnUploadRunsTheChecksOnTheUnpackedPackage(): void {
+		self::requireServerStandIn();
 		$archive = $this->archive();
 		$checks = [['name' => 'lint', 'kind' => 'command', 'outcome' => 'failed', 'passed' => false, 'detail' => 'syntax error']];
 		$runner = $this->createMock(CheckRunner::class);
@@ -212,6 +216,7 @@ final class UploadInstallRecordTest extends TestCase {
 	}
 
 	public function testAnAppFolderThatCannotBeCreatedIsAFailedInstall(): void {
+		self::requireServerStandIn();
 		$archive = $this->archive();
 		// A file where the app folder goes: mkdir fails and no folder is there.
 		file_put_contents($this->root . '/apps/myapp', 'not a folder');
@@ -329,5 +334,17 @@ final class UploadInstallRecordTest extends TestCase {
 		});
 
 		return $cache;
+	}
+
+	/**
+	 * The external installer reads its services through OCP\Server::get(), which
+	 * these cases point at a stand-in; a loaded server's typed OC::$server takes
+	 * none. Skipped here, before any try block: a skip thrown inside one is an
+	 * Exception the test would catch as the install's own failure.
+	 */
+	private static function requireServerStandIn(): void {
+		if (!InstallerGoldenSupport::isUnitOnly()) {
+			self::markTestSkipped('Runs on the unit-only bootstrap, whose server container it replaces.');
+		}
 	}
 }
