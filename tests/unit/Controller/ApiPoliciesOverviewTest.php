@@ -116,7 +116,7 @@ final class ApiPoliciesOverviewTest extends TestCase {
 	 * releases-minimum-age task 3.1: each app carries its stored plan and
 	 * exception, and the overview says when the plan was worked out.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function testEachAppCarriesItsPlanAndTheSnapshotTime(): void {
 		$policies = $this->createMock(PolicyStore::class);

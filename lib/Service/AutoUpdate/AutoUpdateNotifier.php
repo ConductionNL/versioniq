@@ -56,7 +56,7 @@ class AutoUpdateNotifier implements AutoUpdateNotifierInterface {
 	 * @spec openspec/specs/auto-update-policies/spec.md
 	 * @param list<string> $securityAdvisories The advisories of a security fix installed before the minimum age
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function notifySuccess(string $appId, ?string $fromVersion, string $toVersion, array $securityAdvisories = []): void {
 		$this->notifyAdmins($this->notice('auto_update_success', [

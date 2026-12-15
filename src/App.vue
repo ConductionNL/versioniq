@@ -1497,7 +1497,7 @@ async function setPolicy (appId: string, level: PolicyLevel, requireApproval?: b
  *
  * @param appId The app.
  * @param minAgeDays The days, or null to use the instance value.
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 async function onPolicyMinAge (appId: string, minAgeDays: number | null): Promise<void> {
 	const level = policyLevelFor(appId)
@@ -1523,7 +1523,7 @@ async function onPolicyMinAge (appId: string, minAgeDays: number | null): Promis
  * @param appId The app.
  * @param version The held version.
  * @param release True to release it now, false to withdraw the release.
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 async function onMinAgeException (appId: string, version: string, release: boolean): Promise<void> {
 	if (isSavingPolicy.value) {

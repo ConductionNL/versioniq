@@ -75,8 +75,10 @@ final class RollbackPlanner {
 		$current = [];
 		foreach ($installedApps as $card) {
 			$version = InstanceSnapshot::installedVersion($card);
-			if ($version !== null && is_string($card['id'] ?? null)) {
-				$current[$card['id']] = $version;
+			/** @var mixed $appId */
+			$appId = $card['id'] ?? null;
+			if ($version !== null && is_string($appId)) {
+				$current[$appId] = $version;
 			}
 		}
 
