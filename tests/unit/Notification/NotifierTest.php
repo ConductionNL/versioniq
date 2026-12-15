@@ -354,7 +354,7 @@ final class NotifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAnAppLeftDisabledThatRunsSaysToEnableIt(): void {
 		$this->assertSame(
@@ -364,7 +364,7 @@ final class NotifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAnAppLeftDisabledThatDoesNotRunNamesTheServerAndTheVersionThatDoes(): void {
 		$this->assertSame(

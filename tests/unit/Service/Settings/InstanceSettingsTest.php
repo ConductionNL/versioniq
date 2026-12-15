@@ -484,7 +484,7 @@ final class InstanceSettingsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 */
 	public function testTheOsvBaseDefaultsToThePublicApiAndMustBeHttps(): void {
 		$settings = $this->store()->read();

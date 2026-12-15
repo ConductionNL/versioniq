@@ -96,7 +96,7 @@ describe('HistoryPanel', () => {
 })
 
 // Changes made outside Versioniq (audit-external-changes).
-// @spec openspec/changes/audit-external-changes
+// @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 function row (id: number, operation: string, message: string | null, extra: Record<string, unknown> = {}) {
 	return {
 		id,

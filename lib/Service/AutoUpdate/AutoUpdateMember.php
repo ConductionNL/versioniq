@@ -106,7 +106,7 @@ final class AutoUpdateMember {
 	 *
 	 * @param list<string> $advisories
 	 *
-	 * @spec openspec/changes/releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
 	 */
 	public function withSecurityAdvisories(array $advisories): self {
 		$copy = clone $this;
@@ -120,7 +120,7 @@ final class AutoUpdateMember {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/releases-minimum-age
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
 	 */
 	public function securityAdvisories(): array {
 		return $this->securityAdvisories;

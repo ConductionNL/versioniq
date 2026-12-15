@@ -186,7 +186,7 @@ class AutoUpdateSettingsStore {
 	/**
 	 * Whether a minimum age in days is one the setting accepts: 0 (off) to 90.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public static function isValidMinAgeDays(int $days): bool {
 		return $days >= 0 && $days <= self::MAX_MIN_AGE_DAYS;
@@ -195,7 +195,7 @@ class AutoUpdateSettingsStore {
 	/**
 	 * The instance's minimum age in days; 0 when unset or when a stored value is out of range.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function getMinAgeDays(): int {
 		$days = $this->config->getValueInt(Application::APP_ID, self::CONFIG_MIN_AGE_DAYS, 0);
@@ -207,7 +207,7 @@ class AutoUpdateSettingsStore {
 	 *
 	 * @throws \InvalidArgumentException When it is outside 0 to 90.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function setMinAgeDays(int $days): void {
 		if (!self::isValidMinAgeDays($days)) {

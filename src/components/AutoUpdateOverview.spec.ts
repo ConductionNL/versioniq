@@ -277,7 +277,7 @@ describe('AutoUpdateOverview security holds', () => {
 	})
 })
 
-// @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+// @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 describe('AutoUpdateOverview minimum age', () => {
 	const plan = (overrides: Record<string, unknown> = {}) => ({
 		state: 'planned',
