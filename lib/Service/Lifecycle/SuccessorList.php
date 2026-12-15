@@ -154,6 +154,7 @@ class SuccessorList {
 	 * The version string of a listing entry marked compatible with this server, else null.
 	 */
 	private static function compatibleVersion(mixed $version): ?string {
+		/** @var mixed $candidate */
 		$candidate = is_array($version) && ($version['serverCompatible'] ?? null) === true ? ($version['version'] ?? null) : null;
 
 		return is_string($candidate) ? $candidate : null;

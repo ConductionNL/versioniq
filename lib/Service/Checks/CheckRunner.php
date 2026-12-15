@@ -78,6 +78,7 @@ class CheckRunner {
 	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public static function firstFailure(array $results): ?array {
+		/** @var mixed $result */
 		foreach ($results as $result) {
 			if (is_array($result) && ($result['outcome'] ?? null) === self::OUTCOME_FAILED) {
 				return ['name' => (string)($result['name'] ?? ''), 'detail' => (string)($result['detail'] ?? '')];

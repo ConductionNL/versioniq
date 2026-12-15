@@ -44,8 +44,8 @@ final class UpdateGroup {
 		public readonly array $apps,
 		array $saved,
 	) {
-		$this->setBy = (string)($saved['by'] ?? '');
-		$this->setAt = (string)($saved['at'] ?? '');
+		$this->setBy = $saved['by'] ?? '';
+		$this->setAt = $saved['at'] ?? '';
 		if (in_array('', [$id, $name, $this->setBy, $this->setAt], true)) {
 			throw new InvalidArgumentException('Update group requires a non-empty id, name, setBy and setAt');
 		}

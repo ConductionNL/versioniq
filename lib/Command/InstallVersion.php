@@ -128,7 +128,9 @@ class InstallVersion extends Command {
 			new PinChoice(null, false),
 		), $output, $json);
 
-		$statusCode = $result['statusCode'] ?? Http::STATUS_INTERNAL_SERVER_ERROR;
+		/** @var mixed $statusCode */
+		$statusCode = $result['statusCode'] ?? null;
+		$statusCode = is_int($statusCode) ? $statusCode : Http::STATUS_INTERNAL_SERVER_ERROR;
 		/** @var array<string, mixed> $payload */
 		$payload = $result['payload'] ?? [];
 		$exitCode = self::exitCodeFor($statusCode, $payload);
@@ -168,6 +170,9 @@ class InstallVersion extends Command {
 		}
 	}
 
+	/**
+	 * @param array<string, mixed> $payload
+	 */
 	private function renderHuman(OutputInterface $output, int $exitCode, array $payload): void {
 		$this->renderChecks($output, $payload);
 		if ($exitCode === self::EXIT_CHECKS_FAILED) {

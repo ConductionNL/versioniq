@@ -87,10 +87,14 @@ class PublisherTrustCache {
 	 * @return array{verified: bool, at: int}|null
 	 */
 	private static function entry(mixed $decoded): ?array {
-		if (!is_array($decoded) || !is_bool($decoded['verified'] ?? null) || !is_int($decoded['at'] ?? null)) {
+		if (!is_array($decoded)) {
 			return null;
 		}
+		/** @var mixed $verified */
+		$verified = $decoded['verified'] ?? null;
+		/** @var mixed $at */
+		$at = $decoded['at'] ?? null;
 
-		return ['verified' => $decoded['verified'], 'at' => $decoded['at']];
+		return is_bool($verified) && is_int($at) ? ['verified' => $verified, 'at' => $at] : null;
 	}
 }
