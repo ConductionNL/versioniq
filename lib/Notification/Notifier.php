@@ -281,6 +281,7 @@ class Notifier implements INotifier {
 		/** @var mixed $members */
 		$members = $notification->getSubjectParameters()['members'] ?? [];
 		$lines = [];
+		/** @var mixed $member */
 		foreach (is_array($members) ? $members : [] as $member) {
 			if (is_array($member)) {
 				$lines[] = self::groupMemberLine($member, $l);
@@ -298,8 +299,12 @@ class Notifier implements INotifier {
 	 * @param array<array-key, mixed> $member
 	 */
 	private static function groupMemberLine(array $member, IL10N $l): string {
-		$app = is_string($member['appId'] ?? null) ? $member['appId'] : '';
-		$version = is_string($member['version'] ?? null) ? $member['version'] : '';
+		/** @var mixed $app */
+		$app = $member['appId'] ?? null;
+		$app = is_string($app) ? $app : '';
+		/** @var mixed $version */
+		$version = $member['version'] ?? null;
+		$version = is_string($version) ? $version : '';
 
 		return match ($member['outcome'] ?? null) {
 			'installed' => $l->t('%1$s: updated to %2$s', [$app, $version]),
