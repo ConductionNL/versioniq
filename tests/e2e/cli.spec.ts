@@ -421,3 +421,38 @@ test.describe("occ versioniq:readiness", () => {
 	});
 });
 
+/**
+ * The release channel from the command line. These need no forge fixture:
+ * the channel is plain app config on the instance.
+ *
+ * @spec openspec/specs/release-channels/spec.md
+ */
+test.describe("occ release channel", () => {
+	test.afterEach(async () => {
+		await occ("versioniq:channel", "hermiq", "default");
+	});
+
+	// @e2e release-channels::a-provisioning-script-puts-one-app-on-beta
+	test("puts one app on beta and prints it as the app's channel", async () => {
+		const set = await occ("versioniq:channel", "hermiq", "beta");
+		expect(set.code).toBe(0);
+
+		const listing = await occ("versioniq:channel");
+		expect(listing.code).toBe(0);
+		expect(listing.stdout).toMatch(/^hermiq: beta$/m);
+	});
+
+	// @e2e release-channels::a-typo-is-refused
+	test("refuses an unknown channel, names the valid ones and changes nothing", async () => {
+		const before = await occ("versioniq:channel");
+
+		const refused = await execInInstance(["php", "occ", "versioniq:channel", "hermiq", "betta"]);
+		expect(refused.code).not.toBe(0);
+		const message = `${refused.stdout}${refused.stderr}`;
+		for (const channel of ["server", "stable", "beta", "lts"]) {
+			expect(message).toContain(channel);
+		}
+
+		expect((await occ("versioniq:channel")).stdout).toBe(before.stdout);
+	});
+});

@@ -119,7 +119,7 @@ class SetChannel extends Command {
 	private static function assertChannel(string $appId, string $channel): void {
 		$followsDefault = $channel === self::FOLLOW_DEFAULT && $appId !== '' && $appId !== self::FOLLOW_DEFAULT;
 		if (!$followsDefault && !ReleaseChannel::isKnown($channel)) {
-			throw new InvalidArgumentException('Unknown release channel: ' . $channel);
+			throw new InvalidArgumentException('Unknown release channel: ' . $channel . '. Valid channels: ' . implode(', ', ReleaseChannel::ALL) . '.');
 		}
 	}
 
