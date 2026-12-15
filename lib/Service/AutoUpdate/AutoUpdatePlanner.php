@@ -26,6 +26,8 @@ use Psr\Log\LoggerInterface;
  * installed is not asked for releases.
  *
  * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ *
+ * @psalm-api
  */
 final class AutoUpdatePlanner {
 	public function __construct(

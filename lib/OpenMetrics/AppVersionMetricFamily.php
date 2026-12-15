@@ -26,6 +26,8 @@ use OCP\OpenMetrics\MetricType;
  * Nextcloud 32 the `<openmetrics>` entry is ignored and this class never loads.
  *
  * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
+ *
+ * @psalm-api
  */
 class AppVersionMetricFamily implements IMetricFamily {
 	public const NAME = 'versioniq_app_version';

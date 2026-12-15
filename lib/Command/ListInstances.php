@@ -26,6 +26,8 @@ use Throwable;
  * `occ versioniq:instances`: per app, the installed version on this instance
  * and on every connection, from the cached manifests or, with `--refresh`,
  * read first (install-multi-instance-promotion design D8).
+ *
+ * @psalm-api
  */
 class ListInstances extends Command {
 	public function __construct(

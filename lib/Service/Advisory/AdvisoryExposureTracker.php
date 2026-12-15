@@ -41,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * `advisories-triage`, which does not exist yet.
  *
  * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+ *
+ * @psalm-api
  */
 class AdvisoryExposureTracker {
 	/**

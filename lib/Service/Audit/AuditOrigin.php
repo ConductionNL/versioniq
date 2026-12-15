@@ -22,6 +22,8 @@ namespace OCA\Versioniq\Service\Audit;
  * anything else `web`.
  *
  * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md
+ *
+ * @psalm-api
  */
 final class AuditOrigin {
 	public const WEB = 'web';

@@ -21,6 +21,8 @@ use Psr\Log\LoggerInterface;
  * policy, so the job keeps today's behaviour; a malformed one is logged.
  *
  * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ *
+ * @psalm-api
  */
 class PatchPolicyStore {
 	private const JSON_DEPTH = 8;

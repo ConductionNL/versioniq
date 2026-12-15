@@ -34,6 +34,8 @@ use OCP\IAppConfig;
  * Without a deadline for a severity the deadline figures are null.
  *
  * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ *
+ * @psalm-api
  */
 class SecurityReportService {
 	/** The severities the report lists, in order. */

@@ -33,6 +33,8 @@ use OCP\IAppConfig;
  * dates is "unknown", not "maintained".
  *
  * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+ *
+ * @psalm-api
  */
 class LifecycleSignals {
 	/** Months without a release before an app counts as stale. */

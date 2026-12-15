@@ -25,6 +25,8 @@ use OCA\Versioniq\Service\Policy\Policy;
  * sends no notification.
  *
  * @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+ *
+ * @psalm-api
  */
 class AutoUpdateDryRunPlanner {
 	public const ACTION_INSTALL = 'install';

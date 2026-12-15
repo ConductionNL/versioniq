@@ -30,6 +30,8 @@ use Psr\Log\LoggerInterface;
  * a feed that moves the date warns again for the new date.
  *
  * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ *
+ * @psalm-api
  */
 class ServerEolWarner implements ServerEolWarnerInterface {
 	use NotifiesAdmins;

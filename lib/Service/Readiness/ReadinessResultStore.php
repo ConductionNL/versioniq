@@ -22,6 +22,8 @@ use Psr\Log\LoggerInterface;
  * itself (issue #160).
  *
  * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ *
+ * @psalm-api
  */
 class ReadinessResultStore {
 	private const KEY = 'readiness.results';

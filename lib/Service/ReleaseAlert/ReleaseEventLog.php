@@ -21,6 +21,8 @@ use OCP\IAppConfig;
  * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
  *
  * @psalm-import-type ReleaseEvent from ReleaseEventDetector
+ *
+ * @psalm-api
  */
 class ReleaseEventLog {
 	public const KEY = 'release_alerts.log';
