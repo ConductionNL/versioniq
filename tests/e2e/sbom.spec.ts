@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Download } from "@playwright/test";
 
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { test } from "./confirmed.ts";
 import {
 	execInInstance,
 	FIXTURE_APP,

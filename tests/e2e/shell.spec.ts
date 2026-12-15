@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
 import { NC_ADMIN_USER } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import { execInInstance, occ, openSettings, openTab, SETTINGS_URL, settingsTabs, tabName } from "./helpers.ts";
 
 const FEED_URL = "/index.php/apps/versioniq/feed/releases.rss";
