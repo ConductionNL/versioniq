@@ -110,16 +110,18 @@ final class AdvisoryTriage {
 	 * @return array{0: list<mixed>, 1: list<mixed>} The kept and the dismissed advisories.
 	 */
 	private function split(array $row): array {
-		$kept = [];
 		$dismissed = [];
-		foreach ((array)($row['advisories'] ?? []) as $advisory) {
+		$advisories = (array)($row['advisories'] ?? []);
+		// A value that is not an advisory record has nothing to triage: it counts as before.
+		$kept = array_values(array_filter($advisories, static fn (mixed $advisory): bool => is_array($advisory) === false));
+		foreach (array_filter($advisories, 'is_array') as $advisory) {
 			$entry = $this->entryFor(row: $row, advisory: $advisory);
 			if (is_array($entry['assignee'] ?? null) === true) {
-				$advisory['assignee'] = $entry['assignee'];
+				$advisory['assignee'] = (array)$entry['assignee'];
 			}
 
 			if ($this->isActive(dismissal: $entry['dismissal'] ?? null, installed: $row['installedVersion'] ?? null) === true) {
-				$dismissed[] = array_replace($advisory, ['dismissal' => $entry['dismissal']]);
+				$dismissed[] = array_replace($advisory, ['dismissal' => $entry['dismissal'] ?? null]);
 				continue;
 			}
 
@@ -134,10 +136,10 @@ final class AdvisoryTriage {
 	 *
 	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, mixed> $row The row.
-	 * @param mixed $advisory The advisory.
+	 * @param array<array-key, mixed> $advisory The advisory.
 	 * @return array<string, mixed>
 	 */
-	private function entryFor(array $row, mixed $advisory): array {
+	private function entryFor(array $row, array $advisory): array {
 		$key = AdvisoryTriageStore::key((string)($row['appId'] ?? ''), (string)($advisory['id'] ?? ''));
 
 		return $this->triage[$key] ?? [];
@@ -152,7 +154,7 @@ final class AdvisoryTriage {
 	 * @return array<string, mixed>
 	 */
 	private static function settle(array $row): array {
-		$state = $row['state'] ?? null;
+		$state = (is_string($row['state'] ?? null) === true) ? (string)$row['state'] : null;
 		if ($state === AdvisoryService::STATE_VULNERABLE) {
 			$row['state'] = AdvisoryService::STATE_AVAILABLE;
 			$row['recommendedVersion'] = null;
