@@ -192,6 +192,7 @@ test.describe("forge installs (fixture-backed)", () => {
 	test("offline cache badge shows in the version picker after an install", async ({
 		page,
 	}) => {
+		// @e2e artifact-cache::offline-badge
 		await installFixture(page, "1.0.1");
 		await openSettings(page);
 		const card = page
