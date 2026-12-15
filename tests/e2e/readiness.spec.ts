@@ -110,6 +110,9 @@ test.describe("upgrade readiness", () => {
 			httpCredentials: {
 				username: "readiness-e2e-user",
 				password: "readinessUserPass123",
+				// Nextcloud answers an unauthenticated OCS call with a 401 that
+				// carries no Basic challenge, so the credentials must go up front.
+				send: "always",
 			},
 		});
 		try {
