@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
 	chooseApp,
+	execInInstance,
 	FIXTURE_APP,
 	fixtureAvailable,
 	fixtureControl,
@@ -240,6 +241,68 @@ test.describe("release notes in the picker", () => {
 		).toBeVisible();
 		await expect(
 			versionRow(page, "1.0.0").getByTestId("fact-breaking"),
+		).toHaveCount(0);
+	});
+
+	test("an admin records a known issue on a version, and the installed app says so", async ({
+		page,
+	}) => {
+		// Covers the picker and app-card clauses of the scenario 'An admin records
+		// a problem found in testing'; the audit-trail row is not asserted here, so
+		// the scenario carries no @e2e tag yet.
+		// A run that died before its cleanup must not leave an issue behind.
+		await execInInstance(["php", "occ", "config:app:delete", "versioniq", `known_issues.${FIXTURE_APP}`]);
+		const installed = await installFixture(page, "1.1.0");
+		expect(installed.status, JSON.stringify(installed.body)).toBe(0);
+
+		await openPicker(page);
+		const row = versionRow(page, "1.1.0");
+		await row.getByTestId("fact-add-issue").click();
+
+		const dialog = page.getByRole("dialog");
+		await dialog
+			.getByLabel("Issue", { exact: true })
+			.fill("Export to CSV times out on large registers");
+		await dialog.getByLabel("Workaround (optional)").fill("Export per schema");
+		await dialog.getByRole("button", { name: "Save" }).click();
+
+		// The write is password-confirmed; a session older than the window asks.
+		const field = page.locator(
+			'.dialog input[type="password"], [role="dialog"] input[type="password"]',
+		);
+		try {
+			await field.first().waitFor({ state: "visible", timeout: 3_000 });
+			await field.first().fill(process.env.NC_ADMIN_PASS ?? "adminadmin123");
+			await field.first().press("Enter");
+			await expect(field.first()).toBeHidden();
+		} catch {
+			// no confirmation asked
+		}
+
+		const issue = versionRow(page, "1.1.0").getByTestId("fact-admin-issue");
+		await expect(issue).toContainText("Export to CSV times out on large registers");
+		await expect(issue).toContainText("Workaround: Export per schema");
+
+		// The installed app's card, in the app list, says so too.
+		await openSettings(page);
+		await expect(page.getByTestId("app-known-issue").first()).toHaveText(
+			"Known issue in the installed version",
+		);
+		await chooseApp(page, FIXTURE_APP);
+		await versionsLoaded(page);
+		await page.getByRole("checkbox", { name: /Safe mode/ }).uncheck();
+
+		// Leave nothing behind for the next spec.
+		await issue.getByTestId("fact-remove-issue").click();
+		try {
+			await field.first().waitFor({ state: "visible", timeout: 3_000 });
+			await field.first().fill(process.env.NC_ADMIN_PASS ?? "adminadmin123");
+			await field.first().press("Enter");
+		} catch {
+			// no confirmation asked
+		}
+		await expect(
+			versionRow(page, "1.1.0").getByTestId("fact-admin-issue"),
 		).toHaveCount(0);
 	});
 });
