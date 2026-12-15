@@ -72,7 +72,10 @@ final class PatMapperTest extends TestCase {
 		$qb->method('expr')->willReturn($expr);
 
 		$result = $this->createMock(IResult::class);
-		$result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+		if (method_exists(IResult::class, 'fetchAssociative')) {
+			// IResult has fetchAssociative() only from Nextcloud 33.
+			$result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+		}
 		// QBMapper reads rows with fetch() before Nextcloud 35 and fetchAssociative()
 		// from 35 (info.xml supports 32-35); each gets the same rows.
 		$result->method('fetch')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));

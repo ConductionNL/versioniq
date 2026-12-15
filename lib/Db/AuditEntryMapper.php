@@ -128,7 +128,9 @@ class AuditEntryMapper extends QBMapper {
 
 		$counts = [];
 		$result = $qb->executeQuery();
-		while (($row = $result->fetchAssociative()) !== false) {
+		// fetch() (associative by default) rather than fetchAssociative(): IResult
+		// has the latter only from Nextcloud 33, and info.xml supports 32.
+		while (($row = $result->fetch()) !== false) {
 			$version = $row['to_version'] ?? null;
 			if (!is_string($version) || $version === '') {
 				continue;
