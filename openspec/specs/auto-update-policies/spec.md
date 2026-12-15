@@ -189,6 +189,8 @@ The automatic updates overview MUST list, for every app with a policy, the newer
 
 #### Scenario: An admin sees what tonight's run will do
 
+@e2e tests/e2e/auto-update-page.spec.ts
+
 - **GIVEN** Dossiq has policy "patches only" and 0.4.50 is available, and Decidiq is pinned on 0.9.3 with 0.10.1 available
 - **WHEN** the admin opens the automatic updates tab
 - **THEN** Dossiq 0.4.50 MUST be listed as scheduled for the next window
@@ -210,6 +212,8 @@ A per-app policy MUST carry a switch that holds Versioniq's own install path to 
 `occ versioniq:policies:export` MUST write the kill switch, the window, the default level and every per-app policy to a JSON file with `schemaVersion` 1. `occ versioniq:policies:import <file>` MUST validate the file, report every problem with its JSON path, and apply it through the same stores as the API with one audit row per changed policy; `--dry-run` MUST only print the difference, and `--prune` MUST remove stored per-app policies the file does not name. When `config.php` names a policy file, the nightly job MUST read its policies from that file at every run, MUST do nothing when the file is invalid, the page MUST show the policies read-only with the file's path, and policy writes through the API MUST answer 409.
 
 #### Scenario: An admin reviews a policy change before applying it
+
+@e2e tests/e2e/cli.spec.ts
 
 - GIVEN an exported policy file in which the admin changed `openregister` from `patch` to `minor`
 - WHEN the admin runs `occ versioniq:policies:import policies.json --dry-run`
@@ -245,6 +249,8 @@ An admin MUST be able to set a minimum release age in days, from 0 to 90, for th
 A background job MUST work out, every six hours and whether automatic updates are on or not, for every app with a policy other than `none`: the version the next run would install, and every newer qualifying version held back by the minimum age, with the date it becomes eligible. It MUST store the result with the time it was worked out. `GET /api/policies` MUST return each app's plan and that time. The Automatic updates overview MUST show, per app, "Next update" with its version or "No update qualifies", and each held version with its eligibility date, and MUST say when the plan was worked out or that it never was.
 
 #### Scenario: The overview names the held version and its date
+
+@e2e tests/e2e/auto-update.spec.ts
 
 - **GIVEN** the situation of "A fresh release waits a week", and the plan job has run
 - **WHEN** admin `alice` opens the Automatic updates overview
@@ -424,6 +430,8 @@ An admin MUST be able to set, through the Apps tab and `PUT /api/auto-update/set
 
 #### Scenario: A limit out of range is refused
 
+@e2e tests/e2e/auto-update-page.spec.ts
+
 - **GIVEN** an admin enters 0 as the per-run limit
 - **WHEN** they save the automatic update settings
 - **THEN** the response MUST be 400 and the stored limit MUST NOT change
@@ -506,6 +514,8 @@ For an app on level `security` the nightly job MUST install a version only when 
 - **THEN** the overview MUST say the fix for `deck` needs a major update and was not installed
 
 #### Scenario: The advisory check alone changes no version
+
+@e2e tests/e2e/jobs.spec.ts
 - GIVEN an advisory names the installed version of an app
 - WHEN only the advisory check runs, or the nightly job runs for an app without a policy
 - THEN no app changes version
