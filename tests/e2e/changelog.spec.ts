@@ -174,4 +174,72 @@ test.describe("release notes in the picker", () => {
 		expect(await rangeVersions(page)).toEqual(["1.1.0", "1.0.1"]);
 		await expect(page.getByText("Downgrade path detected.")).toBeVisible();
 	});
+
+	test("a breaking release between the installed and the chosen version is named in the range summary", async ({
+		page,
+	}) => {
+		// @e2e changelog-visibility::a-breaking-minor-release-is-named-before-the-upgrade
+		await fixtureControl(page, "repo", {
+			repo: "fixtureowner/fixtureapp",
+			releases: [
+				{ tag: "v1.2.0", asset: "fixtureapp-1.2.0.tar.gz", sha: true, body: "Adds the export." },
+				{
+					tag: "v1.1.0",
+					asset: "fixtureapp-1.1.0.tar.gz",
+					sha: true,
+					body: "## \u26a0 BREAKING CHANGES\n\n- The export endpoint moved.",
+				},
+				{ tag: "v1.0.0", asset: "fixtureapp-1.0.0.tar.gz", sha: true, body: "The baseline" },
+			],
+		});
+		const installed = await installFixture(page, "1.0.0");
+		expect(installed.status, JSON.stringify(installed.body)).toBe(0);
+
+		await openSettings(page);
+		await chooseApp(page, FIXTURE_APP);
+		await versionsLoaded(page);
+		await page.getByRole("checkbox", { name: /Safe mode/ }).uncheck();
+
+		await expect(
+			versionRow(page, "1.1.0").getByTestId("fact-breaking"),
+		).toBeVisible();
+		await expect(
+			versionRow(page, "1.2.0").getByTestId("fact-breaking"),
+		).toHaveCount(0);
+
+		await page.getByRole("button", { name: "Select version 1.2.0" }).click();
+		await expect(page.getByTestId("range-breaking")).toHaveText(
+			"Includes releases marked as breaking: 1.1.0.",
+		);
+	});
+
+	test("a breaking marker at the end of notes longer than the cap still flags the release", async ({
+		page,
+	}) => {
+		// @e2e changelog-visibility::a-marker-at-the-end-of-long-notes-still-counts
+		const filler = "Routine maintenance entry.\n".repeat(400);
+		expect(filler.length).toBeGreaterThan(8192);
+		await fixtureControl(page, "repo", {
+			repo: "fixtureowner/fixtureapp",
+			releases: [
+				{
+					tag: "v1.1.0",
+					asset: "fixtureapp-1.1.0.tar.gz",
+					sha: true,
+					body: `${filler}\nBREAKING CHANGE: the export endpoint moved`,
+				},
+				{ tag: "v1.0.0", asset: "fixtureapp-1.0.0.tar.gz", sha: true, body: "The baseline" },
+			],
+		});
+
+		await openSettings(page);
+		await chooseApp(page, FIXTURE_APP);
+		await versionsLoaded(page);
+		await expect(
+			versionRow(page, "1.1.0").getByTestId("fact-breaking"),
+		).toBeVisible();
+		await expect(
+			versionRow(page, "1.0.0").getByTestId("fact-breaking"),
+		).toHaveCount(0);
+	});
 });
