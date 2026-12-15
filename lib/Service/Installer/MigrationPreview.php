@@ -59,7 +59,7 @@ class MigrationPreview {
 	 * One preview entry per described step, each table with its rows and size class.
 	 *
 	 * @param array<string, array{actions: list<array{attribute: string, table: string, name: string, description: string}>, tables: list<string>, dataStep: bool, describes: bool}> $described
-	 * @return list<array<string, mixed>>
+	 * @return list<PreviewStep>
 	 */
 	private function stepEntries(array $described): array {
 		$sizes = $this->sizes($described);
