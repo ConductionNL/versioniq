@@ -51,7 +51,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 
 	/**
 	 * @spec openspec/specs/external-sources/spec.md
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function __construct(
 		private IClientService $clientService,
@@ -113,7 +113,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * the binding is no forge binding or the forge could not be asked. One
 	 * request, made by the availability sweep only.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 */
 	public function isArchived(SourceBinding $binding): ?bool {
 		$ownerRepo = $binding->getOwnerRepo();
@@ -163,7 +163,10 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 			return null;
 		}
 
-		return is_array($decoded) && is_bool($decoded['archived'] ?? null) ? $decoded['archived'] : null;
+		/** @var mixed $archived */
+		$archived = is_array($decoded) ? ($decoded['archived'] ?? null) : null;
+
+		return is_bool($archived) ? $archived : null;
 	}
 
 	/**
@@ -222,7 +225,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * `fnmatch` rule `buildReleasePayload()` uses (design D2); null when no
 	 * asset matches, when more than one does, or when the count is unreadable.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md
 	 */
 	private static function assetDownloads(mixed $assets, string $assetPattern): ?int {
 		if (!is_array($assets)) {
@@ -230,13 +233,17 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 		}
 		$matches = array_values(array_filter(
 			$assets,
-			static fn (mixed $asset): bool => is_array($asset)
-				&& is_string($asset['name'] ?? null)
-				&& fnmatch($assetPattern, $asset['name'], FNM_NOESCAPE)
+			static function (mixed $asset) use ($assetPattern): bool {
+				/** @var mixed $name */
+				$name = is_array($asset) ? ($asset['name'] ?? null) : null;
+
+				return is_string($name) && fnmatch($assetPattern, $name, FNM_NOESCAPE);
+			}
 		));
 		if (count($matches) !== 1) {
 			return null;
 		}
+		/** @var mixed $count */
 		$count = $matches[0]['download_count'] ?? null;
 
 		return is_int($count) && $count >= 0 ? $count : null;
@@ -309,7 +316,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * GitLab does not (sources-gitlab-forge D6), so an app bound there has no
 	 * advisory source of its own.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
 	 */
 	public function publishesAdvisories(SourceBinding $binding): bool {
 		$ownerRepo = $binding->getOwnerRepo();
@@ -485,7 +492,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * answer cannot be read, null when the request failed and may work later
 	 * (network, authentication, rate limit, server error).
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
 	 */
 	public function infoXmlAtTag(SourceBinding $binding, string $version): ?string {
 		$ownerRepo = $binding->getOwnerRepo();
@@ -496,7 +503,6 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 		$forge = $this->forgeRegistry->get($binding->getForge());
 		foreach (self::tagCandidates($version) as $tag) {
 			$call = new ForgeRequest($forge, $ownerRepo, $forge->infoXmlEndpoint($ownerRepo, $tag));
-			/** @var string|null $content */
 			$content = $this->authorized($call, fn (?string $token): ?string => $this->fetchFile($call, $token));
 			if ($content !== '') {
 				return $content;
@@ -535,20 +541,22 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 
 	/** The decoded `content` of a contents answer, or '' when it carries none. */
 	private static function fileContent(string $body): string {
+		/** @var mixed $decoded */
 		$decoded = json_decode($body, true);
-		if (!is_array($decoded) || !is_string($decoded['content'] ?? null)) {
+		/** @var mixed $encoded */
+		$encoded = is_array($decoded) ? ($decoded['content'] ?? null) : null;
+		if (!is_string($encoded)) {
 			return '';
 		}
 
-		$content = base64_decode($decoded['content']);
-
-		return $content === false ? '' : $content;
+		// Non-strict base64_decode never answers false: it skips characters outside the alphabet.
+		return base64_decode($encoded);
 	}
 
 	/**
 	 * Performs one forge request, and tells integriq what GitHub answered.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 * @return array{ok: true, releases: array<int, mixed>}|array{ok: false, error: string}
 	 */
 	private function performFetch(ForgeCall $call): array {
@@ -654,7 +662,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * The body of a forge answer as a JSON list, or what is wrong with it.
 	 *
 	 * @return array<int, mixed>|string The list, or `malformed JSON` / `an unexpected payload shape`.
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-2.1
 	 */
 	private function decodeReleaseList(IResponse $response): array|string {
 		try {
@@ -681,7 +689,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * @param mixed $release One entry of GitLab's releases list.
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-2.1
 	 */
 	public static function fromGitlabRelease(mixed $release): mixed {
 		if (!is_array($release)) {
@@ -702,10 +710,11 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 *
 	 * @param array<array-key, mixed> $release One GitLab release object.
 	 * @return list<array{name: mixed, browser_download_url: ?string}>
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-2.1
 	 */
 	private static function gitlabAssets(array $release): array {
 		$assets = [];
+		/** @var mixed $links */
 		$links = is_array($release['assets'] ?? null) ? ($release['assets']['links'] ?? null) : null;
 		foreach (is_array($links) ? $links : [] as $link) {
 			if (!is_array($link)) {
@@ -868,12 +877,12 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	}
 
 	/**
-	 * @param list<array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}> $versions
-	 * @return list<array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}>
+	 * @param list<array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}> $versions
+	 * @return list<array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}>
 	 */
 	private function dedupeAndSort(array $versions): array {
 		$seenAt = [];
-		/** @var list<array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}> $unique */
+		/** @var list<array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}> $unique */
 		$unique = [];
 		foreach ($versions as $entry) {
 			$index = $seenAt[$entry['version']] ?? null;
@@ -890,8 +899,8 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 		usort(
 			$unique,
 			/**
-			 * @param array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $a
-			 * @param array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $b
+			 * @param array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $a
+			 * @param array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $b
 			 */
 			static fn (array $a, array $b): int => version_compare($b['version'], $a['version'])
 		);
@@ -903,9 +912,9 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * The kept entry with its empty changelog and release date taken from a
 	 * duplicate.
 	 *
-	 * @param array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $kept
-	 * @param array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $entry
-	 * @return array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}
+	 * @param array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $kept
+	 * @param array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $entry
+	 * @return array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}
 	 */
 	private static function backfill(array $kept, array $entry): array {
 		$kept['changelog'] ??= $entry['changelog'];

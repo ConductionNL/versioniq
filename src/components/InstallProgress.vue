@@ -11,7 +11,7 @@ import { ocsGet } from '../ocs.ts'
  * polls are not blocked by it. Unmounted when the install returns; the result
  * panel then shows as before.
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
  */
 const props = defineProps<{
 	token: string

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // The range sentence names the breaking releases between the installed and the
 // chosen version, in either direction, and the fact texts read as the spec says.
-// @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
+// @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
 import type { InstanceOutcomesRead } from './versionFacts.ts'
 
 import { describe, expect, it, vi } from 'vitest'
@@ -68,7 +68,7 @@ describe('versionFacts', () => {
 
 // releases-version-facts task 2.3: the totals across this instance and the
 // connected ones, and the note naming an instance that could not be read.
-// @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+// @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 describe('instance totals', () => {
 	const test: InstanceOutcomesRead = { id: 'test', label: 'Test', outcomes: { '2.4.1': { succeeded: 1, failed: 1 } }, error: null }
 	const acceptance: InstanceOutcomesRead = { id: 'acceptance', label: 'Acceptance', outcomes: { '2.4.1': { succeeded: 1, failed: 0 } }, error: null }

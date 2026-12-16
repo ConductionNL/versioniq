@@ -174,7 +174,7 @@ describe('App automatic update settings', () => {
 	})
 
 	// autoupdate-schedules task 3.2: the schedule is saved with the switch and window.
-	// @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	it('sends a changed schedule in the body and keeps the next runs the server answers', async () => {
 		const weekdays = { patch: { days: [1, 2, 3, 4, 5], monthly: false }, minor: { days: [1, 2, 3, 4, 5], monthly: false }, major: { days: [1, 2, 3, 4, 5], monthly: false } }
 		const nextRuns = { patch: '2026-11-16T01:00:00+01:00', minor: '2026-11-16T01:00:00+01:00', major: '2026-11-16T01:00:00+01:00' }
@@ -208,7 +208,7 @@ describe('App automatic update settings', () => {
 	})
 
 	// autoupdate-default-and-config-file: the default level travels only when it changed.
-	// @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	it('sends a changed default level and keeps the answer as saved', async () => {
 		const { vm, calls } = await mountPage({ '/api/auto-update/settings': { data: { autoUpdateEnabled: true, autoUpdateWindow: '01:00-05:00', autoUpdateDefaultLevel: 'minor' } } })
 		vm.autoUpdateEnabled = true
@@ -263,7 +263,7 @@ describe('App advisory settings', () => {
 	})
 
 	it('sends the NCSC-NL switch as 1 and keeps the read status from the answer', async () => {
-		// @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+		// @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 		const status = { readUpTo: '2026-03-02T08:00:00+00:00', caughtUp: false }
 		const { vm, calls } = await mountPage({ '/api/advisory/settings': { data: { intervalHours: 6, digestEnabled: true, ncscEnabled: true, ncscStatus: status } } })
 		vm.advisoryIntervalInput = '6'

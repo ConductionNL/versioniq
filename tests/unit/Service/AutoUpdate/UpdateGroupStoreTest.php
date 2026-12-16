@@ -20,7 +20,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Update groups are stored as one JSON list (autoupdate-run-batching D2).
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 final class UpdateGroupStoreTest extends TestCase {
 	private static function group(): UpdateGroup {

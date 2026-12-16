@@ -250,7 +250,7 @@ final class AdvisoryRefreshJobTest extends TestCase {
 	 * and a tracker failure is logged without stopping the notifications
 	 * (audit-security-reports D1).
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
 	 */
 	public function testTracksExposureAfterSavingAndSurvivesItsFailure(): void {
 		$correlations = ['notes' => $this->correlation('notes')];
@@ -288,7 +288,7 @@ final class AdvisoryRefreshJobTest extends TestCase {
 	 * only path to an install stays AutoUpdateJob, in the window, on a policy
 	 * the admin set (autoupdate-security-first D6).
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/tasks.md#task-3.3
 	 */
 	public function testTheAdvisoryCheckTakesNoInstallerOrPolicyDependency(): void {
 		$forbidden = [

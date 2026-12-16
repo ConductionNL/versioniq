@@ -18,7 +18,7 @@ use OCP\IAppConfig;
  * (releases-minimum-age D5): `min_age_exception.{appId}` holds
  * `{version, by, at}`; a new exception replaces the old.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  * @psalm-api
  */
 class MinAgeExceptionStore {
@@ -34,7 +34,7 @@ class MinAgeExceptionStore {
 	 *
 	 * @return array{version: string, by: string, at: string}|null
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function get(string $appId): ?array {
 		$raw = $this->appConfig->getValueString(Application::APP_ID, self::KEY_PREFIX . $appId, '');
@@ -61,7 +61,7 @@ class MinAgeExceptionStore {
 	/**
 	 * Stores the app's one exception; a new one replaces the old (design D5).
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function set(string $appId, string $version, string $by, \DateTimeImmutable $at): void {
 		$this->appConfig->setValueString(
@@ -74,7 +74,7 @@ class MinAgeExceptionStore {
 	/**
 	 * Removes the app's exception, if any.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function remove(string $appId): void {
 		$this->appConfig->deleteKey(Application::APP_ID, self::KEY_PREFIX . $appId);

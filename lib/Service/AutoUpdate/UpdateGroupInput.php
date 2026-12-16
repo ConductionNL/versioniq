@@ -20,7 +20,7 @@ use InvalidArgumentException;
  * stored: a group of one, a duplicate name, an app in two groups or an app
  * this instance cannot manage refuses the whole request.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 final class UpdateGroupInput {
 	/**
@@ -35,7 +35,7 @@ final class UpdateGroupInput {
 	 *
 	 * @throws InvalidArgumentException with a message for the admin when the list is refused
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public static function parse(mixed $raw, callable $isManageable, array $saved): array {
 		if (!is_array($raw) || !array_is_list($raw)) {

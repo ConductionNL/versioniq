@@ -18,8 +18,8 @@ import { feedCopyState, importFeedCopy } from '../utils/advisoryFeedCopy.ts'
  *
  * @spec openspec/specs/audit-trail/spec.md
  * @spec openspec/specs/external-sources/spec.md
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
 type Settings = {
 	auditRetentionDays: number
@@ -137,7 +137,7 @@ const copyError = ref('')
 /**
  * The line naming the imported copy's date, with its 30-day warning.
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
  */
 const copyState = computed(() => feedCopyState(loaded.value?.advisoryFeedCopiedAt ?? null, loaded.value?.advisoryFeedCopyMaxAgeDays ?? 30, Date.now()))
 
@@ -146,7 +146,7 @@ const copyState = computed(() => feedCopyState(loaded.value?.advisoryFeedCopiedA
  * previous copy in use and says why.
  *
  * @param event the file input's change
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
  */
 async function importCopy (event: Event): Promise<void> {
 	const input = event.target as HTMLInputElement | null
@@ -174,7 +174,7 @@ async function importCopy (event: Event): Promise<void> {
 /**
  * The waiting period's refusal, or '' when it is a whole number from 0 to the maximum.
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
  */
 function waitingPeriodError (): string {
 	const max = loaded.value?.promotionMinDaysMax ?? 90

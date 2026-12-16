@@ -32,7 +32,7 @@ use OCP\IAppConfig;
  * A signal that cannot be told is null, never false: an app without release
  * dates is "unknown", not "maintained".
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
  *
  * @psalm-api
  */
@@ -60,7 +60,7 @@ class LifecycleSignals {
 	 * Store, or its releases name no server range. A forge release publishes
 	 * no range, so a forge app reads unknown, never "out of support".
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 */
 	public function endOfSupport(string $appId): ?bool {
 		$known = array_keys($this->eolFeed?->majors() ?? []);
@@ -90,7 +90,7 @@ class LifecycleSignals {
 	 * Whether the app's forge repository is archived: null for an app not
 	 * bound to a forge, and when the forge could not be asked.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 */
 	public function archived(string $appId): ?bool {
 		$bound = $this->boundSource($appId);
@@ -105,7 +105,7 @@ class LifecycleSignals {
 	 * The app's source binding and the source it resolves to; null when the
 	 * app is not bound or the registry cannot resolve the binding.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 * @return array{binding: SourceBinding, source: SourceInterface}|null
 	 */
 	private function boundSource(string $appId): ?array {
@@ -129,7 +129,7 @@ class LifecycleSignals {
 	 * InstallerService rewrites the miss for a shipped app, which the store
 	 * never lists.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 * @param string|null $error The listing's error, if any.
 	 * @param list<array<string, mixed>> $versions The listed versions.
 	 * @return array{removedFromStore: bool, noReleaseFor12Months: ?bool, lastReleasedAt: ?string}

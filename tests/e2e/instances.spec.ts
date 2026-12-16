@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	execInInstance,
 	FIXTURE_APP,
@@ -65,7 +66,9 @@ test.describe("instances", () => {
 		const context = await playwrightRequest.newContext({
 			baseURL,
 			storageState: undefined,
-			httpCredentials: { username: USER, password: PASS },
+			// Nextcloud answers an unauthenticated OCS call with a 401 that
+			// carries no Basic challenge, so the credentials must go up front.
+			httpCredentials: { username: USER, password: PASS, send: "always" },
 		});
 		try {
 			const response = await context.get(MANIFEST, { headers: { "OCS-APIRequest": "true" } });

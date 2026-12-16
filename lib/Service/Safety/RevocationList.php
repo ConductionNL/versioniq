@@ -32,7 +32,7 @@ use Throwable;
  * every time it is read, so a stored list that no longer validates is
  * ignored: the list never gets weaker than the shipped one.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  *
  * @psalm-api
  */
@@ -63,7 +63,7 @@ class RevocationList {
 	/**
 	 * The address lists are fetched from, or null when an admin switched fetching off.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function url(): ?string {
 		if ($this->config->hasKey(Application::APP_ID, self::KEY_URL) === false) {
@@ -79,7 +79,7 @@ class RevocationList {
 	 * The server's code-signing root certificates, PEM.
 	 *
 	 * @throws RuntimeException when they cannot be read
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function rootCertificates(): string {
 		return $this->readShipped('root.crt', 'Unable to load Nextcloud root certificate chain.');
@@ -90,7 +90,7 @@ class RevocationList {
 	 * and is newer than the shipped one, else the shipped one.
 	 *
 	 * @throws RuntimeException when the shipped list cannot be read
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function current(): CrlDocument {
 		$shipped = $this->shipped();
@@ -107,7 +107,7 @@ class RevocationList {
 	 *
 	 * @return bool Whether a newer list was kept.
 	 * @throws RuntimeException when the list cannot be fetched or read; the caller logs it
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function refreshIfDue(): bool {
 		$url = $this->url();

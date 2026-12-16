@@ -27,7 +27,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  *
  * @covers \OCA\Versioniq\Service\ReleaseAlert\FollowList
  * @covers \OCA\Versioniq\Service\ReleaseAlert\ReleaseAlertSettings
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
  */
 final class FollowListTest extends ReleaseAlertTestCase {
 	private function follows(): FollowList {

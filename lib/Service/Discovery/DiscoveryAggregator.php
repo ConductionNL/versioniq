@@ -84,7 +84,7 @@ class DiscoveryAggregator {
 	 * The results with every trust mark a named source backs; see "Hits and
 	 * cards name the publisher".
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 * @param list<Group> $results
 	 * @return list<Group>
 	 */
@@ -111,7 +111,7 @@ class DiscoveryAggregator {
 	 * and cards name the publisher". The name is lower-cased, spaces, dashes
 	 * and underscores are removed, and a trailing "app" is dropped.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 * @param list<Group> $results
 	 * @return list<Group>
 	 */
@@ -139,7 +139,7 @@ class DiscoveryAggregator {
 	/**
 	 * The comparable form of an app name.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public static function normalisedName(string $name): string {
 		$plain = (string)preg_replace('/[\s_-]+/u', '', mb_strtolower($name));

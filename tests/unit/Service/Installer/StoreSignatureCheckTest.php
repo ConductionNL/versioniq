@@ -28,7 +28,7 @@ use RuntimeException;
  * @covers \OCA\Versioniq\Service\Installer\ArchiveSignature
  * @uses \OCA\Versioniq\Service\Source\SourceBinding
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
  */
 final class StoreSignatureCheckTest extends TestCase {
 	private const BYTES = "the uploaded archive\x00\x01";

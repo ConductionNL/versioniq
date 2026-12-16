@@ -10,7 +10,7 @@ import { computed } from 'vue'
  * claim; nothing here calls an app safe. A similar-name hint names the other
  * publisher so two look-alike apps can be told apart; it never blocks.
  *
- * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md
+ * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md
  */
 export type PublisherSimilar = {
 	appId: string
