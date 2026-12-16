@@ -22,11 +22,11 @@ use OCA\Versioniq\Kernel\Contracts\AdvisorySettingsStoreInterface;
 use OCA\Versioniq\Service\Advisory\ComplianceStatus;
 use OCA\Versioniq\Service\Advisory\FixStatus;
 use OCA\Versioniq\Service\Api\AccessCollaborators;
-use OCA\Versioniq\Service\Audit\AuditPeriod;
-use OCA\Versioniq\Service\Audit\AuditPeriodQuery;
 use OCA\Versioniq\Service\Api\InstallCollaborators;
 use OCA\Versioniq\Service\Api\ReportCollaborators;
 use OCA\Versioniq\Service\Audit\AuditOrigin;
+use OCA\Versioniq\Service\Audit\AuditPeriod;
+use OCA\Versioniq\Service\Audit\AuditPeriodQuery;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSchedule;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores;
@@ -814,7 +814,7 @@ class ApiController extends OCSController {
 		$request = $this->installRequest($fields, $target);
 		$this->startProgress($fields->progressToken);
 		$result = $this->install->installerService->installAppVersion($request);
-		$this->install->progress?->finish((int)($result['statusCode'] ?? 500) < 400 ? (string)($result['payload']['status'] ?? 'installed') : 'failed');
+		$this->install->progress?->finish(($result['statusCode'] ?? 500) < 400 ? (string)($result['payload']['status'] ?? 'installed') : 'failed');
 		$echo = ['requestedVersion' => $target->version, 'routeVersion' => $version] + self::deprecationNotice($fields, $request);
 
 		/** @psalm-suppress InvalidReturnStatement Dynamic status passthrough — see the docblock. */
@@ -1311,7 +1311,7 @@ class ApiController extends OCSController {
 	 * `reason`: the nightly job never chooses it and it is not shown as the
 	 * pending update; later versions arrive as usual.
 	 *
-	 * @param string $appId   The app
+	 * @param string $appId The app
 	 * @param string $version The version to skip
 	 *
 	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, skipped: bool}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
@@ -1355,7 +1355,7 @@ class ApiController extends OCSController {
 	/**
 	 * Takes a version off an app's skip list (password-confirmed).
 	 *
-	 * @param string $appId   The app
+	 * @param string $appId The app
 	 * @param string $version The version to unskip
 	 *
 	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, unskipped: bool}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
@@ -1740,7 +1740,7 @@ class ApiController extends OCSController {
 	/**
 	 * The stored kill switch, window, time zone and default level, as the page reads them.
 	 *
-	 * @return array{autoUpdateEnabled: bool, autoUpdateWindow: string, autoUpdateTimeZone: string, autoUpdateDefaultLevel: string}
+	 * @return array{autoUpdateEnabled: bool, autoUpdateWindow: string, autoUpdateTimeZone: string, autoUpdateDefaultLevel: string, autoUpdateMinAgeDays: int, approvalRequiredFor: string, autoApplyPatches: bool}
 	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	 */
 	private function storedSettingsView(): array {
@@ -2443,7 +2443,9 @@ class ApiController extends OCSController {
 		return array_map(static function ($entry) use ($stored) {
 			$row = is_array($entry) ? $entry : $entry->jsonSerialize();
 			if (($row['operation'] ?? null) === 'install') {
-				$row['sbomAvailable'] = isset($stored[$row['id'] ?? -1]);
+				/** @var mixed $id */
+				$id = $row['id'] ?? null;
+				$row['sbomAvailable'] = is_numeric($id) && isset($stored[(int)$id]);
 			}
 
 			return $row;
