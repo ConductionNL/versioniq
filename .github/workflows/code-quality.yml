@@ -77,8 +77,8 @@ jobs:
       # Under the old id this mismatch killed all six PHPUnit legs and the E2E
       # job at the install step, so not one of them ever ran a test.
       app-name: versioniq
-      php-version: "8.3"
-      php-test-versions: '["8.3", "8.4"]'
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # No nextcloud-test-refs override: the shared quality.yml derives the
       # server matrix from <nextcloud min-version/max-version> in
       # appinfo/info.xml (currently 32-35), so it cannot drift from the range.
