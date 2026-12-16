@@ -109,9 +109,14 @@ final class RollbackPlanner {
 	 * @return list<RollbackStep>
 	 */
 	private static function ordered(array $steps, array $lastChangedAt): array {
-		usort($steps, static function (array $a, array $b) use ($lastChangedAt): int {
-			return self::sortKey($a, $lastChangedAt) <=> self::sortKey($b, $lastChangedAt);
-		});
+		usort(
+			$steps,
+			/**
+			 * @param RollbackStep $a
+			 * @param RollbackStep $b
+			 */
+			static fn (array $a, array $b): int => self::sortKey($a, $lastChangedAt) <=> self::sortKey($b, $lastChangedAt),
+		);
 
 		return $steps;
 	}
