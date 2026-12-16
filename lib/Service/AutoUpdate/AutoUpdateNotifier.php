@@ -102,7 +102,7 @@ class AutoUpdateNotifier implements AutoUpdateNotifierInterface {
 	 * time and the release notes excerpt. The group gains no access by it:
 	 * the text carries the notes itself, not only the link.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function notifyPlanned(ProposedUpdate $proposal, string $noticeGroup): void {
 		$notice = $this->notice('auto_update_planned', [
@@ -144,7 +144,7 @@ class AutoUpdateNotifier implements AutoUpdateNotifierInterface {
 	 *
 	 * @param list<array{appId: string, version: string, outcome: string}> $outcomes In install order.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function notifyGroup(string $group, array $outcomes): void {
 		$this->notifyAdmins((new AdminNotice())

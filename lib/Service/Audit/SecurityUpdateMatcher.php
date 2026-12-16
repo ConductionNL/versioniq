@@ -24,7 +24,7 @@ use OCA\Versioniq\Service\Advisory\AdvisoryExposureTracker;
  * install of that app. The rows themselves are never changed; the fixed
  * advisories are taken from those resolved entries.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 class SecurityUpdateMatcher {
 	/** Operations that change what runs. */
@@ -38,7 +38,7 @@ class SecurityUpdateMatcher {
 	 * @return list<array{entry: AuditEntry, fixedAdvisories: list<array{id: string, severity: string}>}>
 	 *               In the entries' time order.
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public function match(array $entries): array {
 		$sorted = self::sorted(entries: $entries);
@@ -105,7 +105,7 @@ class SecurityUpdateMatcher {
 	 *
 	 * @return list<AuditEntry>
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public static function sorted(array $entries): array {
 		$sorted = array_values($entries);

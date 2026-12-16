@@ -15,8 +15,8 @@ import { computed } from 'vue'
  * `serverTooNew` false means it needs a newer Nextcloud and cannot be forced.
  *
  * @spec openspec/specs/version-management/spec.md
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
- * @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
  */
 // Without the default, Vue's boolean casting reads a left-out serverTooNew as false.
 const props = withDefaults(defineProps<{

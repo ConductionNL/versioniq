@@ -10,7 +10,7 @@ import { ocsGet } from '../ocs.ts'
  * the feed is off, cannot be read or does not list the major: an unknown date
  * is not a warning.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
  */
 const major = ref(0)
 const eolDate = ref<string | null>(null)

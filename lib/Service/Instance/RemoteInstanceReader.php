@@ -58,7 +58,7 @@ class RemoteInstanceReader {
 	/**
 	 * Read the connection's manifest now, cache it and return the cached record.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
 	 * @return array{manifest: ?array<string, mixed>, fetchedAt: ?string, error: ?string, checkedAt: ?string}
 	 */
 	public function fetch(InstanceConnection $connection): array {
@@ -78,7 +78,7 @@ class RemoteInstanceReader {
 	/**
 	 * The last cached record of a connection; all null when it was never read.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
 	 * @return array{manifest: ?array<string, mixed>, fetchedAt: ?string, error: ?string, checkedAt: ?string}
 	 */
 	public function cached(InstanceConnection $connection): array {
@@ -98,7 +98,7 @@ class RemoteInstanceReader {
 	 * How installs of one app went on every connection, in chain order; a
 	 * connection that cannot be read carries its error and does not stop the others.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 * @return list<array{id: string, label: string, outcomes: ?array<string, array{succeeded: int, failed: int}>, error: ?string}>
 	 */
 	public function allOutcomes(string $appId): array {
@@ -109,7 +109,7 @@ class RemoteInstanceReader {
 	 * How installs of one app went on one connection, read now and not cached,
 	 * or why they could not be read.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 * @return array{id: string, label: string, outcomes: ?array<string, array{succeeded: int, failed: int}>, error: ?string}
 	 */
 	public function outcomes(InstanceConnection $connection, string $appId): array {
@@ -139,7 +139,7 @@ class RemoteInstanceReader {
 	 * One GET of a remote path with the connection's credential; null when it
 	 * throws, which is logged without the password.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	private function send(InstanceConnection $connection, string $path): ?IResponse {
 		try {
@@ -177,7 +177,7 @@ class RemoteInstanceReader {
 	/**
 	 * The outcomes in an answer, or why there are none.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 * @return array{outcomes: array<string, array{succeeded: int, failed: int}>}|array{error: string}
 	 */
 	private static function outcomesAnswer(IResponse $response): array {
@@ -196,7 +196,7 @@ class RemoteInstanceReader {
 	 * The per-version counts an OCS answer body carries, or null when it carries
 	 * no outcomes map. Counts that are not whole positive numbers read as zero.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 * @return array<string, array{succeeded: int, failed: int}>|null
 	 */
 	private static function outcomesOf(string $body): ?array {

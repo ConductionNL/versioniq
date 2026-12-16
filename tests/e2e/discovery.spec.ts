@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import { discoverDiagnostics, openSettings, openTab } from "./helpers.ts";
 
 /**
@@ -60,7 +61,7 @@ test.describe("app discovery", () => {
 		).toBeVisible();
 	});
 
-	// @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md
+	// @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md
 	test("a featured App Store hit names its publisher and the featured mark", async ({
 		page,
 	}) => {

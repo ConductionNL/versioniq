@@ -37,7 +37,7 @@ final class RunMode {
 	 * Tells the listener about one step's outcome.
 	 *
 	 * @param array<string, mixed> $outcome
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public function notify(array $outcome): void {
 		if ($this->onStep !== null) {

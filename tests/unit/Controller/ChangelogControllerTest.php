@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * Translating release notes is for admins only, and the translator's status
  * and payload are the response (releases-notes-reach 2.2).
  *
- * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
  */
 #[CoversClass(ChangelogController::class)]
 final class ChangelogControllerTest extends TestCase {

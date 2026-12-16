@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 // Covers the History tab's period, security filter and export:
-// @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+// @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 // and "Trusted-source changes and cleared bindings are recorded": the
 // History tab names the three operations (sources-trust-audit-and-offline-feed 1.2).
-// @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+// @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import HistoryPanel from './HistoryPanel.vue'

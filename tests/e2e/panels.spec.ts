@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	fixtureAvailable,
 	installFixture,
@@ -91,7 +92,7 @@ test.describe("capability panels", () => {
 		await installFixture(page, "1.0.1");
 
 		await openSettings(page);
-		const panel = await openTab(page, "Artifact cache");
+		await openTab(page, "Artifact cache");
 		await expect(page.getByTestId("cache-app-row").first()).toBeVisible();
 		await expect(page.getByTestId("cache-empty")).toHaveCount(0);
 

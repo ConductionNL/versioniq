@@ -8,7 +8,7 @@ takes a before_rollback snapshot, asks for the password once, records the
 start, installs the steps one at a time through the standard install and
 records the end. It stops at the first failure and offers to continue with
 the rest; closing the dialog stops after the current install.
-@spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+@spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 -->
 <script setup lang="ts">
 import type { InstallStep, RollbackStep, StepOutcome } from '../utils/rollbackRun.ts'

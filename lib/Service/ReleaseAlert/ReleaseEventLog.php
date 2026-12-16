@@ -18,7 +18,7 @@ use OCP\IAppConfig;
  * The log of detected releases, newest first, at most 200 entries, kept in
  * app config under `release_alerts.log` (releases-new-release-alerts, design D1).
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
  *
  * @psalm-import-type ReleaseEvent from ReleaseEventDetector
  *
@@ -37,7 +37,7 @@ class ReleaseEventLog {
 	/**
 	 * Adds releases in front of the log and drops what falls past the cap.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
 	 * @param list<ReleaseEvent> $events In detection order; the last one ends up first.
 	 */
 	public function append(array $events): void {
@@ -52,7 +52,7 @@ class ReleaseEventLog {
 	/**
 	 * Every logged release, newest first; an unreadable log reads as empty.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
 	 * @return list<ReleaseEvent>
 	 */
 	public function all(): array {

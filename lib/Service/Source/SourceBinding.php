@@ -394,7 +394,7 @@ final class SourceBinding {
 	/**
 	 * Whether a forge is retired, so a new binding or pattern may not name it.
 	 *
-	 * @spec openspec/changes/codeberg-is-no-release-source/specs/external-sources/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-codeberg-is-no-release-source/specs/external-sources/spec.md
 	 */
 	public static function isRetiredForge(string $forge): bool {
 		return in_array($forge, self::RETIRED_FORGES, true);
@@ -406,7 +406,7 @@ final class SourceBinding {
 	 * the project name together as its project path.
 	 *
 	 * @spec openspec/specs/external-sources/spec.md
-	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
 	 * @throws InvalidArgumentException
 	 */
 	public static function release(string $forge, string $owner, string $repo, string $assetPattern = '*.tar.gz'): self {
@@ -424,7 +424,7 @@ final class SourceBinding {
 	 * `group/subgroup/project` (sources-gitlab-forge D3).
 	 *
 	 * @throws InvalidArgumentException When the path is not a safe project path.
-	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
 	 */
 	public static function gitlab(string $path, string $assetPattern = '*.tar.gz'): self {
 		return new self(self::KIND_GITHUB_RELEASE, ['forge' => self::FORGE_GITLAB, 'path' => $path, 'assetPattern' => $assetPattern], self::boundNow());

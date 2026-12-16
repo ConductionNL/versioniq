@@ -96,7 +96,7 @@
             "post": {
                 "operationId": "advisory_triage-dismiss-v1",
                 "summary": "Dismisses one advisory of one app, or of the server, with a reason (password-confirmed)",
-                "description": "Body: appId, advisoryId, reason (not_used, inaccurate, tolerable_risk, mitigated or fix_planned), comment (optional, at most 1000 characters) and until (optional end date; fix_planned needs one).\nopenspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "Body: appId, advisoryId, reason (not_used, inaccurate, tolerable_risk, mitigated or fix_planned), comment (optional, at most 1000 characters) and until (optional end date; fix_planned needs one).\nopenspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "advisory_triage"
                 ],
@@ -341,7 +341,7 @@
             "post": {
                 "operationId": "advisory_triage-reopen-v1",
                 "summary": "Reopens a dismissed advisory, so it counts again (password-confirmed)",
-                "description": "Body: appId, advisoryId.\nopenspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "Body: appId, advisoryId.\nopenspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "advisory_triage"
                 ],
@@ -586,7 +586,7 @@
             "post": {
                 "operationId": "advisory_triage-assign-v1",
                 "summary": "Assigns an advisory to an admin or a group, or unassigns it (password-confirmed)",
-                "description": "Body: appId, advisoryId, assignee (user:{uid} of an admin, group:{gid}, or empty to unassign). The owners are notified; for a group, only its admin members.\nopenspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "Body: appId, advisoryId, assignee (user:{uid} of an admin, group:{gid}, or empty to unassign). The owners are notified; for a group, only its admin members.\nopenspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "advisory_triage"
                 ],
@@ -831,7 +831,7 @@
             "get": {
                 "operationId": "alert-release-alerts-v1",
                 "summary": "Returns the notification scope, the logged releases (newest first) and the followed apps",
-                "description": "openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose\nThis endpoint requires admin access",
                 "tags": [
                     "alert"
                 ],
@@ -1035,7 +1035,7 @@
             "put": {
                 "operationId": "alert-set-release-scope-v1",
                 "summary": "Sets which new releases reach the admins' notifications (password-confirmed)",
-                "description": "openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "alert"
                 ],
@@ -1256,7 +1256,7 @@
             "post": {
                 "operationId": "alert-follow-v1",
                 "summary": "Follows the releases of an app that is not installed (password-confirmed, audited)",
-                "description": "openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "alert"
                 ],
@@ -1503,7 +1503,7 @@
             "delete": {
                 "operationId": "alert-unfollow-v1",
                 "summary": "Stops following the releases of an app (password-confirmed, audited)",
-                "description": "openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "alert"
                 ],
@@ -1716,7 +1716,7 @@
             "get": {
                 "operationId": "alert-webhooks-v1",
                 "summary": "Lists the webhook targets with their last delivery, never their secret",
-                "description": "openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access",
                 "tags": [
                     "alert"
                 ],
@@ -1886,7 +1886,7 @@
             "post": {
                 "operationId": "alert-create-webhook-v1",
                 "summary": "Adds a webhook target: name, https url, format (json or chat), kinds, optional secret and enabled (password-confirmed)",
-                "description": "openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "alert"
                 ],
@@ -2093,7 +2093,7 @@
             "put": {
                 "operationId": "alert-update-webhook-v1",
                 "summary": "Changes a webhook target; an empty secret keeps the stored one, clearSecret removes it (password-confirmed)",
-                "description": "openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "alert"
                 ],
@@ -2345,7 +2345,7 @@
             "delete": {
                 "operationId": "alert-delete-webhook-v1",
                 "summary": "Removes a webhook target (password-confirmed)",
-                "description": "openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "alert"
                 ],
@@ -2558,7 +2558,7 @@
             "post": {
                 "operationId": "alert-test-webhook-v1",
                 "summary": "Sends a test message to a webhook target now and records the outcome as its last delivery",
-                "description": "openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets\nThis endpoint requires admin access",
                 "tags": [
                     "alert"
                 ],
@@ -2970,7 +2970,7 @@
             "get": {
                 "operationId": "api-advisories-v1",
                 "summary": "Returns the most recent security-advisory correlation for each installed app (admin-only, read-only): a per-app map of advisory state (`none` | `advisory-available` | `pinned-to-vulnerable`), the matching advisories, and the recommended safe version. Never changes a version.",
-                "description": "READS A SNAPSHOT, DOES NOT COMPUTE ONE. Correlation costs two external calls per app — ~176 sequential calls on an 88-app instance — which this endpoint used to do inline. Measured on a live instance it then did not answer within 120s, twice, and while it held the PHP session lock the sibling `/api/pins` request never ran at all, so pin badges silently never rendered (issue #160). The sweep now runs in AdvisoryRefreshJob every 6 hours and this endpoint serves what it stored.\n`checkedAt` is part of the contract, not decoration: it is the unix time of the last completed sweep, and `null` means no sweep has completed yet. Without it the client cannot tell a fresh \"no advisories\" from a six-hour-old one, or from an instance whose cron has never run — three states that otherwise render as an identical empty map.\n`compliance` is the one patch compliance status of the server and all apps (ComplianceStatus), and each row carries `heldByPin` when a pin holds it below an installable fix (advisories-per-app-detail).\n`triage` is the stored dismissals and owners, keyed `{appId}|{advisoryId}`, applied by the page; the snapshot itself stays raw (advisories-triage D1).\nopenspec/specs/security-advisory-correlation/spec.md\nopenspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status\nopenspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason\nThis endpoint requires admin access",
+                "description": "READS A SNAPSHOT, DOES NOT COMPUTE ONE. Correlation costs two external calls per app — ~176 sequential calls on an 88-app instance — which this endpoint used to do inline. Measured on a live instance it then did not answer within 120s, twice, and while it held the PHP session lock the sibling `/api/pins` request never ran at all, so pin badges silently never rendered (issue #160). The sweep now runs in AdvisoryRefreshJob every 6 hours and this endpoint serves what it stored.\n`checkedAt` is part of the contract, not decoration: it is the unix time of the last completed sweep, and `null` means no sweep has completed yet. Without it the client cannot tell a fresh \"no advisories\" from a six-hour-old one, or from an instance whose cron has never run — three states that otherwise render as an identical empty map.\n`compliance` is the one patch compliance status of the server and all apps (ComplianceStatus), and each row carries `heldByPin` when a pin holds it below an installable fix (advisories-per-app-detail).\n`triage` is the stored dismissals and owners, keyed `{appId}|{advisoryId}`, applied by the page; the snapshot itself stays raw (advisories-triage D1).\nopenspec/specs/security-advisory-correlation/spec.md\nopenspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status\nopenspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason\nThis endpoint requires admin access",
                 "tags": [
                     "api"
                 ],
@@ -3377,7 +3377,7 @@
             "get": {
                 "operationId": "api-readiness-v1",
                 "summary": "Returns the last upgrade readiness report (admin-only, read-only) with its time and targets, and the PHP version this server runs, the default PHP target of a new check. Reads what UpgradeReadinessJob stored and never lists versions (issue #160).",
-                "description": "openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version\nThis endpoint requires admin access",
                 "tags": [
                     "api"
                 ],
@@ -3555,7 +3555,7 @@
             "post": {
                 "operationId": "api-start-readiness-v1",
                 "summary": "Queues an upgrade readiness check against a target server major and PHP version (admin-only, password-confirmed). The check runs in UpgradeReadinessJob; GET /api/readiness reads its report.",
-                "description": "openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -5731,7 +5731,7 @@
             "get": {
                 "operationId": "api-app-outcomes-v1",
                 "summary": "How installs of each version of an app went on this instance (admin-only), so another Versioniq can add them to its own totals; see \"Every version shows how widely it runs and how installs of it went\"",
-                "description": "openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went\nThis endpoint requires admin access",
                 "tags": [
                     "api"
                 ],
@@ -5927,7 +5927,7 @@
             "put": {
                 "operationId": "api-add-known-issue-v1",
                 "summary": "Records a known issue against a version (admin-only, password-confirmed, audited as `settings`); see \"Known issues of a version are shown before * and after installing it\"",
-                "description": "openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -6229,7 +6229,7 @@
             "delete": {
                 "operationId": "api-remove-known-issue-v1",
                 "summary": "Removes a known issue of a version by its position (admin-only, password-confirmed, audited as `settings`)",
-                "description": "openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -6513,7 +6513,7 @@
             "post": {
                 "operationId": "api-install-version-v1",
                 "summary": "Installs a specific version (password-confirmed); see \"Install Specific * Version\" and, when the app is pinned, \"Pins are enforced on App * Versions' own install path\" (`overridePin=repin|unpin`, `pin=1`). For an external source with a recorded SHA-256 mismatch, `acceptNewSha=1` bypasses the check once and replaces the recorded digest on success; see \"Recorded SHA-256 enforced on reinstall\". A downgrade (target version older than installed) is refused with a 409 unless `allowDowngrade=1`; see \"Server-side downgrade guard\".",
-                "description": "`dryRun` is an independent boolean, decoupled from `debug`; see MODIFIED \"Debug Mode\". When `dryRun` is not supplied at all, `debug=1` still implies a dry run (deprecated back-compat) and the response carries a `deprecationNotice`.\nreported, mapped through toHttpStatus() — a refused downgrade is a 409 and a SHA-256 mismatch a 4xx, both carried in that payload\nAs with appVersions(), the @return above is the documented contract; the runtime status is a toHttpStatus() passthrough psalm cannot narrow.\nopenspec/specs/version-management/spec.md\nopenspec/specs/version-pinning/spec.md\nopenspec/specs/external-sources/spec.md\nopenspec/specs/migration-safety/spec.md\nopenspec/specs/cli-commands/spec.md\nopenspec/changes/install-force-incompatible/specs/version-management/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "`dryRun` is an independent boolean, decoupled from `debug`; see MODIFIED \"Debug Mode\". When `dryRun` is not supplied at all, `debug=1` still implies a dry run (deprecated back-compat) and the response carries a `deprecationNotice`.\nreported, mapped through toHttpStatus() — a refused downgrade is a 409 and a SHA-256 mismatch a 4xx, both carried in that payload\nAs with appVersions(), the @return above is the documented contract; the runtime status is a toHttpStatus() passthrough psalm cannot narrow.\nopenspec/specs/version-management/spec.md\nopenspec/specs/version-pinning/spec.md\nopenspec/specs/external-sources/spec.md\nopenspec/specs/migration-safety/spec.md\nopenspec/specs/cli-commands/spec.md\nopenspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -6775,7 +6775,7 @@
             "get": {
                 "operationId": "api-install-progress-v1",
                 "summary": "The stages of a running or just finished install (admin-only); see install-live-progress, \"An admin sees each stage of an install while it runs\".",
-                "description": "openspec/changes/install-live-progress/specs/version-management/spec.md\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md\nThis endpoint requires admin access",
                 "tags": [
                     "api"
                 ],
@@ -6999,7 +6999,7 @@
             "post": {
                 "operationId": "api-force-enable-v1",
                 "summary": "\"Enable anyway\": enables a disabled app whose installed version only its declared maximum keeps off this server, through `app_install_overwrite` (admin-only, password-confirmed). A failed enable removes the entry again when Versioniq added it.",
-                "description": "openspec/changes/install-force-incompatible/specs/version-management/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -8190,7 +8190,7 @@
             "get": {
                 "operationId": "api-skipped-versions-v1",
                 "summary": "The versions of an app an admin skipped, with who, when and why.",
-                "description": "openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones\nThis endpoint requires admin access",
                 "tags": [
                     "api"
                 ],
@@ -8375,7 +8375,7 @@
             "put": {
                 "operationId": "api-skip-version-v1",
                 "summary": "Skips one version of an app (password-confirmed), with an optional `reason`: the nightly job never chooses it and it is not shown as the pending update; later versions arrive as usual.",
-                "description": "openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -8641,7 +8641,7 @@
             "delete": {
                 "operationId": "api-unskip-version-v1",
                 "summary": "Takes a version off an app's skip list (password-confirmed).",
-                "description": "openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -8871,7 +8871,7 @@
             "put": {
                 "operationId": "api-set-policy-v1",
                 "summary": "Sets an app's auto-update policy level and whether its automatic updates need approval (password-confirmed); rejects an unknown level with 400; see \"Per-app update policy\"",
-                "description": "openspec/specs/auto-update-policies/spec.md\nopenspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/specs/auto-update-policies/spec.md\nopenspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -9367,7 +9367,7 @@
             "put": {
                 "operationId": "api-update-auto-update-groups-v1",
                 "summary": "Replaces the update groups (password-confirmed). The whole list is checked first: a group of one, a duplicate name, an app in two groups or an app this instance cannot manage is refused with 400 and nothing changes.",
-                "description": "openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -9594,7 +9594,7 @@
             "put": {
                 "operationId": "api-update-auto-update-settings-v1",
                 "summary": "Updates the global auto-update kill switch, maintenance window and/or default level (password-confirmed); rejects a malformed window or an unknown default level with 400; see \"Global kill switch and window\" and \"Instance default level\"",
-                "description": "openspec/specs/auto-update-policies/spec.md\nopenspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md\nopenspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/specs/auto-update-policies/spec.md\nopenspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md\nopenspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -10520,7 +10520,7 @@
             "post": {
                 "operationId": "api-create-pat-v1",
                 "summary": "Validates and creates an encrypted PAT; see \"PAT validation on upload\" and \"PAT storage\"",
-                "description": "After a GitHub token is stored, integriq is asked to look at the GitHub connection again, and told the token check reached GitHub. That never throws and never changes the response.\nopenspec/specs/pat-management/spec.md\nopenspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "After a GitHub token is stored, integriq is asked to look at the GitHub connection again, and told the token check reached GitHub. That never throws and never changes the response.\nopenspec/specs/pat-management/spec.md\nopenspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -10973,7 +10973,7 @@
             "delete": {
                 "operationId": "api-delete-pat-v1",
                 "summary": "Deletes a PAT, restricted to its owner; see \"PAT management API\" (\"Delete restricted to owner\")",
-                "description": "After a GitHub token is removed, integriq is asked to look at the GitHub connection again.\nopenspec/specs/pat-management/spec.md\nopenspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "After a GitHub token is removed, integriq is asked to look at the GitHub connection again.\nopenspec/specs/pat-management/spec.md\nopenspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "api"
                 ],
@@ -12331,7 +12331,7 @@
             "post": {
                 "operationId": "changelog-translate-v1",
                 "summary": "Translates the release notes of one version into a language",
-                "description": "openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md\nThis endpoint requires admin access",
                 "tags": [
                     "changelog"
                 ],
@@ -12652,7 +12652,7 @@
             "get": {
                 "operationId": "channel-channels-v1",
                 "summary": "The channels on offer, the default, every app's own channel and every app's marked lines.",
-                "description": "openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app\nThis endpoint requires admin access",
                 "tags": [
                     "channel"
                 ],
@@ -12842,7 +12842,7 @@
             "put": {
                 "operationId": "channel-set-default-v1",
                 "summary": "Sets the instance default channel.",
-                "description": "openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "channel"
                 ],
@@ -13087,7 +13087,7 @@
             "put": {
                 "operationId": "channel-set-app-channel-v1",
                 "summary": "Sets an app's own channel.",
-                "description": "openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "channel"
                 ],
@@ -13339,7 +13339,7 @@
             "delete": {
                 "operationId": "channel-clear-app-channel-v1",
                 "summary": "Clears an app's own channel, so it follows the default again.",
-                "description": "openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "channel"
                 ],
@@ -13576,7 +13576,7 @@
             "put": {
                 "operationId": "channel-set-lts-lines-v1",
                 "summary": "Sets an app's long-term support lines; an empty list clears them.",
-                "description": "openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "channel"
                 ],
@@ -14233,7 +14233,7 @@
             "get": {
                 "operationId": "forge-gitlab-host-v1",
                 "summary": "Returns the GitLab host releases come from",
-                "description": "openspec/changes/sources-gitlab-forge/tasks.md#task-4.1\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-4.1\nThis endpoint requires admin access",
                 "tags": [
                     "forge"
                 ],
@@ -14401,7 +14401,7 @@
             "put": {
                 "operationId": "forge-set-gitlab-host-v1",
                 "summary": "Points GitLab at a self-managed host, or back at gitlab.com",
-                "description": "openspec/changes/sources-gitlab-forge/tasks.md#task-4.1\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-4.1\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "forge"
                 ],
@@ -14626,7 +14626,7 @@
             "get": {
                 "operationId": "instance-index-v1",
                 "summary": "Lists this instance's stage and the connections, without their passwords",
-                "description": "openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq\nThis endpoint requires admin access",
                 "tags": [
                     "instance"
                 ],
@@ -14881,7 +14881,7 @@
             "post": {
                 "operationId": "instance-create-v1",
                 "summary": "Adds a connection to another instance (password-confirmed)",
-                "description": "openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "instance"
                 ],
@@ -15230,7 +15230,7 @@
             "post": {
                 "operationId": "instance-refresh-v1",
                 "summary": "Reads every connection's manifest once; one that fails keeps its last manifest and does not stop the others",
-                "description": "openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side\nThis endpoint requires admin access",
                 "tags": [
                     "instance"
                 ],
@@ -15525,7 +15525,7 @@
             "get": {
                 "operationId": "instance-manifest-v1",
                 "summary": "This instance's manifest: its name and stage, server and Versioniq versions, and every app it runs",
-                "description": "openspec/changes/install-multi-instance-promotion/design.md\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md\nThis endpoint requires admin access",
                 "tags": [
                     "instance"
                 ],
@@ -15780,7 +15780,7 @@
             "get": {
                 "operationId": "instance-instance-outcomes-v1",
                 "summary": "How installs of each version of an app went on every connected instance, read now; one that fails carries its error and does not stop the others",
-                "description": "openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went\nThis endpoint requires admin access",
                 "tags": [
                     "instance"
                 ],
@@ -16039,7 +16039,7 @@
             "get": {
                 "operationId": "instance-promotion-plan-v1",
                 "summary": "What promoting an app from a connection would install, from its cached manifest",
-                "description": "openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs\nThis endpoint requires admin access",
                 "tags": [
                     "instance"
                 ],
@@ -16383,7 +16383,7 @@
             "post": {
                 "operationId": "instance-promote-v1",
                 "summary": "Promotes the version an earlier stage runs to this instance (password-confirmed)",
-                "description": "openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs\nopenspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs\nopenspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "instance"
                 ],
@@ -16811,7 +16811,7 @@
             "put": {
                 "operationId": "instance-update-v1",
                 "summary": "Changes a connection (password-confirmed); an empty password keeps the stored one",
-                "description": "openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "instance"
                 ],
@@ -17162,7 +17162,7 @@
             "delete": {
                 "operationId": "instance-destroy-v1",
                 "summary": "Removes a connection and its stored password (password-confirmed)",
-                "description": "openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "instance"
                 ],
@@ -17375,7 +17375,7 @@
             "get": {
                 "operationId": "lifecycle-server-v1",
                 "summary": "Returns the running server major and its end-of-life date",
-                "description": "openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support\nThis endpoint requires admin access",
                 "tags": [
                     "lifecycle"
                 ],
@@ -17547,7 +17547,7 @@
             "get": {
                 "operationId": "lifecycle-successors-v1",
                 "summary": "Lists the successor entries, shipped and the admin's own",
-                "description": "openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access",
                 "tags": [
                     "lifecycle"
                 ],
@@ -17734,7 +17734,7 @@
             "post": {
                 "operationId": "lifecycle-add-successor-v1",
                 "summary": "Adds a successor entry of the admin's own",
-                "description": "openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access",
                 "tags": [
                     "lifecycle"
                 ],
@@ -17985,7 +17985,7 @@
             "delete": {
                 "operationId": "lifecycle-remove-successor-v1",
                 "summary": "Removes a successor entry of the admin's own; a shipped entry stays",
-                "description": "openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access",
                 "tags": [
                     "lifecycle"
                 ],
@@ -18169,7 +18169,7 @@
             "get": {
                 "operationId": "lifecycle-successor-offer-v1",
                 "summary": "Returns the successor offered for an app, with the newest version of it this server can run",
-                "description": "openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access",
                 "tags": [
                     "lifecycle"
                 ],
@@ -18369,7 +18369,7 @@
             "post": {
                 "operationId": "lifecycle-replace-v1",
                 "summary": "Replaces an app with its successor: installs the successor, then disables the app",
-                "description": "openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "lifecycle"
                 ],
@@ -19026,7 +19026,7 @@
             "get": {
                 "operationId": "patch_policy-patch-policy-v1",
                 "summary": "Reads the patch policy, its statement lines and the allowed values",
-                "description": "openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first\nThis endpoint requires admin access",
                 "tags": [
                     "patch_policy"
                 ],
@@ -19185,7 +19185,7 @@
             "put": {
                 "operationId": "patch_policy-update-patch-policy-v1",
                 "summary": "Records the patch policy (password-confirmed); validates every field before writing and writes nothing on 400",
-                "description": "openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "patch_policy"
                 ],
@@ -19427,7 +19427,7 @@
             "get": {
                 "operationId": "proposal-index-v1",
                 "summary": "Lists the stored proposed updates in planned order, the reason each app without one has none, and when they were computed (admin-only)",
-                "description": "openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access",
                 "tags": [
                     "proposal"
                 ],
@@ -19623,7 +19623,7 @@
             "post": {
                 "operationId": "proposal-approve-v1",
                 "summary": "Approves exactly this version of an app's proposed update (password-confirmed)",
-                "description": "openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "proposal"
                 ],
@@ -19877,7 +19877,7 @@
             "post": {
                 "operationId": "proposal-decline-v1",
                 "summary": "Declines this version of an app's proposed update, with a reason (password-confirmed); the job skips it until the decline is withdrawn",
-                "description": "openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "proposal"
                 ],
@@ -20131,7 +20131,7 @@
             "delete": {
                 "operationId": "proposal-withdraw-v1",
                 "summary": "Withdraws the decline of a version (password-confirmed); the next proposal step may propose it again",
-                "description": "openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "proposal"
                 ],
@@ -20361,7 +20361,7 @@
             "get": {
                 "operationId": "report-security-v1",
                 "summary": "The remediation report for a period of whole days in the admin's time zone: security updates, installs by status, per-severity figures against the deadlines, and a monthly trend.",
-                "description": "openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md\nThis endpoint requires admin access",
                 "tags": [
                     "report"
                 ],
@@ -20590,7 +20590,7 @@
             "get": {
                 "operationId": "sbom-export-v1",
                 "summary": "Downloads the current inventory as CycloneDX 1.5 or SPDX 2.3 JSON (admin-only).",
-                "description": "openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom\nThis endpoint requires admin access",
                 "tags": [
                     "sbom"
                 ],
@@ -20775,7 +20775,7 @@
             "get": {
                 "operationId": "sbom-archived-v1",
                 "summary": "Downloads the SBOM kept for one install, by its history row id (admin-only).",
-                "description": "openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced\nThis endpoint requires admin access",
                 "tags": [
                     "sbom"
                 ],
@@ -20962,7 +20962,7 @@
             "get": {
                 "operationId": "settings-instance-settings-v1",
                 "summary": "Returns the instance settings with their defaults",
-                "description": "openspec/specs/audit-trail/spec.md\nopenspec/specs/external-sources/spec.md\nopenspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs\nThis endpoint requires admin access",
+                "description": "openspec/specs/audit-trail/spec.md\nopenspec/specs/external-sources/spec.md\nopenspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs\nThis endpoint requires admin access",
                 "tags": [
                     "settings"
                 ],
@@ -21454,7 +21454,7 @@
             "put": {
                 "operationId": "settings-update-update-checks-v1",
                 "summary": "Replaces the verdict checks (password-confirmed); command checks are set in config.php only",
-                "description": "openspec/specs/audit-trail/spec.md\nopenspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/specs/audit-trail/spec.md\nopenspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "settings"
                 ],
@@ -21676,7 +21676,7 @@
             "post": {
                 "operationId": "settings-import-advisory-feed-copy-v1",
                 "summary": "Imports a local copy of the advisory feed (password-confirmed)",
-                "description": "The uploaded `file` must be a feed file in the format the feed address serves. A file that does not parse is refused and the previous copy stays in use. The import is audited as a settings change.\nopenspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "The uploaded `file` must be a feed file in the format the feed address serves. A file that does not parse is refused and the previous copy stays in use. The import is audited as a settings change.\nopenspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "settings"
                 ],
@@ -21886,7 +21886,7 @@
             "get": {
                 "operationId": "snapshot-index-v1",
                 "summary": "Lists the snapshots, newest first; with `at`, also picks the newest one taken on or before that date",
-                "description": "openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access",
                 "tags": [
                     "snapshot"
                 ],
@@ -22111,7 +22111,7 @@
             "post": {
                 "operationId": "snapshot-create-v1",
                 "summary": "Takes a snapshot of every managed app now",
-                "description": "openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "snapshot"
                 ],
@@ -22370,7 +22370,7 @@
             "delete": {
                 "operationId": "snapshot-destroy-v1",
                 "summary": "Deletes a snapshot",
-                "description": "openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "snapshot"
                 ],
@@ -22583,7 +22583,7 @@
             "get": {
                 "operationId": "snapshot-plan-v1",
                 "summary": "The plan to roll the instance back to a snapshot, one step per app",
-                "description": "openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access",
+                "description": "openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access",
                 "tags": [
                     "snapshot"
                 ],
@@ -22809,7 +22809,7 @@
             "post": {
                 "operationId": "snapshot-run-log-v1",
                 "summary": "Records the start or the end of a rollback run in the audit trail",
-                "description": "openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "snapshot"
                 ],
@@ -23286,7 +23286,7 @@
             "post": {
                 "operationId": "upload-inspect-v1",
                 "summary": "Reads an uploaded app archive (multipart field `archive`, a `.tar.gz` of at most 256 MB) and keeps it for an hour; installs nothing",
-                "description": "openspec/changes/install-manual-upload/tasks.md#task-1.1\nopenspec/changes/install-manual-upload/tasks.md#task-1.2\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1\nopenspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "upload"
                 ],
@@ -23544,7 +23544,7 @@
             "post": {
                 "operationId": "upload-install-v1",
                 "summary": "Installs an inspected upload: the guards of a normal install, then the App Store's signature, or for an unsigned archive the setting and the SHA-256 the admin pasted or accepted",
-                "description": "As for installVersion(), the @return above is the documented contract; the runtime status is the installer's, which psalm cannot narrow.\nopenspec/changes/install-manual-upload/tasks.md#task-2.1\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
+                "description": "As for installVersion(), the @return above is the documented contract; the runtime status is the installer's, which psalm cannot narrow.\nopenspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1\nThis endpoint requires admin access\nThis endpoint requires password confirmation",
                 "tags": [
                     "upload"
                 ],

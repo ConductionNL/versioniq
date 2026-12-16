@@ -47,7 +47,7 @@ final class ComplianceStatus {
 	 * @param int $now Unix time now
 	 * @return array{status: string, reason: ?string, affected: int, bySeverity: array<string, int>, affectedIds: list<string>, unreached: int, checkedAt: ?int}
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
 	 */
 	public static function from(array $snapshot, ?int $checkedAt, int $intervalHours, int $now): array {
 		$result = [
@@ -77,7 +77,7 @@ final class ComplianceStatus {
 	 * @param array<array-key, mixed> $snapshot The stored rows, keyed by app id (or the server key)
 	 * @return array{status: string, reason: ?string, affected: int, bySeverity: array<string, int>, affectedIds: list<string>, unreached: int, checkedAt: ?int}
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
 	 */
 	private static function fromRows(array $result, array $snapshot): array {
 		[$affectedIds, $bySeverity, $unreached] = self::tally($snapshot);
@@ -104,7 +104,7 @@ final class ComplianceStatus {
 	 * @param array<array-key, mixed> $snapshot The stored rows, keyed by app id (or the server key)
 	 * @return array{0: list<string>, 1: array<string, int>, 2: int}
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
 	 */
 	private static function tally(array $snapshot): array {
 		$bySeverity = [];
@@ -132,7 +132,7 @@ final class ComplianceStatus {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
 	 */
 	private static function severities(mixed $advisories): array {
 		if (!is_array($advisories)) {
@@ -150,7 +150,7 @@ final class ComplianceStatus {
 	/**
 	 * The worst severity among a row's affecting advisories.
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#3.1
 	 */
 	private static function highestSeverity(mixed $advisories): string {
 		return AdvisorySeverity::highestOf(self::severities($advisories));
@@ -162,7 +162,7 @@ final class ComplianceStatus {
 	 * @param array<string, int> $counts
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#3.1
 	 */
 	private static function ordered(array $counts): array {
 		$ordered = [];

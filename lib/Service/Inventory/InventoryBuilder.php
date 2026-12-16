@@ -27,7 +27,7 @@ use Throwable;
  * @psalm-type InventoryApp = array{id:string,name:string,version:string,licence:?string,shipped:bool,source:string,sha256:?string,purl:string}
  * @psalm-type Inventory = array{server:array{name:string,version:string,purl:string},apps:list<InventoryApp>}
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
  *
  * @psalm-api
  */
@@ -45,7 +45,7 @@ class InventoryBuilder {
 	 *
 	 * @return Inventory
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
 	 */
 	public function build(): array {
 		$serverVersion = $this->serverVersion->current();

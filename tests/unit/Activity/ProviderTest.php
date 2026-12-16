@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Activity\Provider
  * @covers \OCA\Versioniq\Activity\Setting
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
  */
 final class ProviderTest extends TestCase {
 	/** @var array<string, mixed> */

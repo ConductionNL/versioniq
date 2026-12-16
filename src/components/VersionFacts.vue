@@ -6,8 +6,8 @@ read, the "Major version" and "Breaking" badges, and
 its known issues: the publisher's section from the notes, shown as plain text,
 and the notes admins recorded, each removable. Presentational: App.vue owns
 the writes and reacts to `add` and `remove`.
-@spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
-@spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+@spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+@spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 -->
 <script setup lang="ts">
 import type {InstanceOutcomesRead, VersionFactsEntry} from '../utils/versionFacts.ts';

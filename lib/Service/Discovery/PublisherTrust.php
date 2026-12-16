@@ -24,7 +24,7 @@ use OCP\App\IAppManager;
  * organisation, and `trusted` from the admin's trusted-source allowlist.
  * Versioniq ships no list of its own: a mark it cannot back is not shown.
  *
- * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md
+ * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md
  */
 class PublisherTrust {
 	public const MARK_SHIPPED = 'shipped';
@@ -61,7 +61,7 @@ class PublisherTrust {
 	/**
 	 * The marks an app earns, in display order.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 * @param array<string, mixed> $binding The source binding of the hit or card.
 	 * @param bool $featured The App Store's featured flag for the app.
 	 * @return list<string>
@@ -76,7 +76,7 @@ class PublisherTrust {
 	 * (404 on the organisations endpoint) is cached as not verified. A failed
 	 * call counts as not verified and is not cached, so it is asked again.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public function isVerifiedOrganisation(string $owner): bool {
 		if (preg_match(self::OWNER_PATTERN, $owner) !== 1) {
@@ -94,7 +94,7 @@ class PublisherTrust {
 	/**
 	 * The publisher line from App Store authors: their names joined, or null.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public static function publisherFromAuthors(mixed $authors): ?string {
 		$names = array_column(self::authorNames($authors), 'name');
@@ -108,7 +108,7 @@ class PublisherTrust {
 	 * server's app info a string, a list of strings or `{@value, @attributes}`
 	 * entries; every field but the name is dropped.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 * @return list<array{name: string}>
 	 */
 	public static function authorNames(mixed $authors): array {

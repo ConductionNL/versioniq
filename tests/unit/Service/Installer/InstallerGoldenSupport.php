@@ -40,6 +40,9 @@ final class InstallerGoldenSupport {
 			TestCase::markTestSkipped('Runs on the unit-only bootstrap, whose server container it replaces.');
 		}
 
+		// The installer analyses an archive's dependencies through the
+		// platform's analyzer (stubbed: nothing missing unless a test says so).
+		$services += [\OC\App\DependencyAnalyzer::class => new \OC\App\DependencyAnalyzer()];
 		\OC::$server = new class($services) {
 			/** @param array<string, object> $services */
 			public function __construct(

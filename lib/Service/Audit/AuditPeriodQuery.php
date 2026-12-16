@@ -21,7 +21,7 @@ use OCA\Versioniq\Db\AuditEntryMapper;
  * `securityOnly` the installs and server updates that fixed an advisory,
  * each with its fixed advisories.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 class AuditPeriodQuery {
 	/**
@@ -49,7 +49,7 @@ class AuditPeriodQuery {
 	 *
 	 * @return array{entries: list<array<string, mixed>>, limit: int, offset: int, total: int|null}
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public function page(AuditPeriod $period, array $filter, array $page): array {
 		$appId     = $filter['appId'] !== '' ? $filter['appId'] : null;
@@ -85,7 +85,7 @@ class AuditPeriodQuery {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public function securityUpdates(AuditPeriod $period, ?string $appId, ?string $operation): array {
 		$entries = $this->mapper->findBetween($period->fromUtc, null, $appId, null, self::MAX_SCAN);

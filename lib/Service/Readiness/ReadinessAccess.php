@@ -17,7 +17,7 @@ use OCP\BackgroundJob\IJobList;
  * What the readiness endpoints need: the last report, and the job list a
  * new check is queued on (inventory-upgrade-readiness D4).
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  * @psalm-api
  */
 final class ReadinessAccess {

@@ -85,7 +85,7 @@ final class ListVersionsTest extends TestCase {
 	 * The table's Released column shows each version's release day, blank
 	 * without one; the JSON carries the version facts unchanged.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-carries-its-release-date
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-carries-its-release-date
 	 */
 	public function testListingShowsTheReleaseDayAndTheJsonCarriesTheVersionFacts(): void {
 		$facts = ['releasedAt' => '2026-10-02T09:15:00Z', 'downloads' => 312, 'outcomes' => ['succeeded' => 3, 'failed' => 1], 'breaking' => true, 'knownIssues' => ['Sync stalls']];

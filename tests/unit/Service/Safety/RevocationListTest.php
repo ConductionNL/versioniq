@@ -48,7 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Service\SelectedReleaseInstallerService
  * @covers \OCA\Versioniq\Service\Settings\AppDataFiles
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
 final class RevocationListTest extends TestCase {
 	private const NOW = 1_800_000_000;

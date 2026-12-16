@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	execInInstance,
 	occ,
@@ -31,7 +32,7 @@ async function runningPhp(): Promise<string> {
  * target server major and PHP version. The check runs in a queued job, which
  * the spec executes itself instead of waiting for cron.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md
  */
 test.describe("upgrade readiness", () => {
 	test.beforeEach(async () => {

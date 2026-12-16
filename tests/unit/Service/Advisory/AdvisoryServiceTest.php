@@ -344,7 +344,7 @@ final class AdvisoryServiceTest extends TestCase {
 	 * affected by a feed advisory fixed in 5.1.3, and the sweep reads the feed
 	 * once for every app, not once per app.
 	 *
-	 * @spec openspec/changes/advisories-name-their-feeds/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-advisories-name-their-feeds/specs/security-advisory-correlation/spec.md
 	 */
 	public function testTheSweepReadsTheFeedOnceForEveryApp(): void {
 		$advisories = ['calendar' => [$this->feedAdvisory('GHSA-cal1', ['5.1.3'])]];
@@ -550,7 +550,7 @@ final class AdvisoryServiceTest extends TestCase {
 	 * newest first (undated last, then by id), each marked as affecting the
 	 * installed version or not, while `advisories` keeps its meaning.
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.2
 	 */
 	public function testHistoryIsNewestFirstAndMarksWhatAffectsTheInstalledVersion(): void {
 		$dated = static fn (array $advisory, ?string $publishedAt, array $cves = []): array => $advisory + ['publishedAt' => $publishedAt, 'cveIds' => $cves, 'url' => null];
@@ -581,7 +581,7 @@ final class AdvisoryServiceTest extends TestCase {
 	 * advisories-per-app-detail 2.1: a version list that cannot be read for
 	 * the fix status costs the row nothing but the explanation.
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#2.1
 	 */
 	public function testAFeedAppWhoseSourceCannotListVersionsKeepsItsState(): void {
 		$service = $this->serviceWithFeed(
@@ -696,7 +696,7 @@ final class AdvisoryServiceTest extends TestCase {
 	 * A source that throws while listing versions for the fix status costs
 	 * the row only the explanation; the failure is logged at info.
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#2.1
 	 */
 	public function testASourceThatThrowsListingVersionsIsLoggedAndTheStateKept(): void {
 		$appManager = $this->createMock(IAppManager::class);
@@ -731,7 +731,7 @@ final class AdvisoryServiceTest extends TestCase {
 	/**
 	 * NCSC-NL read only in part: logged, and what was read is still used.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	public function testAPartialNcscReadIsLogged(): void {
 		$ncsc = $this->createMock(NcscAdvisoryFeed::class);

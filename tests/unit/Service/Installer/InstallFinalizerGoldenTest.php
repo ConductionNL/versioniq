@@ -225,7 +225,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	 * task 2.1; version-management "Install Specific Version").
 	 *
 	 * @dataProvider previousEnabledValues
-	 * @spec openspec/changes/retro-enabled-state-and-unattended-tokens/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-retro-enabled-state-and-unattended-tokens/specs/version-management/spec.md
 	 */
 	public function testTheFinalizeWritesThePreviousEnabledValue(string $previousEnabled): void {
 		$outcome = $this->runCase([

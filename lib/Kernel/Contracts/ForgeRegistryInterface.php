@@ -45,7 +45,7 @@ interface ForgeRegistryInterface {
 	 * The GitLab host releases come from: gitlab.com, or the self-managed
 	 * host set on the Sources tab.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function gitlabHost(): string;
 
@@ -56,7 +56,7 @@ interface ForgeRegistryInterface {
 	 *
 	 * @throws InvalidArgumentException when the host is not a bare https address
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function setGitlabHost(string $host): void;
 }

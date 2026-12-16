@@ -22,8 +22,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * next to the snapshot, never inside it, and writes one audit entry with the
  * installed version as `to_version`.
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
  *
  * @psalm-api
  */
@@ -40,7 +40,7 @@ class AdvisoryTriageService {
 	/**
 	 * Dismisses an advisory for the installed version.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @return array<string, array<string, mixed>> The triage map after the change.
 	 * @throws TriageRefusal When the snapshot does not hold the advisory.
 	 * @throws \JsonException When the map cannot be stored.
@@ -68,7 +68,7 @@ class AdvisoryTriageService {
 	/**
 	 * Reopens a dismissed advisory, so it counts again.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @return array<string, array<string, mixed>> The triage map after the change.
 	 * @throws TriageRefusal When the snapshot does not hold the advisory.
 	 * @throws \JsonException When the map cannot be stored.
@@ -89,7 +89,7 @@ class AdvisoryTriageService {
 	 * Assigns an advisory to `user:{uid}` or `group:{gid}`, or unassigns it
 	 * when $assignee is empty, and notifies the new owners.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 	 * @return array<string, array<string, mixed>> The triage map after the change.
 	 * @throws TriageRefusal When the snapshot does not hold the advisory, or the assignee is not acceptable.
 	 * @throws \JsonException When the map cannot be stored.
@@ -116,7 +116,7 @@ class AdvisoryTriageService {
 	/**
 	 * The installed version on the snapshot row that holds the advisory.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @throws TriageRefusal When no row of the app holds it.
 	 */
 	private function installedVersion(TriageTarget $target): ?string {
@@ -135,7 +135,7 @@ class AdvisoryTriageService {
 	/**
 	 * Whether a snapshot row lists the advisory.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<array-key, mixed> $row
 	 */
 	private static function holds(array $row, string $advisoryId): bool {
@@ -157,7 +157,7 @@ class AdvisoryTriageService {
 	/**
 	 * Stores the map with the entry set, or without it once it holds no decision.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, array<string, mixed>> $triage
 	 * @param array<string, mixed> $entry
 	 * @return array<string, array<string, mixed>>
@@ -177,7 +177,7 @@ class AdvisoryTriageService {
 	/**
 	 * Writes the audit entry of one decision.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	private function record(TriageTarget $target, string $operation, string $message, ?string $installed): void {
 		$this->audit->record(
@@ -191,7 +191,7 @@ class AdvisoryTriageService {
 	/**
 	 * The current time as ISO 8601.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	private function now(): string {
 		return gmdate(DATE_ATOM, $this->time->getTime());

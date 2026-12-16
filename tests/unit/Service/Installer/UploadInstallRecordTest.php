@@ -58,7 +58,7 @@ use ReflectionProperty;
  * @covers \OCA\Versioniq\Service\SelectedReleaseInstallerService
  * @covers \OCA\Versioniq\Service\Installer\LocalArchive
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.2
  */
 final class UploadInstallRecordTest extends TestCase {
 	use BuildsByParameterName;

@@ -2,16 +2,17 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Download } from "@playwright/test";
 
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { test } from "./confirmed.ts";
 import {
 	execInInstance,
 	FIXTURE_APP,
-	INSTANCE,
 	fixtureAvailable,
 	installFixture,
+	INSTANCE,
 	occ,
 	openSettings,
 	openTab,
@@ -26,7 +27,7 @@ import {
  * install left. The Export SBOM menu downloads the current inventory in both
  * formats, and a non-admin gets 403.
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
  */
 
 /** The JSON body of a finished download. */

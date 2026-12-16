@@ -28,7 +28,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * with a channel it sets it (`default` for an app clears its own channel).
  * An unknown channel or line exits non-zero without a change.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
  * @psalm-api
  */
 class SetChannel extends Command {
@@ -42,7 +42,7 @@ class SetChannel extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
 	 */
 	protected function configure(): void {
 		$this
@@ -54,7 +54,7 @@ class SetChannel extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$appId = self::text($input->getArgument('appId'));

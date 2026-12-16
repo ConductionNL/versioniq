@@ -104,7 +104,7 @@ const canReset = computed(() => props.source === 'policy' && !props.readOnly)
 /**
  * "Set by {user} on {date}" for an active policy that records who set it, else ''.
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
  */
 const setByText = computed(() => {
 	if (!isActive.value || props.setBy === '') {
