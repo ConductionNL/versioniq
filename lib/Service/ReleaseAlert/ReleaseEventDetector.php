@@ -37,23 +37,27 @@ class ReleaseEventDetector {
 	 * The new releases in $current against $previous, in the order of $current.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
-	 * @param array<string, mixed> $previous The previous snapshot's apps, empty for the first sweep.
-	 * @param array<string, mixed> $current The snapshot just stored.
+	 * @param array<array-key, mixed> $previous The previous snapshot's apps, empty for the first sweep.
+	 * @param array<array-key, mixed> $current The snapshot just stored (PHP turns a numeric app id key into an int).
 	 * @return list<ReleaseEvent>
 	 */
 	public function detect(array $previous, array $current): array {
 		$events = [];
+		/** @var mixed $entry */
 		foreach ($current as $appId => $entry) {
 			$newest = self::newest($entry);
 			$before = self::newest($previous[$appId] ?? null);
-			if ($newest === null || $before === null || !version_compare($newest, $before, '>')) {
+			// newest() answers null for anything but an array, so $entry is one past this check.
+			if (!is_array($entry) || $newest === null || $before === null || !version_compare($newest, $before, '>')) {
 				continue;
 			}
 
+			/** @var mixed $sourceId */
+			$sourceId = $entry['sourceId'] ?? null;
 			$events[] = [
 				'appId' => (string)$appId,
 				'version' => $newest,
-				'sourceId' => is_string($entry['sourceId'] ?? null) ? $entry['sourceId'] : null,
+				'sourceId' => is_string($sourceId) ? $sourceId : null,
 				'compatible' => ($entry['newestCompatibleVersion'] ?? null) === $newest,
 				'releasedAt' => null,
 				'detectedAt' => $this->detectedAt,
@@ -72,6 +76,7 @@ class ReleaseEventDetector {
 			return null;
 		}
 
+		/** @var mixed $newest */
 		$newest = $entry['newestVersion'] ?? null;
 
 		return is_string($newest) && $newest !== '' ? $newest : null;
