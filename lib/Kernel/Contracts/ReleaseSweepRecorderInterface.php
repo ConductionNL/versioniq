@@ -29,6 +29,8 @@ interface ReleaseSweepRecorderInterface {
 	/**
 	 * The stored snapshot, as AvailabilityResultStore::read() gives it.
 	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md#requirement-the-check-line-says-whether-the-last-sweep-succeeded
+	 *
 	 * @return array{updates: array<string, mixed>, checkedAt: ?int, failedAt: ?int, status: ?string, errors: list<string>}
 	 */
 	public function read(): array;
