@@ -262,7 +262,9 @@ class InstanceController extends OCSController {
 	#[ApiRoute(verb: 'POST', url: '/api/instances')]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/instances', postfix: 'v1')]
 	public function create(string $id = '', string $name = '', string $stage = '', int $order = 0, string $baseUrl = '', string $username = '', #[\SensitiveParameter] string $password = ''): DataResponse {
-		return $this->write(fields: compact('id', 'name', 'stage', 'order', 'baseUrl', 'username', 'password'), creating: true);
+		$fields = compact('id', 'name', 'stage', 'order', 'baseUrl', 'username', 'password');
+
+		return $this->addRefusal(id: $id) ?? $this->respond(saved: $this->saved(fields: $fields, verb: 'added'), status: Http::STATUS_CREATED);
 	}
 
 	/**
@@ -288,7 +290,9 @@ class InstanceController extends OCSController {
 	#[ApiRoute(verb: 'PUT', url: '/api/instances/{id}')]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1/instances/{id}', postfix: 'v1')]
 	public function update(string $id, string $name = '', string $stage = '', int $order = 0, string $baseUrl = '', string $username = '', #[\SensitiveParameter] string $password = ''): DataResponse {
-		return $this->write(fields: compact('id', 'name', 'stage', 'order', 'baseUrl', 'username', 'password'), creating: false);
+		$fields = compact('id', 'name', 'stage', 'order', 'baseUrl', 'username', 'password');
+
+		return $this->changeRefusal(id: $id) ?? $this->respond(saved: $this->saved(fields: $fields, verb: 'changed'), status: Http::STATUS_OK);
 	}
 
 	/**
@@ -322,44 +326,35 @@ class InstanceController extends OCSController {
 	}
 
 	/**
-	 * Add or change a connection for an administrator: 403 for anyone else,
-	 * 409 when an added id exists, 404 when a changed one does not.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
-	 * @param array<string, mixed> $fields The connection's fields, its password included
-	 * @param bool $creating Whether this adds the connection
-	 */
-	private function write(array $fields, bool $creating): DataResponse {
-		$refused = $this->refusal(id: (string)$fields['id'], creating: $creating);
-		if ($refused !== null) {
-			return $refused;
-		}
-
-		[$verb, $status] = $creating ? ['added', Http::STATUS_CREATED] : ['changed', Http::STATUS_OK];
-
-		return $this->respond(saved: $this->saved(fields: $fields, verb: $verb), status: $status);
-	}
-
-	/**
-	 * Why a write may not go ahead, or null when it may.
+	 * Why adding a connection may not go ahead: 403 for a non-admin, 409 when
+	 * the id exists; null when it may.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @param string $id The connection id
-	 * @param bool $creating Whether this adds the connection
+	 * @return DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT, array{message: string}, array{}>|null
 	 */
-	private function refusal(string $id, bool $creating): ?DataResponse {
+	private function addRefusal(string $id): ?DataResponse {
 		if (!$this->isAdmin()) {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$exists = $this->store->get($id) !== null;
-		if ($creating !== $exists) {
-			return null;
+		return $this->store->get($id) === null ? null : new DataResponse(['message' => 'A connection with this id exists.'], Http::STATUS_CONFLICT);
+	}
+
+	/**
+	 * Why changing a connection may not go ahead: 403 for a non-admin, 404
+	 * when there is no such connection; null when it may.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @param string $id The connection id
+	 * @return DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND, array{message: string}, array{}>|null
+	 */
+	private function changeRefusal(string $id): ?DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return $creating
-			? new DataResponse(['message' => 'A connection with this id exists.'], Http::STATUS_CONFLICT)
-			: new DataResponse(['message' => 'No such connection.'], Http::STATUS_NOT_FOUND);
+		return $this->store->get($id) !== null ? null : new DataResponse(['message' => 'No such connection.'], Http::STATUS_NOT_FOUND);
 	}
 
 	/**
@@ -382,14 +377,12 @@ class InstanceController extends OCSController {
 	}
 
 	/**
-	 * One audit row per change, naming the connection, its stage and address; never the password.
-	 */
-	/**
 	 * The answer to a save: the connection without its password, or 400 with the reason.
 	 *
+	 * @template S of Http::STATUS_OK|Http::STATUS_CREATED
 	 * @param InstanceConnection|string $saved The saved connection, or why it was not saved.
-	 * @param Http::STATUS_OK|Http::STATUS_CREATED $status The status of a saved connection.
-	 * @return DataResponse<Http::STATUS_OK|Http::STATUS_CREATED, array{id: string, name: string, stage: string, order: int, baseUrl: string, username: string, addedBy: string, addedAt: string, remote?: array{manifest: ?array<string, mixed>, fetchedAt: ?string, error: ?string, checkedAt: ?string}}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>
+	 * @param S $status The status of a saved connection.
+	 * @return DataResponse<S, array{id: string, name: string, stage: string, order: int, baseUrl: string, username: string, addedBy: string, addedAt: string, remote?: array{manifest: ?array<string, mixed>, fetchedAt: ?string, error: ?string, checkedAt: ?string}}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>
 	 */
 	private function respond(InstanceConnection|string $saved, int $status): DataResponse {
 		if (is_string($saved)) {
@@ -432,6 +425,9 @@ class InstanceController extends OCSController {
 		return $remote === null ? $public : $public + ['remote' => $remote];
 	}
 
+	/**
+	 * One audit row per change, naming the connection, its stage and address; never the password.
+	 */
 	private function audit(InstanceConnection $connection, string $verb): void {
 		$this->auditLogger->recordAdminChange(
 			$this->actorUid(),

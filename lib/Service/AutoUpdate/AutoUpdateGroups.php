@@ -55,7 +55,8 @@ final class AutoUpdateGroups {
 		$result = [];
 		$placed = [];
 		foreach ($planned as $place) {
-			$group = $groupOf[$place['member']->appId] ?? null;
+			$appId = $place['member']->appId;
+			$group = isset($groupOf[$appId]) ? $groupOf[$appId] : null;
 			if ($group === null) {
 				$result[] = $place;
 			} elseif (!isset($placed[$group->name])) {
@@ -78,7 +79,9 @@ final class AutoUpdateGroups {
 		$groupOf = [];
 		foreach ($groups as $group) {
 			foreach ($group->apps as $appId) {
-				$groupOf[$appId] ??= $group;
+				if (!isset($groupOf[$appId])) {
+					$groupOf[$appId] = $group;
+				}
 			}
 		}
 

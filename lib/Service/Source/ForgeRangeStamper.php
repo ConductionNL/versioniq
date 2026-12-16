@@ -82,15 +82,17 @@ class ForgeRangeStamper {
 	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
 	 */
 	public static function withVerdicts(array $versions, array $running): array {
-		foreach ($versions as $index => $entry) {
+		$stamped = [];
+		foreach ($versions as $entry) {
 			foreach (self::VERDICTS as $spec => [$verdict, $target]) {
 				if (array_key_exists($spec, $entry) && !array_key_exists($verdict, $entry)) {
-					$versions[$index][$verdict] = self::verdict($running[$target], $entry[$spec]);
+					$entry[$verdict] = self::verdict($running[$target], $entry[$spec]);
 				}
 			}
+			$stamped[] = $entry;
 		}
 
-		return $versions;
+		return $stamped;
 	}
 
 	/**
@@ -135,8 +137,12 @@ class ForgeRangeStamper {
 	private static function withSpecs(array $entry, InfoXmlRanges $ranges): array {
 		$platform = $ranges->platformSpec();
 		$php = $ranges->phpSpec();
-		$entry['platformSpec'] ??= $platform === '' ? null : $platform;
-		$entry['phpSpec'] ??= $php === '' ? null : $php;
+		if (!isset($entry['platformSpec'])) {
+			$entry['platformSpec'] = $platform === '' ? null : $platform;
+		}
+		if (!isset($entry['phpSpec'])) {
+			$entry['phpSpec'] = $php === '' ? null : $php;
+		}
 
 		return $entry;
 	}
