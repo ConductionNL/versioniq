@@ -160,9 +160,7 @@ class SecurityReportService {
 			}
 
 			foreach ($entry->decodedAdvisories() ?? [] as $advisory) {
-				/** @var mixed $advisoryId Decoded from stored JSON, read as untrusted. */
-				$advisoryId = $advisory['id'] ?? '';
-				$key = $entry->getAppId() . '|' . (string)$advisoryId;
+				$key = $entry->getAppId() . '|' . $advisory['id'];
 				if ($operation === AdvisoryExposureTracker::OPERATION_OPEN) {
 					if (isset($open[$key]) === false) {
 						$open[$key] = count($pairs);
