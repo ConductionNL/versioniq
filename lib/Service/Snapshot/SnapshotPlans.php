@@ -40,6 +40,7 @@ class SnapshotPlans {
 	public function planFor(InstanceSnapshot $snapshot): array {
 		$installed = $this->installer->installedApps();
 		$pins = [];
+		/** @var array-key $appId PHP turns a numeric key into an int, so the cast stays. */
 		foreach ($this->pinStore->all() as $appId => $pin) {
 			$pins[(string)$appId] = $pin->version;
 		}

@@ -67,7 +67,9 @@ class ReleaseFeed implements ReleaseFeedInterface {
 		$xml->writeElement('title', $event['appId'] . ' ' . $event['version']);
 		$xml->writeElement('link', $this->adminPage());
 		$xml->writeElement('guid', $event['appId'] . ':' . $event['version']);
-		$xml->writeElement('category', (string)($event['sourceId'] ?? ''));
+		/** @var mixed $sourceId A stored event, read as untrusted. */
+		$sourceId = $event['sourceId'] ?? '';
+		$xml->writeElement('category', (string)$sourceId);
 		$xml->writeElement('pubDate', gmdate(DATE_RSS, self::publishedAt($event)));
 		$xml->endElement();
 	}
@@ -87,6 +89,9 @@ class ReleaseFeed implements ReleaseFeedInterface {
 	private static function publishedAt(array $event): int {
 		$releasedAt = $event['releasedAt'] ?? null;
 
-		return is_int($releasedAt) ? $releasedAt : (int)$event['detectedAt'];
+		/** @var mixed $detectedAt A stored event, read as untrusted. */
+		$detectedAt = $event['detectedAt'];
+
+		return is_int($releasedAt) ? $releasedAt : (int)$detectedAt;
 	}
 }

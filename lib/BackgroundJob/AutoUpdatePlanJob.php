@@ -124,7 +124,9 @@ class AutoUpdatePlanJob extends TimedJob {
 		$entries = [];
 		foreach ($result['availableVersions'] ?? [] as $listed) {
 			$released = $listed['releasedAt'] ?? null;
-			$entries[] = ['version' => (string)$listed['version'], 'releasedAt' => is_string($released) ? $released : null];
+			/** @var mixed $version The feed is untrusted; the cast below is the check. */
+			$version = $listed['version'];
+			$entries[] = ['version' => (string)$version, 'releasedAt' => is_string($released) ? $released : null];
 		}
 		if ($this->install->planner === null) {
 			return self::entry(self::STATE_FAILED, $minAgeDays, $installed);
