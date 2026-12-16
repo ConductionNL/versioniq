@@ -381,7 +381,7 @@ final class AutoUpdatePlanner {
 				continue;
 			}
 			$released = $entry['releasedAt'] ?? null;
-			$entries[] = ['version' => (string)$entry['version'], 'releasedAt' => is_string($released) ? $released : null];
+			$entries[] = ['version' => $entry['version'], 'releasedAt' => is_string($released) ? $released : null];
 		}
 
 		return $entries;

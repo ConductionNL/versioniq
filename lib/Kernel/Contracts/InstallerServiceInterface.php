@@ -44,7 +44,7 @@ interface InstallerServiceInterface {
 	 * @spec openspec/specs/changelog-visibility/spec.md
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @spec openspec/specs/artifact-cache/spec.md
-	 * @return array{installedVersion: ?string, availableVersions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool}>, versions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool}>, source: string, sourceId: string, statusCode: int, hasError: bool, error?: string}
+	 * @return array{installedVersion: ?string, availableVersions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, versions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, source: string, sourceId: string, statusCode: int, channel?: string, hasError: bool, error?: string}
 	 */
 	public function getAppVersions(string $appId, ?string $sourceOverride = null): array;
 
