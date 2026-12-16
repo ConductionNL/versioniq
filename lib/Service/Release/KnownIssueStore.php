@@ -57,6 +57,7 @@ class KnownIssueStore {
 		}
 
 		$notes = [];
+		/** @var mixed $entries */
 		foreach ($decoded as $version => $entries) {
 			if (is_array($entries)) {
 				$notes[(string)$version] = array_values(array_filter($entries, static fn (mixed $entry): bool => is_array($entry) && is_string($entry['text'] ?? null)));
@@ -121,18 +122,25 @@ class KnownIssueStore {
 	 * @return array{text: string, workaround: string, link: ?string}
 	 */
 	private static function validated(array $issue): array {
-		$text = is_string($issue['text'] ?? null) ? trim($issue['text']) : '';
-		$workaround = is_string($issue['workaround'] ?? null) ? trim($issue['workaround']) : '';
+		$text = self::trimmed(value: $issue['text'] ?? null);
+		$workaround = self::trimmed(value: $issue['workaround'] ?? null);
 		if ($text === '' || mb_strlen($text) > self::MAX_TEXT || mb_strlen($workaround) > self::MAX_TEXT) {
 			throw new InvalidArgumentException('A known issue needs a text, and text and workaround are at most 500 characters.');
 		}
 
-		$link = is_string($issue['link'] ?? null) ? trim($issue['link']) : '';
+		$link = self::trimmed(value: $issue['link'] ?? null);
 		if ($link !== '' && (filter_var($link, FILTER_VALIDATE_URL) === false || strtolower((string)parse_url($link, PHP_URL_SCHEME)) !== 'https')) {
 			throw new InvalidArgumentException('The link of a known issue must be an https address.');
 		}
 
 		return ['text' => $text, 'workaround' => $workaround, 'link' => $link === '' ? null : $link];
+	}
+
+	/**
+	 * The value trimmed when it is a string, else empty.
+	 */
+	private static function trimmed(mixed $value): string {
+		return is_string($value) ? trim($value) : '';
 	}
 
 	/**
@@ -145,16 +153,32 @@ class KnownIssueStore {
 		$all = [];
 		foreach ($notes as $version => $entries) {
 			foreach ($entries as $position => $entry) {
-				$all[] = ['version' => (string)$version, 'position' => $position, 'addedAt' => $entry['addedAt']];
+				$all[] = ['version' => $version, 'position' => $position, 'addedAt' => $entry['addedAt']];
 			}
 		}
-		usort($all, static fn (array $a, array $b): int => strcmp($a['addedAt'], $b['addedAt']));
+		usort(
+			$all,
+			/**
+			 * @param array{version: string, position: int, addedAt: string} $a
+			 * @param array{version: string, position: int, addedAt: string} $b
+			 */
+			static fn (array $a, array $b): int => strcmp($a['addedAt'], $b['addedAt'])
+		);
 
 		foreach (array_slice($all, 0, max(0, count($all) - self::MAX_PER_APP)) as $oldest) {
 			unset($notes[$oldest['version']][$oldest['position']]);
 		}
 
-		return array_filter(array_map('array_values', $notes));
+		return array_filter(
+			array_map(
+				/**
+				 * @param array<int, KnownIssue> $entries
+				 * @return list<KnownIssue>
+				 */
+				static fn (array $entries): array => array_values($entries),
+				$notes
+			)
+		);
 	}
 
 	/**
