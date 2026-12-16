@@ -82,6 +82,10 @@ class SbomArchive {
 			}
 
 			$folder = $this->folder(create: true);
+			if ($folder === null) {
+				$this->logger->warning('SbomArchive: the sbom folder could not be created', ['appId' => $appId]);
+				return;
+			}
 			$folder->newFile($entry->getId() . self::SUFFIX, $this->exporter()->export(SbomWriter::FORMAT_CYCLONEDX));
 			$this->prune($folder);
 		} catch (\Throwable $error) {

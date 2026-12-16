@@ -116,7 +116,10 @@ class ReleaseAlertSettings {
 	 * @param array<string, mixed> $event
 	 */
 	private function isFollowed(array $event): bool {
-		return $this->follows !== null && is_string($event['appId'] ?? null) && $this->follows->isFollowed($event['appId']);
+		/** @psalm-suppress MixedAssignment The event is untrusted; the return line checks the type. */
+		$appId = $event['appId'] ?? null;
+
+		return $this->follows !== null && is_string($appId) && $this->follows->isFollowed($appId);
 	}
 
 	/**
