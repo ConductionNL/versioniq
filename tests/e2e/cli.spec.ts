@@ -55,6 +55,7 @@ test.describe("occ CLI", () => {
 		expect(self?.apps[FIXTURE_APP]).toBe("1.0.0");
 	});
 
+	// @e2e cli-commands::human-listing
 	test("lists versions in human-readable form", async () => {
 		const { code, stdout } = await occ(
 			"versioniq:versions",
@@ -62,10 +63,16 @@ test.describe("occ CLI", () => {
 			`--source=${FIXTURE_SOURCE}`,
 		);
 		expect(code).toBe(0);
-		expect(stdout).toMatch(/1\.1\.0/);
-		expect(stdout).toMatch(/installed/i);
+		expect(stdout).toMatch(/Installed version:\s*1\.0\.0/);
+		expect(stdout).toMatch(/Relative to installed/);
+		expect(stdout).toMatch(/Runs on this server/);
+		// One row per release, each with its marker relative to the installed 1.0.0.
+		expect(stdout).toMatch(/\|\s*1\.1\.0\s*\|\s*newer\s*\|/);
+		expect(stdout).toMatch(/\|\s*1\.0\.0\s*\|\s*installed\s*\|/);
+		expect(stdout).toMatch(/\|\s*0\.9\.0\s*\|\s*older\s*\|/);
 	});
 
+	// @e2e cli-commands::json-listing
 	test("lists versions as JSON", async () => {
 		const { code, stdout } = await occ(
 			"versioniq:versions",
@@ -75,7 +82,8 @@ test.describe("occ CLI", () => {
 		);
 		expect(code).toBe(0);
 		const data = lastJson(stdout);
-		expect(data.installedVersion).toBeTruthy();
+		expect(data.installedVersion).toBe("1.0.0");
+		expect(data.sourceId).toBe(FIXTURE_SOURCE);
 		expect(data.availableVersions.map((v: any) => v.version)).toContain(
 			"1.1.0",
 		);
@@ -86,6 +94,7 @@ test.describe("occ CLI", () => {
 		expect(code).not.toBe(0);
 	});
 
+	// @e2e cli-commands::reproducible-pinned-install
 	test("installs a specific version reproducibly", async () => {
 		const { code, stdout } = await occ(
 			"versioniq:install",
@@ -96,8 +105,13 @@ test.describe("occ CLI", () => {
 		);
 		expect(code).toBe(0);
 		expect(lastJson(stdout).installedVersion).toBe("1.0.1");
+		// The instance really holds 1.0.1 afterwards, not just the printed outcome.
+		expect(
+			(await occ("config:app:get", FIXTURE_APP, "installed_version")).stdout.trim(),
+		).toBe("1.0.1");
 	});
 
+	// @e2e cli-commands::downgrade-requires-the-flag
 	test("refuses a downgrade without --allow-downgrade, then proceeds with it", async () => {
 		await occ(
 			"versioniq:install",
@@ -115,6 +129,10 @@ test.describe("occ CLI", () => {
 		);
 		expect(refused.code).toBe(3); // documented downgrade-refused exit code
 		expect(lastJson(refused.stdout).category).toBe("downgrade_guard");
+		// No install happened: the app is still on 1.1.0.
+		expect(
+			(await occ("config:app:get", FIXTURE_APP, "installed_version")).stdout.trim(),
+		).toBe("1.1.0");
 
 		const ok = await occ(
 			"versioniq:install",
@@ -128,6 +146,7 @@ test.describe("occ CLI", () => {
 		expect(lastJson(ok.stdout).installedVersion).toBe("1.0.0");
 	});
 
+	// @e2e cli-commands::dry-run-leaves-the-instance-untouched
 	test("a dry run leaves the instance untouched", async () => {
 		const before = (
 			await occ("config:app:get", FIXTURE_APP, "installed_version")
@@ -141,12 +160,15 @@ test.describe("occ CLI", () => {
 			"--json",
 		);
 		expect(lastJson(stdout).dryRun).toBe(true);
+		expect(lastJson(stdout).updateType).toBe("dry-run");
+		expect(lastJson(stdout).installedVersion).toBe(before);
 		const after = (
 			await occ("config:app:get", FIXTURE_APP, "installed_version")
 		).stdout.trim();
 		expect(after).toBe(before);
 	});
 
+	// @e2e cli-commands::integrity-failure-exits-distinctly
 	test("an integrity failure exits with the documented distinct code", async ({
 		page,
 	}) => {
@@ -183,6 +205,10 @@ test.describe("occ CLI", () => {
 		);
 		expect(code).toBe(6); // documented integrity exit code
 		expect(lastJson(stdout).category).toMatch(/sha_mismatch|checksum/);
+		// Restore guarantee: the app is still at its prior version.
+		expect(
+			(await occ("config:app:get", FIXTURE_APP, "installed_version")).stdout.trim(),
+		).toBe("1.0.0");
 	});
 
 	test("refuses to manage Versioniq itself", async () => {
