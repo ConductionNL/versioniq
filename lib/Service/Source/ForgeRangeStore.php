@@ -45,6 +45,7 @@ class ForgeRangeStore {
 			return null;
 		}
 
+		/** @var mixed $decoded */
 		$decoded = json_decode($raw, true);
 
 		return is_array($decoded) ? InfoXmlRanges::fromArray($decoded) : null;

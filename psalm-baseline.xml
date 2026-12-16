@@ -59,14 +59,6 @@
       <code><![CDATA[$projected[$field]]]></code>
     </MixedAssignment>
   </file>
-  <file src="lib/Service/Installer/FailureClassifier.php">
-    <RedundantCast>
-      <code><![CDATA[(string)$this->l10n()->t(
-			'%1$s is installed; %2$s is older. Downgrading cannot undo database migrations already applied by %1$s — pass allowDowngrade to proceed anyway.',
-			[$installedVersion, $targetVersion],
-		)]]></code>
-    </RedundantCast>
-  </file>
   <file src="lib/Service/Installer/InstallFinalizer.php">
     <RedundantConditionGivenDocblockType>
       <code><![CDATA[is_array($appInfo) && isset($appInfo['types']) && is_array($appInfo['types'])]]></code>

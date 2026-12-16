@@ -106,7 +106,14 @@ final class VersRange {
 			$constraints,
 			static fn (array $c): bool => !in_array($c[0], ['=', '!='], true)
 		));
-		usort($ordered, static fn (array $x, array $y): int => version_compare($x[1], $y[1]));
+		usort(
+			$ordered,
+			/**
+			 * @param array{0: string, 1: string} $x
+			 * @param array{0: string, 1: string} $y
+			 */
+			static fn (array $x, array $y): int => version_compare($x[1], $y[1])
+		);
 
 		return $ordered;
 	}

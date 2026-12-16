@@ -296,7 +296,16 @@ class AlertController extends OCSController {
 	 * @return array<string, mixed>
 	 */
 	private function body(): array {
-		return array_intersect_key($this->request->getParams(), array_flip(self::FIELDS));
+		$params = $this->request->getParams();
+		$body = [];
+		foreach (self::FIELDS as $field) {
+			if (array_key_exists($field, $params)) {
+				/** @var mixed */
+				$body[$field] = $params[$field];
+			}
+		}
+
+		return $body;
 	}
 
 	private function adminUid(): ?string {
