@@ -55,6 +55,7 @@ test.describe("occ CLI", () => {
 		expect(self?.apps[FIXTURE_APP]).toBe("1.0.0");
 	});
 
+	// @e2e cli-commands::human-listing
 	test("lists versions in human-readable form", async () => {
 		const { code, stdout } = await occ(
 			"versioniq:versions",
@@ -62,10 +63,16 @@ test.describe("occ CLI", () => {
 			`--source=${FIXTURE_SOURCE}`,
 		);
 		expect(code).toBe(0);
-		expect(stdout).toMatch(/1\.1\.0/);
-		expect(stdout).toMatch(/installed/i);
+		expect(stdout).toMatch(/Installed version:\s*1\.0\.0/);
+		expect(stdout).toMatch(/Relative to installed/);
+		expect(stdout).toMatch(/Runs on this server/);
+		// One row per release, each with its marker relative to the installed 1.0.0.
+		expect(stdout).toMatch(/\|\s*1\.1\.0\s*\|\s*newer\s*\|/);
+		expect(stdout).toMatch(/\|\s*1\.0\.0\s*\|\s*installed\s*\|/);
+		expect(stdout).toMatch(/\|\s*0\.9\.0\s*\|\s*older\s*\|/);
 	});
 
+	// @e2e cli-commands::json-listing
 	test("lists versions as JSON", async () => {
 		const { code, stdout } = await occ(
 			"versioniq:versions",
@@ -75,7 +82,8 @@ test.describe("occ CLI", () => {
 		);
 		expect(code).toBe(0);
 		const data = lastJson(stdout);
-		expect(data.installedVersion).toBeTruthy();
+		expect(data.installedVersion).toBe("1.0.0");
+		expect(data.sourceId).toBe(FIXTURE_SOURCE);
 		expect(data.availableVersions.map((v: any) => v.version)).toContain(
 			"1.1.0",
 		);
@@ -86,6 +94,7 @@ test.describe("occ CLI", () => {
 		expect(code).not.toBe(0);
 	});
 
+	// @e2e cli-commands::reproducible-pinned-install
 	test("installs a specific version reproducibly", async () => {
 		const { code, stdout } = await occ(
 			"versioniq:install",
@@ -96,8 +105,13 @@ test.describe("occ CLI", () => {
 		);
 		expect(code).toBe(0);
 		expect(lastJson(stdout).installedVersion).toBe("1.0.1");
+		// The instance really holds 1.0.1 afterwards, not just the printed outcome.
+		expect(
+			(await occ("config:app:get", FIXTURE_APP, "installed_version")).stdout.trim(),
+		).toBe("1.0.1");
 	});
 
+	// @e2e cli-commands::downgrade-requires-the-flag
 	test("refuses a downgrade without --allow-downgrade, then proceeds with it", async () => {
 		await occ(
 			"versioniq:install",
@@ -115,6 +129,10 @@ test.describe("occ CLI", () => {
 		);
 		expect(refused.code).toBe(3); // documented downgrade-refused exit code
 		expect(lastJson(refused.stdout).category).toBe("downgrade_guard");
+		// No install happened: the app is still on 1.1.0.
+		expect(
+			(await occ("config:app:get", FIXTURE_APP, "installed_version")).stdout.trim(),
+		).toBe("1.1.0");
 
 		const ok = await occ(
 			"versioniq:install",
@@ -128,6 +146,46 @@ test.describe("occ CLI", () => {
 		expect(lastJson(ok.stdout).installedVersion).toBe("1.0.0");
 	});
 
+	// @e2e cli-commands::a-provisioning-script-shows-where-an-install-is
+	test("prints each install stage in order before the outcome, and only the JSON outcome with --json", async () => {
+		const { code, stdout } = await occ(
+			"versioniq:install",
+			FIXTURE_APP,
+			"1.0.1",
+			`--source=${FIXTURE_SOURCE}`,
+		);
+		expect(code).toBe(0);
+		const stages = [
+			"downloading",
+			"checksum",
+			"archive-extracted",
+			"filesystem-updated",
+			"finalize",
+			"finalized",
+		];
+		let at = -1;
+		for (const stage of stages) {
+			const next = stdout.indexOf(stage, at + 1);
+			expect(next, `stage ${stage} appears after the previous one`).toBeGreaterThan(at);
+			at = next;
+		}
+		expect(stdout.indexOf("App updated."), "the outcome line follows the stages").toBeGreaterThan(at);
+
+		// --json: nothing but the one outcome document.
+		const json = await occ(
+			"versioniq:install",
+			FIXTURE_APP,
+			"1.0.0",
+			`--source=${FIXTURE_SOURCE}`,
+			"--allow-downgrade",
+			"--json",
+		);
+		expect(json.code).toBe(0);
+		expect(() => JSON.parse(json.stdout.trim())).not.toThrow();
+		expect(json.stdout).not.toContain("archive-extracted");
+	});
+
+	// @e2e cli-commands::dry-run-leaves-the-instance-untouched
 	test("a dry run leaves the instance untouched", async () => {
 		const before = (
 			await occ("config:app:get", FIXTURE_APP, "installed_version")
@@ -141,12 +199,15 @@ test.describe("occ CLI", () => {
 			"--json",
 		);
 		expect(lastJson(stdout).dryRun).toBe(true);
+		expect(lastJson(stdout).updateType).toBe("dry-run");
+		expect(lastJson(stdout).installedVersion).toBe(before);
 		const after = (
 			await occ("config:app:get", FIXTURE_APP, "installed_version")
 		).stdout.trim();
 		expect(after).toBe(before);
 	});
 
+	// @e2e cli-commands::integrity-failure-exits-distinctly
 	test("an integrity failure exits with the documented distinct code", async ({
 		page,
 	}) => {
@@ -183,6 +244,10 @@ test.describe("occ CLI", () => {
 		);
 		expect(code).toBe(6); // documented integrity exit code
 		expect(lastJson(stdout).category).toMatch(/sha_mismatch|checksum/);
+		// Restore guarantee: the app is still at its prior version.
+		expect(
+			(await occ("config:app:get", FIXTURE_APP, "installed_version")).stdout.trim(),
+		).toBe("1.0.0");
 	});
 
 	test("refuses to manage Versioniq itself", async () => {
@@ -487,5 +552,80 @@ test.describe("occ commands that need no forge fixture", () => {
 				await occ("config:app:delete", "versioniq", "auto_update_enabled");
 			}
 		}
+	});
+});
+
+/**
+ * Installing past a declared maximum from the CLI (`--force-incompatible`).
+ * 1.0.2 declares a max-version below the running server.
+ *
+ * @spec openspec/specs/cli-commands/spec.md
+ */
+test.describe("occ install --force-incompatible", () => {
+	const RELEASES = [
+		{ tag: "v1.0.2", asset: "fixtureapp-1.0.2-maxold.tar.gz", sha: true },
+		{ tag: "v1.0.1", asset: "fixtureapp-1.0.1.tar.gz", sha: true },
+		{ tag: "v1.0.0", asset: "fixtureapp-1.0.0.tar.gz", sha: true },
+	];
+
+	/** Takes the fixture app off app_install_overwrite and drops Versioniq's record of it. */
+	async function clearOverride() {
+		await execInInstance([
+			"php",
+			"-r",
+			"require 'lib/base.php'; $c = \\OC::$server->get(\\OCP\\IConfig::class); $list = $c->getSystemValue('app_install_overwrite', []); $c->setSystemValue('app_install_overwrite', array_values(array_diff(is_array($list) ? $list : [], ['" +
+				FIXTURE_APP +
+				"'])));",
+		]);
+		await occ("config:app:delete", "versioniq", `force_incompatible.${FIXTURE_APP}`);
+	}
+
+	const overwrite = async () =>
+		(await occ("config:system:get", "app_install_overwrite")).stdout;
+	const installed = async () =>
+		(await occ("config:app:get", FIXTURE_APP, "installed_version")).stdout.trim();
+
+	test.beforeEach(async ({ page }) => {
+		test.skip(!(await fixtureAvailable(page)), "forge fixture not running");
+		await clearOverride();
+		await resetFixtureApp(page);
+		await fixtureControl(page, "repo", { repo: "fixtureowner/fixtureapp", releases: RELEASES });
+	});
+
+	test.afterEach(async ({ page }) => {
+		// Back to 1.0.0 while the override still holds, then drop it.
+		await resetFixtureApp(page);
+		await clearOverride();
+	});
+
+	// @e2e cli-commands::without-the-flag-nothing-changes
+	test("without the flag the install exits 7 and leaves app_install_overwrite alone", async () => {
+		const before = await overwrite();
+		const refused = await occ(
+			"versioniq:install",
+			FIXTURE_APP,
+			"1.0.2",
+			`--source=${FIXTURE_SOURCE}`,
+			"--json",
+		);
+		expect(refused.code).toBe(7);
+		expect(await installed()).toBe("1.0.0");
+		expect(await overwrite()).toBe(before);
+		expect(await overwrite()).not.toContain(FIXTURE_APP);
+	});
+
+	// @e2e cli-commands::a-provisioning-script-forces-a-known-good-app
+	test("with --force-incompatible 1.0.2 installs and the app is on app_install_overwrite", async () => {
+		const forced = await occ(
+			"versioniq:install",
+			FIXTURE_APP,
+			"1.0.2",
+			`--source=${FIXTURE_SOURCE}`,
+			"--force-incompatible",
+			"--json",
+		);
+		expect(forced.code, forced.stdout).toBe(0);
+		expect(await installed()).toBe("1.0.2");
+		expect(await overwrite()).toContain(FIXTURE_APP);
 	});
 });
