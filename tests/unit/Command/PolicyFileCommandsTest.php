@@ -37,7 +37,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * Export, edit one level, import with --dry-run (nothing changes) and
  * without it (the change and its audit row), over the real file and sync.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  */
 #[CoversClass(ExportPolicies::class)]
 #[CoversClass(ImportPolicies::class)]

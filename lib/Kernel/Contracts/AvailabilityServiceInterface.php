@@ -35,7 +35,7 @@ interface AvailabilityServiceInterface {
 	 * version and the listed versions, or null versions when the source failed
 	 * or the sweep ran out of time before the app.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @return array<string, array{installedVersion: string, versions: list<array<string, mixed>>|null}>
 	 */
 	public function lastListings(): array;

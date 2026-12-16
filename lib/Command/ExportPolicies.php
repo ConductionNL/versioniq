@@ -23,7 +23,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * window, the default level and every per-app policy as a policy file, to
  * `<file>` or, without one, to standard output.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  * @psalm-api
  */
 class ExportPolicies extends Command {
@@ -34,7 +34,7 @@ class ExportPolicies extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	protected function configure(): void {
 		$this
@@ -44,7 +44,7 @@ class ExportPolicies extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$json = PolicyFile::encode($this->sync->export());

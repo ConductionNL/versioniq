@@ -51,7 +51,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 
 	/**
 	 * @spec openspec/specs/external-sources/spec.md
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function __construct(
 		private IClientService $clientService,
@@ -113,7 +113,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * the binding is no forge binding or the forge could not be asked. One
 	 * request, made by the availability sweep only.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 */
 	public function isArchived(SourceBinding $binding): ?bool {
 		$ownerRepo = $binding->getOwnerRepo();
@@ -222,7 +222,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * `fnmatch` rule `buildReleasePayload()` uses (design D2); null when no
 	 * asset matches, when more than one does, or when the count is unreadable.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md
 	 */
 	private static function assetDownloads(mixed $assets, string $assetPattern): ?int {
 		if (!is_array($assets)) {
@@ -309,7 +309,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * GitLab does not (sources-gitlab-forge D6), so an app bound there has no
 	 * advisory source of its own.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
 	 */
 	public function publishesAdvisories(SourceBinding $binding): bool {
 		$ownerRepo = $binding->getOwnerRepo();
@@ -485,7 +485,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * answer cannot be read, null when the request failed and may work later
 	 * (network, authentication, rate limit, server error).
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
 	 */
 	public function infoXmlAtTag(SourceBinding $binding, string $version): ?string {
 		$ownerRepo = $binding->getOwnerRepo();
@@ -548,7 +548,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	/**
 	 * Performs one forge request, and tells integriq what GitHub answered.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 * @return array{ok: true, releases: array<int, mixed>}|array{ok: false, error: string}
 	 */
 	private function performFetch(ForgeCall $call): array {
@@ -654,7 +654,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * The body of a forge answer as a JSON list, or what is wrong with it.
 	 *
 	 * @return array<int, mixed>|string The list, or `malformed JSON` / `an unexpected payload shape`.
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-2.1
 	 */
 	private function decodeReleaseList(IResponse $response): array|string {
 		try {
@@ -681,7 +681,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * @param mixed $release One entry of GitLab's releases list.
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-2.1
 	 */
 	public static function fromGitlabRelease(mixed $release): mixed {
 		if (!is_array($release)) {
@@ -702,7 +702,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 *
 	 * @param array<array-key, mixed> $release One GitLab release object.
 	 * @return list<array{name: mixed, browser_download_url: ?string}>
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-2.1
 	 */
 	private static function gitlabAssets(array $release): array {
 		$assets = [];

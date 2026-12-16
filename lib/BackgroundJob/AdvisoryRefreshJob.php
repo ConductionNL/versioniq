@@ -151,7 +151,7 @@ class AdvisoryRefreshJob extends TimedJob {
 	 * drops entries unseen for 30 days (advisories-triage, design risks). A
 	 * failure here is logged and does not keep the notifications from running.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string}>, recommendedVersion: ?string, error: ?string}> $correlations
 	 */
 	private function stampTriage(array $correlations): void {

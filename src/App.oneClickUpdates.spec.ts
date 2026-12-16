@@ -3,8 +3,8 @@
 // offers "Update to {version}" from GET /api/updates, a pinned app's 409 opens
 // the pin override dialog, the advisory line installs the recommended version,
 // and Update all installs the ticked apps one after the other.
-// @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md
-// @spec openspec/changes/install-one-click-updates/specs/security-advisory-correlation/spec.md
+// @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md
+// @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/security-advisory-correlation/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App.vue'

@@ -23,7 +23,7 @@ use OCA\Versioniq\Service\Advisory\AdvisoryService;
  * fresh. Otherwise nothing installs and the decision names why, so "no
  * install" is never silent.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 final class SecurityCandidate {
 	/** The installed version is not affected by any active advisory. */
@@ -52,7 +52,7 @@ final class SecurityCandidate {
 	 * @param int $now Unix time now.
 	 * @param int $intervalSeconds The advisory sweep interval.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
 	 */
 	public static function isFresh(?int $checkedAt, int $now, int $intervalSeconds): bool {
 		if ($checkedAt === null || $checkedAt <= 0) {
@@ -70,7 +70,7 @@ final class SecurityCandidate {
 	 *
 	 * @return array{version: ?string, reason: ?string} Exactly one of the two is set.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
 	 */
 	public static function decide(PlanSubject $app, PlanRun $run): array {
 		$reason = self::reasonAgainst(app: $app, run: $run);
@@ -86,7 +86,7 @@ final class SecurityCandidate {
 	 * app's source lists it; null otherwise. No version rules: a level's own
 	 * selection decides whether it may install.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
 	 */
 	public static function listedFix(PlanSubject $app, PlanRun $run): ?string {
 		$row = $run->rowOf($app->appId);

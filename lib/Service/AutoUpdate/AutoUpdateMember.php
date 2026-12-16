@@ -16,7 +16,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * One app in a plan: what is installed, what it would move to, and why it
  * will not when it will not (autoupdate-run-batching D1).
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 final class AutoUpdateMember {
 	/**
@@ -68,7 +68,7 @@ final class AutoUpdateMember {
 	/**
 	 * This member as a security fix the patch policy installs at the next window.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function asNextWindowFix(): self {
 		return $this->carried(new self($this->appId, $this->installedVersion, $this->candidate, $this->reason, $this->group, true));
@@ -77,7 +77,7 @@ final class AutoUpdateMember {
 	/**
 	 * This member with another reason, in the same group.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function withReason(?string $reason): self {
 		return $this->carried(new self($this->appId, $this->installedVersion, $this->candidate, $reason, $this->group, $this->nextWindowFix));
@@ -86,7 +86,7 @@ final class AutoUpdateMember {
 	/**
 	 * This member as part of the named update group.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function inGroup(string $group): self {
 		return $this->carried(new self($this->appId, $this->installedVersion, $this->candidate, $this->reason, $group, $this->nextWindowFix));
@@ -95,7 +95,7 @@ final class AutoUpdateMember {
 	/**
 	 * Whether this member installs in this run.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function willInstall(): bool {
 		return $this->reason === null && $this->candidate !== null && $this->installedVersion !== null;

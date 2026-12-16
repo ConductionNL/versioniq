@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
  * @uses \OCA\Versioniq\Service\Audit\AuditSubject
  * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 final class SnapshotTakerTest extends TestCase {
 	/** @var list<InstanceSnapshot> */

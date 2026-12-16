@@ -28,7 +28,7 @@ namespace OCA\Versioniq\Service\Snapshot;
  * without a recorded change follow in alphabetical order. The other steps
  * follow, by kind and then app id.
  *
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  * @psalm-type RollbackStep = array{appId: string, kind: 'unchanged'|'downgrade'|'upgrade'|'pinned'|'removed'|'added', from: ?string, to: ?string, sourceId: ?string, pinnedTo: ?string}
  * @psalm-api
  */
@@ -40,7 +40,7 @@ final class RollbackPlanner {
 	 * @param array<string, string> $pins Pinned version by app id.
 	 * @param array<string, string> $lastChangedAt Time (ISO 8601) of each app's newest audit row after the snapshot.
 	 * @return list<RollbackStep>
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function plan(InstanceSnapshot $snapshot, array $installedApps, array $pins = [], array $lastChangedAt = []): array {
 		$current = self::currentVersions($installedApps);

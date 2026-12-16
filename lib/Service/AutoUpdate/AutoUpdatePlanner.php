@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
  * pinned or unmanageable app is not looked up, and an app that is not
  * installed is not asked for releases.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  *
  * @psalm-api
  */
@@ -83,9 +83,9 @@ final class AutoUpdatePlanner {
 	 * @param array<string, string>|null $levels The level per app; null reads the stored policies.
 	 * @param \DateTimeImmutable|null $now The run's time; now when null.
 	 *
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	 */
 	public function planRun(PlanRun $run, ?array $levels = null, ?\DateTimeImmutable $now = null): AutoUpdatePlan {
 		// Version ages are measured at the run's time (releases-minimum-age D2).
@@ -208,7 +208,7 @@ final class AutoUpdatePlanner {
 	 *
 	 * @return array{member: AutoUpdateMember, first: bool}
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	private function planSecurityFirst(PlanSubject $app, PlanRun $run): array {
 		$fix = $this->securityFix($app, $run);
@@ -302,7 +302,7 @@ final class AutoUpdatePlanner {
 	 * includes it. Null when the app is not affected or the fix is out of
 	 * reach; a `security` app records why.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
 	 */
 	private function securityFix(PlanSubject $app, PlanRun $run): ?string {
 		if ($app->level !== Policy::LEVEL_SECURITY) {
@@ -338,7 +338,7 @@ final class AutoUpdatePlanner {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 */
 	private function skippedOf(string $appId): array {
 		return $this->stores->skipList?->versions($appId) ?? [];
@@ -361,7 +361,7 @@ final class AutoUpdatePlanner {
 	 * The versions the app's source lists on its release channel, with their
 	 * release times when the source gives one, or null when the source failed.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
 	 *
 	 * @return list<array{version: string, releasedAt: ?string}>|null
 	 *

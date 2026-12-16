@@ -66,7 +66,7 @@ describe('splitAdvisoryRows', () => {
 })
 
 // advisories-per-app-detail: the compliance sentence, the fix sentence and the history.
-// @spec openspec/changes/advisories-per-app-detail/tasks.md#4.2
+// @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#4.2
 describe('complianceSentence', () => {
 	const base = { reason: null, affected: 0, bySeverity: [], affectedIds: [], unreached: 0, checkedAt: 1 }
 

@@ -98,7 +98,7 @@ final class PatDeeplinkBuilderTest extends TestCase {
 	/**
 	 * GitLab opens its token page with the name and read_api filled in, on gitlab.com by default.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	public function testGitlabDeeplinkPrefillsNameAndReadApi(): void {
 		$result = $this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
@@ -112,7 +112,7 @@ final class PatDeeplinkBuilderTest extends TestCase {
 	/**
 	 * A self-managed GitLab host gets its own token page.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	public function testGitlabDeeplinkPointsAtTheSelfManagedHost(): void {
 		$appConfig = $this->createMock(\OCP\IAppConfig::class);

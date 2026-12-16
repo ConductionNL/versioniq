@@ -136,7 +136,7 @@ class ExternalReleaseInstallerService {
 	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>}
 	 * @throws Exception
 	 * @throws ShaMismatchException
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function installFromExternalRelease(
 		string $appId,
@@ -171,7 +171,7 @@ class ExternalReleaseInstallerService {
 	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null}
 	 * @throws Exception
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	public function installLocalArchive(string $appId, string $version, LocalArchive $archive, SourceBinding $binding): array {
 		$this->localArchive = $archive;
@@ -250,7 +250,7 @@ class ExternalReleaseInstallerService {
 	 * dry run, while it is still in the temporary folder.
 	 *
 	 * @return list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	private function runChecks(ExternalInstallRun $run, StagedRelease $staged): array {
 		if ($this->checkRunner === null) {
@@ -501,7 +501,7 @@ class ExternalReleaseInstallerService {
 	 * just-extracted target will make, read before any file swap and without
 	 * loading its classes. A real install never builds it.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 * @return array<string, mixed>|null
 	 */
 	private function migrationPreview(ExternalInstallRun $run, StagedRelease $staged): ?array {
@@ -735,7 +735,7 @@ class ExternalReleaseInstallerService {
 	 * anonymously. The HTTP client's own redirect handling
 	 * already drops the header when a redirect changes host.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.3
 	 */
 	private function patForUrl(string $url, SourceBinding $binding, ?\OCA\Versioniq\Db\Pat $pat): ?\OCA\Versioniq\Db\Pat {
 		if ($pat === null) {

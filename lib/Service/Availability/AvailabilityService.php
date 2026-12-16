@@ -101,7 +101,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * @param array<string, array<string, mixed>> $results
 	 * @param list<array{appId: string, sourceId: ?string}> $followed
 	 * @return array<string, array<string, mixed>>
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 */
 	private function withFollowedApps(array $results, array $followed): array {
 		foreach ($followed as $follow) {
@@ -117,7 +117,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * and `serverCompatible`), or null versions when the source failed or
 	 * the sweep ran out of time before the app.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @return array<string, array{installedVersion: string, versions: list<array<string, mixed>>|null}>
 	 */
 	public function lastListings(): array {
@@ -264,7 +264,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * successor list names one this server can run; the card offers to
 	 * replace the app with it (inventory-lifecycle-signals, design D4).
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @param array<string, mixed> $entry
 	 * @return array<string, mixed>
 	 */
@@ -281,7 +281,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * The listed versions an admin did not skip: a skipped version is never
 	 * the pending update, and later versions are offered as usual.
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 * @param list<array<string, mixed>> $versions
 	 * @return list<array<string, mixed>>
 	 */
@@ -303,7 +303,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * A failed listing leaves both unknown.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 *
 	 * @param array<string, mixed> $entry
 	 * @return array<string, mixed>
@@ -343,7 +343,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	/**
 	 * The app's life cycle signals, under `lifecycle`, when the sweep reads them.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 * @param list<array<string, mixed>> $versions
 	 * @return array{lifecycle?: array{removedFromStore: bool, noReleaseFor12Months: ?bool, lastReleasedAt: ?string}}
 	 */
@@ -357,7 +357,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * never listed (a development or forge build) is not a withdrawal. The
 	 * caller sets null instead for a listing that names no versions.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
 	 * @param list<array<string, mixed>> $versions
 	 * @param array{0: int, 1: int, 2: int}|null $installedParts
 	 */
@@ -450,7 +450,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * @return array{int, int, int}|null
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
 	 */
 	private static function countedParts(string $version, mixed $onChannel): ?array {
 		if ($onChannel === false) {

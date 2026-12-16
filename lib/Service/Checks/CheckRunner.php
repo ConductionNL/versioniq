@@ -23,7 +23,7 @@ namespace OCA\Versioniq\Service\Checks;
  *
  * @psalm-api
  * @psalm-type CheckResult = array{name: string, kind: string, outcome: string, passed: bool, detail: string}
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 class CheckRunner {
 	public const CONTEXT_WEB = 'web';
@@ -48,7 +48,7 @@ class CheckRunner {
 	/**
 	 * Whether any check applies to the app.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function matches(string $appId): bool {
 		return $this->matching($appId) !== [];
@@ -58,7 +58,7 @@ class CheckRunner {
 	 * Runs every check that applies to the app, in order.
 	 *
 	 * @return list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function run(string $appId, string $fromVersion, string $toVersion, string $unpackedPath, string $context = self::CONTEXT_WEB): array {
 		$subject = new CheckSubject($appId, $fromVersion, $toVersion, $unpackedPath);
@@ -75,7 +75,7 @@ class CheckRunner {
 	 *
 	 * @param array<array-key, mixed> $results
 	 * @return array{name: string, detail: string}|null
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public static function firstFailure(array $results): ?array {
 		foreach ($results as $result) {

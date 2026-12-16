@@ -224,7 +224,7 @@ class SourceBindingStore {
 	 * (sources-trust-audit-and-offline-feed). The trust list calls it, so a
 	 * source's binding and trust changes are written by one recorder.
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
 	 */
 	public function recordTrustChange(string $pattern, bool $trusted): void {
 		$this->auditLogger->record(

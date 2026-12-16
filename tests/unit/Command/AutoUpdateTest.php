@@ -38,7 +38,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateWindow
  * @uses \OCA\Versioniq\Service\AutoUpdate\CandidateSelector
  * @uses \OCA\Versioniq\Service\Policy\Policy
- * @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
  */
 final class AutoUpdateTest extends TestCase {
 	private InstallerService&MockObject $installer;

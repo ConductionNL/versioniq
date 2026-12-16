@@ -14,7 +14,7 @@ import { execInInstance, occ } from "./helpers.ts";
  * an admin and as nobody. Versioniq's five tools are read-only and for admins
  * only, so the second list must hold none of them.
  *
- * @spec openspec/changes/admin-mcp-assistant/specs/assistant-tools/spec.md
+ * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/specs/assistant-tools/spec.md
  */
 const EXPECTED = [
 	"versioniq.explainAdvisory",

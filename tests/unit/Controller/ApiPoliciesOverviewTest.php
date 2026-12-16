@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Versioniq\Service\AutoUpdate\SecurityCandidate
  * @uses \OCA\Versioniq\Service\Policy\PatchPolicy
  * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
  */
 final class ApiPoliciesOverviewTest extends TestCase {
 	use BuildsByParameterName;

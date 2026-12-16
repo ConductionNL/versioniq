@@ -164,7 +164,7 @@ final class InstallerServiceChangelogTest extends TestCase {
 	 * Each listed version carries how installs of it went here
 	 * (releases-version-facts D2); one never installed carries zeros.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	public function testEveryVersionCarriesItsInstallOutcomes(): void {
 		$this->stubSourceReturning([

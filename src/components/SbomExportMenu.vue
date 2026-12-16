@@ -13,7 +13,7 @@ import { currentSbomPath, downloadSbom } from '../utils/sbomDownload.ts'
  * The History tab's Export SBOM menu (inventory-export-sbom-metrics task 2.2):
  * the server and every installed app as CycloneDX 1.5 or SPDX 2.3 JSON.
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
  */
 const error = ref('')
 const isExporting = ref(false)

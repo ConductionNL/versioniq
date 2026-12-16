@@ -360,7 +360,7 @@ final class SourceBindingStoreTest extends TestCase {
 	 * A trusted-source pattern added is audited as Versioniq's own entry by
 	 * the acting admin, with the pattern as the message.
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
 	 */
 	public function testTrustingAPatternIsAuditedByTheActingAdmin(): void {
 		$auditLogger = $this->createMock(AuditLogger::class);

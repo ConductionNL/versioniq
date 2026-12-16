@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Service\Installer\UploadedArchive
  * @uses   \OCA\Versioniq\Service\Installer\AppIdFormat
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
  */
 final class UploadedArchiveTest extends TestCase {
 	/** @var array<string, string> The app data folder `uploads`, by file name. */

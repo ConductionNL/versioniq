@@ -86,7 +86,7 @@ class AutoUpdateSettingsStore {
 	/**
 	 * The per-kind schedule. A missing value means every day for every kind, the
 	 * behaviour before schedules existed; a malformed one is logged and read the same way.
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public function getSchedule(): AutoUpdateSchedule {
 		$raw = $this->config->getValueString(Application::APP_ID, self::CONFIG_SCHEDULE, '');
@@ -106,7 +106,7 @@ class AutoUpdateSettingsStore {
 
 	/**
 	 * Stores the per-kind schedule.
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public function setSchedule(AutoUpdateSchedule $schedule): void {
 		$this->config->setValueString(Application::APP_ID, self::CONFIG_SCHEDULE, (string)json_encode($schedule->toArray()));
@@ -220,7 +220,7 @@ class AutoUpdateSettingsStore {
 	 * The level an app without its own policy follows: a stored valid level,
 	 * else `none`, so nothing changes until an admin sets it; see "Instance
 	 * default level".
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	 */
 	public function getDefaultLevel(): string {
 		$level = $this->config->getValueString(Application::APP_ID, self::CONFIG_DEFAULT_LEVEL, Policy::LEVEL_NONE);
@@ -230,7 +230,7 @@ class AutoUpdateSettingsStore {
 
 	/**
 	 * Stores the default level; refuses a level that is not one of the policy levels.
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	 * @throws \InvalidArgumentException When the level is not a policy level.
 	 */
 	public function setDefaultLevel(string $level): void {
@@ -244,7 +244,7 @@ class AutoUpdateSettingsStore {
 	/**
 	 * The notice period in days (0 when off), clamped to 0..{@see MAX_NOTICE_DAYS}.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function getNoticeDays(): int {
 		$days = $this->config->getValueInt(Application::APP_ID, self::CONFIG_NOTICE_DAYS, 0);
@@ -253,7 +253,7 @@ class AutoUpdateSettingsStore {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function setNoticeDays(int $days): void {
 		$this->config->setValueInt(Application::APP_ID, self::CONFIG_NOTICE_DAYS, $days);
@@ -262,14 +262,14 @@ class AutoUpdateSettingsStore {
 	/**
 	 * The group id that is told of planned updates besides the admins; '' when none.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function getNoticeGroup(): string {
 		return $this->config->getValueString(Application::APP_ID, self::CONFIG_NOTICE_GROUP, '');
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function setNoticeGroup(string $groupId): void {
 		$this->config->setValueString(Application::APP_ID, self::CONFIG_NOTICE_GROUP, $groupId);
@@ -383,7 +383,7 @@ class AutoUpdateSettingsStore {
 	/**
 	 * The per-run cap, or null when there is none.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function getMaxPerRun(): ?int {
 		return $this->readCap(self::CONFIG_MAX_PER_RUN, self::MAX_PER_RUN_LIMIT);
@@ -392,7 +392,7 @@ class AutoUpdateSettingsStore {
 	/**
 	 * The weekly cap, or null when there is none.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function getMaxPerWeek(): ?int {
 		return $this->readCap(self::CONFIG_MAX_PER_WEEK, self::MAX_PER_WEEK_LIMIT);
@@ -401,7 +401,7 @@ class AutoUpdateSettingsStore {
 	/**
 	 * Set or clear the per-run cap; null clears it.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function setMaxPerRun(?int $max): void {
 		$this->writeCap(self::CONFIG_MAX_PER_RUN, $max);
@@ -410,7 +410,7 @@ class AutoUpdateSettingsStore {
 	/**
 	 * Set or clear the weekly cap; null clears it.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function setMaxPerWeek(?int $max): void {
 		$this->writeCap(self::CONFIG_MAX_PER_WEEK, $max);
@@ -421,7 +421,7 @@ class AutoUpdateSettingsStore {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function getDeferred(): array {
 		$decoded = json_decode($this->config->getValueString(Application::APP_ID, self::CONFIG_DEFERRED, ''), true);
@@ -442,7 +442,7 @@ class AutoUpdateSettingsStore {
 	 *
 	 * @param array<string, string> $deferred
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function setDeferred(array $deferred): void {
 		if ($deferred === []) {

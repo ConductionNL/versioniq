@@ -36,7 +36,7 @@ export type InstallStep = (step: RollbackStep, dryRun: boolean) => Promise<StepO
  *
  * @param step A plan step.
  * @param movePins Whether the admin chose to move pinned apps.
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 export function isRunnable (step: RollbackStep, movePins: boolean): boolean {
 	return step.kind === 'downgrade' || step.kind === 'upgrade' || (movePins && step.kind === 'pinned')
@@ -46,7 +46,7 @@ export function isRunnable (step: RollbackStep, movePins: boolean): boolean {
  * Whether a step installs an older version than the one running now.
  *
  * @param step A plan step.
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 export function isDowngrade (step: RollbackStep): boolean {
 	return step.from !== null && step.to !== null && compareVersions(step.to, step.from) < 0
@@ -57,7 +57,7 @@ export function isDowngrade (step: RollbackStep): boolean {
  *
  * @param step A runnable plan step.
  * @param dryRun Whether to check the step without installing it.
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 export function stepQuery (step: RollbackStep, dryRun: boolean): Record<string, string> {
 	const query: Record<string, string> = { debug: '0', dryRun: dryRun ? '1' : '0', targetVersion: step.to ?? '' }
@@ -82,7 +82,7 @@ type OcsInstallResponse = {
  *
  * @param step A runnable plan step.
  * @param dryRun Whether to check the step without installing it.
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 export async function installStep (step: RollbackStep, dryRun: boolean): Promise<StepOutcome> {
 	const version = step.to ?? ''
@@ -138,7 +138,7 @@ export type RunResult = {
  *
  * @param steps The plan.
  * @param options What to run and how, and the install of one step.
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 export async function runRollback (steps: RollbackStep[], options: RunOptions): Promise<RunResult> {
 	const install = options.install ?? installStep
@@ -169,7 +169,7 @@ export async function runRollback (steps: RollbackStep[], options: RunOptions): 
  * @param run The outcome of each step that ran, by index, and whether pinned steps were included.
  * @param run.outcomes The outcome of each step that ran, by index.
  * @param run.movePins Whether pinned steps were included.
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 export function runCounts (steps: RollbackStep[], { outcomes, movePins }: { outcomes: Map<number, StepOutcome>, movePins: boolean }): { succeeded: number, failed: number, skipped: number } {
 	const counts = { succeeded: 0, failed: 0, skipped: 0 }

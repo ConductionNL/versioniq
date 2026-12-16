@@ -32,7 +32,7 @@ use OCP\IUser;
  * password-confirmed and audited. Reading never calls a source (issue #160):
  * the proposals are worked out by the availability sweep.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  *
  * @psalm-suppress UnusedClass
  */
@@ -62,7 +62,7 @@ class ProposalController extends OCSController {
 	 * 200: The stored proposals
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/auto-update/proposals')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/auto-update/proposals', postfix: 'v1')]
@@ -98,7 +98,7 @@ class ProposalController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: There is no proposal for that version
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/auto-update/proposals/{appId}/approve')]
@@ -136,7 +136,7 @@ class ProposalController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: There is no proposal for that version
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/auto-update/proposals/{appId}/decline')]
@@ -175,7 +175,7 @@ class ProposalController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: That version is not declined
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/auto-update/proposals/{appId}/decline/{version}')]

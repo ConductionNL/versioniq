@@ -21,7 +21,7 @@ use RuntimeException;
 /**
  * Disabling an app whose signing certificate was revoked, with its audit row.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  * @covers \OCA\Versioniq\Service\Safety\RevokedAppDisabler
  * @covers \OCA\Versioniq\Service\Audit\AuditSubject
  * @covers \OCA\Versioniq\Service\Audit\AuditedVersions

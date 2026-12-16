@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // The successor list on the Settings tab: listing, adding and removing entries.
-// @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+// @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SuccessorsPanel from './SuccessorsPanel.vue'

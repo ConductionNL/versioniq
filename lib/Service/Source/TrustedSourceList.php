@@ -44,7 +44,7 @@ class TrustedSourceList {
 	 * Add a pattern, and audit it when it was not trusted yet.
 	 *
 	 * @return list<string> The patterns after the change.
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
 	 */
 	public function trust(string $pattern): array {
 		$patterns = $this->getPatterns();
@@ -61,7 +61,7 @@ class TrustedSourceList {
 	 * Remove a pattern, and audit it when it was trusted.
 	 *
 	 * @return list<string> The patterns after the change.
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
 	 */
 	public function untrust(string $pattern): array {
 		$patterns = $this->getPatterns();

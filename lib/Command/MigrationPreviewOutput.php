@@ -19,7 +19,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * `occ versioniq:install --dry-run` prints them: one row per table a step
  * changes, with its rows and advice, then the repair steps.
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 final class MigrationPreviewOutput {
 	/** What each Nextcloud migration attribute does, by short class name. */
@@ -39,7 +39,7 @@ final class MigrationPreviewOutput {
 	 * seconds is printed; see design.md D3 and D5 of the
 	 * `safety-upgrade-migration-preview` change.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 * @param array<array-key, mixed>|null $preview The preview, null when the target could not be read.
 	 */
 	public static function render(OutputInterface $output, ?array $preview): void {

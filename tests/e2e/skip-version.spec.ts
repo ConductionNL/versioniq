@@ -24,7 +24,7 @@ import {
  * update badge makes the next sweep offer 1.1.0, and the version picker marks
  * 1.2.0 as skipped with its reason and an Unskip action.
  *
- * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
  */
 
 const REASON = "breaks the import";

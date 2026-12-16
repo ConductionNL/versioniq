@@ -20,7 +20,7 @@ use OCP\IAppConfig;
  * week, so discovery asks GitHub once per owner per week.
  *
  * @psalm-api
- * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+ * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
  */
 class PublisherTrustCache {
 	/** App config key prefix of the per-owner GitHub organisation answer. */
@@ -38,7 +38,7 @@ class PublisherTrustCache {
 	/**
 	 * The cached answer for an owner key when it is younger than a week, otherwise null.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public function get(string $key): ?bool {
 		$entry = self::decode($this->appConfig->getValueString(Application::APP_ID, self::CACHE_PREFIX . $key, ''));
@@ -52,7 +52,7 @@ class PublisherTrustCache {
 	/**
 	 * Keeps an owner's answer, stamped with the current time.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public function put(string $key, bool $verified): void {
 		$this->appConfig->setValueString(

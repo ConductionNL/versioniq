@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Versioniq\Service\Audit\AuditSubject
  * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
  */
 final class RuleChangeAuditorTest extends TestCase {
 	/** @var list<array{subject: AuditSubject, versions: AuditedVersions, status: string, message: ?string}> */

@@ -23,7 +23,7 @@ import {
  * install left. The Export SBOM menu downloads the current inventory in both
  * formats, and a non-admin gets 403.
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
  */
 
 /** The JSON body of a finished download. */

@@ -35,7 +35,7 @@ final class NcscDocument {
 	 * The index entry of a document that names a Nextcloud product, or null
 	 * when it has no tracking id.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<array-key, mixed> $document The CSAF document.
 	 * @param array{targets: list<array{target: string, range: ?string, productIds: list<string>}>, url: string} $found The matched targets and the file's URL.
 	 * @return array<string, mixed>|null The entry.
@@ -70,7 +70,7 @@ final class NcscDocument {
 	 * The advisory records of the indexed documents, keyed by target, with the
 	 * ranges each record covers for that target.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<string, array<string, mixed>> $index The index, keyed by tracking id.
 	 * @return array<string, list<array<string, mixed>>> The records per target.
 	 */
@@ -89,7 +89,7 @@ final class NcscDocument {
 	 * One record per target of an index entry; several products of the same
 	 * target merge their ranges and keep the highest severity.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<string, mixed> $entry The index entry.
 	 * @return array<string, array<string, mixed>> The records, keyed by target.
 	 */
@@ -112,7 +112,7 @@ final class NcscDocument {
 	 * A record for one target, before its ranges are known. `affected` and
 	 * `patchedVersions` stay empty: the version check is the ranges'.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<string, mixed> $entry The index entry.
 	 * @return array<string, mixed>
 	 */
@@ -139,7 +139,7 @@ final class NcscDocument {
 	 * `version_not_stated` when no range says (`vers:unknown/*`, or one that
 	 * cannot be read).
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param list<?string> $ranges The record's ranges.
 	 * @param string $installed The installed version.
 	 * @return string The match.
@@ -157,7 +157,7 @@ final class NcscDocument {
 	 * Each range's answer for the installed version: true inside, false
 	 * outside, null when the range states none.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param list<?string> $ranges The ranges.
 	 * @return list<?bool>
 	 */
@@ -174,7 +174,7 @@ final class NcscDocument {
 	 * The highest CVSS base severity among the vulnerabilities that list one
 	 * of the products as known affected, or `unknown`.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<array-key, mixed> $document The CSAF document.
 	 * @param list<string> $productIds The product ids of one target.
 	 */
@@ -194,7 +194,7 @@ final class NcscDocument {
 	/**
 	 * The highest base severity of one vulnerability's CVSS v3 scores.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<array-key, mixed> $vulnerability The vulnerability.
 	 */
 	private static function scored(array $vulnerability): string {
@@ -210,7 +210,7 @@ final class NcscDocument {
 	/**
 	 * The higher of two severities; `unknown` ranks below every known one.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	private static function higher(string $a, string $b): string {
 		$rankA = array_search($a, self::RANK, true);
@@ -225,7 +225,7 @@ final class NcscDocument {
 	/**
 	 * The CVE ids of the document's vulnerabilities, each once.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<array-key, mixed> $document The CSAF document.
 	 * @return list<string>
 	 */
@@ -244,7 +244,7 @@ final class NcscDocument {
 	/**
 	 * The text of the document note with this title, or null.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<array-key, mixed> $header The CSAF `document` object.
 	 */
 	private static function note(array $header, string $title): ?string {
@@ -253,7 +253,7 @@ final class NcscDocument {
 	/**
 	 * The document's `self` reference URL, or null.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<array-key, mixed> $header The CSAF `document` object.
 	 */
 	private static function selfReference(array $header): ?string {
@@ -263,7 +263,7 @@ final class NcscDocument {
 	/**
 	 * The `take` text of the first item whose `key` is `is`, or null.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<array-key, mixed> $items The notes or references.
 	 * @param array{key: string, 'is': string, take: string} $where Which item, and which of its fields.
 	 */
@@ -324,7 +324,7 @@ final class NcscDocument {
 	/**
 	 * A string field, or '' when it is not one.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	private static function text(mixed $value): string {
 		return is_string($value) ? $value : '';
