@@ -89,12 +89,18 @@ final class AutoUpdateSchedule {
 			return 'schedule must be an object keyed by kind';
 		}
 
-		$reasons = array_filter(array_map(
-			static fn (int|string $kind): ?string => self::invalidEntry((string)$kind, $value[$kind]),
-			array_keys($value)
-		));
+		/**
+		 * @var array-key $kind
+		 * @var mixed $entry
+		 */
+		foreach ($value as $kind => $entry) {
+			$reason = self::invalidEntry((string)$kind, $entry);
+			if ($reason !== null) {
+				return $reason;
+			}
+		}
 
-		return $reasons === [] ? null : reset($reasons);
+		return null;
 	}
 
 	/**
@@ -118,6 +124,9 @@ final class AutoUpdateSchedule {
 		return self::invalidDays($kind, $entry['days']) ?? self::invalidMonthly($kind, $entry);
 	}
 
+	/**
+	 * @psalm-assert-if-true array{days: list<mixed>} $entry
+	 */
 	private static function hasDayList(mixed $entry): bool {
 		return is_array($entry) && array_key_exists('days', $entry) && is_array($entry['days']) && array_is_list($entry['days']);
 	}
@@ -196,7 +205,9 @@ final class AutoUpdateSchedule {
 		$first = $todaysOpening < $now ? $todaysOpening->add(new \DateInterval('P1D')) : $todaysOpening;
 		$last = $todaysOpening->add(new \DateInterval('P' . self::HORIZON_DAYS . 'D'));
 
-		return new \DatePeriod($first, new \DateInterval('P1D'), $last, \DatePeriod::INCLUDE_END_DATE);
+		// One second past the last opening, so the period includes it: the same as
+		// DatePeriod::INCLUDE_END_DATE, which psalm's DatePeriod stub does not admit.
+		return new \DatePeriod($first, new \DateInterval('P1D'), $last->modify('+1 second'));
 	}
 
 	/**

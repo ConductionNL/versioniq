@@ -31,7 +31,9 @@ final class VersionRanges {
 	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
 	 */
 	public static function fromAppInfo(array $info): array {
-		$dependencies = is_array($info['dependencies'] ?? null) ? $info['dependencies'] : [];
+		/** @var mixed $node */
+		$node = $info['dependencies'] ?? null;
+		$dependencies = is_array($node) ? $node : [];
 
 		return [
 			'platformSpec' => self::specOf($dependencies['nextcloud'] ?? null),
@@ -44,8 +46,8 @@ final class VersionRanges {
 	 * declares no server range ('') or a range cannot be read, true when it
 	 * declares no PHP range and the server range admits the target.
 	 *
-	 * @param array{platformSpec: string, phpSpec: string} $ranges  The version's server and PHP ranges.
-	 * @param array{server: string, php: string}           $targets The target server major and PHP version.
+	 * @param array{platformSpec: string, phpSpec: string} $ranges The version's server and PHP ranges.
+	 * @param array{server: string, php: string} $targets The target server major and PHP version.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
 	 */
@@ -65,7 +67,9 @@ final class VersionRanges {
 	 * A spec from an info.xml dependency node's min-version and max-version.
 	 */
 	private static function specOf(mixed $node): string {
-		$attributes = is_array($node) && is_array($node['@attributes'] ?? null) ? $node['@attributes'] : [];
+		/** @var mixed $read */
+		$read = is_array($node) ? ($node['@attributes'] ?? null) : null;
+		$attributes = is_array($read) ? $read : [];
 		$bounds = array_filter([
 			self::bound('>=', $attributes['min-version'] ?? null),
 			self::bound('<=', $attributes['max-version'] ?? null),
