@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	chooseApp,
 	execInInstance,
@@ -245,8 +246,8 @@ async function setChannel(channel: string): Promise<void> {
  * channel, and the release date, breaking heading and known-issues section of
  * its notes.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md
  */
 test.describe("forge release facts in the picker", () => {
 	test.beforeEach(async ({ page }) => {

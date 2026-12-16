@@ -22,7 +22,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @covers \OCA\Versioniq\Command\ExportSbom
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
  */
 final class ExportSbomTest extends TestCase {
 	private function tester(?SbomExporter $exporter = null): CommandTester {

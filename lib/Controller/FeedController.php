@@ -27,7 +27,7 @@ use OCP\IRequest;
  * NoAdminRequired, so the framework requires an admin, and the method checks
  * again like every other route (releases-new-release-alerts, design D4).
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
  *
  * @psalm-api
  */
@@ -42,7 +42,7 @@ class FeedController extends Controller {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
 	 */
 	#[NoCSRFRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/feed/releases.rss')]

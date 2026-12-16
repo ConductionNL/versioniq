@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Service;
 
 use Exception;
+use OC\App\DependencyAnalyzer;
 use OC\Archive\TAR;
 use OC\Archive\ZIP;
 use OCA\Versioniq\Service\Audit\AuditedVersions;
@@ -136,7 +137,7 @@ class ExternalReleaseInstallerService {
 	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>, backup?: array<string, mixed>}
 	 * @throws Exception
 	 * @throws ShaMismatchException
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function installFromExternalRelease(
 		string $appId,
@@ -171,7 +172,7 @@ class ExternalReleaseInstallerService {
 	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, passed: bool, outcome: string, detail: string}>, backup?: array<string, mixed>}
 	 * @throws Exception
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	public function installLocalArchive(string $appId, string $version, LocalArchive $archive, SourceBinding $binding): array {
 		$this->localArchive = $archive;
@@ -250,7 +251,7 @@ class ExternalReleaseInstallerService {
 	 * dry run, while it is still in the temporary folder.
 	 *
 	 * @return list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	private function runChecks(ExternalInstallRun $run, StagedRelease $staged): array {
 		if ($this->checkRunner === null) {
@@ -501,7 +502,7 @@ class ExternalReleaseInstallerService {
 	 * just-extracted target will make, read before any file swap and without
 	 * loading its classes. A real install never builds it.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 * @return array<string, mixed>|null
 	 */
 	private function migrationPreview(ExternalInstallRun $run, StagedRelease $staged): ?array {
@@ -735,7 +736,7 @@ class ExternalReleaseInstallerService {
 	 * anonymously. The HTTP client's own redirect handling
 	 * already drops the header when a redirect changes host.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.3
 	 */
 	private function patForUrl(string $url, SourceBinding $binding, ?\OCA\Versioniq\Db\Pat $pat): ?\OCA\Versioniq\Db\Pat {
 		if ($pat === null) {
@@ -951,9 +952,54 @@ class ExternalReleaseInstallerService {
 		/** @var array<string, mixed> $info */
 
 		$ignoreMax = $this->assertCompatible($info, $request->appId);
-		\OC_App::checkAppDependencies($this->configs->config, $l, $info, $ignoreMax);
+		$this->assertDependenciesMet($info, $request->appId, $ignoreMax);
 
 		return $info;
+	}
+
+	/**
+	 * Refuses an archive whose own info.xml declares a dependency this server
+	 * does not meet (PHP version or extension, database, command, library,
+	 * Nextcloud range).
+	 *
+	 * The archive's info is analysed, not the installed copy's. On Nextcloud
+	 * 34 `OC_App::checkAppDependencies()` ignores the info it is given and
+	 * checks the app as installed, so an app on a forced version past its
+	 * maximum could never move to any other version (every attempt was
+	 * refused with the installed copy's "Server version 30 or lower"), and an
+	 * archive with a dependency the server lacks passed whenever the installed
+	 * copy had none. The message stays the platform's own, so
+	 * FailureClassifier still reads it as incompatible.
+	 *
+	 * @param array<string, mixed> $info
+	 */
+	private function assertDependenciesMet(array $info, string $appId, bool $ignoreMax): void {
+		$missing = $this->dependencyAnalyzer()->analyze($info, $ignoreMax);
+		if ($missing === []) {
+			return;
+		}
+
+		$appName = isset($info['name']) && is_string($info['name']) ? $info['name'] : $appId;
+		throw new Exception(sprintf(
+			'App "%s" cannot be installed because the following dependencies are not fulfilled: %s',
+			$appName,
+			implode(PHP_EOL, $missing)
+		));
+	}
+
+	/**
+	 * The platform's analyzer. From Nextcloud 33 the container builds it (its
+	 * only argument is the Platform); where the container cannot build it (an
+	 * older constructor that also takes an IL10N), it is built by hand.
+	 */
+	private function dependencyAnalyzer(): DependencyAnalyzer {
+		try {
+			return Server::get(DependencyAnalyzer::class);
+		} catch (\Throwable) {
+			$l = Server::get(IFactory::class)->get('lib');
+			/** @psalm-suppress TooManyArguments The Nextcloud 32 signature. */
+			return new DependencyAnalyzer(new \OC\App\Platform($this->configs->config), $l);
+		}
 	}
 
 	/**

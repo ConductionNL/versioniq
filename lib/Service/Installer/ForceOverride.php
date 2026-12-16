@@ -21,7 +21,7 @@ use InvalidArgumentException;
  * the list, so the entry is never Versioniq's to remove). Persisted as JSON
  * under app config key `force_incompatible.{appId}`.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  */
 final class ForceOverride {
 	public function __construct(
@@ -39,7 +39,7 @@ final class ForceOverride {
 	/**
 	 * @return array{version: string, serverMajor: int, setBy: string, setAt: string, addedByVersioniq: bool}
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function toArray(): array {
 		return [
@@ -55,7 +55,7 @@ final class ForceOverride {
 	 * @param array<array-key, mixed> $payload
 	 * @throws InvalidArgumentException When a field is missing or has the wrong type.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public static function fromArray(array $payload): self {
 		$version = $payload['version'] ?? null;

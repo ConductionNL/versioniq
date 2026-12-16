@@ -18,7 +18,7 @@ use InvalidArgumentException;
  * design D5): a name, an https address without credentials, query or fragment,
  * a format, the alert kinds, an optional secret and the on or off switch.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  */
 final class WebhookTargetInput {
 	public const FORMATS = ['json', 'chat'];

@@ -34,7 +34,7 @@ use ReflectionClass;
  * records progress under the page's token; GET /api/install-progress/{token}
  * serves that record to admins and 404s an unknown token.
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
  */
 final class ApiInstallProgressTest extends TestCase {
 	use BuildsByParameterName;

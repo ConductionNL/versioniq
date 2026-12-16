@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	FIXTURE_APP,
 	fixtureAvailable,
@@ -24,7 +25,7 @@ const OCS = { "OCS-APIRequest": "true", "Content-Type": "application/json" };
  * Runs against the forge fixture app (installed 1.0.0, patch 1.0.1 listed),
  * as the signed-in admin the suite's storage state carries.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 test.describe("proposed updates", () => {
 	test.beforeEach(async ({ page }) => {

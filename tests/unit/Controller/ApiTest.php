@@ -290,7 +290,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	public function testAppOutcomesForbiddenForNonAdmin(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
@@ -303,7 +303,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	public function testAppOutcomesAsAdminReturnsTheCountsPerVersion(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
@@ -317,7 +317,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	public function testKnownIssueEndpointsAreAdminOnly(): void {
 		$controller = $this->buildController();
@@ -335,7 +335,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	public function testKnownIssueEndpointsChangeTheStoreAsTheAdmin(): void {
 		$store = $this->createMock(KnownIssueStore::class);
@@ -692,7 +692,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-security-first/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/tasks.md#task-1.1
 	 */
 	public function testSetPolicyStoresTheSecurityLevel(): void {
 		$request = $this->createMock(IRequest::class);
@@ -1118,7 +1118,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function testInFileModeThePoliciesComeFromTheFileAndNameIt(): void {
 		$source = $this->policyFileSource('{"schemaVersion":1,"autoUpdate":{"enabled":true,"defaultLevel":"patch"},"policies":{"openregister":"minor"}}');
@@ -1137,7 +1137,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function testABrokenPolicyFileIsShownWithItsErrorAndNothingOn(): void {
 		$source = $this->policyFileSource('{"schemaVersion":1,"policies":{"openregister":"weekly"}}');
@@ -1151,7 +1151,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function testPolicyAndSettingsWritesAnswer409NamingTheFileInFileMode(): void {
 		$source = $this->policyFileSource('{"schemaVersion":1,"policies":{}}');

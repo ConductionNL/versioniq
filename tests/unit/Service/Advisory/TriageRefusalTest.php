@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A refused triage request carries the HTTP status its route answers with.
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  * @covers \OCA\Versioniq\Service\Advisory\TriageRefusal
  */
 final class TriageRefusalTest extends TestCase {

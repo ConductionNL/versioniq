@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Versioniq\Mcp\VersioniqToolProvider
  *
- * @spec openspec/changes/admin-mcp-assistant/specs/assistant-tools/spec.md
+ * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/specs/assistant-tools/spec.md
  */
 final class VersioniqToolProviderTest extends TestCase {
 

@@ -7,7 +7,7 @@
  * inventory-upgrade-readiness task 2.2: the queued job runs one check with
  * the targets it carries and stores the report with its time.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  */
 
 declare(strict_types=1);
