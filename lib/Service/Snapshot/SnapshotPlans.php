@@ -41,7 +41,7 @@ class SnapshotPlans {
 		$installed = $this->installer->installedApps();
 		$pins = [];
 		foreach ($this->pinStore->all() as $appId => $pin) {
-			$pins[(string)$appId] = $pin->version;
+			$pins[$appId] = $pin->version;
 		}
 		$draft = $this->planner->plan($snapshot, $installed, $pins);
 		$lastChangedAt = $this->lastChanges($draft, $snapshot->takenAt);

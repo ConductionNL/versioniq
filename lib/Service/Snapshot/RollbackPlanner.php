@@ -46,7 +46,7 @@ final class RollbackPlanner {
 		$current = self::currentVersions($installedApps);
 		$steps = [];
 		foreach ($snapshot->apps as $appId => $app) {
-			$steps[] = self::step(['appId' => (string)$appId, 'pinnedTo' => $pins[$appId] ?? null] + $app, $current[$appId] ?? null);
+			$steps[] = self::step(['appId' => $appId, 'pinnedTo' => $pins[$appId] ?? null] + $app, $current[$appId] ?? null);
 		}
 
 		return self::ordered(array_merge($steps, self::added($snapshot, $current)), $lastChangedAt);
@@ -61,7 +61,7 @@ final class RollbackPlanner {
 	private static function added(InstanceSnapshot $snapshot, array $current): array {
 		$steps = [];
 		foreach (array_diff_key($current, $snapshot->apps) as $appId => $version) {
-			$steps[] = ['appId' => (string)$appId, 'kind' => 'added', 'from' => $version, 'to' => null, 'sourceId' => null, 'pinnedTo' => null];
+			$steps[] = ['appId' => $appId, 'kind' => 'added', 'from' => $version, 'to' => null, 'sourceId' => null, 'pinnedTo' => null];
 		}
 
 		return $steps;
@@ -109,9 +109,16 @@ final class RollbackPlanner {
 	 * @return list<RollbackStep>
 	 */
 	private static function ordered(array $steps, array $lastChangedAt): array {
-		usort($steps, static function (array $a, array $b) use ($lastChangedAt): int {
-			return self::sortKey($a, $lastChangedAt) <=> self::sortKey($b, $lastChangedAt);
-		});
+		usort(
+			$steps,
+			/**
+			 * @param RollbackStep $a
+			 * @param RollbackStep $b
+			 */
+			static function (array $a, array $b) use ($lastChangedAt): int {
+				return self::sortKey($a, $lastChangedAt) <=> self::sortKey($b, $lastChangedAt);
+			}
+		);
 
 		return $steps;
 	}

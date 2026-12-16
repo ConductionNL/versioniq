@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Report;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Versioniq\AppInfo\Application;
@@ -36,6 +37,9 @@ use OCP\IAppConfig;
  * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
  *
  * @psalm-api
+ *
+ * @psalm-type ExposurePair = array{severity: string, openedAt: string|null, resolvedAt: string|null, how: string|null, timed: bool}
+ * @psalm-type ReportContext = array{deadlines: array<string, int|null>, retentionDays: int, retentionCut: string, trackingSince: string|null}
  */
 class SecurityReportService {
 	/** The severities the report lists, in order. */
@@ -53,9 +57,9 @@ class SecurityReportService {
 	private const DAY_SECONDS = 86400;
 
 	/**
-	 * @param AuditEntryMapper      $mapper    Reads the audit table.
-	 * @param IAppConfig            $appConfig Reads the retention window.
-	 * @param SecurityUpdateMatcher $matcher   The D4 join.
+	 * @param AuditEntryMapper $mapper Reads the audit table.
+	 * @param IAppConfig $appConfig Reads the retention window.
+	 * @param SecurityUpdateMatcher $matcher The D4 join.
 	 */
 	public function __construct(
 		private readonly AuditEntryMapper $mapper,
@@ -67,8 +71,8 @@ class SecurityReportService {
 	/**
 	 * The report for a period, read from the audit history.
 	 *
-	 * @param AuditPeriod       $period The period; its upper bound is required.
-	 * @param DateTimeImmutable $now    The moment the report is made.
+	 * @param AuditPeriod $period The period; its upper bound is required.
+	 * @param DateTimeImmutable $now The moment the report is made.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -76,9 +80,9 @@ class SecurityReportService {
 	 */
 	public function report(AuditPeriod $period, DateTimeImmutable $now): array {
 		$retentionDays = $this->retentionDays();
-		$retentionCut  = $now->setTimezone(new DateTimeZone('UTC'))->modify('-' . $retentionDays . ' days')->format(AuditPeriod::FORMAT);
-		$first         = $this->mapper->findBetween('1970-01-01 00:00:00', null, null, AdvisoryExposureTracker::OPERATION_OPEN, 1);
-		$entries       = $this->mapper->findBetween($retentionCut, null, null, null, self::MAX_SCAN);
+		$retentionCut = $now->setTimezone(new DateTimeZone('UTC'))->sub(new DateInterval('P' . $retentionDays . 'D'))->format(AuditPeriod::FORMAT);
+		$first = $this->mapper->findBetween('1970-01-01 00:00:00', null, null, AdvisoryExposureTracker::OPERATION_OPEN, 1);
+		$entries = $this->mapper->findBetween($retentionCut, null, null, null, self::MAX_SCAN);
 
 		return $this->compute(
 			entries: $entries,
@@ -110,19 +114,19 @@ class SecurityReportService {
 	/**
 	 * The report over loaded entries.
 	 *
-	 * @param list<AuditEntry>     $entries The entries from the retention cut on.
-	 * @param AuditPeriod          $period  The period.
-	 * @param array<string, mixed> $context deadlines, retentionDays, retentionCut, trackingSince.
+	 * @param list<AuditEntry> $entries The entries from the retention cut on.
+	 * @param AuditPeriod $period The period.
+	 * @param ReportContext $context deadlines, retentionDays, retentionCut, trackingSince.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 	 */
 	public function compute(array $entries, AuditPeriod $period, array $context): array {
-		$sorted    = SecurityUpdateMatcher::sorted(entries: $entries);
-		$pairs     = $this->pairs(sorted: $sorted);
+		$sorted = SecurityUpdateMatcher::sorted(entries: $entries);
+		$pairs = $this->pairs(sorted: $sorted);
 		$deadlines = $context['deadlines'];
-		$toUtc     = (string)$period->toUtc;
+		$toUtc = (string)$period->toUtc;
 
 		$severities = [];
 		foreach (self::SEVERITIES as $severity) {
@@ -148,11 +152,12 @@ class SecurityReportService {
 	 *
 	 * @param list<AuditEntry> $sorted The entries, oldest first.
 	 *
-	 * @return list<array{severity: string, openedAt: string|null, resolvedAt: string|null, how: string|null, timed: bool}>
+	 * @return list<ExposurePair>
 	 */
 	private function pairs(array $sorted): array {
+		/** @var array<int, ExposurePair> $pairs */
 		$pairs = [];
-		$open  = [];
+		$open = [];
 		foreach ($sorted as $entry) {
 			$operation = $entry->getOperation();
 			if ($operation !== AdvisoryExposureTracker::OPERATION_OPEN && $operation !== AdvisoryExposureTracker::OPERATION_RESOLVED) {
@@ -160,7 +165,7 @@ class SecurityReportService {
 			}
 
 			foreach ($entry->decodedAdvisories() ?? [] as $advisory) {
-				$key = $entry->getAppId() . '|' . (string)($advisory['id'] ?? '');
+				$key = $entry->getAppId() . '|' . ($advisory['id'] ?? '');
 				if ($operation === AdvisoryExposureTracker::OPERATION_OPEN) {
 					if (isset($open[$key]) === false) {
 						$open[$key] = count($pairs);
@@ -177,8 +182,10 @@ class SecurityReportService {
 				}
 
 				if (isset($open[$key]) === true) {
-					$pairs[$open[$key]]['resolvedAt'] = $entry->getCreatedAt();
-					$pairs[$open[$key]]['how'] = $entry->getMessage();
+					$pair = $pairs[$open[$key]];
+					$pair['resolvedAt'] = $entry->getCreatedAt();
+					$pair['how'] = $entry->getMessage();
+					$pairs[$open[$key]] = $pair;
 					unset($open[$key]);
 					continue;
 				}
@@ -194,15 +201,15 @@ class SecurityReportService {
 			}
 		}
 
-		return $pairs;
+		return array_values($pairs);
 	}
 
 	/**
 	 * The figures of one severity's pairs for a period.
 	 *
-	 * @param array<int, array<string, mixed>> $pairs    The pairs.
-	 * @param AuditPeriod                      $period   The period.
-	 * @param int|null                         $deadline Days, or null when none is set.
+	 * @param array<int, ExposurePair> $pairs The pairs.
+	 * @param AuditPeriod $period The period.
+	 * @param int|null $deadline Days, or null when none is set.
 	 *
 	 * @return array<string, int|float|null>
 	 */
@@ -256,19 +263,19 @@ class SecurityReportService {
 	 * (UTC), for the twelve months ending with the period's month, cut to the
 	 * retention window.
 	 *
-	 * @param list<array<string, mixed>> $pairs   The pairs.
-	 * @param string                     $toUtc   The period's end.
-	 * @param array<string, mixed>       $context deadlines and retentionCut.
+	 * @param list<ExposurePair> $pairs The pairs.
+	 * @param string $toUtc The period's end.
+	 * @param ReportContext $context deadlines and retentionCut.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
 	private function trend(array $pairs, string $toUtc, array $context): array {
-		$utc   = new DateTimeZone('UTC');
+		$utc = new DateTimeZone('UTC');
 		$month = (new DateTimeImmutable(substr($toUtc, 0, 7) . '-01 00:00:00', $utc));
 		$trend = [];
 		for ($i = self::TREND_MONTHS - 1; $i >= 0; $i--) {
-			$start = $month->modify('-' . $i . ' months');
-			$end   = $start->modify('+1 month')->modify('-1 second');
+			$start = $month->sub(new DateInterval('P' . $i . 'M'));
+			$end = $start->add(new DateInterval('P1M'))->sub(new DateInterval('PT1S'));
 			if ($end->format(AuditPeriod::FORMAT) < $context['retentionCut']) {
 				continue;
 			}
@@ -286,9 +293,9 @@ class SecurityReportService {
 	/**
 	 * One month of the trend over all severities.
 	 *
-	 * @param list<array<string, mixed>> $pairs     The pairs.
-	 * @param AuditPeriod                $period    The month.
-	 * @param array<string, int|null>    $deadlines Days per severity.
+	 * @param list<ExposurePair> $pairs The pairs.
+	 * @param AuditPeriod $period The month.
+	 * @param array<string, int|null> $deadlines Days per severity.
 	 *
 	 * @return array{opened: int, resolved: int, withinDeadlineShare: float|null, medianDays: float|null}
 	 */
@@ -329,7 +336,7 @@ class SecurityReportService {
 	 * The period's security updates, serialized with their fixed advisories.
 	 *
 	 * @param list<AuditEntry> $sorted The entries, oldest first.
-	 * @param AuditPeriod      $period The period.
+	 * @param AuditPeriod $period The period.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
@@ -348,7 +355,7 @@ class SecurityReportService {
 	 * The period's install entries counted by status.
 	 *
 	 * @param list<AuditEntry> $sorted The entries.
-	 * @param AuditPeriod      $period The period.
+	 * @param AuditPeriod $period The period.
 	 *
 	 * @return array<string, int>
 	 */
@@ -389,9 +396,9 @@ class SecurityReportService {
 	/**
 	 * Whether a moment is no later than the pair's opening plus the deadline.
 	 *
-	 * @param array<string, mixed> $pair     The pair.
-	 * @param int                  $deadline Days.
-	 * @param string               $moment   `Y-m-d H:i:s` UTC.
+	 * @param array<string, mixed> $pair The pair.
+	 * @param int $deadline Days.
+	 * @param string $moment `Y-m-d H:i:s` UTC.
 	 *
 	 * @return bool
 	 */
@@ -403,7 +410,7 @@ class SecurityReportService {
 	 * Days between two stored timestamps.
 	 *
 	 * @param string $from `Y-m-d H:i:s` UTC.
-	 * @param string $to   `Y-m-d H:i:s` UTC.
+	 * @param string $to `Y-m-d H:i:s` UTC.
 	 *
 	 * @return float
 	 */

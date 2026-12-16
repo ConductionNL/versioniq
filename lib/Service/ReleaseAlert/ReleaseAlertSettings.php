@@ -116,7 +116,7 @@ class ReleaseAlertSettings {
 	 * @param array<string, mixed> $event
 	 */
 	private function isFollowed(array $event): bool {
-		return $this->follows !== null && is_string($event['appId'] ?? null) && $this->follows->isFollowed($event['appId']);
+		return $this->follows !== null && isset($event['appId']) === true && is_string($event['appId']) === true && $this->follows->isFollowed($event['appId']);
 	}
 
 	/**

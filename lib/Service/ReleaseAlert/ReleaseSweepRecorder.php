@@ -55,7 +55,7 @@ class ReleaseSweepRecorder implements ReleaseSweepRecorderInterface {
 	/**
 	 * The stored snapshot, as AvailabilityResultStore::read() gives it.
 	 *
-	 * @return array{updates: array<string, mixed>, checkedAt: ?int}
+	 * @return array{updates: array<string, mixed>, checkedAt: ?int, failedAt: ?int, status: ?string, errors: list<string>}
 	 */
 	public function read(): array {
 		return $this->store->read();
