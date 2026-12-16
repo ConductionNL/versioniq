@@ -40,7 +40,7 @@ final class InstanceConnection {
 	/**
 	 * A connection from its fields.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @param array{id: string, name: string, stage: string, order: int, baseUrl: string, username: string, encryptedPassword: string, addedBy: string, addedAt: string} $fields
 	 */
 	public function __construct(array $fields) {
@@ -59,7 +59,7 @@ final class InstanceConnection {
 	 * A connection read back from its stored JSON, or null when the value is
 	 * malformed or misses a field, so a damaged entry reads as absent.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 */
 	public static function fromJson(string $json): ?self {
 		$data = json_decode($json, true);
@@ -79,7 +79,7 @@ final class InstanceConnection {
 	/**
 	 * The text fields of a decoded value, or null when one is missing or not text.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @param array<array-key, mixed> $data The decoded JSON.
 	 * @return array{id: string, name: string, stage: string, baseUrl: string, username: string, encryptedPassword: string, addedBy: string, addedAt: string}|null
 	 */
@@ -101,7 +101,7 @@ final class InstanceConnection {
 	/**
 	 * Whether the fields a connection cannot do without are not empty.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @param array<string, string> $text The text fields.
 	 */
 	private static function filled(array $text): bool {
@@ -111,7 +111,7 @@ final class InstanceConnection {
 	/**
 	 * The stored form, encrypted password included.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 */
 	public function toJson(): string {
 		return (string)json_encode($this->fields(), JSON_UNESCAPED_SLASHES);
@@ -120,7 +120,7 @@ final class InstanceConnection {
 	/**
 	 * What an endpoint may return: everything but the password.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @return array{id: string, name: string, stage: string, order: int, baseUrl: string, username: string, addedBy: string, addedAt: string}
 	 */
 	public function toPublicArray(): array {

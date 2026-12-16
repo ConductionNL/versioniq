@@ -10,7 +10,7 @@ import { dismissReasonLabel } from '../utils/advisories.ts'
  * The advisories a dismissal still holds for one app or the server, collapsed:
  * the reason, comment, who, when and until when, and a Reopen button.
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 defineProps<{
 	advisories: TriagedAdvisory[]

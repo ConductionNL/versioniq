@@ -25,7 +25,7 @@ use OCA\Versioniq\Service\Policy\Policy;
  * the notice group, and is planned no earlier than the notice period after
  * that announcement.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  *
  * @psalm-api
  */
@@ -46,7 +46,7 @@ class ProposalService {
 	/**
 	 * Recomputes and stores the proposals for every app with a policy.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @param array<string, array{installedVersion: string, versions: list<array<string, mixed>>|null}> $versionLists per app, from the sweep
 	 */
 	public function refresh(array $versionLists, \DateTimeImmutable $now): void {

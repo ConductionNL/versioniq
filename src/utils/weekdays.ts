@@ -2,7 +2,7 @@
 // The user's short day names and first day of the week, from @nextcloud/l10n,
 // with English and Monday when the page has not provided them (autoupdate-schedules D6).
 //
-// @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+// @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 import * as l10n from '@nextcloud/l10n'
 
 const ENGLISH_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -10,7 +10,7 @@ const ENGLISH_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 /**
  * The short day names, indexed by JavaScript day (0 is Sunday).
  *
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
  */
 export function shortDayNames (): string[] {
 	try {
@@ -27,7 +27,7 @@ export function shortDayNames (): string[] {
 /**
  * The first day of the user's week as JavaScript counts it, 0 is Sunday.
  *
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
  */
 export function firstDayOfWeek (): number {
 	try {

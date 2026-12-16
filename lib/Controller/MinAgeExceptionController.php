@@ -28,7 +28,7 @@ use OCP\IRequest;
  * the old. Both changes are admin-only, password-confirmed and audited; the
  * planner removes an exception by itself once it is no longer needed.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  *
  * @psalm-api
  */
@@ -55,7 +55,7 @@ class MinAgeExceptionController extends OCSController {
 	 * 400: The version is empty
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/app/{appId}/min-age-exception/{version}')]
@@ -96,7 +96,7 @@ class MinAgeExceptionController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: The app has no exception for that version
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/app/{appId}/min-age-exception/{version}')]

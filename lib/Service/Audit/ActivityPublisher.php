@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
  * the audit row is written. Best-effort: a failure is logged and never reaches
  * the operation; with the activity app disabled publishing does nothing.
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
  *
  * @psalm-api
  */
@@ -41,7 +41,7 @@ class ActivityPublisher {
 	/**
 	 * Publish the entry to each admin's stream when it is a successful version change.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
 	 */
 	public function publish(AuditEntry $entry): void {
 		$subject = self::subjectOf(entry: $entry);
@@ -61,7 +61,7 @@ class ActivityPublisher {
 	/**
 	 * The activity subject for a successful version change, or null for anything else.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
 	 */
 	public static function subjectOf(AuditEntry $entry): ?string {
 		if ($entry->getStatus() !== AuditLogger::STATUS_SUCCESS) {
@@ -92,7 +92,7 @@ class ActivityPublisher {
 			->setAffectedUser($affectedUser)
 			->setAuthor($entry->getActorUid())
 			->setTimestamp($this->timeFactory->getTime())
-			->setObject('app', $entry->getAppId(), $entry->getAppId())
+			->setObject('app', self::objectIdFor(appId: $entry->getAppId()), $entry->getAppId())
 			->setSubject($subject, [
 				'actor' => $entry->getActorUid(),
 				'app' => $entry->getAppId(),
@@ -100,6 +100,27 @@ class ActivityPublisher {
 				'to' => $entry->getToVersion() ?? '',
 				'level' => self::levelOf(entry: $entry),
 			]);
+	}
+
+	/**
+	 * The activity object id for an app: its id, or 0 on Nextcloud 32, whose
+	 * IEvent::setObject() takes an int id only (string|int since 33). The
+	 * object name carries the app id on every version. Passing the string to
+	 * 32 threw a TypeError, so no version change reached the stream there.
+	 *
+	 * @spec openspec/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+	 */
+	public static function objectIdFor(string $appId): string|int {
+		static $acceptsString = null;
+		if ($acceptsString === null) {
+			$type = (new \ReflectionMethod(\OCP\Activity\IEvent::class, 'setObject'))->getParameters()[1]->getType();
+			$names = $type instanceof \ReflectionUnionType
+				? array_map(static fn (\ReflectionType $part): string => (string)$part, $type->getTypes())
+				: [(string)$type];
+			$acceptsString = $type === null || in_array('string', $names, true) || in_array('mixed', $names, true);
+		}
+
+		return $acceptsString === true ? $appId : 0;
 	}
 
 	/** The level a policy row set, read from its `level: before -> after` message. */

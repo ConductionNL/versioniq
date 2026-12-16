@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The incremental NCSC-NL read (advisories-ncsc-feed tasks 1.3 and 2.3).
  *
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
  * @covers \OCA\Versioniq\Service\Advisory\NcscAdvisoryFeed
  */
 final class NcscAdvisoryFeedTest extends TestCase {

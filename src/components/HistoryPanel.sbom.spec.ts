@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Covers the per-install SBOM link of the History tab (inventory-export-sbom-metrics task 3.2):
-// @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+// @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import HistoryPanel from './HistoryPanel.vue'

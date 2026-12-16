@@ -19,7 +19,7 @@ use OCA\Versioniq\Service\Source\AppStoreSource;
  * (`<nextcloud min-version="30" max-version="32"/>`), read from the parsed
  * app info, and how the running server relates to it.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  */
 final class DeclaredServerRange {
 	/**
@@ -28,7 +28,7 @@ final class DeclaredServerRange {
 	 *
 	 * @param array<array-key, mixed>|null $appInfo The app info as IAppManager::getAppInfo() returns it.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public static function specOf(?array $appInfo): ?string {
 		/** @var mixed $attributes */
@@ -54,7 +54,7 @@ final class DeclaredServerRange {
 	 *
 	 * @param array<array-key, mixed>|null $appInfo
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public static function supports(string $serverVersion, ?array $appInfo): ?bool {
 		$spec = self::specOf($appInfo);
@@ -67,7 +67,7 @@ final class DeclaredServerRange {
 	 *
 	 * @param array<array-key, mixed>|null $appInfo
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public static function serverTooNew(string $serverVersion, ?array $appInfo): bool {
 		$spec = self::specOf($appInfo);

@@ -123,7 +123,7 @@ final class AppStoreSourceTest extends TestCase {
 	 * Versioniq#480: every App Store version carries its release date from the
 	 * release's `created`, normalised to ISO 8601 UTC, or null when absent or unreadable.
 	 *
-	 * @spec openspec/changes/releases-version-facts/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/tasks.md#task-1.1
 	 */
 	public function testEachVersionCarriesItsReleaseDate(): void {
 		$source = $this->buildSource([
@@ -154,7 +154,7 @@ final class AppStoreSourceTest extends TestCase {
 	 * A release the store marks nightly carries `sourcePreRelease`; an unflagged
 	 * or absent flag carries nothing, so the suffix rule decides.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
 	 */
 	public function testANightlyReleaseIsMarkedAsAPreRelease(): void {
 		$source = $this->buildSource([
@@ -181,7 +181,7 @@ final class AppStoreSourceTest extends TestCase {
 	 * language when the release has it, English as the fallback, nothing
 	 * without notes (releases-notes-reach 2.1).
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public function testEachVersionNamesTheLanguageOfItsNotes(): void {
 		$releases = [
@@ -211,7 +211,7 @@ final class AppStoreSourceTest extends TestCase {
 	/**
 	 * A version listed twice keeps the language of the notes it keeps.
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public function testAVersionListedTwiceKeepsTheLanguageOfTheNotesItKeeps(): void {
 		$result = $this->buildSource([

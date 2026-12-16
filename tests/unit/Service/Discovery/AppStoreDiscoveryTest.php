@@ -76,7 +76,7 @@ final class AppStoreDiscoveryTest extends TestCase {
 	 * The hit names the App Store authors and carries the featured mark, and
 	 * the cached projection keeps author names only, never an e-mail address.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public function testAHitNamesThePublisherAndNoAuthorEmailIsCached(): void {
 		$catalog = [[

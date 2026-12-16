@@ -5,7 +5,7 @@ The rollback section of the History tab (install-bulk-rollback design D4):
 the snapshots, newest first, a date that picks the newest snapshot taken on
 or before it, taking a (named) snapshot, deleting one, and opening the plan
 to roll back to one.
-@spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+@spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 -->
 <script setup lang="ts">
 import type { SnapshotSummary } from '../dialogs/RollbackPlanDialog.vue'

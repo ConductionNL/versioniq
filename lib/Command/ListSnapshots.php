@@ -21,7 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * `occ versioniq:snapshots [--json]`: lists the snapshots, newest first
  * (install-bulk-rollback design D5).
  *
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  * @psalm-api
  */
 class ListSnapshots extends Command {
@@ -32,7 +32,7 @@ class ListSnapshots extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	protected function configure(): void {
 		$this
@@ -42,7 +42,7 @@ class ListSnapshots extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$index = $this->store->index();

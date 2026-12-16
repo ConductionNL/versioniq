@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Covers the About card of an app's version view (inventory-app-details-card):
-// @spec openspec/changes/inventory-app-details-card/tasks.md#2-page
+// @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#2-page
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import AppAboutCard from './AppAboutCard.vue'

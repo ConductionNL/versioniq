@@ -29,7 +29,7 @@ use Psr\Log\NullLogger;
  * unreached app kept open, the first run marked `tracking started`, and a
  * changed server version recorded as `server_update`.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
  */
 final class AdvisoryExposureTrackerTest extends TestCase {
 	/** @var array<string, string> In-memory app config. */

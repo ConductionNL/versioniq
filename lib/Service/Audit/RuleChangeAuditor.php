@@ -17,7 +17,7 @@ namespace OCA\Versioniq\Service\Audit;
  * the advisory settings. Each row carries the value before and after, in the form
  * `field: before -> after`, and only the fields that changed.
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
  *
  * @psalm-api
  */
@@ -38,7 +38,7 @@ final class RuleChangeAuditor {
 	 * @param string|null $before   The level before, or null when it had none.
 	 * @param string      $after    The level now.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
 	 */
 	public function policySet(string $actorUid, string $appId, ?string $before, string $after): void {
 		$this->record(
@@ -54,7 +54,7 @@ final class RuleChangeAuditor {
 	 * @param string      $appId    The app.
 	 * @param string|null $before   The level before, or null when it had none.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
 	 */
 	public function policyCleared(string $actorUid, string $appId, ?string $before): void {
 		$this->record(
@@ -70,7 +70,7 @@ final class RuleChangeAuditor {
 	 * @param array{enabled: bool, window: string} $before   The settings before.
 	 * @param array{enabled: bool, window: string} $after    The settings now.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
 	 */
 	public function autoUpdateSettings(string $actorUid, array $before, array $after): void {
 		$this->recordSettings(
@@ -87,7 +87,7 @@ final class RuleChangeAuditor {
 	 * @param array{intervalHours: int, digestEnabled: bool} $before The settings before.
 	 * @param array{intervalHours: int, digestEnabled: bool} $after  The settings now.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
 	 */
 	public function advisorySettings(string $actorUid, array $before, array $after): void {
 		$this->recordSettings(

@@ -23,7 +23,7 @@ use OCP\IConfig;
  * `X-Versioniq-Timestamp` and `X-Versioniq-Signature: sha256=<hex HMAC-SHA256
  * of "timestamp.body">`. A 2xx answer is success.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
  *
  * @psalm-type Alert = array{kind: string, subject: string, parameters: array<string, mixed>, text: string}
  *

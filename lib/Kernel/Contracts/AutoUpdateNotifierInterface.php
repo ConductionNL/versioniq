@@ -43,7 +43,7 @@ interface AutoUpdateNotifierInterface {
 	 *
 	 * @param list<array{appId: string, version: string, outcome: string}> $outcomes In install order.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function notifyGroup(string $group, array $outcomes): void;
 }

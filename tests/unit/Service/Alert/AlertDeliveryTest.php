@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Versioniq\Service\Alert\AlertDispatcher
  * @covers \OCA\Versioniq\Service\Alert\AlertText
  * @covers \OCA\Versioniq\BackgroundJob\WebhookDeliveryJob
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
  */
 final class AlertDeliveryTest extends TestCase {
 	private const ALERT = ['kind' => 'auto_update', 'subject' => 'auto_update_failure', 'parameters' => ['app' => 'openregister'], 'text' => 'Automatic update failed'];

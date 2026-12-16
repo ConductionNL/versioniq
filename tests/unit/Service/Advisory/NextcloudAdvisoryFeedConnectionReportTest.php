@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  * The count is advisories, not the apps they were grouped under: a check that
  * read 100 advisories about uninstalled apps still read the feed.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
  */
 final class NextcloudAdvisoryFeedConnectionReportTest extends TestCase {
 	use BuildsByParameterName;

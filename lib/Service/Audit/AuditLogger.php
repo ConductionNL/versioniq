@@ -116,7 +116,7 @@ class AuditLogger implements AdminChangeAuditInterface {
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
 	 * @spec openspec/specs/version-pinning/spec.md
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public function record(
 		AuditSubject $subject,
@@ -157,7 +157,7 @@ class AuditLogger implements AdminChangeAuditInterface {
 	 * Publish the recorded change to the admins' activity stream (audit-attribution-and-forwarding D4);
 	 * a failure is logged and never reaches the operation.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
 	 */
 	private function publishActivity(AuditEntry $entry): void {
 		try {
@@ -188,7 +188,7 @@ class AuditLogger implements AdminChangeAuditInterface {
 	 * message is the sanitised one already on the row. Best effort, like the
 	 * write: a failing listener never reaches the operation.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
 	 */
 	private function forward(AuditEntry $entry): void {
 		if ($this->eventDispatcher === null) {

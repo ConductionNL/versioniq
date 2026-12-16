@@ -20,7 +20,7 @@ use OCP\IL10N;
  * reads, then the admin's free text and who changed it last. The page shows
  * these lines and offers the same lines as a text download.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  *
  * @psalm-api
  */
@@ -33,7 +33,7 @@ class PatchPolicyStatement {
 	/**
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function lines(PatchPolicy $policy): array {
 		if (!$policy->isRecorded()) {

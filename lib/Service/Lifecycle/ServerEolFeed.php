@@ -29,7 +29,7 @@ use Throwable;
  * off or cannot be read, every answer is "unknown" (null): nothing is ever
  * called out of support on a guess.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
  *
  * @psalm-api
  */
@@ -57,7 +57,7 @@ class ServerEolFeed {
 	/**
 	 * The feed address, or null when the admin switched the feed off.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 */
 	public function feedUrl(): ?string {
 		if ($this->config->hasKey(Application::APP_ID, self::KEY_FEED) === false) {
@@ -73,7 +73,7 @@ class ServerEolFeed {
 	 * The end-of-life date (Y-m-d) of each major the feed lists, '' for a major
 	 * without a date; null when the feed is off or unreadable.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 * @return array<int, string>|null
 	 */
 	public function majors(): ?array {
@@ -102,7 +102,7 @@ class ServerEolFeed {
 	/**
 	 * The end-of-life date of one major, or null when it is not known.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 */
 	public function eolDate(int $major): ?string {
 		$date = $this->majors()[$major] ?? '';
@@ -116,7 +116,7 @@ class ServerEolFeed {
 	 * A major is maintained until its end-of-life date has passed; one the feed
 	 * lists without a date is maintained.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 * @return list<int>|null
 	 */
 	public function maintainedMajors(): ?array {
@@ -134,7 +134,7 @@ class ServerEolFeed {
 	 * Whether an app is out of support: none of the server majors its releases
 	 * support is still maintained. Null when that cannot be told.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 * @param list<int> $supportedMajors The server majors the app's listed releases support.
 	 */
 	public function endOfSupport(array $supportedMajors): ?bool {

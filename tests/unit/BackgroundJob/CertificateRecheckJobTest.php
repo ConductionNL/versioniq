@@ -60,7 +60,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Versioniq\Service\AdminNotificationServices
  * @uses   \OCA\Versioniq\BackgroundJob\JobRuntime
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
 final class CertificateRecheckJobTest extends TestCase {
 	/** @var array{key: \OpenSSLAsymmetricKey, cert: string} */

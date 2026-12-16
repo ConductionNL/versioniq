@@ -25,7 +25,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @covers \OCA\Versioniq\Command\ListSnapshots
  * @covers \OCA\Versioniq\Command\InstallExitCode
  * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  */
 final class SnapshotCommandsTest extends TestCase {
 	public function testTakeSnapshotPassesTheNameAndReportsTheId(): void {

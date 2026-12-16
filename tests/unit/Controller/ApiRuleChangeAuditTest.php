@@ -53,7 +53,7 @@ use ReflectionClass;
  * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
  * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateWindow
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
  */
 final class ApiRuleChangeAuditTest extends TestCase {
 	use BuildsByParameterName;
