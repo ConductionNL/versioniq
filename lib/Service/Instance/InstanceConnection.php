@@ -81,16 +81,19 @@ final class InstanceConnection {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @param array<array-key, mixed> $data The decoded JSON.
-	 * @return array<string, string>|null
+	 * @return array{id: string, name: string, stage: string, baseUrl: string, username: string, encryptedPassword: string, addedBy: string, addedAt: string}|null
 	 */
 	private static function textFields(array $data): ?array {
 		$text = [];
 		foreach (self::TEXT_FIELDS as $field) {
-			if (!is_string($data[$field] ?? null)) {
+			/** @var mixed $value */
+			$value = $data[$field] ?? null;
+			if (!is_string($value)) {
 				return null;
 			}
-			$text[$field] = $data[$field];
+			$text[$field] = $value;
 		}
+		/** @var array{id: string, name: string, stage: string, baseUrl: string, username: string, encryptedPassword: string, addedBy: string, addedAt: string} $text Every TEXT_FIELDS key was set above. */
 
 		return self::filled(text: $text) ? $text : null;
 	}
