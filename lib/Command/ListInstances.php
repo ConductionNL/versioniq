@@ -39,7 +39,7 @@ class ListInstances extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function configure(): void {
 		$this
@@ -50,7 +50,7 @@ class ListInstances extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$local = $this->manifest->build();

@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Service\Alert\WebhookTargetStore
  * @covers \OCA\Versioniq\Service\Alert\WebhookTargetInput
  * @covers \OCA\Versioniq\Service\Alert\WebhookTargets
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  */
 final class AlertWebhookRoutesTest extends TestCase {
 	/** @var array<string, string> */

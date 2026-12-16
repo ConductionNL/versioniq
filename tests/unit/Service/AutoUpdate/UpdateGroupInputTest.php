@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The update groups an admin saves, read from the request.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  * @covers \OCA\Versioniq\Service\AutoUpdate\UpdateGroupInput
  * @covers \OCA\Versioniq\Service\AutoUpdate\UpdateGroup
  */

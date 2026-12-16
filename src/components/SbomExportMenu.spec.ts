@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Covers the Export SBOM menu (inventory-export-sbom-metrics task 2.2):
-// @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+// @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SbomExportMenu from './SbomExportMenu.vue'

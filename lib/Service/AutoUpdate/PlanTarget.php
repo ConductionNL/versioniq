@@ -17,7 +17,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * available versions is known.
  *
  * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
- * @spec openspec/changes/releases-minimum-age
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
  */
 final class PlanTarget {
 	/**

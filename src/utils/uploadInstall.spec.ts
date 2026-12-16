@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Install from a file: both requests carry the password as Basic credentials
 // (strict confirmation); a refused install is an outcome, not an exception.
-// @spec openspec/changes/install-manual-upload/tasks.md#task-3.1
+// @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-3.1
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { basicAuthHeader } from './enableApp.ts'
 import { inspectArchive, installUpload } from './uploadInstall.ts'

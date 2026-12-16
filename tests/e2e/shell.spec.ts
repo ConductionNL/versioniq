@@ -176,7 +176,7 @@ test.describe("admin settings shell", () => {
 
 /**
  * The release feed a feed reader polls with an admin's app password.
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
  */
 test.describe("release feed", () => {
 	let previousLog: string | null = null;

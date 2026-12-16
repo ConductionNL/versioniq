@@ -131,7 +131,7 @@ class ListVersions extends Command {
 	 * The release day of a version (releases-version-facts D1), from its
 	 * ISO-8601 `releasedAt`; blank when the source gave none.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-carries-its-release-date
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-carries-its-release-date
 	 */
 	private static function releasedOn(mixed $releasedAt): string {
 		if (!is_string($releasedAt) || preg_match('/^\d{4}-\d{2}-\d{2}/', $releasedAt, $day) !== 1) {
@@ -178,7 +178,7 @@ class ListVersions extends Command {
 	 *
 	 * @param array<string, mixed> $entry A listed version.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
 	 */
 	private static function channelMarker(array $entry): string {
 		if (!is_bool($entry['onChannel'] ?? null)) {

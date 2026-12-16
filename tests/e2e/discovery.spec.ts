@@ -52,7 +52,7 @@ test.describe("app discovery", () => {
 		).toBeVisible();
 	});
 
-	// @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md
+	// @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md
 	test("a featured App Store hit names its publisher and the featured mark", async ({
 		page,
 	}) => {

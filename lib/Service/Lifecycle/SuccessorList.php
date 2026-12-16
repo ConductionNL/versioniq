@@ -27,7 +27,7 @@ use OCP\IAppConfig;
  *
  * @psalm-type Successor = array{from: string, to: string, source: string, custom: bool}
  * @psalm-api
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  */
 class SuccessorList {
 	/** App config key of the admin's own entries (a JSON list). */
@@ -45,7 +45,7 @@ class SuccessorList {
 	/**
 	 * Every entry: the shipped ones, then the admin's.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @return list<Successor>
 	 */
 	public function entries(): array {
@@ -55,7 +55,7 @@ class SuccessorList {
 	/**
 	 * Adds an admin entry.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @return Successor
 	 * @throws InvalidArgumentException For a malformed entry, an app that would succeed itself, or one already listed.
 	 */
@@ -82,7 +82,7 @@ class SuccessorList {
 	/**
 	 * Removes an admin entry; a shipped entry cannot be removed.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @return bool Whether an entry was removed.
 	 */
 	public function remove(string $from, string $to): bool {
@@ -99,7 +99,7 @@ class SuccessorList {
 	 * The successor to offer for an app, with the newest version of it this
 	 * server can run, or null when no listed successor has one.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @return array{from: string, to: string, source: string, custom: bool, version: string}|null
 	 */
 	public function offerFor(string $appId): ?array {

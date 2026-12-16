@@ -33,7 +33,7 @@ import {
  * The install is the HTTP route (there is no occ twin for an upload), so it is
  * followed by `awaitWebInstanceSettled`, as every occ install in these specs is.
  *
- * @spec openspec/changes/install-manual-upload/specs/external-sources/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/specs/external-sources/spec.md
  */
 
 const ARCHIVE = `${FIXTURE_APP}-1.0.1.tar.gz`;

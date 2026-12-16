@@ -29,7 +29,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * does not name. Refused while `config.php` names a policy file, because the
  * stores are not read then.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  * @psalm-api
  */
 class ImportPolicies extends Command {
@@ -41,7 +41,7 @@ class ImportPolicies extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	protected function configure(): void {
 		$this
@@ -53,7 +53,7 @@ class ImportPolicies extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$managedBy = $this->source->filePath();

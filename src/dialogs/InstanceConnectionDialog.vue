@@ -4,7 +4,7 @@ Add or change a connection to another instance that runs Versioniq
 (install-multi-instance-promotion D1, D2). The app password is sent once and
 never shown again: on an edit an empty password keeps the stored one. The
 server reads the remote manifest on save, so the table shows the result.
-@spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+@spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 -->
 <script setup lang="ts">
 import type { InstanceConnection } from '../utils/instanceMatrix.ts'
@@ -89,7 +89,7 @@ function saveTarget (id: string): { method: 'PUT' | 'POST', path: string } {
  * Save the connection (password-confirmed); the server refuses an http
  * address or a duplicate id with a message shown here.
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
  */
 async function save (): Promise<void> {
 	saving.value = true

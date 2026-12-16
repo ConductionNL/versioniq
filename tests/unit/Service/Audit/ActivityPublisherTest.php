@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  * @uses \OCA\Versioniq\Service\Audit\AuditOrigin
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
  */
 final class ActivityPublisherTest extends TestCase {
 	/** @var list<array<string, mixed>> */

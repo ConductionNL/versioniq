@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A policy that holds manual installs refuses only a newer version outside its level.
  *
- * @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
  * @covers \OCA\Versioniq\Service\Policy\RangeGuard
  * @covers \OCA\Versioniq\Service\Policy\Policy
  */

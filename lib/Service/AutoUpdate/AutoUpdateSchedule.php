@@ -19,7 +19,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * existed; an empty day list means the kind never installs automatically.
  *
  * @psalm-api
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
  */
 final class AutoUpdateSchedule {
 	private const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
@@ -38,7 +38,7 @@ final class AutoUpdateSchedule {
 	/**
 	 * Every kind, every day, weekly.
 	 *
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public static function everyDay(): self {
 		return self::fromArray([]);
@@ -49,7 +49,7 @@ final class AutoUpdateSchedule {
 	 * Call isValidArray() first for input that may be malformed.
 	 *
 	 * @param array<array-key, mixed> $value
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public static function fromArray(array $value): self {
 		$kinds = [];
@@ -72,7 +72,7 @@ final class AutoUpdateSchedule {
 	 * The stored shape.
 	 *
 	 * @return array<string, array{days: list<int>, monthly: bool}>
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public function toArray(): array {
 		return $this->kinds;
@@ -82,7 +82,7 @@ final class AutoUpdateSchedule {
 	 * Why a value is not a schedule, naming the field, or null when it is one:
 	 * known kinds only, `days` a list of distinct integers 1 to 7, `monthly` a boolean.
 	 *
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public static function invalidReason(mixed $value): ?string {
 		if (!is_array($value) || ($value !== [] && array_is_list($value))) {
@@ -100,7 +100,7 @@ final class AutoUpdateSchedule {
 	/**
 	 * Whether a value is a valid schedule.
 	 *
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public static function isValidArray(mixed $value): bool {
 		return self::invalidReason($value) === null;
@@ -152,7 +152,7 @@ final class AutoUpdateSchedule {
 	 * The kinds that may install on the date the window opened.
 	 *
 	 * @return list<string>
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public function dueKinds(\DateTimeInterface $openedOn): array {
 		return array_values(array_filter(UpdateType::ALL, fn (string $kind): bool => $this->isDue($kind, $openedOn)));
@@ -172,7 +172,7 @@ final class AutoUpdateSchedule {
 	 * null when the kind has no days or the window is malformed. An opening still to
 	 * come today counts; one already open counts as now.
 	 *
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public function nextRun(string $kind, string $window, \DateTimeImmutable $now): ?\DateTimeImmutable {
 		if (($this->kinds[$kind]['days'] ?? []) === [] || !AutoUpdateWindow::isValid($window)) {

@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * 8601 date-time with a zone refused.
  *
  * @covers \OCA\Versioniq\Service\Source\ReleaseDate
- * @spec openspec/changes/releases-version-facts/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/tasks.md#task-1.1
  */
 final class ReleaseDateTest extends TestCase {
 	/**

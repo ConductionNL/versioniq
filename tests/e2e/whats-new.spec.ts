@@ -30,7 +30,7 @@ import {
  * that never made a request would get nothing and the test would blame
  * Versioniq for the platform skipping an unseen user.
  *
- * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
  */
 
 const USER = "whatsnew-e2e-user";

@@ -23,7 +23,7 @@ import {
  * the app back to 1.0.1. The run is logged as two `bulk_rollback` rows, one
  * when it starts and one when it ends, which the History tab shows.
  *
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 
 const SNAPSHOT_NAME = "e2e before 1.1.0";

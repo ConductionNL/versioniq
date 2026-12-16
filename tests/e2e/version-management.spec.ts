@@ -222,7 +222,7 @@ test.describe("version management", () => {
 		});
 	});
 
-	// @spec openspec/changes/inventory-app-details-card/specs/version-management/spec.md
+	// @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/specs/version-management/spec.md
 	test.describe("app details", () => {
 		test("opening an app's versions shows its licence and a source link", async ({
 			page,
@@ -282,7 +282,7 @@ test.describe("version management", () => {
  * `fixtureapp_items`. That table does not exist on the test instance, so its
  * size class is `new`.
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 test.describe("upgrade migration preview", () => {
 	const RELEASES = [
@@ -389,7 +389,7 @@ test.describe("upgrade migration preview", () => {
  *
  * The dry runs use the stored dry-run switch, so no files are swapped.
  *
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md
  */
 test.describe("update checks in the dry run", () => {
 	const CHECK = "Staging tests";

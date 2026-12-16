@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
  * Sends every admin a `new_release` notification for each release inside
  * the scope (releases-new-release-alerts, design D2).
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
  *
  * @psalm-import-type ReleaseEvent from ReleaseEventDetector
  *
@@ -41,7 +41,7 @@ class ReleaseNotifier {
 	/**
 	 * Logs the releases, then notifies the admins of those inside the scope.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
 	 * @param list<ReleaseEvent> $events
 	 */
 	public function notifyReleases(array $events): void {

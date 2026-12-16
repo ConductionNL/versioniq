@@ -243,7 +243,7 @@ test.describe("security advisories", () => {
  * points the Nextcloud advisory feed at a fixture repository, so the check
  * reads a known advisory instead of the live GitHub feed.
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md
  */
 test.describe("advisory triage", () => {
 	const SERVER_ADVISORY = "GHSA-e2e0-tria-0001";
@@ -484,7 +484,7 @@ test.describe("advisory triage", () => {
  * the "does not state which versions" line, because an unstated range is
  * neither a yes nor a no and must not read as one.
  *
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md
  */
 test.describe("NCSC-NL advisories", () => {
 	const NCSC_STATE = [
@@ -622,7 +622,7 @@ test.describe("NCSC-NL advisories", () => {
  * instance whose other apps cannot be checked reads "unknown" instead, which
  * this spec would report as a failure of the first assertion.
  *
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md
  */
 test.describe("per-app advisory detail and compliance", () => {
 	const ADVISORY = "GHSA-e2e0-comp-0001";

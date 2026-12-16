@@ -214,7 +214,9 @@ final class AppTableDumperTest extends TestCase {
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('createTable')->willReturnCallback(function (string $name) {
 			$this->schemaTables[] = $name;
-			return $this->createMock(\OCP\DB\Schema\ITable::class);
+			// OCP\DB\Schema\ITable is Nextcloud 35's; before that createTable()
+			// returns Doctrine's Table (info.xml supports 32-35).
+			return $this->createMock(interface_exists(\OCP\DB\Schema\ITable::class) ? \OCP\DB\Schema\ITable::class : 'Doctrine\\DBAL\\Schema\\Table');
 		});
 		$schema->method('dropTable')->willReturnCallback(function (string $name) use ($schema): ISchemaWrapper {
 			$this->schemaTables = array_values(array_diff($this->schemaTables, [$name]));

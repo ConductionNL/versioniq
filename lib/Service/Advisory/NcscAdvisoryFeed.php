@@ -34,7 +34,7 @@ use Throwable;
  * matched document, so an advisory read months ago is still matched against
  * today's installed versions, and a failed read never clears it.
  *
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
  * @psalm-api
  */
 class NcscAdvisoryFeed {
@@ -58,7 +58,7 @@ class NcscAdvisoryFeed {
 	private const FETCH_TIMEOUT_SECONDS = 30;
 
 	/**
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	public function __construct(
 		private ReportedHttp $http,
@@ -72,7 +72,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * Whether an admin switched NCSC-NL checks on; off by default.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	public function isEnabled(): bool {
 		return $this->config->getValueBool(Application::APP_ID, AdvisorySettingsStore::CONFIG_NCSC_ENABLED, false);
@@ -81,7 +81,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * Read what is new in the directory, then answer every indexed advisory.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @return array{advisories: array<string, list<array<string, mixed>>>, error: ?string}
 	 */
 	public function fetchAll(float $budgetSeconds = self::BUDGET_SECONDS): array {
@@ -104,7 +104,7 @@ class NcscAdvisoryFeed {
 	 * Fetch and index the pending documents, oldest first, until the list,
 	 * the document limit or the budget ends, or a document cannot be fetched.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param list<array{0: string, 1: string}> $pending Path and time per document.
 	 */
 	private function process(NcscRead $read, array $pending): void {
@@ -131,7 +131,7 @@ class NcscAdvisoryFeed {
 	 * Index a document that names a Nextcloud product, replacing an older
 	 * version of it; drop any other, and any document that could not be read.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array{document: ?array<array-key, mixed>, url: string} $found The document and its URL.
 	 */
 	private function indexDocument(NcscRead $read, array $found): void {
@@ -149,7 +149,7 @@ class NcscAdvisoryFeed {
 	 * The lines newer than the cursor, oldest first; without a cursor, the
 	 * lines of the last {@see FIRST_READ_DAYS} days.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param list<array{0: string, 1: string}> $lines Path and time per line.
 	 * @return list<array{0: string, 1: string}>
 	 */
@@ -164,7 +164,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * The lines of changes.csv as path and time, or why it could not be read.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @return list<array{0: string, 1: string}>|string
 	 */
 	private function changes(): array|string {
@@ -187,7 +187,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * One changes.csv line as path and time, or null for a line that is not one.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @return array{0: string, 1: string}|null
 	 */
 	private static function changeLine(string $raw): ?array {
@@ -204,7 +204,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * A document, null when it is not a JSON object, or why it could not be fetched.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @return array<array-key, mixed>|string|null
 	 */
 	private function document(string $path): array|string|null {
@@ -221,7 +221,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * The body of a 200 response, or why there is none.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @return array{body: ?string, error: ?string}
 	 */
 	private function get(string $url): array {
@@ -239,7 +239,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * Save the index, the cursor and whether the read caught up, and report it.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	private function store(NcscRead $read): void {
 		$this->config->setValueString(Application::APP_ID, self::CONFIG_INDEX, (string)json_encode((object)$read->index, JSON_UNESCAPED_SLASHES), lazy: true);
@@ -255,7 +255,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * The stored index, or an empty one when it is missing or damaged.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function storedIndex(): array {
@@ -267,7 +267,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * The directory URL, ending in a slash.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	private function base(): string {
 		$override = trim($this->config->getValueString(Application::APP_ID, self::CONFIG_BASE, ''));
@@ -278,7 +278,7 @@ class NcscAdvisoryFeed {
 	/**
 	 * A time, or null when it is not one.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	private static function time(string $value): ?DateTimeImmutable {
 		if ($value === '') {
