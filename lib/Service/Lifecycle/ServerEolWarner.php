@@ -90,7 +90,7 @@ class ServerEolWarner implements ServerEolWarnerInterface {
 		$this->notifyAdmins((new AdminNotice())
 			->withObject('server_eol', (string)$due['major'])
 			->withSubject('server_eol', ['major' => (string)$due['major'], 'date' => $due['date'], 'daysRemaining' => $due['days']])
-			->loggedAs('ServerEolWarner: failed to notify an admin', ['major' => $due['major']]));
+			->loggedAs('ServerEolWarner: failed to notify an admin', ['major' => (string)$due['major']]));
 
 		$warned[] = $entry;
 		$this->config->setValueString(Application::APP_ID, self::KEY_WARNED, (string)json_encode($warned));

@@ -91,7 +91,7 @@ class ReactivationService {
 		$server = $this->services->serverVersion->current();
 		$this->seenState->rememberApp($app->appId, ['version' => $version, 'enabled' => false]);
 
-		if ($version === $app->seen['version'] && ($app->seenServer === '' || $server === $app->seenServer)) {
+		if ($version === ($app->seen['version'] ?? null) && ($app->seenServer === '' || $server === $app->seenServer)) {
 			$this->recorder->recordDisable(new AppVersionChange($app->appId, $version, $version), $origin);
 
 			return self::DELIBERATE;
@@ -113,13 +113,13 @@ class ReactivationService {
 			return self::REACTIVATED;
 		}
 
-		$appChanged = $version !== $app->seen['version'];
+		$appChanged = $version !== ($app->seen['version'] ?? null);
 		$toVersion = $appChanged ? $version : 'Nextcloud ' . self::major($server);
 		$compatibleVersion = $compatible ? null : $this->newestCompatibleVersion($app->appId);
 		$this->seenState->markDisabledByUpdate($app->appId, ['toVersion' => $toVersion, 'compatible' => $compatible, 'compatibleVersion' => $compatibleVersion]);
 		$this->reporter->leftDisabled($app->appId, [
 			'app' => $app->appId,
-			'fromVersion' => $appChanged ? (string)$app->seen['version'] : 'Nextcloud ' . self::major($app->seenServer),
+			'fromVersion' => $appChanged ? (string)($app->seen['version'] ?? null) : 'Nextcloud ' . self::major($app->seenServer),
 			'toVersion' => $toVersion,
 			'compatible' => $compatible ? '1' : '0',
 			'serverMajor' => self::major($server),
