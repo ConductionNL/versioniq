@@ -342,6 +342,65 @@ test.describe("occ CLI", () => {
 		}
 	});
 
+	// @e2e cli-commands::an-operator-undoes-a-night-of-updates-over-ssh
+	test("rolls back to the newest snapshot on or before a date and downgrades each moved app", async ({
+		page,
+	}) => {
+		const ids = async (): Promise<string[]> => {
+			const listed = await occ("versioniq:snapshots", "--json");
+			return (JSON.parse(listed.stdout.match(/\[[\s\S]*\]\s*$/)?.[0] ?? "[]") as Array<{ id: string }>).map(
+				(entry) => entry.id,
+			);
+		};
+		const known = await ids();
+		const taken = await occ("versioniq:snapshot", "--name=e2e last night");
+		expect(taken.code, taken.stdout).toBe(0);
+		const auditBefore = Number(await sql("SELECT COALESCE(MAX(id), 0) FROM oc_app_versions_audit"));
+
+		try {
+			const moved = await occ(
+				"versioniq:install",
+				FIXTURE_APP,
+				"1.0.1",
+				`--source=${FIXTURE_SOURCE}`,
+				"--json",
+			);
+			expect(moved.code, moved.stdout).toBe(0);
+
+			const today = new Date().toISOString().slice(0, 10);
+			const rolled = await occ("versioniq:rollback", `--to=${today}`, "--yes");
+			expect(rolled.code, rolled.stdout).toBe(0);
+			expect(rolled.stdout).toMatch(new RegExp(`${FIXTURE_APP} 1\\.0\\.1 -> 1\\.0\\.0 succeeded`));
+			expect(rolled.stdout).toMatch(/1 succeeded, 0 failed/);
+			expect(
+				(await occ("config:app:get", FIXTURE_APP, "installed_version")).stdout.trim(),
+				"the app is back on the snapshot's version",
+			).toBe("1.0.0");
+
+			// The run's start and end, and its downgrade step, reach the audit trail.
+			expect(
+				await sql(
+					`SELECT COUNT(*) FROM oc_app_versions_audit WHERE id > ${auditBefore} AND operation = 'bulk_rollback'`,
+				),
+				"the start and the end of the run are both recorded",
+			).toBe("2");
+			expect(
+				await sql(
+					`SELECT from_version, to_version FROM oc_app_versions_audit WHERE id > ${auditBefore} AND app_id = '${FIXTURE_APP}' AND operation = 'install' ORDER BY id DESC LIMIT 1`,
+				),
+			).toBe("1.0.1\t1.0.0");
+		} finally {
+			// Remove the snapshots this test and the rollback itself created.
+			for (const id of (await ids()).filter((id) => !known.includes(id))) {
+				await page.request
+					.delete(`/ocs/v2.php/apps/versioniq/api/snapshots/${id}?format=json`, {
+						headers: { "OCS-APIRequest": "true" },
+					})
+					.catch(() => undefined);
+			}
+		}
+	});
+
 	// @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
 	test("versioniq:channel puts one app on beta and refuses a typo", async () => {
 		try {
