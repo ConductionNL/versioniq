@@ -22,7 +22,7 @@ use OCA\Versioniq\Service\Policy\PatchPolicyStore;
  *
  * @psalm-api
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 final class AutoUpdateSecurityStores {
 	public function __construct(

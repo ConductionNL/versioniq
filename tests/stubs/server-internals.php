@@ -156,6 +156,33 @@ namespace OC\Archive {
 	}
 }
 
+namespace OC\App {
+	class Platform {
+		public function __construct(mixed ...$args) {
+		}
+	}
+
+	/**
+	 * The platform's dependency analyzer. Unit tests set `$missing` to
+	 * report unmet dependencies for an app info; unset, nothing is missing.
+	 */
+	class DependencyAnalyzer {
+		/** @var ?\Closure(array<string, mixed>, bool): list<string> */
+		public static ?\Closure $missing = null;
+
+		public function __construct(mixed ...$args) {
+		}
+
+		/**
+		 * @param array<string, mixed> $appInfo
+		 * @return list<string>
+		 */
+		public function analyze(array $appInfo, bool $ignoreMax = false): array {
+			return self::$missing === null ? [] : (self::$missing)($appInfo, $ignoreMax);
+		}
+	}
+}
+
 namespace OC\Files {
 	class FilenameValidator {
 		public function isForbidden(string $path): bool {

@@ -6,8 +6,8 @@ earlier stage's last manifest, asks for the waiting-period override and the
 downgrade acknowledgement when they apply, and sends the version it showed, so
 the server refuses when that stage moved on meanwhile. After the install it
 offers the last-known-good rollback to the version this instance ran before.
-@spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
-@spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+@spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+@spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 -->
 <script setup lang="ts">
 import { CnDialog } from '@conduction/nextcloud-vue'
@@ -88,7 +88,7 @@ const canPromote = computed((): boolean => {
 /**
  * The waiting-period message, or '' when the period is met or off.
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
  */
 const waitingMessage = computed((): string => {
 	const current = plan.value
@@ -113,7 +113,7 @@ const waitingMessage = computed((): string => {
 /**
  * Read what the promotion would install, from the earlier stage's last manifest.
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
  */
 async function loadPlan (): Promise<void> {
 	loading.value = true
@@ -147,7 +147,7 @@ watch(() => props.open, (isOpen) => {
  * Promote (password-confirmed). A refusal keeps the dialog open with the
  * server's reason, and a newer plan it sends replaces the one shown.
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
  */
 async function promote (): Promise<void> {
 	const current = plan.value

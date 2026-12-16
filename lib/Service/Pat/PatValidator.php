@@ -103,7 +103,7 @@ class PatValidator {
 	 * accepted with a warning when the forge shows no scopes; null when the
 	 * scope header must be read.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	private function probeResult(Forge $f, IResponse $response): ?ValidationResult {
 		$rejection = $this->statusRejection($f, $response->getStatusCode());
@@ -173,7 +173,7 @@ class PatValidator {
 	 * is read-only (`read_api`, `read_repository`), refused when it can write
 	 * or impersonate, with its expiry captured (design D5).
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	private function tokenInfoResult(string $body): ValidationResult {
 		$info = self::decodeTokenInfo($body);

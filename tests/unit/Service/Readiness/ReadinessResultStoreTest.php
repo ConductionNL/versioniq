@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Versioniq\Service\Readiness\ReadinessResultStore
  * @covers \OCA\Versioniq\Service\Settings\StoredSnapshot
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  */
 final class ReadinessResultStoreTest extends TestCase {
 	/** @var array<string, string|int> */

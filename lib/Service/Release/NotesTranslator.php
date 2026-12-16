@@ -32,7 +32,7 @@ use Throwable;
  * in app config, keyed by source, version and language, so a second request
  * costs the provider nothing.
  *
- * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
  *
  * @psalm-api
  */
@@ -57,7 +57,7 @@ class NotesTranslator {
 	/**
 	 * Whether the instance has a provider that translates text.
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public function isAvailable(): bool {
 		try {
@@ -73,7 +73,7 @@ class NotesTranslator {
 	 *
 	 * @return array{statusCode: int, payload: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public function translate(NotesTranslationRequest $request): array {
 		if (!self::namesVersionAndLanguage($request)) {
@@ -81,17 +81,25 @@ class NotesTranslator {
 		}
 
 		$listing = $this->installerService->getAppVersions($request->appId, $request->source);
-		$refusal = self::listingRefusal($listing);
+		$refusal = self::listingRefusal($listing['statusCode'], $listing['hasError'], $listing['error'] ?? null);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$entry = self::entryFor($listing['versions'], $request->version);
-		if (!is_string($entry['changelog'] ?? null) || trim($entry['changelog']) === '') {
+		$entry = null;
+		foreach ($listing['versions'] as $listed) {
+			if ($listed['version'] === $request->version) {
+				$entry = $listed;
+				break;
+			}
+		}
+
+		$changelog = $entry['changelog'] ?? null;
+		if ($entry === null || $changelog === null || trim($changelog) === '') {
 			return self::answer(Http::STATUS_NOT_FOUND, ['message' => 'This version has no release notes.']);
 		}
 
-		return $this->translatedNotes($request, ['sourceId' => (string)$listing['sourceId']] + $entry);
+		return $this->translatedNotes($request, $listing['sourceId'], $changelog, $entry['changelogLanguage'] ?? null);
 	}
 
 	/**
@@ -104,33 +112,30 @@ class NotesTranslator {
 	/**
 	 * The answer for a listing that failed, or null when it listed versions.
 	 *
-	 * @param array<string, mixed> $listing
 	 * @return array{statusCode: int, payload: array<string, mixed>}|null
 	 */
-	private static function listingRefusal(array $listing): ?array {
-		$listingStatus = $listing['statusCode'];
-		if ($listingStatus === Http::STATUS_OK && $listing['hasError'] !== true) {
+	private static function listingRefusal(int $listingStatus, bool $hasError, ?string $error): ?array {
+		if ($listingStatus === Http::STATUS_OK && !$hasError) {
 			return null;
 		}
 
 		// A listing that failed with 200 (no versions, an error) is the source's failure.
-		$message = $listing['error'] ?? null;
-
 		return self::answer($listingStatus === Http::STATUS_OK ? Http::STATUS_BAD_GATEWAY : $listingStatus, [
-			'message' => is_string($message) ? $message : 'The versions of this app could not be listed.',
+			'message' => $error ?? 'The versions of this app could not be listed.',
 		]);
 	}
 
 	/**
 	 * The kept translation of a listed entry's notes, or a new one, which is then kept.
 	 *
-	 * @param array<array-key, mixed> $entry The listed version, with the `sourceId` it was listed from.
+	 * @param string $sourceId The source the version was listed from.
+	 * @param string $changelog The listed version's notes.
+	 * @param ?string $sourceLanguage The language the notes are written in, when the listing names it.
 	 * @return array{statusCode: int, payload: array<string, mixed>}
 	 */
-	private function translatedNotes(NotesTranslationRequest $request, array $entry): array {
+	private function translatedNotes(NotesTranslationRequest $request, string $sourceId, string $changelog, ?string $sourceLanguage): array {
 		$targetLanguage = trim($request->language);
-		$sourceLanguage = is_string($entry['changelogLanguage'] ?? null) ? $entry['changelogLanguage'] : null;
-		$key = self::storeKey($request, (string)$entry['sourceId']);
+		$key = self::storeKey($request, $sourceId);
 		$kept = $this->appConfig->getValueString(Application::APP_ID, $key, '');
 		if ($kept !== '') {
 			return self::answer(Http::STATUS_OK, self::result($kept, ['source' => $sourceLanguage, 'target' => $targetLanguage]) + ['kept' => true]);
@@ -142,7 +147,7 @@ class NotesTranslator {
 			]);
 		}
 
-		$translation = $this->runTranslation($request, $entry);
+		$translation = $this->runTranslation($request, $changelog, $sourceLanguage);
 		if ($translation === null) {
 			return self::answer(Http::STATUS_BAD_GATEWAY, ['message' => 'The translation provider could not translate these notes.']);
 		}
@@ -157,7 +162,7 @@ class NotesTranslator {
 	 * The app-config key of a kept translation: the source, version and
 	 * language hashed, so the key stays short whatever the source id.
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public static function storeKey(NotesTranslationRequest $request, string $sourceId): string {
 		return self::STORE_PREFIX . sha1($sourceId . '|' . $request->version . '|' . trim($request->language));
@@ -166,12 +171,10 @@ class NotesTranslator {
 	/**
 	 * Run the provider over a listed entry's notes, or null when it fails or answers no text.
 	 *
-	 * @param array<array-key, mixed> $entry
 	 */
-	private function runTranslation(NotesTranslationRequest $request, array $entry): ?string {
-		$sourceLanguage = is_string($entry['changelogLanguage'] ?? null) ? $entry['changelogLanguage'] : null;
+	private function runTranslation(NotesTranslationRequest $request, string $changelog, ?string $sourceLanguage): ?string {
 		$task = new Task(TextToTextTranslate::ID, [
-			'input' => (string)$entry['changelog'],
+			'input' => $changelog,
 			'origin_language' => $sourceLanguage ?? self::DETECT_LANGUAGE,
 			'target_language' => trim($request->language),
 		], Application::APP_ID, $request->userId);
@@ -196,20 +199,6 @@ class NotesTranslator {
 		}
 
 		return $output;
-	}
-
-	/**
-	 * The listed entry of a version, or null.
-	 *
-	 * @param mixed $versions
-	 * @return array<array-key, mixed>|null
-	 */
-	private static function entryFor(mixed $versions, string $version): ?array {
-		$matches = is_array($versions)
-			? array_filter($versions, static fn (mixed $entry): bool => is_array($entry) && ($entry['version'] ?? null) === $version)
-			: [];
-
-		return $matches === [] ? null : reset($matches);
 	}
 
 	private static function capped(string $translation): string {

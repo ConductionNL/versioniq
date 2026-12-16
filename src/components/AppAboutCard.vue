@@ -10,7 +10,7 @@ import { computed } from 'vue'
  * already dropped any link that is not http or https; the card renders what
  * is left, in a new tab without a referrer opener.
  *
- * @spec openspec/changes/inventory-app-details-card/tasks.md#2-page
+ * @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#2-page
  */
 const props = defineProps<{
 	app: {

@@ -95,7 +95,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * none when no asset matches, when two do, or when the count is not a
 	 * non-negative integer (releases-version-facts design D2).
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md
 	 */
 	public function testListVersionsReadsTheMatchingAssetsDownloadCount(): void {
 		$asset = static fn (string $name, mixed $count): array => ['name' => $name, 'browser_download_url' => 'https://example.org/' . $name, 'download_count' => $count];
@@ -121,7 +121,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	/**
 	 * The binding's own asset pattern decides which asset counts.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md
 	 */
 	public function testListVersionsCountsDownloadsWithTheBindingsPattern(): void {
 		$body = json_encode([
@@ -337,7 +337,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * Versioniq#480: every forge version carries its release date from
 	 * `published_at`; a draft (no date) and an unreadable date stay null.
 	 *
-	 * @spec openspec/changes/releases-version-facts/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/tasks.md#task-1.1
 	 */
 	public function testListVersionsCarriesThePublishedDate(): void {
 		$body = json_encode([
@@ -369,8 +369,8 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * The publisher's own pre-release mark and an LTS name or tag are copied
 	 * onto the entry; an unmarked release carries neither.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
 	 */
 	public function testListVersionsCarriesThePublishersMarks(): void {
 		$body = json_encode([
@@ -503,7 +503,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * CVE ids, publication date and web link; one without them leaves them
 	 * empty.
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.1
 	 */
 	public function testAnAdvisoryKeepsItsCveIdsDateAndLink(): void {
 		$body = json_encode([
@@ -540,7 +540,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * each advisory's id, severity, summary, affected range and first patched
 	 * version.
 	 *
-	 * @spec openspec/changes/advisories-name-their-feeds/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-advisories-name-their-feeds/specs/security-advisory-correlation/spec.md
 	 */
 	public function testAGitHubBoundAppReadsItsRepositorysAdvisories(): void {
 		$body = json_encode([

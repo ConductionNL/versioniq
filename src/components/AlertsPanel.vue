@@ -4,8 +4,8 @@
   The Alerts tab (releases-new-release-alerts, design D2, D3 and D5): which new
   releases reach the bell, the followed apps, the recent releases, and the
   webhook targets with their last delivery and Send test.
-  @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md
-  @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md
+  @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md
+  @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md
 -->
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'

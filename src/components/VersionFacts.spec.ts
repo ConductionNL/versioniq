@@ -2,8 +2,8 @@
 // Each fact of a version row shows when the entry carries it and is absent
 // when it does not: downloads, outcomes here, "Major version", "Breaking",
 // the publisher's known-issues section and the admin's notes (task 4.1).
-// @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
-// @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+// @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+// @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import VersionFacts from './VersionFacts.vue'

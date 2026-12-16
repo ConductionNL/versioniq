@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * How a rollback run goes: the flags, and the listener that hears each outcome.
  *
  * @covers \OCA\Versioniq\Service\Snapshot\RunMode
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  */
 final class RunModeTest extends TestCase {
 	public function testTheDefaultIsARealRunThatStopsAndLeavesPins(): void {

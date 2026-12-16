@@ -19,7 +19,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * table, a step that describes nothing, and the repair steps.
  *
  * @covers \OCA\Versioniq\Command\MigrationPreviewOutput
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 final class MigrationPreviewOutputTest extends TestCase {
 	private static function rendered(?array $preview): string {

@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The end-of-life feed address is an instance setting an admin can change or empty.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
  */
 #[CoversClass(InstanceSettings::class)]
 final class EolFeedSettingTest extends TestCase {

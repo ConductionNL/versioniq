@@ -230,7 +230,7 @@ final class NotifiesAdminsTest extends TestCase {
 	 * releases-new-release-alerts D6: after the bell, the alert is queued for the webhooks once, however many admins
 	 * there are and even when one notification fails; the last notifier step, so a dead target never delays the bell.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
 	 */
 	public function testTheAlertIsDispatchedOnceAfterTheAdminsAreNotified(): void {
 		$alerts = $this->createMock(AlertDispatcher::class);

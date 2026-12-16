@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	execInInstance,
 	FIXTURE_APP,
@@ -31,7 +32,7 @@ async function appConfig(key: string): Promise<string> {
  * A GitLab project in a subgroup as a release source, served by the fixture
  * forge under `/api/v4`: bind it, list its versions and install one.
  *
- * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
  */
 test.describe("GitLab release source", () => {
 	let trustedBefore = "";

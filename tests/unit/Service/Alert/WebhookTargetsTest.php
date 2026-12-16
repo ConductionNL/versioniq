@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Versioniq\Service\Alert\WebhookTargets
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md
  */
 final class WebhookTargetsTest extends TestCase {
 	private const TARGET = ['id' => 'ops', 'name' => 'Ops', 'url' => 'https://hooks.example/ops', 'format' => 'generic', 'kinds' => [], 'enabled' => true, 'secret' => null];
