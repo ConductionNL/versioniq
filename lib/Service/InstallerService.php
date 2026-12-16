@@ -600,7 +600,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * server release) are never published to the App Store, so a store miss
 	 * for one is explained instead of surfacing a generic "not available".
 	 *
-	 * @return array{versions: list<array{version: string, changelog?: ?string, serverCompatible?: ?bool, releasedAt?: ?string, sourcePreRelease?: true, sourceLts?: true}>, error: ?string}
+	 * @return array{versions: list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, releasedAt?: ?string, downloads?: ?int, sourcePreRelease?: true, sourceLts?: true}>, error: ?string}
 	 */
 	private function listSourceVersions(string $appId, SourceBinding $binding): array {
 		$result = $this->sources->sourceRegistry->get($binding)->listVersions($appId, $binding);

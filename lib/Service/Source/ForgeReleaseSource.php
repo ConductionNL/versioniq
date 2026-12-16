@@ -163,7 +163,10 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 			return null;
 		}
 
-		return is_array($decoded) && is_bool($decoded['archived'] ?? null) ? $decoded['archived'] : null;
+		/** @var mixed $archived */
+		$archived = is_array($decoded) ? ($decoded['archived'] ?? null) : null;
+
+		return is_bool($archived) ? $archived : null;
 	}
 
 	/**
@@ -230,13 +233,17 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 		}
 		$matches = array_values(array_filter(
 			$assets,
-			static fn (mixed $asset): bool => is_array($asset)
-				&& is_string($asset['name'] ?? null)
-				&& fnmatch($assetPattern, $asset['name'], FNM_NOESCAPE)
+			static function (mixed $asset) use ($assetPattern): bool {
+				/** @var mixed $name */
+				$name = is_array($asset) ? ($asset['name'] ?? null) : null;
+
+				return is_string($name) && fnmatch($assetPattern, $name, FNM_NOESCAPE);
+			}
 		));
 		if (count($matches) !== 1) {
 			return null;
 		}
+		/** @var mixed $count */
 		$count = $matches[0]['download_count'] ?? null;
 
 		return is_int($count) && $count >= 0 ? $count : null;
@@ -496,7 +503,6 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 		$forge = $this->forgeRegistry->get($binding->getForge());
 		foreach (self::tagCandidates($version) as $tag) {
 			$call = new ForgeRequest($forge, $ownerRepo, $forge->infoXmlEndpoint($ownerRepo, $tag));
-			/** @var string|null $content */
 			$content = $this->authorized($call, fn (?string $token): ?string => $this->fetchFile($call, $token));
 			if ($content !== '') {
 				return $content;
@@ -535,14 +541,16 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 
 	/** The decoded `content` of a contents answer, or '' when it carries none. */
 	private static function fileContent(string $body): string {
+		/** @var mixed $decoded */
 		$decoded = json_decode($body, true);
-		if (!is_array($decoded) || !is_string($decoded['content'] ?? null)) {
+		/** @var mixed $encoded */
+		$encoded = is_array($decoded) ? ($decoded['content'] ?? null) : null;
+		if (!is_string($encoded)) {
 			return '';
 		}
 
-		$content = base64_decode($decoded['content']);
-
-		return $content === false ? '' : $content;
+		// Non-strict base64_decode never answers false: it skips characters outside the alphabet.
+		return base64_decode($encoded);
 	}
 
 	/**
@@ -706,6 +714,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 */
 	private static function gitlabAssets(array $release): array {
 		$assets = [];
+		/** @var mixed $links */
 		$links = is_array($release['assets'] ?? null) ? ($release['assets']['links'] ?? null) : null;
 		foreach (is_array($links) ? $links : [] as $link) {
 			if (!is_array($link)) {
@@ -868,12 +877,12 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	}
 
 	/**
-	 * @param list<array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}> $versions
-	 * @return list<array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}>
+	 * @param list<array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}> $versions
+	 * @return list<array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}>
 	 */
 	private function dedupeAndSort(array $versions): array {
 		$seenAt = [];
-		/** @var list<array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}> $unique */
+		/** @var list<array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}> $unique */
 		$unique = [];
 		foreach ($versions as $entry) {
 			$index = $seenAt[$entry['version']] ?? null;
@@ -890,8 +899,8 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 		usort(
 			$unique,
 			/**
-			 * @param array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $a
-			 * @param array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $b
+			 * @param array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $a
+			 * @param array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $b
 			 */
 			static fn (array $a, array $b): int => version_compare($b['version'], $a['version'])
 		);
@@ -903,9 +912,9 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 	 * The kept entry with its empty changelog and release date taken from a
 	 * duplicate.
 	 *
-	 * @param array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $kept
-	 * @param array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $entry
-	 * @return array{version: string, changelog: ?string, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}
+	 * @param array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $kept
+	 * @param array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true} $entry
+	 * @return array{version: string, changelog: ?string, changelogLanguage: null, releasedAt: ?string, downloads: ?int, sourcePreRelease?: true, sourceLts?: true}
 	 */
 	private static function backfill(array $kept, array $entry): array {
 		$kept['changelog'] ??= $entry['changelog'];
