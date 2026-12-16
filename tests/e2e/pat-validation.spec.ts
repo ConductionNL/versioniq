@@ -153,6 +153,7 @@ test.describe("PAT validation & lifecycle", () => {
 		).toBeGreaterThan(0);
 	});
 
+	// @e2e pat-management::expired-pat-skipped
 	test("an expired PAT is skipped, falling back to the unauthenticated path", async ({
 		page,
 	}) => {
@@ -182,6 +183,7 @@ test.describe("PAT validation & lifecycle", () => {
 		).toBe(0);
 	});
 
+	// @e2e pat-management::delete-restricted-to-owner
 	test("a PAT owned by another admin is neither listed nor deletable", async ({
 		page,
 	}) => {
@@ -222,7 +224,7 @@ test.describe("PAT validation & lifecycle", () => {
 			`/ocs/v2.php/apps/versioniq/api/pats/${id}?format=json`,
 			{ headers: { "OCS-APIRequest": "true" } },
 		);
-		expect([403, 404]).toContain(del.status());
+		expect(del.status(), "a non-owner is refused").toBe(403);
 		expect(
 			Number(
 				await sql(
@@ -235,7 +237,8 @@ test.describe("PAT validation & lifecycle", () => {
 		await sqlExec(`DELETE FROM oc_app_versions_pats WHERE id=${id}`);
 	});
 
-	test("deleting a user sweeps their PATs", async () => {
+	// @e2e pat-management::user-deletion-sweeps-pats
+	test("deleting a user sweeps their PATs, shared ones included", async ({ page }) => {
 		const userAdd = () =>
 			execInInstance(
 				[
@@ -253,15 +256,28 @@ test.describe("PAT validation & lifecycle", () => {
 		await sqlExec(
 			`INSERT INTO oc_app_versions_pats (owner_uid, label, target_pattern, kind, forge, encrypted_token, token_hint, shared_with_admins, warned_thresholds, created_at) VALUES ('pat-sweep-user','swept','x/*','forge-token','forgejo','enc','abcd...wxyz',false,'[]', '${tsOffset()}')`,
 		);
+		await sqlExec(
+			`INSERT INTO oc_app_versions_pats (owner_uid, label, target_pattern, kind, forge, encrypted_token, token_hint, shared_with_admins, warned_thresholds, created_at) VALUES ('pat-sweep-user','swept-shared','x/*','forge-token','forgejo','enc','abcd...wxyz',true,'[]', '${tsOffset()}')`,
+		);
+		const listed = async () =>
+			(
+				(await (
+					await page.request.get("/ocs/v2.php/apps/versioniq/api/pats?format=json", {
+						headers: { "OCS-APIRequest": "true" },
+					})
+				).json())?.ocs?.data?.pats ?? []
+			).map((p: any) => p.label);
+		expect(await listed(), "the shared PAT is visible to another admin before").toContain("swept-shared");
 		expect(
 			Number(
 				await sql(
 					"SELECT count(*) FROM oc_app_versions_pats WHERE owner_uid='pat-sweep-user'",
 				),
 			),
-		).toBe(1);
+		).toBe(2);
 
 		await occ("user:delete", "pat-sweep-user");
+		expect(await listed(), "another admin no longer sees the shared PAT").not.toContain("swept-shared");
 		expect(
 			Number(
 				await sql(
