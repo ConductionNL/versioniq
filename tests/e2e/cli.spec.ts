@@ -146,6 +146,45 @@ test.describe("occ CLI", () => {
 		expect(lastJson(ok.stdout).installedVersion).toBe("1.0.0");
 	});
 
+	// @e2e cli-commands::a-provisioning-script-shows-where-an-install-is
+	test("prints each install stage in order before the outcome, and only the JSON outcome with --json", async () => {
+		const { code, stdout } = await occ(
+			"versioniq:install",
+			FIXTURE_APP,
+			"1.0.1",
+			`--source=${FIXTURE_SOURCE}`,
+		);
+		expect(code).toBe(0);
+		const stages = [
+			"downloading",
+			"checksum",
+			"archive-extracted",
+			"filesystem-updated",
+			"finalize",
+			"finalized",
+		];
+		let at = -1;
+		for (const stage of stages) {
+			const next = stdout.indexOf(stage, at + 1);
+			expect(next, `stage ${stage} appears after the previous one`).toBeGreaterThan(at);
+			at = next;
+		}
+		expect(stdout.indexOf("App updated."), "the outcome line follows the stages").toBeGreaterThan(at);
+
+		// --json: nothing but the one outcome document.
+		const json = await occ(
+			"versioniq:install",
+			FIXTURE_APP,
+			"1.0.0",
+			`--source=${FIXTURE_SOURCE}`,
+			"--allow-downgrade",
+			"--json",
+		);
+		expect(json.code).toBe(0);
+		expect(() => JSON.parse(json.stdout.trim())).not.toThrow();
+		expect(json.stdout).not.toContain("archive-extracted");
+	});
+
 	// @e2e cli-commands::dry-run-leaves-the-instance-untouched
 	test("a dry run leaves the instance untouched", async () => {
 		const before = (
@@ -513,5 +552,80 @@ test.describe("occ commands that need no forge fixture", () => {
 				await occ("config:app:delete", "versioniq", "auto_update_enabled");
 			}
 		}
+	});
+});
+
+/**
+ * Installing past a declared maximum from the CLI (`--force-incompatible`).
+ * 1.0.2 declares a max-version below the running server.
+ *
+ * @spec openspec/specs/cli-commands/spec.md
+ */
+test.describe("occ install --force-incompatible", () => {
+	const RELEASES = [
+		{ tag: "v1.0.2", asset: "fixtureapp-1.0.2-maxold.tar.gz", sha: true },
+		{ tag: "v1.0.1", asset: "fixtureapp-1.0.1.tar.gz", sha: true },
+		{ tag: "v1.0.0", asset: "fixtureapp-1.0.0.tar.gz", sha: true },
+	];
+
+	/** Takes the fixture app off app_install_overwrite and drops Versioniq's record of it. */
+	async function clearOverride() {
+		await execInInstance([
+			"php",
+			"-r",
+			"require 'lib/base.php'; $c = \\OC::$server->get(\\OCP\\IConfig::class); $list = $c->getSystemValue('app_install_overwrite', []); $c->setSystemValue('app_install_overwrite', array_values(array_diff(is_array($list) ? $list : [], ['" +
+				FIXTURE_APP +
+				"'])));",
+		]);
+		await occ("config:app:delete", "versioniq", `force_incompatible.${FIXTURE_APP}`);
+	}
+
+	const overwrite = async () =>
+		(await occ("config:system:get", "app_install_overwrite")).stdout;
+	const installed = async () =>
+		(await occ("config:app:get", FIXTURE_APP, "installed_version")).stdout.trim();
+
+	test.beforeEach(async ({ page }) => {
+		test.skip(!(await fixtureAvailable(page)), "forge fixture not running");
+		await clearOverride();
+		await resetFixtureApp(page);
+		await fixtureControl(page, "repo", { repo: "fixtureowner/fixtureapp", releases: RELEASES });
+	});
+
+	test.afterEach(async ({ page }) => {
+		// Back to 1.0.0 while the override still holds, then drop it.
+		await resetFixtureApp(page);
+		await clearOverride();
+	});
+
+	// @e2e cli-commands::without-the-flag-nothing-changes
+	test("without the flag the install exits 7 and leaves app_install_overwrite alone", async () => {
+		const before = await overwrite();
+		const refused = await occ(
+			"versioniq:install",
+			FIXTURE_APP,
+			"1.0.2",
+			`--source=${FIXTURE_SOURCE}`,
+			"--json",
+		);
+		expect(refused.code).toBe(7);
+		expect(await installed()).toBe("1.0.0");
+		expect(await overwrite()).toBe(before);
+		expect(await overwrite()).not.toContain(FIXTURE_APP);
+	});
+
+	// @e2e cli-commands::a-provisioning-script-forces-a-known-good-app
+	test("with --force-incompatible 1.0.2 installs and the app is on app_install_overwrite", async () => {
+		const forced = await occ(
+			"versioniq:install",
+			FIXTURE_APP,
+			"1.0.2",
+			`--source=${FIXTURE_SOURCE}`,
+			"--force-incompatible",
+			"--json",
+		);
+		expect(forced.code, forced.stdout).toBe(0);
+		expect(await installed()).toBe("1.0.2");
+		expect(await overwrite()).toContain(FIXTURE_APP);
 	});
 });
