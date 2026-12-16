@@ -763,6 +763,7 @@ test.describe("external changes", () => {
 			.filter((line) => line.trim() !== "");
 	}
 
+	// @e2e version-management::a-deliberate-disable-is-left-alone
 	test("an unreported update and a disable are recorded, and the app stays disabled", async ({
 		page,
 	}) => {
