@@ -69,21 +69,6 @@ final class NcscCorrelation {
 	}
 
 	/**
-	 * The version ranges of an NCSC-NL record as the matcher reads them.
-	 *
-	 * @return list<string|null>
-	 */
-	private static function ranges(mixed $value): array {
-		$ranges = [];
-		/** @var mixed $range */
-		foreach ((is_array($value) ? $value : []) as $range) {
-			$ranges[] = is_string($range) ? $range : null;
-		}
-
-		return $ranges;
-	}
-
-	/**
 	 * Whether an advisory is an NCSC-NL record.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
