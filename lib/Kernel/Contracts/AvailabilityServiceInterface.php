@@ -26,7 +26,7 @@ interface AvailabilityServiceInterface {
 	 *
 	 * @spec openspec/specs/pending-updates/spec.md#requirement-the-installed-version-and-pending-updates-are-swept-into-a-snapshot
 	 * @return array<string, array{installedVersion: string, newestVersion: ?string, newestCompatibleVersion: ?string, linesBehind: int, updateAvailable: bool, pinned: bool, sourceId: ?string, error: ?string, installedWithdrawn: ?bool, lifecycle?: array<string, mixed>}>
-	 * @param list<array{appId: string, sourceId: ?string}> $followed Followed apps that join the sweep when not installed (releases-new-release-alerts D3).
+	 * @param list<array{appId: string, sourceId: ?string, ...<string, mixed>}> $followed Followed apps that join the sweep when not installed (releases-new-release-alerts D3).
 	 */
 	public function sweep(float $budgetSeconds, array $followed = []): array;
 
