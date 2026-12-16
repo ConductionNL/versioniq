@@ -180,7 +180,7 @@ final class AutoUpdatePlannerTest extends TestCase {
 	 * releases-minimum-age: a version younger than the minimum age waits, so
 	 * the run installs the newest version that is old enough.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function testAVersionYoungerThanTheMinimumAgeWaits(): void {
 		$this->policies->method('all')->willReturn(['ready' => self::policy(Policy::LEVEL_MINOR)]);

@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Db\AuditEntryMapper
  * @uses \OCA\Versioniq\Db\AuditEntry
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
  */
 final class AuditEntryMapperLatestInstallTest extends TestCase {
 	/** @var list<list<mixed>> */

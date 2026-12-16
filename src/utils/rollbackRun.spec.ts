@@ -3,7 +3,7 @@
 // Running a rollback plan in the browser: the install query of each step,
 // plan order, a stop at the first failure, continuing after it, a check of
 // downgrades only, a stop when asked, and the run-log counts.
-// @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+// @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 import type { RollbackStep, StepOutcome } from './rollbackRun.ts'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'

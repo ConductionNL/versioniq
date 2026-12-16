@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * An installed app whose folder cannot be found has no certificate to check.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  * @covers \OCA\Versioniq\Service\Safety\InstalledCertificateCheck
  */
 final class InstalledCertificateCheckTest extends TestCase {

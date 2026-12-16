@@ -31,7 +31,7 @@ async function runningPhp(): Promise<string> {
  * target server major and PHP version. The check runs in a queued job, which
  * the spec executes itself instead of waiting for cron.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md
  */
 test.describe("upgrade readiness", () => {
 	test.beforeEach(async () => {
@@ -110,6 +110,9 @@ test.describe("upgrade readiness", () => {
 			httpCredentials: {
 				username: "readiness-e2e-user",
 				password: "readinessUserPass123",
+				// Nextcloud answers an unauthenticated OCS call with a 401 that
+				// carries no Basic challenge, so the credentials must go up front.
+				send: "always",
 			},
 		});
 		try {

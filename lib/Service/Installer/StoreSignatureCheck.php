@@ -22,7 +22,7 @@ use OCA\Versioniq\Service\Source\SourceBinding;
  * app, the upload counts as signed. Anything else, a store that cannot be
  * reached included, leaves it unsigned, which is the stricter path.
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
  *
  * @psalm-api
  */
@@ -39,7 +39,7 @@ class StoreSignatureCheck {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
 	public function storeRelease(InstallTarget $target, string $archivePath): ?array {
 		$release = $this->signedRelease($target->appId, $target->version);
@@ -55,7 +55,7 @@ class StoreSignatureCheck {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
 	private function signedRelease(string $appId, string $version): ?array {
 		try {
@@ -78,7 +78,7 @@ class StoreSignatureCheck {
 	 *
 	 * @param array<string, mixed> $release A release with a string signature and certificate.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
 	private static function verifiesArchive(array $release, string $archivePath): bool {
 		$bytes = @file_get_contents($archivePath);

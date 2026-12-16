@@ -102,7 +102,7 @@ class FailureClassifier implements FailureClassifierInterface {
 	 * Maps a category to its HTTP status. Classified failures never collapse to
 	 * a blanket 500; 500 is reserved for `extract`/`finalize`/`unknown`.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function httpStatusFor(string $category): int {
 		return match ($category) {
@@ -145,7 +145,7 @@ class FailureClassifier implements FailureClassifierInterface {
 	/**
 	 * An actionable, translatable remediation hint for a category.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function hintFor(string $category): string {
 		$l = $this->l10n();
@@ -212,7 +212,7 @@ class FailureClassifier implements FailureClassifierInterface {
 	 * Hint for a version the nightly job held back: the check that failed and
 	 * what it reported, and that Retry clears the block.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function checksFailedHint(string $checkName, string $detail): string {
 		return (string)$this->l10n()->t(
@@ -225,7 +225,7 @@ class FailureClassifier implements FailureClassifierInterface {
 	 * Hint for a version the nightly job held back because the dry run before
 	 * it failed: what the dry run reported, and that Retry clears the block.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function dryRunFailedHint(string $message): string {
 		return (string)$this->l10n()->t(

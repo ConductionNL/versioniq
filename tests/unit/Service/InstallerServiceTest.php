@@ -579,7 +579,7 @@ final class InstallerServiceTest extends TestCase {
 	 * With channels wired, an app with its own channel and an app on the
 	 * default are both stamped, unfiltered, and the envelope names the channel.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function testGetAppVersionsStampsEachAppsEffectiveChannel(): void {
 		$source = $this->createMock(SourceInterface::class);
@@ -824,7 +824,7 @@ final class InstallerServiceTest extends TestCase {
 	];
 
 	/**
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function testASignedDryRunPayloadCarriesTheChecks(): void {
 		$this->appManager->method('getAppPath')->willReturn('/writable/app');
@@ -843,7 +843,7 @@ final class InstallerServiceTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function testAnExternalDryRunPayloadCarriesTheChecksAndTheCommandLineContext(): void {
 		$this->appManager->method('getAppPath')->willReturn('/writable/app');

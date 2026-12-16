@@ -21,7 +21,7 @@ interface ReleaseSweepRecorderInterface {
 	/**
 	 * The followed apps the sweep adds when they are not installed (releases-new-release-alerts D3).
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 * @return list<array{appId: string, sourceId: ?string, addedBy: string, addedAt: string}>
 	 */
 	public function followed(): array;
@@ -34,7 +34,7 @@ interface ReleaseSweepRecorderInterface {
 	public function read(): array;
 
 	/**
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
 	 * @param array<string, array<string, mixed>> $updates
 	 */
 	public function record(array $updates, int $checkedAt): void;

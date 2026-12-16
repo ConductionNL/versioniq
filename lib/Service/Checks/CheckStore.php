@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-api
  * @psalm-type VerdictInput = array{id?: mixed, name?: mixed, url?: mixed, apps?: mixed, token?: mixed, clearToken?: mixed}
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 class CheckStore {
 	/** App config key holding the verdict checks as JSON. */
@@ -64,7 +64,7 @@ class CheckStore {
 	 * operator's command checks, read-only.
 	 *
 	 * @return array{verdict: list<array<string, mixed>>, command: list<array<string, mixed>>, maxVerdict: int, commandConfigKey: string}
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function read(): array {
 		return [
@@ -79,7 +79,7 @@ class CheckStore {
 	 * Every check, verdict checks first, in the order they were set.
 	 *
 	 * @return list<UpdateCheck>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function all(): array {
 		return array_merge($this->verdictChecks(), $this->commandChecks());
@@ -89,7 +89,7 @@ class CheckStore {
 	 * The stored verdict checks; a malformed value or entry is skipped with a log line.
 	 *
 	 * @return list<UpdateCheck>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function verdictChecks(): array {
 		$raw = $this->appConfig->getValueString(Application::APP_ID, self::KEY, '');
@@ -104,6 +104,7 @@ class CheckStore {
 		}
 
 		$checks = [];
+		/** @var mixed $entry */
 		foreach ($decoded as $entry) {
 			$check = is_array($entry) ? self::storedVerdict($entry) : null;
 			if ($check === null) {
@@ -121,7 +122,7 @@ class CheckStore {
 	 * entry is skipped with a log line.
 	 *
 	 * @return list<UpdateCheck>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function commandChecks(): array {
 		/** @var mixed $value */
@@ -136,6 +137,7 @@ class CheckStore {
 		}
 
 		$checks = [];
+		/** @var mixed $entry */
 		foreach ($value as $index => $entry) {
 			$check = is_array($entry) ? $this->configuredCommand($entry) : null;
 			if ($check === null) {
@@ -156,7 +158,7 @@ class CheckStore {
 	 * @param mixed $input A list of {id?, name, url, apps?, token?, clearToken?}.
 	 * @return list<array<string, mixed>> The stored checks, without tokens.
 	 * @throws InvalidArgumentException when the list or an entry is not acceptable; nothing is written then
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function saveVerdictChecks(mixed $input): array {
 		if (!is_array($input) || !array_is_list($input)) {
@@ -202,7 +204,9 @@ class CheckStore {
 			throw new InvalidArgumentException(sprintf('The apps of check "%s" must be app ids.', $name));
 		}
 
-		$id = is_string($entry['id'] ?? null) ? $entry['id'] : '';
+		/** @var mixed $sentId */
+		$sentId = $entry['id'] ?? null;
+		$id = is_string($sentId) ? $sentId : '';
 		$previous = $existing[$id] ?? null;
 		if ($previous === null) {
 			$id = bin2hex(random_bytes(6));
@@ -261,8 +265,12 @@ class CheckStore {
 		if (!is_string($name) || trim($name) === '' || !is_string($url) || trim($url) === '') {
 			return null;
 		}
-		$id = is_string($entry['id'] ?? null) && $entry['id'] !== '' ? $entry['id'] : substr(hash('sha256', $name . "\n" . $url), 0, 12);
-		$token = is_string($entry['token'] ?? null) && $entry['token'] !== '' ? $entry['token'] : null;
+		/** @var mixed $storedId */
+		$storedId = $entry['id'] ?? null;
+		$id = is_string($storedId) && $storedId !== '' ? $storedId : substr(hash('sha256', $name . "\n" . $url), 0, 12);
+		/** @var mixed $storedToken */
+		$storedToken = $entry['token'] ?? null;
+		$token = is_string($storedToken) && $storedToken !== '' ? $storedToken : null;
 
 		return UpdateCheck::verdict($id, trim($name), trim($url), self::appList($entry['apps'] ?? []) ?? [], $token);
 	}
@@ -281,6 +289,7 @@ class CheckStore {
 				return null;
 			}
 		}
+		/** @var list<string> $command */
 		if (trim($command[0]) === '') {
 			return null;
 		}
@@ -290,7 +299,6 @@ class CheckStore {
 			return null;
 		}
 
-		/** @var list<string> $command */
 		return UpdateCheck::command(trim($name), $command, $apps, $timeout);
 	}
 
@@ -322,7 +330,8 @@ class CheckStore {
 	 */
 	private static function appList(mixed $apps): ?array {
 		if (is_string($apps)) {
-			$apps = preg_split('/[\s,]+/', $apps, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+			$split = preg_split('/[\s,]+/', $apps, -1, PREG_SPLIT_NO_EMPTY);
+			$apps = $split === false ? [] : $split;
 		}
 		if (!is_array($apps)) {
 			return null;

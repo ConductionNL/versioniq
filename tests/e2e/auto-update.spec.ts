@@ -152,7 +152,7 @@ test.describe("auto-update policies", () => {
 		await expect(card.getByTestId("policy-disabled-hint")).toBeVisible();
 	});
 
-	// @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	test("weekdays Mon to Fri for every kind persist and show the next run", async ({
 		page,
 	}) => {
@@ -268,7 +268,7 @@ test.describe("auto-update policies", () => {
 		}
 	});
 
-	// @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	test("a group of two apps and a per-run limit persist across a reload", async ({
 		page,
 	}) => {
@@ -345,7 +345,7 @@ test.describe("auto-update policies", () => {
  * UI. Only apps with an auto-update policy can be grouped, so both fixture
  * apps get a patch policy first.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 test.describe("update groups and run limits", () => {
 	const OCS = { "OCS-APIRequest": "true", "Content-Type": "application/json" };
@@ -444,7 +444,7 @@ test.describe("update groups and run limits", () => {
  * released two days ago; with a minimum age of seven days and level `minor`,
  * the next update is 1.0.1 and 1.1.0 waits until five days from now.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 test.describe("the minimum age in the plan", () => {
 	const DAY = 24 * 60 * 60 * 1000;

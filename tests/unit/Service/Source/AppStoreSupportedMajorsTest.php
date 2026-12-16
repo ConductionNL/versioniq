@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  * The server majors an App Store app's releases support, read from the cached
  * catalogue entry for the end-of-support signal.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
  */
 #[CoversClass(AppStoreSource::class)]
 final class AppStoreSupportedMajorsTest extends TestCase {

@@ -19,7 +19,7 @@ use Psr\Log\LoggerInterface;
  * Asks GitHub whether an owner is an organisation with a verified domain.
  *
  * @psalm-api
- * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+ * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
  */
 class GithubOrganisationLookup {
 	public function __construct(
@@ -32,7 +32,7 @@ class GithubOrganisationLookup {
 	 * GitHub's answer: true or false for an organisation, false for a personal
 	 * account (404), null when GitHub could not be asked.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public function isVerified(string $owner): ?bool {
 		$response = $this->request($owner);

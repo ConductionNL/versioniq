@@ -16,7 +16,7 @@ import {
  * A Dutch admin reads the Apps tab in Dutch: the dry run switch, the app
  * filter, the version filter and the result grid of a dry run.
  *
- * @spec openspec/changes/admin-translate-apps-tab/specs/interface-language/spec.md
+ * @spec openspec/changes/archive/2026-11-17-admin-translate-apps-tab/specs/interface-language/spec.md
  */
 test.describe("the Apps tab in Dutch", () => {
 	test.beforeAll(async () => {

@@ -86,7 +86,7 @@ class PatDeeplinkBuilder {
 	 *
 	 * @return array{kind:string, url:string, instructions:list<string>}
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	private function buildGitlabToken(): array {
 		$query = http_build_query(['name' => 'Nextcloud Versioniq', 'scopes' => 'read_api'], '', '&', PHP_QUERY_RFC3986);

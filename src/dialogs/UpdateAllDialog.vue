@@ -4,7 +4,7 @@ Update all: lists the apps with a newer version this server can run, ticked
 by default except pinned apps, and shows each outcome as it lands. The run
 itself is the caller's (updateBatch.ts through the normal install path);
 this dialog only picks the apps, starts and stops it.
-@spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+@spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
 -->
 <script setup lang="ts">
 import type { BatchCandidate, BatchRow } from '../utils/updateBatch.ts'

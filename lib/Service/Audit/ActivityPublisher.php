@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
  * the audit row is written. Best-effort: a failure is logged and never reaches
  * the operation; with the activity app disabled publishing does nothing.
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
  *
  * @psalm-api
  */
@@ -41,7 +41,7 @@ class ActivityPublisher {
 	/**
 	 * Publish the entry to each admin's stream when it is a successful version change.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
 	 */
 	public function publish(AuditEntry $entry): void {
 		$subject = self::subjectOf(entry: $entry);
@@ -61,7 +61,7 @@ class ActivityPublisher {
 	/**
 	 * The activity subject for a successful version change, or null for anything else.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
 	 */
 	public static function subjectOf(AuditEntry $entry): ?string {
 		if ($entry->getStatus() !== AuditLogger::STATUS_SUCCESS) {

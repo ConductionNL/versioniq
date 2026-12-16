@@ -31,7 +31,7 @@ import {
  * the forge lists it again without a sweep in between — the stand-in for the
  * stale cached catalogue of the spec's scenario.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md
  */
 
 /** The forge's default release set (server.mjs DEFAULT_RELEASES). */

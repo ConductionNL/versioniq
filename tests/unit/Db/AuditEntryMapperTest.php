@@ -138,7 +138,7 @@ final class AuditEntryMapperTest extends TestCase {
 	 * The install rows of one app grouped by target version and status;
 	 * other statuses and rows without a version are not counted.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	public function testOutcomesAreCountedPerVersionFromTheInstallRows(): void {
 		$qb = $this->queryBuilder([
@@ -187,7 +187,7 @@ final class AuditEntryMapperTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
 	 */
 	public function testAnOriginFiltersThePageBesideTheAppId(): void {
 		$mapper = new AuditEntryMapper($this->connection($this->queryBuilder()));
@@ -203,7 +203,7 @@ final class AuditEntryMapperTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
 	 */
 	public function testTheUnknownOriginSelectsRowsWithoutOne(): void {
 		$mapper = new AuditEntryMapper($this->connection($this->queryBuilder()));

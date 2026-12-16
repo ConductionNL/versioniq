@@ -57,10 +57,10 @@ class Notifier implements INotifier {
 	 * @spec openspec/specs/version-pinning/spec.md
 	 * @spec openspec/specs/auto-update-policies/spec.md
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== Application::APP_ID) {
@@ -100,7 +100,7 @@ class Notifier implements INotifier {
 	 * `force_lifted`: Versioniq lifted an override it set, after a major
 	 * upgrade, and says whether the app was disabled.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	private function renderForceLifted(INotification $notification, IL10N $l): void {
 		$app = $this->stringParameter($notification, 'app');
@@ -117,7 +117,7 @@ class Notifier implements INotifier {
 	/**
 	 * "New version of {app}: {version}", and a note when it does not run here.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
 	 */
 	private function renderNewRelease(INotification $notification, IL10N $l): void {
 		$app = $this->stringParameter($notification, 'app');
@@ -275,7 +275,7 @@ class Notifier implements INotifier {
 	 * "Update group {name}" and one line per member with its outcome, in
 	 * install order (autoupdate-run-batching D3).
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	private function renderAutoUpdateGroup(INotification $notification, IL10N $l): void {
 		/** @var mixed $members */
@@ -334,7 +334,7 @@ class Notifier implements INotifier {
 	/**
 	 * The running server major reaches end of life within 90 or 30 days.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 */
 	private function renderServerEol(INotification $notification, IL10N $l): void {
 		$major = $this->stringParameter($notification, 'major');
@@ -359,7 +359,7 @@ class Notifier implements INotifier {
 	 * An advisory assigned to the recipient: names the app (or the server),
 	 * the advisory and the admin who assigned it.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 	 */
 	private function renderAdvisoryAssigned(INotification $notification, IL10N $l): void {
 		$app = $this->stringParameter($notification, 'app');
@@ -381,7 +381,7 @@ class Notifier implements INotifier {
 	 * `certificate_revoked`: names the app, says what a revoked certificate
 	 * means in the wording of design D4, and whether the app was disabled.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function renderCertificateRevoked(INotification $notification, IL10N $l): void {
 		$app = $this->stringParameter($notification, 'app');

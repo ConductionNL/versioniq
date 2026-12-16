@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Service\Source\Forge
  * @uses \OCA\Versioniq\Service\Source\ForgeUrls
  *
- * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
  */
 final class ForgeDialectTest extends TestCase {
 

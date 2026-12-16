@@ -26,8 +26,8 @@ import {
  * check records the resolution, and both the History tab's "Security updates
  * only" filter and the security report then name that fix.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
  */
 
 /** The fixture advisory: affects every fixtureapp before 1.0.1. */
@@ -153,6 +153,9 @@ test.describe("security updates in the history and the report", () => {
 			httpCredentials: {
 				username: "report-e2e-user",
 				password: "reportUserPass123",
+				// Nextcloud answers an unauthenticated OCS call with a 401 that
+				// carries no Basic challenge, so the credentials must go up front.
+				send: "always",
 			},
 		});
 		try {

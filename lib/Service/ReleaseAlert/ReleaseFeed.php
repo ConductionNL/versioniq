@@ -19,7 +19,7 @@ use XMLWriter;
 /**
  * The release log as an RSS 2.0 document (releases-new-release-alerts, design D4).
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
  *
  * @psalm-import-type ReleaseEvent from ReleaseEventDetector
  *
@@ -35,7 +35,7 @@ class ReleaseFeed implements ReleaseFeedInterface {
 	/**
 	 * One item per logged release, newest first.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
 	 */
 	public function render(): string {
 		$link = $this->adminPage();

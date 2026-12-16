@@ -36,8 +36,8 @@ import {
  * it. It posts to the fixture's `/hooks/fixture` route, which records the
  * delivery for the test to read back through `/control/webhooks`.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md
  */
 
 /** The RSS feed of the release log (design D4: a FrontpageRoute, not OCS). */

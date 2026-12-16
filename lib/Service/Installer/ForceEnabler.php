@@ -23,7 +23,7 @@ use Throwable;
  * `app_install_overwrite` first. A failed enable removes the entry again when
  * Versioniq added it; a success records the override and writes its audit row.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  *
  * @psalm-api
  */
@@ -40,7 +40,7 @@ class ForceEnabler {
 	 *
 	 * @return array{statusCode: int, payload: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function enable(string $appId, string $actorUid): array {
 		$refusal = $this->refusal($appId);
