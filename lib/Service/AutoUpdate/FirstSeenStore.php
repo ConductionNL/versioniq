@@ -75,12 +75,16 @@ class FirstSeenStore {
 	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function all(string $appId): array {
+		/** @var mixed $decoded */
 		$decoded = json_decode($this->config->getValueString(Application::APP_ID, self::KEY_PREFIX . $appId, ''), true);
 		if (!is_array($decoded)) {
 			return [];
 		}
 
-		return array_filter($decoded, static fn ($value, $key): bool => is_string($key) && is_string($value), ARRAY_FILTER_USE_BOTH);
+		/** @var array<string, string> $seen */
+		$seen = array_filter($decoded, static fn ($value, $key): bool => is_string($key) && is_string($value), ARRAY_FILTER_USE_BOTH);
+
+		return $seen;
 	}
 
 	/**

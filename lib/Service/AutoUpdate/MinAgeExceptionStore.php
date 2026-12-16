@@ -47,14 +47,23 @@ class MinAgeExceptionStore {
 		} catch (\JsonException) {
 			return null;
 		}
-		if (!is_array($value) || !is_string($value['version'] ?? null) || $value['version'] === '') {
+		if (!is_array($value)) {
+			return null;
+		}
+		/** @var mixed $version */
+		$version = $value['version'] ?? null;
+		/** @var mixed $by */
+		$by = $value['by'] ?? null;
+		/** @var mixed $at */
+		$at = $value['at'] ?? null;
+		if (!is_string($version) || $version === '') {
 			return null;
 		}
 
 		return [
-			'version' => $value['version'],
-			'by' => is_string($value['by'] ?? null) ? $value['by'] : '',
-			'at' => is_string($value['at'] ?? null) ? $value['at'] : '',
+			'version' => $version,
+			'by' => is_string($by) ? $by : '',
+			'at' => is_string($at) ? $at : '',
 		];
 	}
 
