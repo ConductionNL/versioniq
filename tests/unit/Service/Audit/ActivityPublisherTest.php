@@ -139,7 +139,7 @@ final class ActivityPublisherTest extends TestCase {
 			'setAffectedUser' => 'bob',
 			'setAuthor' => 'alice',
 			'setTimestamp' => 1794650400,
-			'setObject' => ['app', 'openregister', 'openregister'],
+			'setObject' => ['app', ActivityPublisher::objectIdFor(appId: 'openregister'), 'openregister'],
 			'setSubject' => ['pin', ['actor' => 'alice', 'app' => 'openregister', 'from' => '', 'to' => '2.3.0', 'level' => '']],
 		], $this->published[1]);
 	}
@@ -212,5 +212,12 @@ final class ActivityPublisherTest extends TestCase {
 			->record(new AuditSubject('alice', 'openregister', 'pin', 'web'), new AuditedVersions(null, '2.3.0', null), AuditLogger::STATUS_SUCCESS);
 
 		self::assertSame([], $this->published);
+	}
+
+	public function testTheObjectIdIsTheAppIdWhereTheServerTakesAStringId(): void {
+		$type = (string)(new \ReflectionMethod(IEvent::class, 'setObject'))->getParameters()[1]->getType();
+		$expected = str_contains($type, 'string') ? 'openregister' : 0;
+
+		self::assertSame($expected, ActivityPublisher::objectIdFor(appId: 'openregister'));
 	}
 }
