@@ -1271,6 +1271,8 @@ class ApiController extends OCSController {
 	 * stores are not read then, so a write through the API would change nothing.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 *
+	 * @return DataResponse<Http::STATUS_CONFLICT, array{message: string}, array{}>|null
 	 */
 	private function fileModeRefusal(): ?DataResponse {
 		$path = $this->autoUpdate->policySource?->filePath();
@@ -1692,6 +1694,8 @@ class ApiController extends OCSController {
 	/**
 	 * 400 for an autoUpdateTimeZone other than the one in force: it follows
 	 * Nextcloud's default_timezone and cannot be set here. Sending it back unchanged is fine.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
 	private function timeZoneProblem(): ?DataResponse {
 		$zone = $this->optionalStringParam('autoUpdateTimeZone');
@@ -1725,6 +1729,8 @@ class ApiController extends OCSController {
 	 * 400 for a default level that is not a policy level; null for a valid or omitted one.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
 	private function defaultLevelProblem(string $defaultLevelParam): ?DataResponse {
 		if ($defaultLevelParam === '' || Policy::isValidLevel($defaultLevelParam)) {
@@ -1777,6 +1783,8 @@ class ApiController extends OCSController {
 	 * The 400 answer for a malformed window or schedule, or null when both are fine or absent.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
 	private function autoUpdateSettingsProblem(string $windowParam, mixed $scheduleParam): ?DataResponse {
 		if ($windowParam !== '' && !AutoUpdateWindow::isValid($windowParam)) {
