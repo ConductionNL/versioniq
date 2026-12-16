@@ -39,14 +39,21 @@ final class NcscCorrelation {
 		foreach ($ncsc as $record) {
 			$twin = self::twin(others: $others, record: $record);
 			if ($twin === null) {
-				$others[] = $record + ['match' => NcscDocument::match((array)$record['ranges'], $installed)];
+				$ranges = [];
+				/** @var mixed $range */
+				foreach ((array)($record['ranges'] ?? []) as $range) {
+					$ranges[] = is_string($range) ? $range : null;
+				}
+				$others[] = $record + ['match' => NcscDocument::match($ranges, $installed)];
 				continue;
 			}
 
-			$others[$twin]['relatedIds'] = [...($others[$twin]['relatedIds'] ?? []), $record['id']];
+			/** @var mixed $related */
+			$related = $others[$twin]['relatedIds'] ?? [];
+			$others[$twin]['relatedIds'] = [...(is_array($related) ? $related : []), $record['id']];
 		}
 
-		return $others;
+		return array_values($others);
 	}
 
 	/**
@@ -96,7 +103,7 @@ final class NcscCorrelation {
 	 * The position of the first other advisory that shares a CVE id with the record, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
-	 * @param list<array<string, mixed>> $others The other advisories.
+	 * @param array<int, array<string, mixed>> $others The other advisories.
 	 * @param array<string, mixed> $record The NCSC-NL record.
 	 */
 	private static function twin(array $others, array $record): ?int {
