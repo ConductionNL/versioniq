@@ -1,8 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 import { expect } from "@playwright/test";
+import { NC_ADMIN_PASS } from "../../playwright.config";
 import { test } from "./confirmed.ts";
-import { openSettings, openTab } from "./helpers.ts";
+import {
+	fixtureAvailable,
+	installFixture,
+	openSettings,
+	openTab,
+	resetFixtureApp,
+} from "./helpers.ts";
 
 /**
  * The remaining capability panels: audit history, artifact cache, tokens
@@ -73,6 +80,44 @@ test.describe("capability panels", () => {
 		if (await empty.isVisible()) {
 			await expect(page.getByTestId("cache-clear-all")).toBeDisabled();
 		}
+	});
+
+	test("an admin clears the artifact cache from the panel and it reports empty", async ({
+		page,
+	}) => {
+		// @e2e artifact-cache::clear-cache
+		test.skip(!(await fixtureAvailable(page)), "forge fixture not running");
+		test.setTimeout(180_000);
+		await resetFixtureApp(page);
+		await installFixture(page, "1.0.1");
+
+		await openSettings(page);
+		await openTab(page, "Artifact cache");
+		await expect(page.getByTestId("cache-app-row").first()).toBeVisible();
+		await expect(page.getByTestId("cache-empty")).toHaveCount(0);
+
+		await page.getByTestId("cache-clear-all").click();
+		// The clear is password-confirmed when the session is older than the
+		// confirmation window; Nextcloud then shows its dialog.
+		const field = page.locator(
+			'.dialog input[type="password"], [role="dialog"] input[type="password"]',
+		);
+		try {
+			await field.first().waitFor({ state: "visible", timeout: 3_000 });
+			await field.first().fill(NC_ADMIN_PASS);
+			await field.first().press("Enter");
+		} catch {
+			// No confirmation asked.
+		}
+
+		await expect(page.getByTestId("cache-empty")).toBeVisible();
+		await expect(page.getByTestId("cache-app-row")).toHaveCount(0);
+		await expect(page.getByTestId("cache-clear-all")).toBeDisabled();
+
+		// Server side too: after a reload the panel is still empty.
+		await page.reload({ waitUntil: "domcontentloaded" });
+		await openTab(page, "Artifact cache");
+		await expect(page.getByTestId("cache-empty")).toBeVisible();
 	});
 
 	test("tokens panel lists PATs and never leaks a secret", async ({

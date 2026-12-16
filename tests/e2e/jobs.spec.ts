@@ -156,6 +156,8 @@ test.describe("background jobs", () => {
 	});
 
 	// @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
+	// @e2e auto-update-policies::the-window-runs-only-on-chosen-weekdays
+	// @e2e auto-update-policies::patches-go-in-on-a-patch-night-while-the-minor-waits
 	test("a schedule installs only on its days, and per kind", async ({
 		page,
 	}) => {
@@ -181,6 +183,24 @@ test.describe("background jobs", () => {
 			await occ("config:app:set", "versioniq", "auto_update_schedule", "--value", schedule(today, otherDay, otherDay));
 			await runJob("AutoUpdateJob");
 			expect(await installed(), "patches due today, minors not").toBe("1.0.1");
+		} finally {
+			await occ("config:app:delete", "versioniq", "auto_update_schedule");
+		}
+	});
+
+	// @e2e auto-update-policies::an-instance-without-a-schedule-runs-every-day
+	test("without any schedule the job treats every kind as due and installs the newest minor update", async ({
+		page,
+	}) => {
+		try {
+			await occ("config:app:delete", "versioniq", "auto_update_schedule");
+			await setPolicy(page, "minor");
+			await occ("config:app:set", "versioniq", "auto_update_enabled", "--value", "1");
+			await occ("config:app:set", "versioniq", "auto_update_window", "--value", "00:00-23:59");
+			expect(await occ("config:app:get", "versioniq", "auto_update_schedule", "--default-value=unset")).toContain("unset");
+			await runJob("AutoUpdateJob");
+			// 1.2.0 is the newest minor step from 1.0.0: it only goes in when minors are due.
+			expect(await installed(), "a minor update goes in without a schedule").toBe("1.2.0");
 		} finally {
 			await occ("config:app:delete", "versioniq", "auto_update_schedule");
 		}

@@ -82,6 +82,7 @@ final class SetChannelTest extends TestCase {
 
 		self::assertSame(1, $tester->execute(['appId' => 'hermiq', 'channel' => 'nightly']));
 		self::assertStringContainsString('Unknown release channel: nightly', $tester->getDisplay());
+		self::assertStringContainsString('Valid channels: server, stable, beta, lts.', $tester->getDisplay());
 		self::assertSame(1, $tester->execute(['appId' => 'default', 'channel' => 'default']));
 		self::assertSame(['channel.hermiq' => 'beta'], $this->config);
 	}

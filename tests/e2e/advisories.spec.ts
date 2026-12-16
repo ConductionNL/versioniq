@@ -548,6 +548,7 @@ test.describe("NCSC-NL advisories", () => {
 		await runJob("AdvisoryRefreshJob");
 	});
 
+	// @e2e security-advisory-correlation::an-ncsc-nl-advisory-about-the-server-version-in-use
 	test("switched on, a sweep shows the affected and the version-not-stated advisory on the server", async ({
 		page,
 	}) => {
@@ -595,6 +596,7 @@ test.describe("NCSC-NL advisories", () => {
 		);
 	});
 
+	// @e2e security-advisory-correlation::off-by-default
 	test("switched off, the sweep does not read NCSC-NL", async ({ page }) => {
 		await setNcsc(page, false);
 		await runJob("AdvisoryRefreshJob");
@@ -727,5 +729,156 @@ test.describe("per-app advisory detail and compliance", () => {
 		const panel = await openTab(page, "Advisories");
 		const row = panel.getByTestId("advisories-app-row").filter({ hasText: FIXTURE_APP });
 		await expect(row.getByTestId("advisory-fix")).toHaveText("No fixed version is published yet.");
+	});
+});
+
+/**
+ * A check that is older than twice the advisory interval must not read as
+ * "Compliant": an old all-clear is an absence of news, not a finding. The
+ * stored snapshot and its sweep time are seeded directly, so the test needs no
+ * feed and no clock control.
+ *
+ * @spec openspec/specs/security-advisory-correlation/spec.md
+ */
+test.describe("advisory compliance freshness", () => {
+	const SNAPSHOT_KEY = "advisory.results";
+	const CHECKED_AT_KEY = "advisory.results.checkedAt";
+	const INTERVAL_KEY = "advisory.interval_hours";
+	const saved: Record<string, string> = {};
+
+	async function readConfig(key: string): Promise<string> {
+		return (await occ("config:app:get", "versioniq", key).catch(() => "")).trim();
+	}
+
+	async function restoreConfig(key: string) {
+		if (saved[key]) {
+			await occ("config:app:set", "versioniq", key, `--value=${saved[key]}`);
+		} else {
+			await occ("config:app:delete", "versioniq", key);
+		}
+	}
+
+	test.beforeEach(async () => {
+		for (const key of [SNAPSHOT_KEY, CHECKED_AT_KEY, INTERVAL_KEY]) {
+			saved[key] = await readConfig(key);
+		}
+		// An empty snapshot: nothing is affected, every app was checked.
+		await occ("config:app:set", "versioniq", SNAPSHOT_KEY, "--value={}");
+		await occ("config:app:set", "versioniq", INTERVAL_KEY, "--value=6");
+	});
+
+	test.afterEach(async () => {
+		for (const key of [SNAPSHOT_KEY, CHECKED_AT_KEY, INTERVAL_KEY]) {
+			await restoreConfig(key);
+		}
+	});
+
+	// @e2e security-advisory-correlation::an-old-check-is-not-reported-as-compliant
+	test("a check 13 hours old on a 6 hour interval reads unknown and out of date, a fresh one reads compliant", async ({
+		page,
+	}) => {
+		const now = Math.floor(Date.now() / 1000);
+		await occ(
+			"config:app:set",
+			"versioniq",
+			CHECKED_AT_KEY,
+			`--value=${now - 13 * 3600}`,
+		);
+
+		await openSettings(page);
+		await openTab(page, "Advisories");
+		const line = page.getByTestId("advisories-compliance");
+		await expect(line).toHaveText(
+			"Compliance unknown: the last advisory check is out of date",
+		);
+		await expect(line).not.toContainText("Compliant");
+
+		// The same snapshot, checked a minute ago, is compliant.
+		await occ(
+			"config:app:set",
+			"versioniq",
+			CHECKED_AT_KEY,
+			`--value=${now - 60}`,
+		);
+		await openSettings(page);
+		await openTab(page, "Advisories");
+		await expect(page.getByTestId("advisories-compliance")).toHaveText(
+			/^Compliant/,
+		);
+	});
+
+	// @e2e security-advisory-correlation::server-advisories-on-the-advisories-tab
+	test("with no server row stored, the server block says no published advisory is about this server version", async ({
+		page,
+	}) => {
+		await occ(
+			"config:app:set",
+			"versioniq",
+			CHECKED_AT_KEY,
+			`--value=${Math.floor(Date.now() / 1000) - 60}`,
+		);
+		await openSettings(page);
+		await openTab(page, "Advisories");
+		const server = page.getByTestId("advisories-server");
+		await expect(server).toContainText("Nextcloud server");
+		await expect(server).toContainText(
+			"No published advisory is about this server version.",
+		);
+		await expect(server.getByTestId("advisory-item")).toHaveCount(0);
+	});
+
+	// @e2e security-advisory-correlation::an-advisory-without-a-cve-id-says-so
+	test("a stored advisory with a GHSA id and no CVE id shows the GHSA id and No CVE id", async ({
+		page,
+	}) => {
+		const ID = "GHSA-e2e0-nocv-0001";
+		const row = {
+			appId: "files",
+			installedVersion: "1.0.0",
+			state: "available",
+			// A target that has advisories none of which affect the installed
+			// version lists them in both places (AdvisoryService::evaluate).
+			advisories: [
+				{
+					id: ID,
+					severity: "low",
+					summary: "Fixture advisory without a CVE",
+				},
+			],
+			recommendedVersion: null,
+			error: null,
+			fixStatus: null,
+			history: [
+				{
+					id: ID,
+					severity: "low",
+					summary: "Fixture advisory without a CVE",
+					cveIds: [],
+					publishedAt: "2025-11-02T00:00:00Z",
+					url: null,
+					affectsInstalled: false,
+				},
+			],
+		};
+		await occ(
+			"config:app:set",
+			"versioniq",
+			SNAPSHOT_KEY,
+			`--value=${JSON.stringify({ files: row })}`,
+		);
+		await occ(
+			"config:app:set",
+			"versioniq",
+			CHECKED_AT_KEY,
+			`--value=${Math.floor(Date.now() / 1000) - 60}`,
+		);
+		await openSettings(page);
+		await openTab(page, "Advisories");
+		const entry = page
+			.getByTestId("advisory-item")
+			.filter({ hasText: ID });
+		await expect(entry).toBeVisible();
+		await expect(entry.getByTestId("advisory-cve")).toHaveText("No CVE id");
+		await expect(entry.getByTestId("advisory-date")).toHaveText("2025-11-02");
 	});
 });
