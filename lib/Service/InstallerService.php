@@ -193,7 +193,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * Whether the daily recheck found the app's signing certificate revoked,
 	 * for the card's "Certificate revoked" badge (safety-withdrawn-and-revoked D2).
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function certificateRevoked(string $appId): bool {
 		return (new RevokedCertificateStore($this->server->configs->appConfig))->isRevoked($appId);
@@ -206,7 +206,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * and `serverTooNew` on a disabled app only its declared maximum keeps off,
 	 * which may be enabled anyway.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 * @param AppLists $lists
 	 * @return array{forcedOn?: int, compatibilityOverridden?: true, serverTooNew?: true}
 	 */
@@ -230,7 +230,7 @@ class InstallerService implements InstallerServiceInterface {
 	/**
 	 * The trust marks a card's source backs; none without the publisher trust.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 * @return list<string>
 	 */
 	private function cardMarks(string $appId, ?SourceBinding $binding): array {
@@ -267,7 +267,7 @@ class InstallerService implements InstallerServiceInterface {
 	 *
 	 * @return array{author: string, licence: string, links: array{website: ?string, repository: ?string, bugs: ?string}}
 	 *
-	 * @spec openspec/changes/inventory-app-details-card/tasks.md#1-payload
+	 * @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#1-payload
 	 */
 	private static function appAbout(array $app): array {
 		return [
@@ -291,7 +291,7 @@ class InstallerService implements InstallerServiceInterface {
 	 *
 	 * @return string The names, or ''.
 	 *
-	 * @spec openspec/changes/inventory-app-details-card/tasks.md#1-payload
+	 * @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#1-payload
 	 */
 	private static function authorName(mixed $author): string {
 		if (is_string($author)) {
@@ -354,7 +354,7 @@ class InstallerService implements InstallerServiceInterface {
 	 *
 	 * @return ?string The address, or null.
 	 *
-	 * @spec openspec/changes/inventory-app-details-card/tasks.md#1-payload
+	 * @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#1-payload
 	 */
 	private static function webLink(mixed $value): ?string {
 		if (is_array($value) && array_key_exists('@value', $value)) {
@@ -411,7 +411,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * the card's "Known issue in the installed version" notice
 	 * (releases-version-facts D4). None when nothing is installed.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 * @return list<array<string, mixed>>
 	 */
 	private function installedKnownIssues(string $appId, ?string $installedVersion): array {
@@ -521,7 +521,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * @spec openspec/specs/changelog-visibility/spec.md
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @spec openspec/specs/artifact-cache/spec.md
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 * @return array{installedVersion: ?string, availableVersions: list<array{version:string, changelog:?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}>, versions: list<array{version:string, changelog:?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}>, source: string, sourceId: string, statusCode: int, channel?: string, hasError: bool, error?: string}
 	 */
 	public function getAppVersions(string $appId, ?string $sourceOverride = null): array {
@@ -645,8 +645,8 @@ class InstallerService implements InstallerServiceInterface {
 	 * Stamps `breaking` and `knownIssues` on each version from its full
 	 * release notes (releases-version-facts D3, D4).
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 * @param list<array<string, mixed>> $versions
 	 * @return list<array<string, mixed>>
 	 */
@@ -667,7 +667,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * Stamps `adminKnownIssues` on each version: the known issues an admin
 	 * recorded against it, none when there are none (releases-version-facts D4).
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 * @param list<array<string, mixed>> $versions
 	 * @param array<string, list<array<string, mixed>>> $notes Version => the admin's notes.
 	 * @return list<array<string, mixed>>
@@ -766,7 +766,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * keeps it out, so an admin may force it.
 	 *
 	 * @spec openspec/specs/version-management/spec.md
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 * @param list<array<string, mixed>> $versions
 	 * @return list<array<string, mixed>>
 	 */
@@ -803,7 +803,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * @param list<array<string, mixed>> $versions
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
 	 */
 	private function applyForgeRanges(array $versions, SourceBinding $binding): array {
 		$stamper = $this->sources->forgeRanges;
@@ -894,7 +894,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * @param ?string $overridePin `repin` or `unpin` to install over a pin, as on the normal install path.
 	 * @return array{statusCode:int, payload:array<string, mixed>}
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	public function installUploadedArchive(string $token, ?string $expectedSha256, bool $acceptShown, bool $allowDowngrade = false, ?string $overridePin = null): array {
 		return $this->installUploadRequest(new UploadInstallRequest($token, $expectedSha256, $acceptShown, $allowDowngrade, $overridePin));
@@ -905,7 +905,7 @@ class InstallerService implements InstallerServiceInterface {
 	 *
 	 * @return array{statusCode:int, payload:array<string, mixed>}
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	private function installUploadRequest(UploadInstallRequest $ask): array {
 		$inspected = $this->upload?->archives->inspected($ask->token);
@@ -942,7 +942,7 @@ class InstallerService implements InstallerServiceInterface {
 	 *
 	 * @return array{statusCode:int, payload:array<string, mixed>}
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	private function installPendingUpload(PendingUpload $pending): array {
 		/** @var UploadSupport $upload installUploadRequest() found the upload through it */
@@ -1159,7 +1159,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * external installer's recorded-digest check refuses a different package.
 	 * An App Store install is identified by app id and version and ignores it.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	 * @return array{statusCode:int, payload:array<string, mixed>}|null
 	 */
 	private function expectedShaRefusal(InstallRun $run): ?array {
@@ -1184,7 +1184,7 @@ class InstallerService implements InstallerServiceInterface {
 	/**
 	 * A binding that recorded no digest for the version takes the expected one.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	 * @return array{statusCode:int, payload:array<string, mixed>}|null A 400 when the digest is not acceptable
 	 */
 	private function adoptExpectedSha(InstallRun $run, string $expected): ?array {
@@ -1332,7 +1332,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * the level of a policy that holds manual installs, with 409 and category
 	 * `outOfRange`, unless `overrideRange` is set; an override is audited.
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
 	 *
 	 * @return array{statusCode:int, payload:array<string, mixed>}|null
 	 */
@@ -1363,7 +1363,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * (safety-withdrawn-and-revoked, design D3). Reinstalling the version that
 	 * already runs is answered before this, as a no-op.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
 	 * @return array{statusCode:int, payload:array<string, mixed>}|null
 	 */
 	private function withdrawnRefusal(InstallRun $run): ?array {
@@ -1598,7 +1598,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * the installer runs, so its compatibility check ignores the maximum.
 	 * Returns whether Versioniq added the entry. A dry run changes no config.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	private function applyForceOverride(InstallRun $run): bool {
 		$options = $run->request->options;
@@ -1613,7 +1613,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * After a successful real forced install, records the override with the
 	 * server major it was set on and writes its audit row.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	private function recordForceOverride(ReleaseInstall $install, bool $overrideAdded): void {
 		$run = $install->run;
@@ -1636,7 +1636,7 @@ class InstallerService implements InstallerServiceInterface {
 	/**
 	 * The running server's major version, or null when unknown.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function serverMajor(): ?int {
 		$core = $this->serverCoreVersion();
@@ -1682,7 +1682,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * install: the archive logs its own failures, and anything it still throws
 	 * stops here.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	private function archiveSbom(string $appId): void {
 		try {
@@ -1795,7 +1795,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * steps differ. A dry run adds the results of the update checks as
 	 * `checks`, for either installer kind.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 * @param array<string, mixed> $result
 	 * @return array<string, mixed>
 	 */
@@ -2110,7 +2110,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * switched it off. A fresh install or a reinstall of the same version is
 	 * not an update and raises nothing.
 	 *
-	 * @spec openspec/changes/releases-notes-reach/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/tasks.md#task-1.1
 	 */
 	private function dispatchUpdateEvent(InstallRun $run, string $toVersion): void {
 		$fromVersion = $run->installedVersion;

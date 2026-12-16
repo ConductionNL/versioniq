@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	execInInstance,
@@ -116,7 +117,7 @@ test.describe("background jobs", () => {
 		expect(subj).toContain("auto_update_success");
 	});
 
-	// @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md
+	// @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md
 	test("an install the job made is recorded with origin job, and the origin filter finds it", async ({
 		page,
 	}) => {
@@ -154,7 +155,7 @@ test.describe("background jobs", () => {
 		).toBe(false);
 	});
 
-	// @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	test("a schedule installs only on its days, and per kind", async ({
 		page,
 	}) => {
@@ -555,7 +556,7 @@ test.describe("background jobs", () => {
  * never changes a version; the auto-update job installs the fix only where a
  * policy and the patch policy allow it.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 test.describe("security fixes in the auto-update job", () => {
 	const OCS = { "OCS-APIRequest": "true", "Content-Type": "application/json" };
@@ -716,7 +717,7 @@ test.describe("security fixes in the auto-update job", () => {
  * The hourly reconcile job records version changes and disables that no
  * Versioniq event reported.
  *
- * @spec openspec/changes/audit-external-changes/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-17-audit-external-changes/specs/audit-trail/spec.md
  */
 test.describe("external changes", () => {
 	const HOURLY_TRIGGER =
@@ -788,7 +789,7 @@ test.describe("external changes", () => {
  * notice period announces the update to the admin and the notice group and
  * holds it until its planned opening.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 test.describe("background jobs: proposed updates", () => {
 	const OCS = { "OCS-APIRequest": "true", "Content-Type": "application/json" };
@@ -905,7 +906,8 @@ test.describe("background jobs: proposed updates", () => {
 		await runJob("AvailabilityRefreshJob");
 
 		const planned = await sql(
-			"SELECT user FROM oc_notifications WHERE app='versioniq' AND subject='auto_update_planned'",
+			// `n.user`: a bare `user` is the current_user keyword on PostgreSQL.
+			"SELECT n.user FROM oc_notifications n WHERE n.app='versioniq' AND n.subject='auto_update_planned'",
 		);
 		expect(planned).toContain("admin");
 		expect(planned).toContain(NOTICE_USER);
@@ -922,7 +924,7 @@ test.describe("background jobs: proposed updates", () => {
  * (autoupdate-run-batching 4.5), with both fixture apps on 1.0.0 and a patch
  * policy, so each has 1.0.1 as its candidate.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 test.describe("update groups and run limits in the auto-update job", () => {
 	const OCS = { "OCS-APIRequest": "true", "Content-Type": "application/json" };
@@ -1065,7 +1067,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
  * test, so the default reaches fixtureapp alone; those policies are removed
  * again afterwards.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
  */
 test.describe("the instance default level in the auto-update job", () => {
 	const SHIELD = JSON.stringify({ level: "none", setBy: "e2e", setAt: "2026-01-01T00:00:00+00:00" });

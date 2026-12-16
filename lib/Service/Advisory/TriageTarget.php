@@ -13,7 +13,7 @@ namespace OCA\Versioniq\Service\Advisory;
 /**
  * One advisory of one app (or of the server, `:server`) and the admin acting on it.
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  *
  * @psalm-api
  */
@@ -23,7 +23,7 @@ final class TriageTarget {
 	 * @param string $advisoryId The advisory id.
 	 * @param string $actor The uid of the admin acting.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	public function __construct(
 		public readonly string $appId,
@@ -35,7 +35,7 @@ final class TriageTarget {
 	/**
 	 * The key of this advisory in the triage map.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	public function key(): string {
 		return AdvisoryTriageStore::key($this->appId, $this->advisoryId);

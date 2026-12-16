@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * advisories-per-app-detail D4: one patch compliance status for the instance.
  *
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
  * @covers \OCA\Versioniq\Service\Advisory\ComplianceStatus
  * @covers \OCA\Versioniq\Service\Advisory\AdvisorySeverity
  */

@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * by the minimum age, an admin's exception and a security fix let through
  * (releases-minimum-age 2.1).
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 #[CoversClass(MinimumAgePlanner::class)]
 #[UsesClass(CandidateSelector::class)]

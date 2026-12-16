@@ -19,7 +19,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * more often than a real major (autoupdate-schedules, design D1).
  *
  * @psalm-api
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
  */
 final class UpdateType {
 	public const PATCH = 'patch';
@@ -34,7 +34,7 @@ final class UpdateType {
 	/**
 	 * The kind of the step from `$installed` to `$candidate`.
 	 *
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public static function classify(string $installed, string $candidate): string {
 		$from = self::parse($installed);

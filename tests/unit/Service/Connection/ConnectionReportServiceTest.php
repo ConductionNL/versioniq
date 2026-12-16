@@ -32,7 +32,7 @@ use RuntimeException;
  * a listener's failure turned into a failed save, or an event sent when
  * integriq is not installed.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
  * @covers \OCA\Versioniq\Service\Connection\ConnectionReportService
  */
 final class ConnectionReportServiceTest extends TestCase {

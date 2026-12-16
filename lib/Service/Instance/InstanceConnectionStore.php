@@ -51,7 +51,7 @@ class InstanceConnectionStore {
 	/**
 	 * Every readable connection in chain order; a malformed stored value is left out.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @return list<InstanceConnection>
 	 */
 	public function all(): array {
@@ -76,7 +76,7 @@ class InstanceConnectionStore {
 	/**
 	 * One connection, or null when it does not exist or its stored value is malformed.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 */
 	public function get(string $id): ?InstanceConnection {
 		if (preg_match(self::ID_PATTERN, $id) !== 1 || $id === 'self') {
@@ -95,7 +95,7 @@ class InstanceConnectionStore {
 	 * Add a connection, or change one. A new connection needs a password; a
 	 * change without one keeps the stored password.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @param array<string, mixed> $fields id, name, stage, order, baseUrl, username and password
 	 *                                     (the app password, empty to keep the stored one)
 	 * @throws InvalidArgumentException naming the first field that is not acceptable
@@ -125,7 +125,7 @@ class InstanceConnectionStore {
 	/**
 	 * A connection id: lowercase letters, digits and hyphens, and never `self`.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @throws InvalidArgumentException when it is not one
 	 */
 	private static function checkedId(string $id): string {
@@ -140,7 +140,7 @@ class InstanceConnectionStore {
 	 * The password to store: the new one encrypted, or the stored one when a
 	 * change leaves it empty. A new connection must name one.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @throws InvalidArgumentException when a new connection has none
 	 */
 	private function encryptedPassword(
@@ -162,7 +162,7 @@ class InstanceConnectionStore {
 	/**
 	 * Remove a connection and its cached manifest; the stored password goes with it.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @return bool whether there was a connection to remove
 	 */
 	public function delete(string $id): bool {
@@ -179,7 +179,7 @@ class InstanceConnectionStore {
 	/**
 	 * Run a callback with the decrypted password; it is dropped right after.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @template T
 	 * @param callable(string): T $callback
 	 * @return T
@@ -197,7 +197,7 @@ class InstanceConnectionStore {
 	/**
 	 * This instance's own name, stage and place in the chain.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @return array{name: string, stage: string, order: int}
 	 */
 	public function self(): array {
@@ -224,7 +224,7 @@ class InstanceConnectionStore {
 	/**
 	 * Set this instance's own name, stage and place in the chain.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 * @param array<string, mixed> $fields name, stage and order
 	 * @return array{name: string, stage: string, order: int}
 	 * @throws InvalidArgumentException naming the first field that is not acceptable
@@ -295,7 +295,7 @@ class InstanceConnectionStore {
 	/**
 	 * A string of digits as the number it spells; anything else as it is.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 */
 	private static function wholeNumber(mixed $value): mixed {
 		if (is_string($value) && preg_match('/^\d+$/', trim($value)) === 1) {

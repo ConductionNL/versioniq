@@ -354,7 +354,7 @@ final class NotifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAnAppLeftDisabledThatRunsSaysToEnableIt(): void {
 		$this->assertSame(
@@ -364,7 +364,7 @@ final class NotifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAnAppLeftDisabledThatDoesNotRunNamesTheServerAndTheVersionThatDoes(): void {
 		$this->assertSame(
@@ -378,7 +378,7 @@ final class NotifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
 	 */
 	public function testNewReleaseNamesTheAppAndVersionAndSaysWhenItDoesNotRunHere(): void {
 		$notifier = new Notifier($this->l10nFactory());
@@ -431,7 +431,7 @@ final class NotifierTest extends TestCase {
 	 * The server end-of-life warning names the major, the date and the days
 	 * left (inventory-lifecycle-signals, design D3).
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 */
 	public function testServerEolNamesTheMajorTheDateAndTheDaysLeft(): void {
 		$notifier = new Notifier($this->l10nFactory());

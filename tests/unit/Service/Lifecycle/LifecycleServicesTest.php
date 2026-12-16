@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The life cycle endpoints' services, handed over as given.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  * @covers \OCA\Versioniq\Service\Lifecycle\LifecycleServices
  */
 final class LifecycleServicesTest extends TestCase {

@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Versioniq\Service\Instance\PromotionOptions
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md
  */
 final class PromotionOptionsTest extends TestCase {
 	public function testByDefaultNothingIsAcknowledgedAndTheCurrentVersionIsTaken(): void {

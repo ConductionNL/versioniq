@@ -27,7 +27,7 @@ final class GitlabProjectPath {
 	 * or `..` segment, so the guard holds for nested groups (CWE-22).
 	 *
 	 * @throws InvalidArgumentException
-	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
 	 */
 	public static function assertSafe(string $path): void {
 		$segments = explode('/', $path);
@@ -44,7 +44,7 @@ final class GitlabProjectPath {
 	/**
 	 * Whether one path segment is in the owner/repo charset and is not `.` or `..`.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
 	 */
 	private static function isSafeSegment(string $segment): bool {
 		return $segment !== '.' && $segment !== '..' && preg_match('/^[A-Za-z0-9_.\-]+$/', $segment) === 1;

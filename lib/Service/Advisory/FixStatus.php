@@ -40,7 +40,7 @@ final class FixStatus {
 	 * @param array<string, mixed> $row
 	 * @param list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}> $versions The versions the bound source listed
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
 	 */
 	public static function for(array $row, array $versions): ?string {
 		if (($row['state'] ?? null) !== AdvisoryService::STATE_VULNERABLE) {
@@ -64,7 +64,7 @@ final class FixStatus {
 	 * @param list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}> $versions The versions the bound source listed
 	 * @param string $fix The fixed version
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
 	 */
 	private static function forListedFix(array $versions, string $fix): string {
 		if (!self::isListed($versions, $fix)) {
@@ -91,7 +91,7 @@ final class FixStatus {
 	 * @param array<string, Pin> $pins The pins, keyed by app id
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
 	 */
 	public static function withPins(array $rows, array $pins): array {
 		$held = [];
@@ -115,7 +115,7 @@ final class FixStatus {
 	 * @param array<array-key, mixed> $row The stored row
 	 * @param ?Pin $pin The app's pin, if any
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
 	 */
 	private static function isHeldByPin(array $row, ?Pin $pin): bool {
 		/** @var mixed $fix */
@@ -132,7 +132,7 @@ final class FixStatus {
 	 *
 	 * @param list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}> $versions
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#2.1
 	 */
 	private static function isListed(array $versions, string $version): bool {
 		foreach ($versions as $entry) {

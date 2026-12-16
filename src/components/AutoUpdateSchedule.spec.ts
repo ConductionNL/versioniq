@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Covers the schedule form of autoupdate-schedules (task 3.2): the same days for
 // every kind, days per kind, and "only the first of these days each month".
-// @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+// @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import AutoUpdateSchedule from './AutoUpdateSchedule.vue'

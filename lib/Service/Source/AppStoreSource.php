@@ -75,7 +75,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 
 	/**
 	 * @spec openspec/specs/version-management/spec.md
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function __construct(
 		// Its connection report tells integriq whether the App Store answered.
@@ -131,7 +131,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * (`<major>.0.0`, `<major>.99.99`) satisfies the range, so a range that
 	 * starts or ends inside a major still covers it.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 * @param list<int> $majors The majors to test.
 	 * @return list<int>|null
 	 */
@@ -152,7 +152,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	/**
 	 * The distinct, non-empty `platformVersionSpec` ranges of the releases.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 * @param array<array-key, mixed> $releases The cached releases.
 	 * @return list<string>
 	 */
@@ -173,7 +173,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * Whether the major's first or last release (`<major>.0.0`,
 	 * `<major>.99.99`) satisfies at least one of the ranges.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 * @param list<string> $specs The ranges.
 	 */
 	private static function majorSatisfiesAny(int $major, array $specs): bool {
@@ -520,7 +520,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * The reason names only what came back, never the endpoint: the message
 	 * lands on a row every admin reads.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	private function noteCatalogueFailure(string $reason): void {
 		$this->catalogueOutcome['failure'] = 'the last attempt got ' . $reason . '.';
@@ -782,7 +782,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * @param array<array-key, mixed> $release
 	 * @return array{platformSpec: ?string, phpSpec: ?string, phpCompatible: ?bool}
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
 	 */
 	private static function rangeFields(array $release): array {
 		$platform = self::trimmedSpec($release['platformVersionSpec'] ?? null);
@@ -808,7 +808,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * `>=8.1.0 <8.4.0`, with the same bound rules as the server range; null
 	 * when either cannot be read.
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
 	 */
 	public static function satisfiesPhpSpec(string $phpVersion, string $spec): ?bool {
 		return self::satisfiesPlatformSpec($phpVersion, $spec);
@@ -909,7 +909,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * that needs a newer server cannot be forced. An exact bound (`==`) counts
 	 * as both. Null when the spec or the server version cannot be read.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public static function serverAboveMaximum(string $serverVersion, string $spec): ?bool {
 		$spec = trim($spec);
@@ -1007,7 +1007,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * when the release has a translation in it, else `en`, the same choice
 	 * rawChangelogFrom() makes (releases-notes-reach D2).
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 * @param array<array-key, mixed> $release
 	 */
 	private function changelogLanguageOf(array $release): string {
