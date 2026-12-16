@@ -547,6 +547,7 @@ test.describe("NCSC-NL advisories", () => {
 		await runJob("AdvisoryRefreshJob");
 	});
 
+	// @e2e security-advisory-correlation::an-ncsc-nl-advisory-about-the-server-version-in-use
 	test("switched on, a sweep shows the affected and the version-not-stated advisory on the server", async ({
 		page,
 	}) => {
@@ -594,6 +595,7 @@ test.describe("NCSC-NL advisories", () => {
 		);
 	});
 
+	// @e2e security-advisory-correlation::off-by-default
 	test("switched off, the sweep does not read NCSC-NL", async ({ page }) => {
 		await setNcsc(page, false);
 		await runJob("AdvisoryRefreshJob");
