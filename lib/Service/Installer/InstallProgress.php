@@ -176,6 +176,7 @@ class InstallProgress {
 		}
 
 		try {
+			/** @var mixed $stored */
 			$stored = $this->cache()->get($token);
 		} catch (Throwable $e) {
 			$this->logger->debug('Versioniq install progress could not be read: ' . $e->getMessage());
@@ -197,6 +198,7 @@ class InstallProgress {
 			return null;
 		}
 
+		/** @var mixed $record */
 		$record = json_decode($stored, true);
 
 		return is_array($record) ? self::shape($record) : null;
@@ -217,6 +219,7 @@ class InstallProgress {
 			return null;
 		}
 
+		/** @var mixed $outcome */
 		$outcome = $record['outcome'] ?? null;
 
 		return ['stages' => array_values($stages), 'outcome' => is_string($outcome) ? $outcome : null];
