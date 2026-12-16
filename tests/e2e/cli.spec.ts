@@ -674,6 +674,34 @@ test.describe("occ install --force-incompatible", () => {
 		expect(await overwrite()).not.toContain(FIXTURE_APP);
 	});
 
+	// @e2e version-management::a-failed-forced-install-leaves-no-override-behind
+	test("a forced install that fails its checksum leaves app_install_overwrite alone", async ({
+		page,
+	}) => {
+		const before = await overwrite();
+		expect(before).not.toContain(FIXTURE_APP);
+		// The release's checksum file now names a different package.
+		await fixtureControl(page, "asset", {
+			asset: "fixtureapp-1.0.2-maxold.tar.gz.sha256",
+			serveInstead: "fixtureapp-1.0.1-tampered.tar.gz.sha256",
+		});
+		const failed = await occ(
+			"versioniq:install",
+			FIXTURE_APP,
+			"1.0.2",
+			`--source=${FIXTURE_SOURCE}`,
+			"--force-incompatible",
+			"--json",
+		);
+		expect(failed.code, failed.stdout).not.toBe(0);
+		expect(lastJson(failed.stdout).category).toMatch(/sha_mismatch|checksum/);
+		expect(await installed()).toBe("1.0.0");
+		expect(await overwrite()).not.toContain(FIXTURE_APP);
+		expect(
+			(await occ("config:app:get", "versioniq", `force_incompatible.${FIXTURE_APP}`)).stdout.trim(),
+		).toBe("");
+	});
+
 	// @e2e cli-commands::a-provisioning-script-forces-a-known-good-app
 	test("with --force-incompatible 1.0.2 installs and the app is on app_install_overwrite", async () => {
 		const forced = await occ(
