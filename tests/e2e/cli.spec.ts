@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	execInInstance,
@@ -277,7 +278,7 @@ test.describe("occ CLI", () => {
 		}
 	});
 
-	// @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+	// @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
 	test("versioniq:channel puts one app on beta and refuses a typo", async () => {
 		try {
 			const set = await occ("versioniq:channel", FIXTURE_APP, "beta");
@@ -303,7 +304,7 @@ test.describe("occ CLI", () => {
 			await occ("versioniq:channel", FIXTURE_APP, "default");
 		}
 	});
-	// @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+	// @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
 	test("versioniq:auto-update --dry-run --json plans 1.0.1 and installs nothing", async ({ page }) => {
 		// @e2e cli-commands::a-script-previews-tonights-run
 		const put = await page.request.put(
@@ -337,7 +338,7 @@ test.describe("occ CLI", () => {
 		}
 	});
 
-	// @spec openspec/changes/advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
+	// @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
 	test("versioniq:advisories --check exits 0 on a compliant instance and 2 once the snapshot is gone", async ({ page }) => {
 		// @e2e cli-commands::a-monitoring-script-checks-compliance
 		// @e2e cli-commands::never-checked-is-not-success
@@ -381,7 +382,7 @@ test.describe("occ CLI", () => {
  * `versioniq:readiness`: the upgrade readiness report on the CLI. It needs no
  * forge fixture, so it sits outside the fixture-gated block above.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md
  */
 test.describe("occ versioniq:readiness", () => {
 	test("prints the report as JSON with one verdict per installed app", async () => {

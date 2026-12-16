@@ -33,7 +33,9 @@ use OCP\IAppConfig;
  * totals but not in the time figures, because their real start is unknown.
  * Without a deadline for a severity the deadline figures are null.
  *
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
+ *
+ * @psalm-api
  */
 class SecurityReportService {
 	/** The severities the report lists, in order. */
@@ -70,7 +72,7 @@ class SecurityReportService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 	 */
 	public function report(AuditPeriod $period, DateTimeImmutable $now): array {
 		$retentionDays = $this->retentionDays();
@@ -99,7 +101,7 @@ class SecurityReportService {
 	 *
 	 * @return array<string, int|null>
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 	 */
 	public function deadlines(): array {
 		return array_fill_keys(self::SEVERITIES, null);
@@ -114,7 +116,7 @@ class SecurityReportService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 	 */
 	public function compute(array $entries, AuditPeriod $period, array $context): array {
 		$sorted    = SecurityUpdateMatcher::sorted(entries: $entries);

@@ -27,9 +27,11 @@ use OCP\Security\ICrypto;
  * The secret is stored encrypted with ICrypto and never leaves this class
  * except to the sender. Every change is audited as `settings`.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  *
  * @psalm-type TargetView = array{id: string, name: string, url: string, format: string, kinds: list<string>, enabled: bool, hasSecret: bool, last: ?array{at: string, status: string, error: ?string}}
+ *
+ * @psalm-api
  */
 class WebhookTargetStore implements WebhookTargetStoreInterface {
 	public const PREFIX = 'webhook.';

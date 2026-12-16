@@ -47,7 +47,7 @@ class LifecycleController extends OCSController {
 	/**
 	 * Whether the caller is a signed-in administrator.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 */
 	private function isAdmin(): bool {
 		return $this->caller->adminUid() !== null;
@@ -61,7 +61,7 @@ class LifecycleController extends OCSController {
 	 * 200: The major and its date; the date is null when the feed is off, unreachable or does not list the major
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/lifecycle/server')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/lifecycle/server', postfix: 'v1')]
@@ -82,7 +82,7 @@ class LifecycleController extends OCSController {
 	 * 200: The entries
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/successors')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/successors', postfix: 'v1')]
@@ -107,7 +107,7 @@ class LifecycleController extends OCSController {
 	 * 400: The entry is malformed or already listed
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 */
 	#[ApiRoute(verb: 'POST', url: '/api/successors')]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/successors', postfix: 'v1')]
@@ -133,7 +133,7 @@ class LifecycleController extends OCSController {
 	 * 200: Whether an entry was removed
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 */
 	#[ApiRoute(verb: 'DELETE', url: '/api/successors/{from}/{to}')]
 	#[ApiRoute(verb: 'DELETE', url: '/api/v1/successors/{from}/{to}', postfix: 'v1')]
@@ -155,7 +155,7 @@ class LifecycleController extends OCSController {
 	 * 200: The offer, null when no listed successor has a version this server can run
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/app/{appId}/successor')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/app/{appId}/successor', postfix: 'v1')]
@@ -178,7 +178,7 @@ class LifecycleController extends OCSController {
 	 * 200: The outcome; `replaced` says whether the switch happened, `statusCode` is the failing step's status, and a failed install leaves the app enabled
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/app/{appId}/replace')]

@@ -27,6 +27,8 @@ use OCP\IAppConfig;
  * audited as `settings`.
  *
  * @psalm-type KnownIssue = array{text: string, workaround: string, link: ?string, addedBy: string, addedAt: string}
+ *
+ * @psalm-api
  */
 class KnownIssueStore {
 	public const KEY_PREFIX = 'known_issues.';
@@ -45,7 +47,7 @@ class KnownIssueStore {
 	/**
 	 * Every admin note of an app, per version.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 * @return array<string, list<KnownIssue>>
 	 */
 	public function forApp(string $appId): array {
@@ -68,7 +70,7 @@ class KnownIssueStore {
 	/**
 	 * Record a known issue against a version.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 * @param array{appId: string, version: string, actor: string} $target The app, the version and the admin.
 	 * @param array<string, mixed> $issue `text`, and optionally `workaround` and an https `link`.
 	 * @return list<KnownIssue> The version's notes after the change.
@@ -91,7 +93,7 @@ class KnownIssueStore {
 	/**
 	 * Remove one known issue of a version by its position.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 * @param array{appId: string, version: string, actor: string} $target The app, the version and the admin.
 	 * @return list<KnownIssue> The version's notes after the change.
 	 * @throws InvalidArgumentException When the version has no note at that position.

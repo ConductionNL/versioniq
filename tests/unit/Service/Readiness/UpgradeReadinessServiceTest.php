@@ -7,7 +7,7 @@
  * inventory-upgrade-readiness task 2.1: one case per verdict, the ranges an
  * installed app's info.xml declares, and the range rules.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  */
 
 declare(strict_types=1);

@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Download } from "@playwright/test";
 
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { test } from "./confirmed.ts";
 import {
 	execInInstance,
 	FIXTURE_APP,
@@ -23,7 +24,7 @@ import {
  * install left. The Export SBOM menu downloads the current inventory in both
  * formats, and a non-admin gets 403.
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
  */
 
 /** The JSON body of a finished download. */
@@ -98,7 +99,9 @@ test.describe("SBOM downloads", () => {
 		const context = await playwrightRequest.newContext({
 			baseURL,
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: "sbom-e2e-user", password: "sbomUserPass123" },
+			// Nextcloud answers an unauthenticated OCS call with a 401 that
+			// carries no Basic challenge, so the credentials must go up front.
+			httpCredentials: { username: "sbom-e2e-user", password: "sbomUserPass123", send: "always" },
 		});
 		try {
 			const response = await context.get("/ocs/v2.php/apps/versioniq/api/sbom?format=cyclonedx", {

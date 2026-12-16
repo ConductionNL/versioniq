@@ -17,14 +17,14 @@ namespace OCA\Versioniq\Service\Installer;
  * public key of the release certificate. That the certificate itself chains
  * to the code-signing root is checked separately, by the signed installer.
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
  */
 final class ArchiveSignature {
 	/**
 	 * @param string $bytes The archive.
 	 * @param array{signature:string, certificate:string} $release The release: its signature, base64, and its certificate, PEM.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
 	public static function verifies(string $bytes, array $release): bool {
 		$decoded = self::decoded($release['signature']);
@@ -36,7 +36,7 @@ final class ArchiveSignature {
 	/**
 	 * The raw signature bytes of a base64 signature, or null when it is not valid base64 or empty.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
 	private static function decoded(string $signature): ?string {
 		$decoded = base64_decode($signature, true);

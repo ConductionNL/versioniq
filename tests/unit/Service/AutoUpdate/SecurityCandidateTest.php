@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
  * (autoupdate-security-first D1 and D2).
  *
  * @covers \OCA\Versioniq\Service\AutoUpdate\SecurityCandidate
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 final class SecurityCandidateTest extends TestCase {
 	/**

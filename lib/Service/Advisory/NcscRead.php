@@ -17,7 +17,7 @@ namespace OCA\Versioniq\Service\Advisory;
  * D2): the index it ends with, how far the cursor got, how many documents it
  * read and matched, and why it stopped early, if it did.
  *
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
  * @psalm-api
  */
 final class NcscRead {
@@ -40,7 +40,7 @@ final class NcscRead {
 	 * @param array<string, array<string, mixed>> $index The index, keyed by tracking id.
 	 * @param string $cursor The newest changes.csv time processed, '' before the first read.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 */
 	public function __construct(
 		public array $index,

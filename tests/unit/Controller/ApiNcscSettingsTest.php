@@ -29,7 +29,7 @@ use ReflectionClass;
 /**
  * The NCSC-NL switch on GET and PUT /api/advisory/settings (advisories-ncsc-feed task 3.1).
  *
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
  */
 final class ApiNcscSettingsTest extends TestCase {
 	use BuildsByParameterName;

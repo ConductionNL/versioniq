@@ -32,7 +32,9 @@ use Psr\Log\LoggerInterface;
  * Each change reads the list and writes it back in one step, changing only its
  * own app id, so an entry another writer added in between is kept.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
+ *
+ * @psalm-api
  */
 class ForceOverrideStore {
 	/** @use AppConfigJsonRecords<ForceOverride> */
@@ -57,7 +59,7 @@ class ForceOverrideStore {
 	/**
 	 * Whether the app is on `app_install_overwrite`, whoever put it there.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function isOverridden(string $appId): bool {
 		return in_array($appId, $this->overwriteList(), true);
@@ -68,7 +70,7 @@ class ForceOverrideStore {
 	 * whether Versioniq added it, which is what decides whether a failure
 	 * removes it again.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function apply(string $appId): bool {
 		$list = $this->overwriteList();
@@ -85,7 +87,7 @@ class ForceOverrideStore {
 	 * Removes the app from `app_install_overwrite`, keeping every other entry
 	 * as the list holds it now. Call it only for an entry Versioniq added.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function remove(string $appId): void {
 		$list = $this->overwriteList();
@@ -105,7 +107,7 @@ class ForceOverrideStore {
 	 * Records an override after a successful forced install or enable and
 	 * writes the `force_incompatible` audit row.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function record(string $appId, string $version, int $serverMajor, string $actorUid, bool $addedByVersioniq): void {
 		$override = new ForceOverride(
@@ -127,7 +129,7 @@ class ForceOverrideStore {
 	/**
 	 * The record of the override Versioniq set for the app, or null.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function get(string $appId): ?ForceOverride {
 		return $this->readRecord($appId);
@@ -136,7 +138,7 @@ class ForceOverrideStore {
 	/**
 	 * Every override Versioniq set, keyed by app id.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 * @return array<string, ForceOverride>
 	 */
 	public function all(): array {
@@ -146,7 +148,7 @@ class ForceOverrideStore {
 	/**
 	 * Drops the record of an override; the list itself is not touched.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function forget(string $appId): void {
 		$this->config->deleteKey(Application::APP_ID, $this->key($appId));

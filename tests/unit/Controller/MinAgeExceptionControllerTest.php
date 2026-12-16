@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Versioniq\Service\Api\ApiCaller
  * @uses \OCA\Versioniq\Service\Audit\AuditSubject
  * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 final class MinAgeExceptionControllerTest extends TestCase {
 	private MinAgeExceptionStore&MockObject $exceptions;

@@ -21,8 +21,8 @@ import {
  * connected instance's app versions beside this one's, in chain order, with
  * the connections managed here and a promotion from an earlier stage.
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
  * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md (2.2: laid out as board VqEnvironments)
  */
 
@@ -64,7 +64,7 @@ function take (payload: InstancesPayload): void {
 /**
  * Read the connections and this instance's own manifest; neither calls out.
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
  */
 async function load (): Promise<void> {
 	loading.value = true
@@ -90,7 +90,7 @@ async function load (): Promise<void> {
 /**
  * Read every connection again; one that fails keeps its last manifest.
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
  */
 async function refresh (): Promise<void> {
 	refreshing.value = true
@@ -121,7 +121,7 @@ function openConnection (connection: InstanceConnection | null): void {
  * Remove a connection and its stored password (password-confirmed).
  *
  * @param column The connection's column.
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
  */
 async function remove (column: InstanceColumn): Promise<void> {
 	if (column.id === null) {

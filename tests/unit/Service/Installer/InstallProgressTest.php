@@ -25,7 +25,7 @@ use RuntimeException;
  *
  * @covers \OCA\Versioniq\Service\Installer\InstallProgress
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
  */
 final class InstallProgressTest extends TestCase {
 	private const TOKEN = 'progress-token-for-tests-0001';

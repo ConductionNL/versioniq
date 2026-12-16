@@ -26,6 +26,8 @@ use Throwable;
  * `occ versioniq:instances`: per app, the installed version on this instance
  * and on every connection, from the cached manifests or, with `--refresh`,
  * read first (install-multi-instance-promotion design D8).
+ *
+ * @psalm-api
  */
 class ListInstances extends Command {
 	public function __construct(
@@ -37,7 +39,7 @@ class ListInstances extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function configure(): void {
 		$this
@@ -48,7 +50,7 @@ class ListInstances extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$local = $this->manifest->build();

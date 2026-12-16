@@ -23,7 +23,9 @@ use OCP\BackgroundJob\QueuedJob;
  * answer the job queues itself again, up to three attempts in all, and then
  * records the failure on the target; a success is recorded as well.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ *
+ * @psalm-api
  */
 class WebhookDeliveryJob extends QueuedJob {
 	public const MAX_ATTEMPTS = 3;

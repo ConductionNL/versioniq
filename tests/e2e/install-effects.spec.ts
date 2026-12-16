@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	chooseApp,
@@ -171,7 +172,7 @@ test.describe("install effects", () => {
  * swaps the files, so it cannot hit the opcache problem `installFixture`
  * documents for installs over HTTP.
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
  */
 test.describe("live install progress", () => {
 	test.beforeEach(async ({ page }) => {

@@ -44,7 +44,7 @@ class ServerVersionProvider {
 	/**
 	 * The server's update channel, e.g. `stable`; the `server` release channel follows it.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function channel(): string {
 		return $this->serverVersion->getChannel();

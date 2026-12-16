@@ -19,7 +19,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The Nextcloud products a CSAF document is about (advisories-ncsc-feed D3).
  *
- * @spec openspec/changes/advisories-ncsc-feed/design.md
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
  */
 class CsafProductMatcherTest extends TestCase {
 

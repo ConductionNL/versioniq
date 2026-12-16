@@ -27,7 +27,9 @@ use Throwable;
  * Progress only observes: every write swallows its own failure, so a cache
  * that is down never breaks an install. Without a token nothing is recorded.
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+ *
+ * @psalm-api
  */
 class InstallProgress {
 	/** The cache namespace. */
@@ -67,7 +69,7 @@ class InstallProgress {
 	/**
 	 * Whether a string can be a progress token.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public static function isToken(string $token): bool {
 		return preg_match(self::TOKEN_PATTERN, $token) === 1;
@@ -76,7 +78,7 @@ class InstallProgress {
 	/**
 	 * Start reporting under a token; an invalid token reports nothing.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public function start(string $token): void {
 		$this->token = null;
@@ -95,7 +97,7 @@ class InstallProgress {
 	 *
 	 * @param array<string, mixed> $detail What the stage reports, such as bytes downloaded.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public function stage(string $name, array $detail = []): void {
 		$this->tell(name: $name);
@@ -120,7 +122,7 @@ class InstallProgress {
 	 * A Guzzle `progress` callback that reports the download as the `downloading`
 	 * stage every 5 %, when the response carries a length.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
 	 * @return callable(mixed, mixed, mixed=, mixed=): void
 	 */
 	public function downloadProgress(): callable {
@@ -147,7 +149,7 @@ class InstallProgress {
 	 *
 	 * @param string $outcome `success`, `failed` or `rolled-back`.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public function finish(string $outcome): void {
 		if ($this->token === null) {
@@ -166,7 +168,7 @@ class InstallProgress {
 	 *
 	 * @return array{stages: list<array<string, mixed>>, outcome: ?string}|null
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public function read(string $token): ?array {
 		if (self::isToken($token) === false) {
@@ -188,7 +190,7 @@ class InstallProgress {
 	 *
 	 * @return array{stages: list<array<string, mixed>>, outcome: ?string}|null
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	private static function decode(mixed $stored): ?array {
 		if (is_string($stored) === false) {
@@ -207,7 +209,7 @@ class InstallProgress {
 	 *
 	 * @return array{stages: list<array<string, mixed>>, outcome: ?string}|null
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	private static function shape(array $record): ?array {
 		$stages = $record['stages'] ?? null;
@@ -224,7 +226,7 @@ class InstallProgress {
 	 * Be told the name of each stage as it starts, for `occ versioniq:install`;
 	 * null stops it. A failing listener never fails the install.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/cli-commands/spec.md
 	 * @param (callable(string): void)|null $listener
 	 */
 	public function listen(?callable $listener): void {

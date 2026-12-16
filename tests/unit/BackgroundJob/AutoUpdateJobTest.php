@@ -197,7 +197,7 @@ final class AutoUpdateJobTest extends TestCase {
 	 * A policy of `all` on a stable channel never sees a pre-release; on a beta
 	 * channel the stamp admits it and the selector gets it.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
 	 * @dataProvider channelStamps
 	 * @param list<string> $expected
 	 */
@@ -641,7 +641,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function testABrokenPolicyFileInstallsNothingAndLogsTheErrorWithItsPath(): void {
 		$mocks = $this->mocks();
@@ -666,7 +666,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function testInFileModeTheFilesPoliciesAndSwitchAreUsedInsteadOfTheStores(): void {
 		$mocks = $this->mocks();
@@ -765,7 +765,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function testWithoutAMatchingCheckOneRealInstallRunsAndNoDryRun(): void {
 		$mocks = $this->gatedMocks(false);
@@ -781,7 +781,7 @@ final class AutoUpdateJobTest extends TestCase {
 	/**
 	 * A failed verdict holds the night's update.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function testAFailedCheckBlocksTheVersionRecordsAndNotifies(): void {
 		$mocks = $this->gatedMocks(true);
@@ -814,7 +814,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function testAFailedDryRunBlocksTheVersionToo(): void {
 		$mocks = $this->gatedMocks(true);
@@ -832,7 +832,7 @@ final class AutoUpdateJobTest extends TestCase {
 	/**
 	 * Passing checks let the update through: a dry run, then the real install.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function testPassingChecksRunADryRunThenTheInstall(): void {
 		$mocks = $this->gatedMocks(true);
@@ -1078,7 +1078,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function testOneSnapshotIsTakenBeforeTheFirstInstallOfASweep(): void {
 		$mocks = $this->twoAppSweep();
@@ -1104,7 +1104,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function testASweepThatInstallsNothingTakesNoSnapshot(): void {
 		$mocks = $this->twoAppSweep();
@@ -1118,7 +1118,7 @@ final class AutoUpdateJobTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function testAFailingSnapshotDoesNotStopTheSweep(): void {
 		$mocks = $this->twoAppSweep();

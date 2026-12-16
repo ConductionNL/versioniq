@@ -26,6 +26,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * (install-multi-instance-promotion design D8). Exits with the
  * `versioniq:install` code of the first failure, 10 when the waiting period is
  * not met and 11 when the connection is unknown or cannot be read.
+ *
+ * @psalm-api
  */
 class PromoteVersion extends Command {
 	public const EXIT_OK = 0;
@@ -39,7 +41,7 @@ class PromoteVersion extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function configure(): void {
 		$this
@@ -54,7 +56,7 @@ class PromoteVersion extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$connection = (string)$input->getArgument('connection');
@@ -87,7 +89,7 @@ class PromoteVersion extends Command {
 	/**
 	 * The exit code of one promotion's outcome.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 * @param array<string, mixed> $payload
 	 */
 	public static function exitCodeFor(int $statusCode, array $payload): int {

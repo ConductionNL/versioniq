@@ -24,10 +24,12 @@ use OCP\IURLGenerator;
  * (install-multi-instance-promotion design D3). It makes no outbound call and
  * carries no secrets, tokens or file paths.
  *
- * @spec openspec/changes/install-multi-instance-promotion/design.md
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md
  *
  * @psalm-type ManifestApp = array{appId:string,installedVersion:?string,state:string,sourceId:?string,sha256:?string,runningSince:?string}
  * @psalm-type InstanceManifest = array{instanceName:string,stage:string,serverVersion:string,versioniqVersion:string,apps:list<ManifestApp>}
+ *
+ * @psalm-api
  */
 class ManifestBuilder implements ManifestBuilderInterface {
 	public function __construct(
@@ -43,7 +45,7 @@ class ManifestBuilder implements ManifestBuilderInterface {
 	/**
 	 * The manifest of this instance.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/design.md
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md
 	 * @return InstanceManifest
 	 */
 	public function build(): array {

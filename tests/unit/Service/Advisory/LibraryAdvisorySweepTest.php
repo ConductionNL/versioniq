@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * One pass over the bundled libraries of every enabled app.
  *
- * @spec openspec/changes/advisories-bundled-libraries
+ * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
  * @covers \OCA\Versioniq\Service\Advisory\LibraryAdvisorySweep
  */
 final class LibraryAdvisorySweepTest extends TestCase {

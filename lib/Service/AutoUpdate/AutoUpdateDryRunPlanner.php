@@ -24,7 +24,9 @@ use OCA\Versioniq\Service\Policy\Policy;
  * reason. It only reads: it installs nothing, writes no ledger entry and
  * sends no notification.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+ *
+ * @psalm-api
  */
 class AutoUpdateDryRunPlanner {
 	public const ACTION_INSTALL = 'install';
@@ -82,7 +84,7 @@ class AutoUpdateDryRunPlanner {
 	 * @param \DateTimeInterface $at The opening the plan is for.
 	 * @return list<array{appId: string, level: string, fromVersion: ?string, toVersion: ?string, action: string, reason: ?string}>
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
 	 */
 	public function plan(\DateTimeInterface $at): array {
 		$rows = [];

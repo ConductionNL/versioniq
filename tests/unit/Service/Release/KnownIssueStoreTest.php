@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Admin known issues per version (releases-version-facts D4).
  *
- * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
  */
 final class KnownIssueStoreTest extends TestCase {
 	/** @var array<string, string> */

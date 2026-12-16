@@ -26,7 +26,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * its members that would install, and a group that does not fit what is left
  * waits whole.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 final class AutoUpdateLimiter {
 	private const UNIT_PREFIX = 'app:';
@@ -45,7 +45,7 @@ final class AutoUpdateLimiter {
 	 *
 	 * @return list<AutoUpdateMember>
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function apply(array $members, \DateTimeImmutable $now): array {
 		$budget = $this->budget($now);
@@ -135,7 +135,7 @@ final class AutoUpdateLimiter {
 	/**
 	 * What this run may still install, or null without a cap.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function budget(\DateTimeImmutable $now): ?int {
 		$perRun = $this->settings->getMaxPerRun();

@@ -32,7 +32,9 @@ use Throwable;
  * in app config, keyed by source, version and language, so a second request
  * costs the provider nothing.
  *
- * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
+ *
+ * @psalm-api
  */
 class NotesTranslator {
 	/** App-config key prefix of a kept translation. */
@@ -55,7 +57,7 @@ class NotesTranslator {
 	/**
 	 * Whether the instance has a provider that translates text.
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public function isAvailable(): bool {
 		try {
@@ -71,7 +73,7 @@ class NotesTranslator {
 	 *
 	 * @return array{statusCode: int, payload: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public function translate(NotesTranslationRequest $request): array {
 		if (!self::namesVersionAndLanguage($request)) {
@@ -160,7 +162,7 @@ class NotesTranslator {
 	 * The app-config key of a kept translation: the source, version and
 	 * language hashed, so the key stays short whatever the source id.
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public static function storeKey(NotesTranslationRequest $request, string $sourceId): string {
 		return self::STORE_PREFIX . sha1($sourceId . '|' . $request->version . '|' . trim($request->language));

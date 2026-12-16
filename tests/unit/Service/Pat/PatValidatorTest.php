@@ -191,7 +191,7 @@ final class PatValidatorTest extends TestCase {
 	 * GitLab: a read_api token is accepted with its scopes and expiry, read
 	 * from personal_access_tokens/self.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	public function testGitlabReadApiTokenIsAcceptedWithItsExpiry(): void {
 		$result = $this->buildValidator(200, [], '{"id":7,"scopes":["read_api","read_repository"],"expires_at":"2027-01-31","active":true}')->validate('glpat-abc', 'gitlab');
@@ -205,7 +205,7 @@ final class PatValidatorTest extends TestCase {
 	/**
 	 * GitLab: a token that can write or impersonate is refused, naming the scopes.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	public function testGitlabTokenWithWriteScopesIsRejected(): void {
 		foreach ([['api'], ['read_api', 'write_repository'], ['read_api', 'sudo']] as $scopes) {

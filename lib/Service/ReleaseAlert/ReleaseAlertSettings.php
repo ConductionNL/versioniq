@@ -23,9 +23,11 @@ use OCP\IAppConfig;
  * whose source is not the App Store), `all`, or `off`
  * (releases-new-release-alerts, design D2).
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
  *
  * @psalm-import-type ReleaseEvent from ReleaseEventDetector
+ *
+ * @psalm-api
  */
 class ReleaseAlertSettings {
 	public const KEY_SCOPE = 'release_alerts.scope';
@@ -49,7 +51,7 @@ class ReleaseAlertSettings {
 	/**
 	 * Adds detected releases to the log.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
 	 * @param list<ReleaseEvent> $events
 	 */
 	public function logReleases(array $events): void {
@@ -59,7 +61,7 @@ class ReleaseAlertSettings {
 	/**
 	 * The logged releases, newest first, for the Alerts tab.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
 	 * @return list<ReleaseEvent>
 	 */
 	public function releases(): array {
@@ -69,7 +71,7 @@ class ReleaseAlertSettings {
 	/**
 	 * The stored scope; anything unknown reads as the default.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
 	 */
 	public function scope(): string {
 		$scope = $this->config->getValueString(Application::APP_ID, self::KEY_SCOPE, self::SCOPE_FORGE);
@@ -78,7 +80,7 @@ class ReleaseAlertSettings {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
 	 * Stores the scope and records the change in the audit trail under the admin who made it.
 	 *
 	 * @throws InvalidArgumentException For a scope that is not forge, all or off.
@@ -97,7 +99,7 @@ class ReleaseAlertSettings {
 	 * source, or from the App Store, is left to Nextcloud's own update
 	 * notification unless the scope is `all`.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
 	 * @param ReleaseEvent $event
 	 */
 	public function announces(array $event): bool {
@@ -131,7 +133,7 @@ class ReleaseAlertSettings {
 	 *
 	 * @throws InvalidArgumentException on a malformed app or source id, a full list, or without a follow list
 	 * @return array{appId: string, sourceId: ?string, addedBy: string, addedAt: string}
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 */
 	public function follow(string $appId, ?string $sourceId, string $uid): array {
 		if ($this->follows === null) {
@@ -150,7 +152,7 @@ class ReleaseAlertSettings {
 	/**
 	 * Stop following an app; false when it was not followed.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 */
 	public function unfollow(string $appId, string $uid): bool {
 		if ($this->follows?->unfollow($appId) !== true) {

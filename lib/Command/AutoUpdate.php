@@ -28,7 +28,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * D3). The command has no mode that installs; the nightly job stays the only
  * automatic installer.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+ *
+ * @psalm-api
  */
 class AutoUpdate extends Command {
 	public function __construct(
@@ -40,7 +42,7 @@ class AutoUpdate extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
 	 */
 	protected function configure(): void {
 		$this
@@ -51,7 +53,7 @@ class AutoUpdate extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if (!(bool)$input->getOption('dry-run')) {

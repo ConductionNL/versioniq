@@ -25,7 +25,7 @@ use ReflectionMethod;
  * @uses \OCA\Versioniq\BackgroundJob\JobRuntime
  * @uses \OCA\Versioniq\Service\Audit\AuditOrigin
  * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 final class SnapshotJobTest extends TestCase {
 	private function runJob(SnapshotJob $job): void {
