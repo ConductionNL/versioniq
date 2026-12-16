@@ -555,12 +555,16 @@ class AutoUpdateJob extends TimedJob {
 		$statusCode = $dryRun['statusCode'];
 		$payload = $dryRun['payload'];
 		if ($statusCode < Http::STATUS_OK || $statusCode >= Http::STATUS_MULTIPLE_CHOICES) {
-			$message = is_string($payload['message'] ?? null) ? $payload['message'] : 'The dry run failed.';
+			/** @var mixed $message */
+			$message = $payload['message'] ?? null;
+			$message = is_string($message) ? $message : 'The dry run failed.';
 
 			return $this->install->failureClassifier->dryRunFailedHint($message);
 		}
 
-		$failure = CheckRunner::firstFailure(is_array($payload['checks'] ?? null) ? $payload['checks'] : []);
+		/** @var mixed $checks */
+		$checks = $payload['checks'] ?? null;
+		$failure = CheckRunner::firstFailure(is_array($checks) ? $checks : []);
 		if ($failure === null) {
 			return null;
 		}
