@@ -56,7 +56,12 @@ final class Lkg {
 		];
 		// Only when there is one, so a record without it keeps its stored shape.
 		if ($this->previous !== null) {
-			$record['previous'] = $this->previous->withPrevious(null)->toArray();
+			// One level only: the previous record is kept without its own previous.
+			$record['previous'] = [
+				'version' => $this->previous->version,
+				'recordedAt' => $this->previous->recordedAt,
+				'sourceId' => $this->previous->sourceId,
+			];
 		}
 
 		return $record;

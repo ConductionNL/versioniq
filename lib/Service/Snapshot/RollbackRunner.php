@@ -96,14 +96,19 @@ class RollbackRunner {
 	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public static function counts(array $outcomes): array {
-		$counts = ['succeeded' => 0, 'failed' => 0, 'skipped' => 0];
+		$succeeded = 0;
+		$failed = 0;
+		$skipped = 0;
 		foreach ($outcomes as $outcome) {
-			if (isset($counts[$outcome['outcome']])) {
-				$counts[$outcome['outcome']]++;
-			}
+			match ($outcome['outcome']) {
+				'succeeded' => $succeeded++,
+				'failed' => $failed++,
+				'skipped' => $skipped++,
+				default => null,
+			};
 		}
 
-		return $counts;
+		return ['succeeded' => $succeeded, 'failed' => $failed, 'skipped' => $skipped];
 	}
 
 	/**

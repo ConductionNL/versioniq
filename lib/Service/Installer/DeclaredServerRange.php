@@ -31,8 +31,12 @@ final class DeclaredServerRange {
 	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public static function specOf(?array $appInfo): ?string {
+		/** @var mixed $dependencies */
+		$dependencies = $appInfo['dependencies'] ?? null;
+		/** @var mixed $nextcloud */
+		$nextcloud = is_array($dependencies) ? ($dependencies['nextcloud'] ?? null) : null;
 		/** @var mixed $attributes */
-		$attributes = $appInfo['dependencies']['nextcloud']['@attributes'] ?? null;
+		$attributes = is_array($nextcloud) ? ($nextcloud['@attributes'] ?? null) : null;
 		if (!is_array($attributes)) {
 			return null;
 		}

@@ -59,7 +59,7 @@ class SbomWriter {
 			default => throw new \InvalidArgumentException('Unknown SBOM format: ' . $format),
 		};
 
-		return (string)json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+		return json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 	}
 
 	/**
@@ -215,7 +215,13 @@ class SbomWriter {
 		foreach ($inventory['apps'] as $app) {
 			$packages[] = self::spdxPackage(
 				ref: 'SPDXRef-Package-' . preg_replace('/[^A-Za-z0-9.\-]/', '-', $app['id']),
-				component: ['name' => $app['id']] + $app
+				component: [
+					'name' => $app['id'],
+					'version' => $app['version'],
+					'purl' => $app['purl'],
+					'licence' => $app['licence'],
+					'sha256' => $app['sha256'],
+				]
 			);
 		}
 
