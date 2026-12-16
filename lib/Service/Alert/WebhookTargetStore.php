@@ -30,6 +30,7 @@ use OCP\Security\ICrypto;
  * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  *
  * @psalm-type TargetView = array{id: string, name: string, url: string, format: string, kinds: list<string>, enabled: bool, hasSecret: bool, last: ?array{at: string, status: string, error: ?string}}
+ * @psalm-type StoredTarget = array{name: string, url: string, format: string, kinds: list<string>, enabled: bool, encryptedSecret: ?string}
  *
  * @psalm-api
  */
@@ -79,8 +80,9 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 		}
 
 		$secret = null;
-		if (is_string($target['encryptedSecret'] ?? null) && $target['encryptedSecret'] !== '') {
-			$secret = $this->crypto->decrypt($target['encryptedSecret']);
+		$encrypted = $target['encryptedSecret'];
+		if ($encrypted !== null && $encrypted !== '') {
+			$secret = $this->crypto->decrypt($encrypted);
 		}
 		unset($target['encryptedSecret']);
 
@@ -185,7 +187,7 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 	}
 
 	/**
-	 * @param array<string, mixed> $target
+	 * @param StoredTarget $target
 	 * @return TargetView
 	 */
 	private function write(string $id, array $target): array {
@@ -197,7 +199,7 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 	/**
 	 * The audit line of a saved target.
 	 *
-	 * @param array{name: string, format: string, kinds: list<string>} $target
+	 * @param array{name: string, format: string, kinds: list<string>, ...} $target
 	 */
 	private static function saved(string $id, array $target): string {
 		return 'Webhook target ' . $id . ' saved: ' . $target['name'] . ' (' . $target['format'] . '; ' . implode(', ', $target['kinds']) . ')';
@@ -227,7 +229,7 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 	/**
 	 * A stored target, or null when it is absent or not a valid target.
 	 *
-	 * @return array{name: string, url: string, format: string, kinds: list<string>, enabled: bool, encryptedSecret: ?string}|null
+	 * @return StoredTarget|null
 	 */
 	private function stored(string $id): ?array {
 		if (preg_match(self::ID_PATTERN, $id) !== 1) {
@@ -240,14 +242,16 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 		}
 
 		try {
-			return WebhookTargetInput::stored($decoded) + ['encryptedSecret' => is_string($decoded['encryptedSecret'] ?? null) ? $decoded['encryptedSecret'] : null];
+			/** @var mixed $encrypted */
+			$encrypted = ($decoded['encryptedSecret'] ?? null);
+			return WebhookTargetInput::stored($decoded) + ['encryptedSecret' => is_string($encrypted) ? $encrypted : null];
 		} catch (InvalidArgumentException) {
 			return null;
 		}
 	}
 
 	/**
-	 * @param array<string, mixed> $target
+	 * @param StoredTarget $target
 	 * @return TargetView
 	 */
 	private function view(string $id, array $target): array {
@@ -268,11 +272,17 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 	 */
 	private function lastDelivery(string $id): ?array {
 		$last = json_decode($this->config->getValueString(Application::APP_ID, self::PREFIX . $id . self::LAST_SUFFIX, ''), true);
-		if (!is_array($last) || !is_string($last['at'] ?? null)) {
+		$at = is_array($last) ? ($last['at'] ?? null) : null;
+		if (!is_array($last) || !is_string($at)) {
 			return null;
 		}
 
-		return ['at' => $last['at'], 'status' => (string)($last['status'] ?? ''), 'error' => is_string($last['error'] ?? null) ? $last['error'] : null];
+		/** @var mixed $status */
+		$status = ($last['status'] ?? '');
+		/** @var mixed $error */
+		$error = ($last['error'] ?? null);
+
+		return ['at' => $at, 'status' => is_scalar($status) ? (string)$status : '', 'error' => is_string($error) ? $error : null];
 	}
 
 	private function audit(string $uid, string $message): void {

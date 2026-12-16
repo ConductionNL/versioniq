@@ -23,7 +23,7 @@ interface WebhookSenderInterface {
 	/**
 	 * Send the alert; the outcome and, on failure, why.
 	 *
-	 * @param array{url: string, format: string, secret: ?string} $target
+	 * @param array{url: string, format: string, secret: ?string, ...} $target
 	 * @param Alert $alert
 	 * @return array{ok: bool, error: ?string}
 	 */
