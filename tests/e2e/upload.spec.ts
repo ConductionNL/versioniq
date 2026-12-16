@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
 import { NC_ADMIN_PASS, NC_ADMIN_USER } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	awaitWebInstanceSettled,

@@ -1,6 +1,7 @@
 import type { APIRequestContext } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import { openSettings, openTab, SETTINGS_URL, settingsTabs, tabName } from "./helpers.ts";
 
 /*
