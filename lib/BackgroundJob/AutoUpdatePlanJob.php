@@ -72,9 +72,9 @@ class AutoUpdatePlanJob extends TimedJob {
 				$this->logger->warning('AutoUpdatePlanJob: the time budget ran out; the remaining apps were not planned', ['next' => $appId]);
 				break;
 			}
-			$entry = $this->planIsolated(new PlanTarget((string)$appId, $policy->level, $policy->minAgeDays ?? $instanceMinAge, $now));
+			$entry = $this->planIsolated(new PlanTarget($appId, $policy->level, $policy->minAgeDays ?? $instanceMinAge, $now));
 			if ($entry !== null) {
-				$plans[(string)$appId] = $entry;
+				$plans[$appId] = $entry;
 			}
 		}
 

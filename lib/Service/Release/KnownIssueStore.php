@@ -122,13 +122,13 @@ class KnownIssueStore {
 	 * @return array{text: string, workaround: string, link: ?string}
 	 */
 	private static function validated(array $issue): array {
-		$text = self::trimmed(value: ($issue['text'] ?? null));
-		$workaround = self::trimmed(value: ($issue['workaround'] ?? null));
+		$text = self::trimmed(value: $issue['text'] ?? null);
+		$workaround = self::trimmed(value: $issue['workaround'] ?? null);
 		if ($text === '' || mb_strlen($text) > self::MAX_TEXT || mb_strlen($workaround) > self::MAX_TEXT) {
 			throw new InvalidArgumentException('A known issue needs a text, and text and workaround are at most 500 characters.');
 		}
 
-		$link = self::trimmed(value: ($issue['link'] ?? null));
+		$link = self::trimmed(value: $issue['link'] ?? null);
 		if ($link !== '' && (filter_var($link, FILTER_VALIDATE_URL) === false || strtolower((string)parse_url($link, PHP_URL_SCHEME)) !== 'https')) {
 			throw new InvalidArgumentException('The link of a known issue must be an https address.');
 		}
@@ -137,7 +137,7 @@ class KnownIssueStore {
 	}
 
 	/**
-	 * A string value trimmed, '' for anything else.
+	 * The value trimmed when it is a string, else empty.
 	 */
 	private static function trimmed(mixed $value): string {
 		return is_string($value) ? trim($value) : '';
@@ -153,7 +153,7 @@ class KnownIssueStore {
 		$all = [];
 		foreach ($notes as $version => $entries) {
 			foreach ($entries as $position => $entry) {
-				$all[] = ['version' => (string)$version, 'position' => $position, 'addedAt' => $entry['addedAt']];
+				$all[] = ['version' => $version, 'position' => $position, 'addedAt' => $entry['addedAt']];
 			}
 		}
 		usort(
@@ -162,14 +162,23 @@ class KnownIssueStore {
 			 * @param array{version: string, position: int, addedAt: string} $a
 			 * @param array{version: string, position: int, addedAt: string} $b
 			 */
-			static fn (array $a, array $b): int => strcmp($a['addedAt'], $b['addedAt']),
+			static fn (array $a, array $b): int => strcmp($a['addedAt'], $b['addedAt'])
 		);
 
 		foreach (array_slice($all, 0, max(0, count($all) - self::MAX_PER_APP)) as $oldest) {
 			unset($notes[$oldest['version']][$oldest['position']]);
 		}
 
-		return array_filter(array_map('array_values', $notes));
+		return array_filter(
+			array_map(
+				/**
+				 * @param array<int, KnownIssue> $entries
+				 * @return list<KnownIssue>
+				 */
+				static fn (array $entries): array => array_values($entries),
+				$notes
+			)
+		);
 	}
 
 	/**

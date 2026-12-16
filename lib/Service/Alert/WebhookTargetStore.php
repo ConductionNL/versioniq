@@ -30,7 +30,6 @@ use OCP\Security\ICrypto;
  * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  *
  * @psalm-type TargetView = array{id: string, name: string, url: string, format: string, kinds: list<string>, enabled: bool, hasSecret: bool, last: ?array{at: string, status: string, error: ?string}}
- * @psalm-type StoredTarget = array{name: string, url: string, format: string, kinds: list<string>, enabled: bool, encryptedSecret: ?string}
  *
  * @psalm-api
  */
@@ -70,6 +69,8 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 
 	/**
 	 * One target with its decrypted secret, for delivery; null when absent or malformed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
 	 *
 	 * @return array{id: string, name: string, url: string, format: string, kinds: list<string>, enabled: bool, secret: ?string}|null
 	 */
@@ -187,7 +188,7 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 	}
 
 	/**
-	 * @param StoredTarget $target
+	 * @param array{name: string, url: string, format: string, kinds: list<string>, enabled: bool, encryptedSecret: ?string} $target
 	 * @return TargetView
 	 */
 	private function write(string $id, array $target): array {
@@ -199,7 +200,7 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 	/**
 	 * The audit line of a saved target.
 	 *
-	 * @param array{name: string, format: string, kinds: list<string>, ...} $target
+	 * @param array{name: string, url: string, format: string, kinds: list<string>, enabled: bool} $target
 	 */
 	private static function saved(string $id, array $target): string {
 		return 'Webhook target ' . $id . ' saved: ' . $target['name'] . ' (' . $target['format'] . '; ' . implode(', ', $target['kinds']) . ')';
@@ -229,29 +230,32 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 	/**
 	 * A stored target, or null when it is absent or not a valid target.
 	 *
-	 * @return StoredTarget|null
+	 * @return array{name: string, url: string, format: string, kinds: list<string>, enabled: bool, encryptedSecret: ?string}|null
 	 */
 	private function stored(string $id): ?array {
 		if (preg_match(self::ID_PATTERN, $id) !== 1) {
 			return null;
 		}
 
+		/** @var mixed $decoded */
 		$decoded = json_decode($this->config->getValueString(Application::APP_ID, self::PREFIX . $id, ''), true);
 		if (!is_array($decoded)) {
 			return null;
 		}
 
+		/** @var array<string, mixed> $fields */
+		$fields = $decoded;
+		/** @var mixed $secret */
+		$secret = $fields['encryptedSecret'] ?? null;
 		try {
-			/** @var mixed $encrypted */
-			$encrypted = ($decoded['encryptedSecret'] ?? null);
-			return WebhookTargetInput::stored($decoded) + ['encryptedSecret' => is_string($encrypted) ? $encrypted : null];
+			return WebhookTargetInput::stored($fields) + ['encryptedSecret' => is_string($secret) ? $secret : null];
 		} catch (InvalidArgumentException) {
 			return null;
 		}
 	}
 
 	/**
-	 * @param StoredTarget $target
+	 * @param array{name: string, url: string, format: string, kinds: list<string>, enabled: bool, encryptedSecret: ?string} $target
 	 * @return TargetView
 	 */
 	private function view(string $id, array $target): array {
@@ -271,16 +275,21 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 	 * @return array{at: string, status: string, error: ?string}|null
 	 */
 	private function lastDelivery(string $id): ?array {
+		/** @var mixed $last */
 		$last = json_decode($this->config->getValueString(Application::APP_ID, self::PREFIX . $id . self::LAST_SUFFIX, ''), true);
-		$at = is_array($last) ? ($last['at'] ?? null) : null;
-		if (!is_array($last) || !is_string($at)) {
+		if (!is_array($last)) {
 			return null;
 		}
 
+		/** @var mixed $at */
+		$at = $last['at'] ?? null;
 		/** @var mixed $status */
-		$status = ($last['status'] ?? '');
+		$status = $last['status'] ?? null;
 		/** @var mixed $error */
-		$error = ($last['error'] ?? null);
+		$error = $last['error'] ?? null;
+		if (!is_string($at)) {
+			return null;
+		}
 
 		return ['at' => $at, 'status' => is_scalar($status) ? (string)$status : '', 'error' => is_string($error) ? $error : null];
 	}
