@@ -70,6 +70,8 @@ class WebhookTargetStore implements WebhookTargetStoreInterface {
 	/**
 	 * One target with its decrypted secret, for delivery; null when absent or malformed.
 	 *
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+	 *
 	 * @return array{id: string, name: string, url: string, format: string, kinds: list<string>, enabled: bool, secret: ?string}|null
 	 */
 	public function forDelivery(string $id): ?array {
