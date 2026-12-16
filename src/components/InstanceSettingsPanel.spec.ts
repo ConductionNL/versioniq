@@ -79,7 +79,7 @@ describe('InstanceSettingsPanel', () => {
 	})
 
 	// install-manual-upload task 2.3
-	// @spec openspec/changes/install-manual-upload/tasks.md#task-2.3
+	// @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.3
 	it('shows the unsigned-upload switch off by default and saves it as true', async () => {
 		mockedGet.mockResolvedValue({ payload: settings })
 		mockedWrite.mockResolvedValue({ payload: { ...settings, allowUnsignedUpload: true } })
@@ -176,7 +176,7 @@ describe('InstanceSettingsPanel', () => {
 		expect((wrapper.find('[data-testid="setting-max-lines-behind"]').element as HTMLInputElement).value).toBe('1')
 	})
 	// install-multi-instance-promotion D7: the waiting period, 0 to 90.
-	// @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	// @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	it('saves a waiting period of 14 days', async () => {
 		mockedGet.mockResolvedValue({ payload: { ...settings, promotionMinDays: 0, promotionMinDaysMax: 90 } })
 		mockedWrite.mockResolvedValue({ payload: { ...settings, promotionMinDays: 14, promotionMinDaysMax: 90 } })
@@ -193,7 +193,7 @@ describe('InstanceSettingsPanel', () => {
 		expect(wrapper.find('[data-testid="instance-settings-notice"]').exists()).toBe(true)
 	})
 
-	// @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	// @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	it('rejects a waiting period of 91 days without saving', async () => {
 		mockedGet.mockResolvedValue({ payload: { ...settings, promotionMinDays: 14, promotionMinDaysMax: 90 } })
 
@@ -207,7 +207,7 @@ describe('InstanceSettingsPanel', () => {
 		expect(wrapper.find('[data-testid="instance-settings-error"]').text()).toContain('from 0 to 90 days')
 	})
 
-	// @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	// @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	it('shows the update checks the settings carry and keeps them after a save', async () => {
 		const updateChecks = { verdict: [], command: [{ name: 'Lint', command: ['/opt/lint'], apps: [], timeout: 30 }], maxVerdict: 10, commandConfigKey: 'versioniq.update_checks' }
 		mockedGet.mockResolvedValue({ payload: { ...settings, updateChecks } })
@@ -225,7 +225,7 @@ describe('InstanceSettingsPanel', () => {
 	})
 
 	// releases-notes-reach 1.2: telling users about Versioniq's updates, on by default.
-	// @spec openspec/changes/releases-notes-reach/tasks.md#task-1.2
+	// @spec openspec/changes/archive/2026-11-24-releases-notes-reach/tasks.md#task-1.2
 	it('shows the user notice switch as stored and sends it on save', async () => {
 		mockedGet.mockResolvedValue({ payload: settings })
 		mockedWrite.mockResolvedValue({ payload: { ...settings, notifyUsersOnUpdate: false } })
@@ -254,7 +254,7 @@ describe('InstanceSettingsPanel', () => {
 	})
 
 	// safety-withdrawn-and-revoked 2.2
-	// @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	// @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	it('shows the revocation list address in effect and automatic disabling off, and saves both', async () => {
 		const crl = { crlUrl: 'https://raw.githubusercontent.com/nextcloud/server/master/resources/codesigning/root.crl', crlUrlDefault: 'https://raw.githubusercontent.com/nextcloud/server/master/resources/codesigning/root.crl', disableRevoked: false }
 		mockedGet.mockResolvedValue({ payload: { ...settings, ...crl } })

@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
  * `safety.disable_revoked` on is the app also disabled, once, with an audit
  * row; an admin who enables it again is not overruled the next day.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  *
  * @psalm-api
  */
@@ -46,7 +46,7 @@ class RevokedAppResponder {
 	 *
 	 * @param array<string, ?string> $results Each checked app with its revoked serial, or null.
 	 * @return list<string> The apps found revoked for the first time.
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function respond(array $results): array {
 		$newlyRevoked = [];

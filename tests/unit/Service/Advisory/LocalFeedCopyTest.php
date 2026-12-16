@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Service\Advisory\LocalFeedCopy
  * @covers \OCA\Versioniq\Service\Settings\AppDataFiles
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
  */
 final class LocalFeedCopyTest extends TestCase {
 	/** @var array<string, int> */

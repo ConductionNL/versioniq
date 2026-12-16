@@ -4,7 +4,7 @@ Records a known issue against one version of an app: a text, an optional
 workaround and an optional https link. Owns its own password-confirmed write,
 like PinDialog, so App.vue only opens it and stores the returned list from the
 `saved` event (releases-version-facts D4).
-@spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+@spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 -->
 <script setup lang="ts">
 import type { AdminKnownIssue } from '../utils/versionFacts.ts'

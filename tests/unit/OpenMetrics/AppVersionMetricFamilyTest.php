@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Versioniq\OpenMetrics\AppVersionMetricFamily
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-installed-app-versions-are-exposed-as-openmetrics
  */
 final class AppVersionMetricFamilyTest extends TestCase {
 

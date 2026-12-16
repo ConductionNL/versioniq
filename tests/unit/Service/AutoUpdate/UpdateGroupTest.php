@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Versioniq\Service\AutoUpdate\UpdateGroup
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 final class UpdateGroupTest extends TestCase {
 	private const SAVED = ['by' => 'admin', 'at' => '2026-11-01T00:00:00+00:00'];

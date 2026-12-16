@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	chooseApp,
@@ -222,7 +223,7 @@ test.describe("version management", () => {
 		});
 	});
 
-	// @spec openspec/changes/inventory-app-details-card/specs/version-management/spec.md
+	// @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/specs/version-management/spec.md
 	test.describe("app details", () => {
 		test("opening an app's versions shows its licence and a source link", async ({
 			page,
@@ -282,7 +283,7 @@ test.describe("version management", () => {
  * `fixtureapp_items`. That table does not exist on the test instance, so its
  * size class is `new`.
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 test.describe("upgrade migration preview", () => {
 	const RELEASES = [
@@ -389,7 +390,7 @@ test.describe("upgrade migration preview", () => {
  *
  * The dry runs use the stored dry-run switch, so no files are swapped.
  *
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md
  */
 test.describe("update checks in the dry run", () => {
 	const CHECK = "Staging tests";
@@ -454,6 +455,10 @@ test.describe("update checks in the dry run", () => {
 		await expect(failed).toHaveAttribute("data-outcome", "failed");
 		await expect(failed).toContainText("HTTP 404");
 
+		// A finished install, dry runs included, returns the page to the app
+		// list with its result; choose the app again for the next version.
+		await chooseApp(page, FIXTURE_APP);
+		expect(await versionsLoaded(page), "the fixture versions load").toBe(true);
 		const passed = await dryRunCheck(page, "1.0.1");
 		await expect(passed).toHaveAttribute("data-outcome", "passed");
 		await expect(passed).toContainText("HTTP 200");

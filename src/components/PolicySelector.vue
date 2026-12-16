@@ -66,7 +66,7 @@ const minAgeValid = computed(() => minAgeText() === '' || /^(\d|[1-8]\d|90)$/.te
 /**
  * Saves the app's minimum age when it is valid and changed.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 function saveMinAge (): void {
 	if (!minAgeValid.value) {
@@ -104,7 +104,7 @@ const canReset = computed(() => props.source === 'policy' && !props.readOnly)
 /**
  * "Set by {user} on {date}" for an active policy that records who set it, else ''.
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
  */
 const setByText = computed(() => {
 	if (!isActive.value || props.setBy === '') {

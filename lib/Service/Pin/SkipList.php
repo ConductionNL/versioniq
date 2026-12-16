@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
  * Unlike the attempt ledger, a skip is an admin's decision: it survives a
  * Retry and is only removed by Unskip. Skip and unskip are audited.
  *
- * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
  * @psalm-api
  */
 class SkipList {
@@ -47,7 +47,7 @@ class SkipList {
 	/**
 	 * The skip entries of an app, oldest first; a malformed value reads as none.
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 * @return list<array{version: string, skippedBy: string, skippedAt: string, reason: string}>
 	 */
 	public function entries(string $appId): array {
@@ -80,7 +80,7 @@ class SkipList {
 	/**
 	 * The skipped versions of an app.
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 * @return list<string>
 	 */
 	public function versions(string $appId): array {
@@ -91,7 +91,7 @@ class SkipList {
 	 * Skip a version. Skipping a version already on the list keeps its first
 	 * entry and records nothing again; the list keeps the newest MAX skips.
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 * @param array{by: string, at: string} $stamp Who skips it, and when (ISO 8601).
 	 * @return bool True when the version was added, false when it was already skipped.
 	 */
@@ -119,7 +119,7 @@ class SkipList {
 	/**
 	 * Take a version off the skip list (a no-op, no audit entry, when it is not on it).
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 * @return bool True when the version was removed.
 	 */
 	public function unskip(string $appId, string $version, string $actorUid): bool {

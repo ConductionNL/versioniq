@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * Why the last run held a security fix back (autoupdate-security-first D1).
  *
  * @covers \OCA\Versioniq\Service\AutoUpdate\SecurityHoldStore
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
  */
 final class SecurityHoldStoreTest extends TestCase {
 	private string $stored = '';

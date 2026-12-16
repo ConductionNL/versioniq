@@ -20,7 +20,7 @@ use OCA\Versioniq\Service\Checks\CheckRunner;
  * request runs, which decides the update checks a dry run runs.
  *
  * @spec openspec/specs/external-sources/spec.md
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 final class ExternalInstallOptions {
 	public function __construct(

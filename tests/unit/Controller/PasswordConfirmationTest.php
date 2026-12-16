@@ -28,7 +28,7 @@ use ReflectionMethod;
  * by name.
  *
  * @coversNothing
- * @spec openspec/changes/write-guards-and-advisory-alerts/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-17-write-guards-and-advisory-alerts/specs/version-management/spec.md
  */
 final class PasswordConfirmationTest extends TestCase {
 	private const WRITE_VERBS = ['POST', 'PUT', 'PATCH', 'DELETE'];

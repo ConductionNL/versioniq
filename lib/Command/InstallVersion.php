@@ -39,7 +39,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * applies; see "CLI trust context".
  *
  * @spec openspec/specs/cli-commands/spec.md
- * @spec openspec/changes/install-force-incompatible/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/cli-commands/spec.md
  * @psalm-api
  */
 class InstallVersion extends Command {
@@ -155,7 +155,7 @@ class InstallVersion extends Command {
 	 *
 	 * @return array<string, mixed> The installer's result.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/cli-commands/spec.md
 	 */
 	private function installWithProgress(InstallRequest $request, OutputInterface $output, bool $json): array {
 		if (!$json) {
@@ -227,7 +227,7 @@ class InstallVersion extends Command {
 	 * Prints each update check of a dry run: its outcome, name, kind and detail.
 	 *
 	 * @param array<string, mixed> $payload
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	private function renderChecks(OutputInterface $output, array $payload): void {
 		$checks = $payload['checks'] ?? null;
@@ -268,7 +268,7 @@ class InstallVersion extends Command {
 	 * this command (see execute()), so a 403 reaching here can only be the
 	 * trusted-source allowlist guard — see "CLI trust context".
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 * @param array<string, mixed> $payload
 	 */
 	public static function exitCodeFor(int $statusCode, array $payload): int {

@@ -56,7 +56,7 @@ use ReflectionMethod;
  * @uses \OCA\Versioniq\Service\Installer\InstallOptions
  * @uses \OCA\Versioniq\Service\Installer\PinChoice
  * @uses \OCA\Versioniq\BackgroundJob\JobRuntime
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 final class AutoUpdateJobSecurityTest extends TestCase {
 	use BuildsByParameterName;

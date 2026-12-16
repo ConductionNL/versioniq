@@ -48,7 +48,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\Versioniq\Service\Installer\InstallTarget
  * @uses \OCA\Versioniq\Service\Installer\InstallOptions
  * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  */
 final class RollbackToSnapshotTest extends TestCase {
 	/** @var array<string, string> */

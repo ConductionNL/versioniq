@@ -58,7 +58,7 @@ use ReflectionMethod;
  * @uses \OCA\Versioniq\Service\Installer\InstallOptions
  * @uses \OCA\Versioniq\Service\Installer\PinChoice
  * @uses \OCA\Versioniq\BackgroundJob\JobRuntime
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  */
 final class AutoUpdateJobPatchPolicyTest extends TestCase {
 	use BuildsByParameterName;
@@ -171,7 +171,7 @@ final class AutoUpdateJobPatchPolicyTest extends TestCase {
 	 * A `next_window` security fix skips the notice period; the regular update
 	 * of another app still waits for its announced opening (autoupdate-proposed-updates D5).
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function testANextWindowFixIsNotHeldByTheNoticePeriod(): void {
 		$this->givenANoticePeriod();
@@ -184,7 +184,7 @@ final class AutoUpdateJobPatchPolicyTest extends TestCase {
 	/**
 	 * A decline still holds a `next_window` fix back (autoupdate-proposed-updates D6).
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function testADeclinedNextWindowFixIsStillSkipped(): void {
 		$proposals = $this->givenANoticePeriod();

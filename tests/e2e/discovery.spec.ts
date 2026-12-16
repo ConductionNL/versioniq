@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import { discoverDiagnostics, openSettings, openTab } from "./helpers.ts";
 
 /**
@@ -17,18 +18,26 @@ test.describe("app discovery", () => {
 		await expect(page.getByTestId("discover-search-input")).toBeVisible();
 	});
 
+	// @e2e app-discovery::input-validation-mirrors-the-api
 	test("input shorter than two characters is not searched", async ({
 		page,
 	}) => {
 		await openSettings(page);
 		await openTab(page, "Discover");
 
+		const searches: string[] = [];
+		page.on("request", (request) => {
+			if (request.url().includes("/api/discover")) searches.push(request.url());
+		});
 		await page.getByTestId("discover-search-input").fill("a");
+		// Give the debounce a chance to fire before asserting nothing was sent.
+		await page.waitForTimeout(1500);
 		await expect(
 			page.getByTestId("discover-validation-hint"),
 		).toBeVisible();
 		// No request should have been fired, so no results or loading state.
 		await expect(page.getByTestId("discover-hit")).toHaveCount(0);
+		expect(searches, "no discover request is sent for one character").toEqual([]);
 	});
 
 	test("searching returns App Store hits with source badges and installed state", async ({
@@ -52,7 +61,7 @@ test.describe("app discovery", () => {
 		).toBeVisible();
 	});
 
-	// @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md
+	// @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md
 	test("a featured App Store hit names its publisher and the featured mark", async ({
 		page,
 	}) => {
@@ -78,6 +87,7 @@ test.describe("app discovery", () => {
 		).toBeVisible();
 	});
 
+	// @e2e app-discovery::already-installed-apps-annotated
 	test("an installed hit routes into its version picker", async ({
 		page,
 	}) => {
@@ -131,6 +141,7 @@ test.describe("app discovery", () => {
 		}
 	});
 
+	// @e2e app-discovery::no-match
 	test("a search with no matches shows the empty state", async ({ page }) => {
 		await openSettings(page);
 		await openTab(page, "Discover");

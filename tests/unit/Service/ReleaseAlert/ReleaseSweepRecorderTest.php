@@ -15,7 +15,7 @@ use OCA\Versioniq\Service\ReleaseAlert\ReleaseSweepRecorder;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
  */
 final class ReleaseSweepRecorderTest extends TestCase {
 	private const HERMIQ_14 = ['hermiq' => ['installedVersion' => '1.4.0', 'newestVersion' => '1.4.0', 'newestCompatibleVersion' => '1.4.0', 'sourceId' => 'github:ConductionNL/hermiq', 'error' => null]];

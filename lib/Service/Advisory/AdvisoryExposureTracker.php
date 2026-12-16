@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * Dismissal as a way to resolve (`dismissed`) arrives with
  * `advisories-triage`, which does not exist yet.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
  *
  * @psalm-api
  */
@@ -82,7 +82,7 @@ class AdvisoryExposureTracker {
 	 *                                                                                                                                                                       The correlations, keyed by target (an app id, or `:server`).
 	 * @param int $checkedAt Unix time of the check.
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
 	 */
 	public function track(array $snapshot, int $checkedAt): void {
 		$this->trackServerVersion();
@@ -195,7 +195,7 @@ class AdvisoryExposureTracker {
 	/**
 	 * Record a changed server version; the first run only remembers it.
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
 	 */
 	private function trackServerVersion(): void {
 		$current = $this->serverVersion->current();

@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * An NCSC-NL record's version match and per-target records (advisories-ncsc-feed D4, D6).
  *
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
  */
 final class NcscDocumentTest extends TestCase {
 	public function testARangeThatIncludesTheVersionIsAffected(): void {

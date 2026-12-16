@@ -101,7 +101,7 @@ class ForgeRegistry implements ForgeRegistryInterface {
 	 * GitLab: gitlab.com unless a self-managed host is set, the API under
 	 * `/api/v4` unless an `api_base` override names another (design D2).
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	private function registerGitlab(): void {
 		$web = $this->baseUrl(self::FORGE_GITLAB, 'web_base', self::GITLAB_WEB_DEFAULT);
@@ -230,7 +230,7 @@ class ForgeRegistry implements ForgeRegistryInterface {
 	 * The GitLab host releases come from: gitlab.com, or the self-managed
 	 * host set on the Sources tab.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function gitlabHost(): string {
 		return $this->forges[self::FORGE_GITLAB]->webBaseUrl;
@@ -243,7 +243,7 @@ class ForgeRegistry implements ForgeRegistryInterface {
 	 *
 	 * @throws InvalidArgumentException when the host is not a bare https address
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function setGitlabHost(string $host): void {
 		$this->storeHost(forgeId: self::FORGE_GITLAB, host: $host);
@@ -275,7 +275,7 @@ class ForgeRegistry implements ForgeRegistryInterface {
 	 * Whether an address is https with a host and nothing a host must not carry:
 	 * no username, password, query or fragment.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	private static function isBareHttpsAddress(string $address): bool {
 		$parts = parse_url($address);

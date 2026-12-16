@@ -57,7 +57,7 @@ describe('isPreRelease', () => {
 })
 
 // releases-channel-and-prereleases: the version's own onChannel replaces the update-channel rule.
-// @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+// @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
 describe('isBlockedBySafeMode with the app release channel', () => {
 	const stableServer = { enabled: true, installedVersion: '2.4.0', updateChannel: 'stable' }
 
