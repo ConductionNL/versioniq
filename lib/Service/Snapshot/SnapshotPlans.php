@@ -42,7 +42,7 @@ class SnapshotPlans {
 		$pins = [];
 		/** @var array-key $appId PHP turns a numeric key into an int, so the cast stays. */
 		foreach ($this->pinStore->all() as $appId => $pin) {
-			$pins[(string)$appId] = $pin->version;
+			$pins[$appId] = $pin->version;
 		}
 		$draft = $this->planner->plan($snapshot, $installed, $pins);
 		$lastChangedAt = $this->lastChanges($draft, $snapshot->takenAt);

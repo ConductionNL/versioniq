@@ -45,10 +45,8 @@ final class RollbackPlanner {
 	public function plan(InstanceSnapshot $snapshot, array $installedApps, array $pins = [], array $lastChangedAt = []): array {
 		$current = self::currentVersions($installedApps);
 		$steps = [];
-		/** @var array-key $appId PHP turns a numeric key into an int, so the cast stays. */
 		foreach ($snapshot->apps as $appId => $app) {
-			$id = (string)$appId;
-			$steps[] = self::step(['appId' => $id, 'pinnedTo' => $pins[$id] ?? null] + $app, $current[$id] ?? null);
+			$steps[] = self::step(['appId' => $appId, 'pinnedTo' => $pins[$appId] ?? null] + $app, $current[$appId] ?? null);
 		}
 
 		return self::ordered(array_merge($steps, self::added($snapshot, $current)), $lastChangedAt);
@@ -62,9 +60,8 @@ final class RollbackPlanner {
 	 */
 	private static function added(InstanceSnapshot $snapshot, array $current): array {
 		$steps = [];
-		/** @var array-key $appId PHP turns a numeric key into an int, so the cast stays. */
 		foreach (array_diff_key($current, $snapshot->apps) as $appId => $version) {
-			$steps[] = ['appId' => (string)$appId, 'kind' => 'added', 'from' => $version, 'to' => null, 'sourceId' => null, 'pinnedTo' => null];
+			$steps[] = ['appId' => $appId, 'kind' => 'added', 'from' => $version, 'to' => null, 'sourceId' => null, 'pinnedTo' => null];
 		}
 
 		return $steps;
@@ -118,7 +115,9 @@ final class RollbackPlanner {
 			 * @param RollbackStep $a
 			 * @param RollbackStep $b
 			 */
-			static fn (array $a, array $b): int => self::sortKey($a, $lastChangedAt) <=> self::sortKey($b, $lastChangedAt),
+			static function (array $a, array $b) use ($lastChangedAt): int {
+				return self::sortKey($a, $lastChangedAt) <=> self::sortKey($b, $lastChangedAt);
+			}
 		);
 
 		return $steps;
