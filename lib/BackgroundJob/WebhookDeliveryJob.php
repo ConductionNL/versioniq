@@ -43,6 +43,8 @@ class WebhookDeliveryJob extends QueuedJob {
 
 	/**
 	 * @param mixed $argument `{targetId, alert, attempt}`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
 	 */
 	protected function run($argument): void {
 		if (!is_array($argument)) {
