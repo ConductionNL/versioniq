@@ -76,7 +76,7 @@ class CommandCheck {
 	 * only the tail, then closes the process.
 	 *
 	 * @param resource $process
-	 * @param array<int, resource> $pipes
+	 * @param array<array-key, resource> $pipes
 	 * @return array{0: ?int, 1: string, 2: bool} exit code, output tail, timed out
 	 */
 	private function collect($process, array $pipes, int $timeout): array {

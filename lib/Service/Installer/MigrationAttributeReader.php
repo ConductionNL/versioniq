@@ -178,7 +178,7 @@ class MigrationAttributeReader {
 	/**
 	 * Import matches keyed by the name the source uses: the alias, else the short name.
 	 *
-	 * @param list<array<int, string>> $matches
+	 * @param list<array<array-key, string>> $matches
 	 * @return array<string, string>
 	 */
 	private static function byAlias(array $matches): array {
