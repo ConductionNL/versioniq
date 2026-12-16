@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * GitHub's verified-organisation answer, kept a week per owner.
  *
- * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+ * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
  * @covers \OCA\Versioniq\Service\Discovery\PublisherTrustCache
  */
 final class PublisherTrustCacheTest extends TestCase {

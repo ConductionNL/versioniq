@@ -21,7 +21,7 @@ use Throwable;
  * A period of whole days in the admin's time zone, as UTC bounds of the
  * audit table's `created_at` (audit-security-reports D5).
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 final class AuditPeriod {
 	/** The stored timestamp format, UTC. */
@@ -51,7 +51,7 @@ final class AuditPeriod {
 	 *
 	 * @throws InvalidArgumentException When a date or the time zone cannot be read, or `from` is after `to`.
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public static function fromDays(string $from, string $to, string $timeZone): self {
 		$zone = self::zone(timeZone: $timeZone);
@@ -81,7 +81,7 @@ final class AuditPeriod {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public function contains(string $createdAt): bool {
 		return $createdAt >= $this->fromUtc && ($this->toUtc === null || $createdAt <= $this->toUtc);

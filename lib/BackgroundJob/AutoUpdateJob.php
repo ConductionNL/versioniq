@@ -113,7 +113,7 @@ class AutoUpdateJob extends TimedJob {
 	/**
 	 * The run itself, under the job's audit origin.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
 	 */
 	private function runUpdates(): void {
 		$file = $this->fileContents();
@@ -155,7 +155,7 @@ class AutoUpdateJob extends TimedJob {
 	 * @param list<string> $dueKinds
 	 * @param PolicyFileContents|null $file The policy file in file mode, else null.
 	 *
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	private function runDue(array $dueKinds, ?PolicyFileContents $file, \DateTimeInterface $now): void {
 		if ($dueKinds === []) {
@@ -190,7 +190,7 @@ class AutoUpdateJob extends TimedJob {
 	 * approved. Without notice, approval or
 	 * declines nothing is held back.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function isHeldBack(AutoUpdateMember $member, \DateTimeInterface $now): bool {
@@ -235,7 +235,7 @@ class AutoUpdateJob extends TimedJob {
 	 *
 	 * @return array{rows: array<string, mixed>, fresh: bool}
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
 	 */
 	private function advisorySnapshot(): array {
 		$snapshot = $this->stores->security->advisoryResults->read();
@@ -259,7 +259,7 @@ class AutoUpdateJob extends TimedJob {
 	 * group's installs are audited as "Update group {name}" and reported in
 	 * one notification per group instead of one per app.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function installPlanned(AutoUpdatePlan $plan, \DateTimeInterface $now): void {
@@ -367,7 +367,7 @@ class AutoUpdateJob extends TimedJob {
 	 * stores are the source; false when the file cannot be used, which makes
 	 * the run do nothing rather than fall back to the stores.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	private function fileContents(): PolicyFileContents|null|false {
 		$source = $this->stores->policySource;
@@ -437,7 +437,7 @@ class AutoUpdateJob extends TimedJob {
 	 * @param list<string> $securityAdvisories The advisories of a security fix installed before the minimum age
 	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	private function attemptInstall(InstallTarget $target, string $installedVersion, bool $notify = true, array $securityAdvisories = []): bool {
 		$blocked = $this->install->checkRunner->matches($target->appId) ? $this->gateHint($target) : null;
@@ -525,7 +525,7 @@ class AutoUpdateJob extends TimedJob {
 	 * first install; a sweep that installs nothing takes none. A failing
 	 * snapshot is logged and does not stop the sweep.
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	private function snapshotBeforeFirstInstall(): void {
 		if ($this->snapshotTaken || $this->snapshotTaker === null) {
@@ -544,7 +544,7 @@ class AutoUpdateJob extends TimedJob {
 	 * command line, and returns the hint naming what failed, or null when the
 	 * dry run and every check passed.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	private function gateHint(InstallTarget $target): ?string {
 		$dryRun = $this->install->installerService->installAppVersion(new InstallRequest(

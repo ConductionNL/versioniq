@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Versioniq\Service\Audit\AuditOrigin
  * @covers \OCA\Versioniq\Service\Audit\AuditLogger
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md
  */
 final class AuditOriginAndForwardingTest extends TestCase {
 	/** @var list<AuditEntry> */

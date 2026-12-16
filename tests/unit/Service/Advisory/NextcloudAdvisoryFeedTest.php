@@ -314,7 +314,7 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 	 * link the GHSA record carries, for every target it names, and leaves
 	 * them empty when the record has none.
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.1
 	 */
 	public function testKeepsTheCveIdsDateAndLinkOfTheRecord(): void {
 		$full = $this->advisory('GHSA-aaaa', [['package' => 'Mail', 'patched' => '3.7.25'], ['package' => 'Talk', 'patched' => '21.1.10']]) + [

@@ -32,7 +32,7 @@ describe('ServerCompatBadge', () => {
 	})
 
 	// inventory-upgrade-readiness 1.3:
-	// @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
+	// @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
 	it('shows a version that does not run on this PHP as such', () => {
 		const wrapper = mount(ServerCompatBadge, { props: { serverCompatible: true, phpCompatible: false } })
 		const php = wrapper.find('[data-testid="php-compat-badge"]')

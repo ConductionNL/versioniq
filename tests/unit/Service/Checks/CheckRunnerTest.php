@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Service\Checks\CommandCheck
  * @covers \OCA\Versioniq\Service\Checks\CheckSubject
  * @uses \OCA\Versioniq\Service\Checks\UpdateCheck
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 final class CheckRunnerTest extends TestCase {
 	/** @var list<array{url: string, options: array<string, mixed>}> */

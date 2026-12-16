@@ -181,7 +181,7 @@ final class FailureClassifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function testTheChecksFailedHintsNameTheCheckAndItsDetail(): void {
 		$classifier = $this->build();

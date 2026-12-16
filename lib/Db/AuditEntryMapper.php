@@ -54,7 +54,7 @@ class AuditEntryMapper extends QBMapper {
 	 * immutable and admin-readable".
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
 	 * @return list<AuditEntry>
 	 */
 	public function findPage(?string $appId, int $limit, int $offset, ?string $origin = null): array {
@@ -90,7 +90,7 @@ class AuditEntryMapper extends QBMapper {
 	 * The newest successful install row of an app, or null when it has none;
 	 * the row an SBOM copy is kept with (inventory-export-sbom-metrics D4).
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	public function findLatestSuccessfulInstall(string $appId): ?AuditEntry {
 		$qb = $this->db->getQueryBuilder();
@@ -113,7 +113,7 @@ class AuditEntryMapper extends QBMapper {
 	 * widely it runs and how installs of it went". Other operations, and
 	 * install rows without a target version, are not counted.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md
 	 * @return array<string, array{succeeded: int, failed: int}> Version => counts.
 	 */
 	public function countOutcomesByVersion(string $appId): array {
@@ -128,7 +128,9 @@ class AuditEntryMapper extends QBMapper {
 
 		$counts = [];
 		$result = $qb->executeQuery();
-		while (($row = $result->fetchAssociative()) !== false) {
+		// fetch() (associative by default) rather than fetchAssociative(): IResult
+		// has the latter only from Nextcloud 33, and info.xml supports 32.
+		while (($row = $result->fetch()) !== false) {
 			$version = $row['to_version'] ?? null;
 			if (!is_string($version) || $version === '') {
 				continue;
@@ -154,7 +156,7 @@ class AuditEntryMapper extends QBMapper {
 	 * version, or null; the manifest's `runningSince` fallback
 	 * (install-multi-instance-promotion design D3).
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/design.md
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md
 	 */
 	public function findNewestSuccessTo(string $appId, string $toVersion): ?AuditEntry {
 		$qb = $this->db->getQueryBuilder();
@@ -187,7 +189,7 @@ class AuditEntryMapper extends QBMapper {
 	 *
 	 * @return list<AuditEntry>
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public function findBetween(string $fromUtc, ?string $toUtc, ?string $appId, ?string $operation, int $limit, int $offset = 0, bool $newestFirst = false): array {
 		$direction = $newestFirst ? 'DESC' : 'ASC';

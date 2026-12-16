@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Versioniq\Service\Policy\PatchPolicy
  * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  */
 final class PatchPolicyTest extends TestCase {
 	/** @return array<string, mixed> The design's example policy. */

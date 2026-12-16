@@ -262,7 +262,7 @@ final class AuditLoggerTest extends TestCase {
 	 * An entry names the advisories it is about as a JSON list, read back as
 	 * a list; an entry without them stores null (audit-security-reports D2).
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
 	 */
 	public function testAdvisoriesAreStoredAsAJsonListAndReadBack(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
