@@ -53,7 +53,7 @@ class StoreSignatureCheck {
 	/**
 	 * The App Store release of this version when it carries a signature and a certificate, or null.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return array{signature: string, certificate: string, ...<string, mixed>}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
@@ -69,20 +69,23 @@ class StoreSignatureCheck {
 
 		$signature = $release['signature'] ?? null;
 		$certificate = $release['certificate'] ?? null;
+		if (!is_string($signature) || !is_string($certificate) || $signature === '' || $certificate === '') {
+			return null;
+		}
 
-		return is_string($signature) && is_string($certificate) && $signature !== '' && $certificate !== '' ? $release : null;
+		return array_merge($release, ['signature' => $signature, 'certificate' => $certificate]);
 	}
 
 	/**
 	 * Whether the release's signature verifies the archive at `$archivePath`.
 	 *
-	 * @param array<string, mixed> $release A release with a string signature and certificate.
+	 * @param array{signature: string, certificate: string, ...<string, mixed>} $release A release with a string signature and certificate.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
 	private static function verifiesArchive(array $release, string $archivePath): bool {
 		$bytes = @file_get_contents($archivePath);
 
-		return is_string($bytes) && ArchiveSignature::verifies($bytes, $release);
+		return is_string($bytes) && ArchiveSignature::verifies($bytes, ['signature' => $release['signature'], 'certificate' => $release['certificate']]);
 	}
 }

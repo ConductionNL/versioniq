@@ -79,7 +79,7 @@ class AdvisoryExposureTracker {
 	 * Compare a new advisory snapshot with the open pairs and record what changed.
 	 *
 	 * @param array<string, array{appId?: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string}>, error: ?string}> $snapshot
-	 *                                                                                                                                                                       The correlations, keyed by target (an app id, or `:server`).
+	 *                                                                                                                                                                        The correlations, keyed by target (an app id, or `:server`).
 	 * @param int $checkedAt Unix time of the check.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
@@ -102,7 +102,7 @@ class AdvisoryExposureTracker {
 				operation: self::OPERATION_OPEN,
 				versions: new AuditedVersions(null, $pair['version'], null),
 				message: $firstRun ? self::TRACKING_STARTED : null,
-				advisory: $pair,
+				advisory: ['id' => $pair['id'], 'severity' => $pair['severity']],
 			);
 			$open[$key] = [
 				'openedAt' => $checkedAt,
@@ -117,7 +117,9 @@ class AdvisoryExposureTracker {
 				continue;
 			}
 
-			[$target, $advisoryId] = explode('|', $key, 2);
+			$parts = explode('|', $key, 2);
+			$target = $parts[0];
+			$advisoryId = $parts[1] ?? '';
 			$row = ($snapshot[$target] ?? null);
 			if (is_array($row) && ($row['error'] ?? null) !== null) {
 				// Not reached this time: never count a failure as a fix.
@@ -128,7 +130,7 @@ class AdvisoryExposureTracker {
 			$this->record(
 				target: $target,
 				operation: self::OPERATION_RESOLVED,
-				versions: new AuditedVersions($exposure['version'] ?? null, $installed, null),
+				versions: new AuditedVersions(self::stringOrNull($exposure['version'] ?? null), $installed, null),
 				message: $this->howResolved(exposure: $exposure, advisoryId: $advisoryId, row: $row),
 				advisory: ['id' => $advisoryId, 'severity' => (string)($exposure['severity'] ?? AdvisorySeverity::UNKNOWN)],
 			);
@@ -152,17 +154,17 @@ class AdvisoryExposureTracker {
 				continue;
 			}
 
-			foreach (($row['advisories'] ?? []) as $advisory) {
-				$id = (string)($advisory['id'] ?? '');
+			foreach (self::rows($row['advisories'] ?? null) as $advisory) {
+				$id = self::stringOrNull($advisory['id'] ?? null) ?? '';
 				if ($id === '') {
 					continue;
 				}
 
 				$pairs[$target . '|' . $id] = [
-					'target' => (string)$target,
+					'target' => $target,
 					'id' => $id,
-					'severity' => (string)($advisory['severity'] ?? AdvisorySeverity::UNKNOWN),
-					'version' => $row['installedVersion'] ?? null,
+					'severity' => self::stringOrNull($advisory['severity'] ?? null) ?? AdvisorySeverity::UNKNOWN,
+					'version' => self::stringOrNull($row['installedVersion'] ?? null),
 				];
 			}
 		}
@@ -173,9 +175,9 @@ class AdvisoryExposureTracker {
 	/**
 	 * How an open pair ended.
 	 *
-	 * @param array<string, mixed>      $exposure   The open pair.
-	 * @param string                    $advisoryId The advisory.
-	 * @param array<string, mixed>|null $row        The target's row now, null when it is gone.
+	 * @param array<string, mixed> $exposure The open pair.
+	 * @param string $advisoryId The advisory.
+	 * @param array<string, mixed>|null $row The target's row now, null when it is gone.
 	 *
 	 * @return string `update`, `withdrawn` or `not_affected`.
 	 */
@@ -185,8 +187,8 @@ class AdvisoryExposureTracker {
 		}
 
 		$history = array_map(
-			static fn (array $advisory): string => (string)($advisory['id'] ?? ''),
-			($row['advisories'] ?? [])
+			static fn (array $advisory): string => self::stringOrNull($advisory['id'] ?? null) ?? '',
+			self::rows($row['advisories'] ?? null)
 		);
 
 		return in_array($advisoryId, $history, true) ? self::HOW_NOT_AFFECTED : self::HOW_WITHDRAWN;
@@ -219,11 +221,11 @@ class AdvisoryExposureTracker {
 	/**
 	 * Write one exposure entry.
 	 *
-	 * @param string                               $target    The app id or `:server`.
-	 * @param string                               $operation The audit operation.
-	 * @param AuditedVersions                      $versions  From and to version.
-	 * @param string|null                          $message   How, or `tracking started`.
-	 * @param array{id: string, severity: string} $advisory  The advisory.
+	 * @param string $target The app id or `:server`.
+	 * @param string $operation The audit operation.
+	 * @param AuditedVersions $versions From and to version.
+	 * @param string|null $message How, or `tracking started`.
+	 * @param array{id: string, severity: string} $advisory The advisory.
 	 */
 	private function record(string $target, string $operation, AuditedVersions $versions, ?string $message, array $advisory): void {
 		$this->auditLogger->record(
@@ -247,13 +249,55 @@ class AdvisoryExposureTracker {
 		}
 
 		try {
+			/** @var mixed $decoded */
 			$decoded = json_decode($raw, true, 8, JSON_THROW_ON_ERROR);
 		} catch (\JsonException $error) {
 			$this->logger->warning('AdvisoryExposureTracker: the open exposures could not be read; starting over', ['message' => $error->getMessage()]);
 			return null;
 		}
 
-		return is_array($decoded) ? $decoded : null;
+		if (!is_array($decoded)) {
+			return null;
+		}
+
+		$open = [];
+		/** @var mixed $exposure */
+		foreach ($decoded as $key => $exposure) {
+			if (is_array($exposure)) {
+				/** @var array<string, mixed> $exposure */
+				$open[(string)$key] = $exposure;
+			}
+		}
+
+		return $open;
+	}
+
+	/**
+	 * The value when it is a string, else null.
+	 */
+	private static function stringOrNull(mixed $value): ?string {
+		return is_string($value) ? $value : null;
+	}
+
+	/**
+	 * The array items of a value that should be a list of rows; anything else reads as none.
+	 *
+	 * @return list<array<array-key, mixed>>
+	 */
+	private static function rows(mixed $value): array {
+		if (!is_array($value)) {
+			return [];
+		}
+
+		$rows = [];
+		/** @var mixed $item */
+		foreach ($value as $item) {
+			if (is_array($item)) {
+				$rows[] = $item;
+			}
+		}
+
+		return $rows;
 	}
 
 	/**
