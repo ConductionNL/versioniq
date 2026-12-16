@@ -91,7 +91,7 @@ class RollbackRunner {
 	/**
 	 * Counts of a run's outcomes.
 	 *
-	 * @param list<array{outcome: string}> $outcomes
+	 * @param list<array{outcome: string, ...<string, mixed>}> $outcomes
 	 * @return array{succeeded: int, failed: int, skipped: int}
 	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
