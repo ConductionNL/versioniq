@@ -37,6 +37,9 @@ final class UploadedArchiveTest extends TestCase {
 
 	private bool $folderExists = false;
 
+	/** Whether newFile() closes the stream it is given, as Nextcloud 34 does. */
+	private bool $newFileClosesStream = false;
+
 	private string $dir = '';
 
 	/** Whether the stored archives can be opened for reading. */
@@ -74,6 +77,17 @@ final class UploadedArchiveTest extends TestCase {
 			$this->uploads()->inspected($result['token']),
 		);
 		self::assertTrue($this->folderExists);
+	}
+
+	public function testAnArchiveIsKeptWhenTheFolderClosesTheStream(): void {
+		// Nextcloud 34 closes the stream newFile() writes; a second fclose()
+		// was a TypeError that failed every upload with a 500 (live, 7 Dec).
+		$this->newFileClosesStream = true;
+		$path = $this->archive(['myapp/appinfo/info.xml' => self::infoXml('myapp', '2.1.0')]);
+
+		$result = $this->uploads()->store($path);
+
+		self::assertSame((string)file_get_contents($path), $this->files[$result['token'] . '.tar.gz']);
 	}
 
 	public function testOnlyTheInfoXmlOfTheAppFolderCounts(): void {
@@ -463,6 +477,9 @@ final class UploadedArchiveTest extends TestCase {
 		$folder->method('getFile')->willReturnCallback(fn (string $name): ISimpleFile => $this->file($name));
 		$folder->method('newFile')->willReturnCallback(function (string $name, $content = null): ISimpleFile {
 			$this->files[$name] = is_resource($content) ? (string)stream_get_contents($content) : (string)$content;
+			if ($this->newFileClosesStream && is_resource($content)) {
+				fclose($content);
+			}
 			return $this->file($name);
 		});
 		$folder->method('getDirectoryListing')->willReturnCallback(
