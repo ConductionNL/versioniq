@@ -85,7 +85,10 @@ class AdvisoryTriageStore {
 			return [];
 		}
 
-		return array_filter($decoded, static fn (mixed $entry): bool => is_array($entry));
+		/** @var array<string, array<string, mixed>> $map */
+		$map = array_filter($decoded, static fn (mixed $entry): bool => is_array($entry));
+
+		return $map;
 	}
 
 	/**
