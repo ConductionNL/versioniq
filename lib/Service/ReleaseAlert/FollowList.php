@@ -135,13 +135,21 @@ class FollowList {
 	 * @return FollowEntry|null
 	 */
 	private static function entry(mixed $entry): ?array {
-		if (!is_array($entry) || !is_string($entry['appId'] ?? null) || $entry['appId'] === '') {
+		if (!is_array($entry)) {
+			return null;
+		}
+
+		/** @var mixed $appId */
+		$appId = ($entry['appId'] ?? null);
+		/** @var mixed $sourceId */
+		$sourceId = ($entry['sourceId'] ?? null);
+		if (!is_string($appId) || $appId === '') {
 			return null;
 		}
 
 		return [
-			'appId' => $entry['appId'],
-			'sourceId' => is_string($entry['sourceId'] ?? null) ? $entry['sourceId'] : null,
+			'appId' => $appId,
+			'sourceId' => is_string($sourceId) ? $sourceId : null,
 			'addedBy' => (string)($entry['addedBy'] ?? ''),
 			'addedAt' => (string)($entry['addedAt'] ?? ''),
 		];
