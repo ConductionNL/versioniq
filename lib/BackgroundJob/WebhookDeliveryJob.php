@@ -43,13 +43,23 @@ class WebhookDeliveryJob extends QueuedJob {
 	 * @param mixed $argument `{targetId, alert, attempt}`.
 	 */
 	protected function run($argument): void {
-		$target = is_array($argument) && is_string($argument['targetId'] ?? null) ? $this->targets->forDelivery($argument['targetId']) : null;
-		if ($target === null || $target['enabled'] !== true || !is_array($argument['alert'] ?? null)) {
+		if (!is_array($argument)) {
 			return;
 		}
 
-		$result = $this->sender->send($target, $argument['alert']);
-		$attempt = (int)($argument['attempt'] ?? 1);
+		/** @var mixed $targetId */
+		$targetId = ($argument['targetId'] ?? null);
+		$alert = ($argument['alert'] ?? null);
+		$target = is_string($targetId) ? $this->targets->forDelivery($targetId) : null;
+		if ($target === null || $target['enabled'] !== true || !is_array($alert)) {
+			return;
+		}
+
+		/** @var array{kind: string, subject: string, parameters: array<string, mixed>, text: string} $alert */
+		$result = $this->sender->send($target, $alert);
+		/** @var mixed $attempt */
+		$attempt = ($argument['attempt'] ?? 1);
+		$attempt = is_numeric($attempt) ? (int)$attempt : 1;
 		if (!$result['ok'] && $attempt < self::MAX_ATTEMPTS) {
 			$this->jobList->add(self::class, ['attempt' => $attempt + 1] + $argument);
 
