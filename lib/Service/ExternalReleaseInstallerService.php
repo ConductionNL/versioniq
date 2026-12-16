@@ -134,7 +134,7 @@ class ExternalReleaseInstallerService {
 	 * @param string $checkContext Where the request runs, {@see CheckRunner::CONTEXT_WEB} or
 	 *                             {@see CheckRunner::CONTEXT_CLI}; a dry run runs the update checks
 	 *                             that match the app on the unpacked package and returns them as `checks`.
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>}
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>, backup?: array<string, mixed>}
 	 * @throws Exception
 	 * @throws ShaMismatchException
 	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
@@ -169,7 +169,7 @@ class ExternalReleaseInstallerService {
 	 * recorded digests do not apply to an upload, and the binding is returned
 	 * unchanged. The install is audited and cached under source id `upload`.
 	 *
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null}
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, passed: bool, outcome: string, detail: string}>, backup?: array<string, mixed>}
 	 * @throws Exception
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
@@ -227,7 +227,7 @@ class ExternalReleaseInstallerService {
 	 * Runs the install steps in order: guards, download and integrity checks,
 	 * staging, then either the dry-run report or the file swap and finalize.
 	 *
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>}
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>, backup?: array<string, mixed>}
 	 */
 	private function runInstall(ExternalInstallRun $run): array {
 		$this->assertInstallable($run);
@@ -523,7 +523,7 @@ class ExternalReleaseInstallerService {
 	/**
 	 * Swaps the app files, finalizes, drops the backup, persists the archive and records the success.
 	 *
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null}
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, backup?: array<string, mixed>}
 	 */
 	private function swapAndFinalize(ExternalInstall $install): array {
 		$this->keepBackup($install);
@@ -654,7 +654,7 @@ class ExternalReleaseInstallerService {
 	 * The envelope returned for a dry run (no `installedApp`) or a completed install.
 	 *
 	 * @param array{binding: SourceBinding, installedApp?: string} $outcome
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null}
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, backup?: array<string, mixed>}
 	 */
 	private function resultEnvelope(ExternalInstall $install, array $outcome): array {
 		$dryRun = !isset($outcome['installedApp']);
