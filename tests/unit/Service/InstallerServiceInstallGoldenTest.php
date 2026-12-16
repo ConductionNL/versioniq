@@ -560,7 +560,7 @@ final class InstallerServiceInstallGoldenTest extends TestCase {
 	 * so a stale catalogue that still lists it cannot install it
 	 * (safety-withdrawn-and-revoked, design D3).
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
 	 */
 	public function testAWithdrawnTargetIsRefusedBeforeTheSourceIsAsked(): void {
 		$result = json_decode($this->runCase(['withdrawn' => ['2.0.0']]), true, 512, JSON_THROW_ON_ERROR);
@@ -579,7 +579,7 @@ final class InstallerServiceInstallGoldenTest extends TestCase {
 	/**
 	 * Another version being withdrawn does not stand in the way.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
 	 */
 	public function testAnotherWithdrawnVersionDoesNotBlockTheInstall(): void {
 		$plain = json_decode($this->runCase([]), true, 512, JSON_THROW_ON_ERROR);

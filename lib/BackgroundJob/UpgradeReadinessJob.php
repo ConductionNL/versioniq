@@ -23,7 +23,7 @@ use Throwable;
  * report (inventory-upgrade-readiness D4). The argument carries the two
  * targets: `{server: string, php: string}`.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  *
  * @psalm-api
  */
@@ -40,7 +40,7 @@ class UpgradeReadinessJob extends QueuedJob {
 	/**
 	 * @param mixed $argument `{server: string, php: string}`
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
 	 */
 	protected function run($argument): void {
 		$targets = self::targets($argument);

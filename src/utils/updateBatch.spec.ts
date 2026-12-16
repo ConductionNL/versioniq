@@ -2,7 +2,7 @@ import type { PendingUpdate } from './pendingUpdates.ts'
 // SPDX-License-Identifier: EUPL-1.2
 // Update all runs in the browser, one app at a time: a failure never stops
 // the run, and a stop lets the current install finish.
-// @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md
+// @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md
 import type { BatchCandidate, BatchRow } from './updateBatch.ts'
 
 import { describe, expect, it, vi } from 'vitest'

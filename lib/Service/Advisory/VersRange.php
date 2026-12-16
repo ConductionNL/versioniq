@@ -22,7 +22,7 @@ namespace OCA\Versioniq\Service\Advisory;
  * document that does not state its versions must not mark an installed
  * version affected.
  *
- * @spec openspec/changes/advisories-ncsc-feed/design.md
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
  * @psalm-api
  */
 final class VersRange {
@@ -38,7 +38,7 @@ final class VersRange {
 	 *
 	 * @return bool|null True inside, false outside, null when unknown or unparseable.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 */
 	public static function matches(string $vers, string $version): ?bool {
 		$constraints = self::parse(vers: $vers);
@@ -54,7 +54,7 @@ final class VersRange {
 	 * The VERS answer for parsed constraints: `*` holds every version, `=` and
 	 * `!=` decide first, and the ordering constraints form intervals.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param list<array{0: string, 1: string}> $constraints The constraints.
 	 */
 	private static function decide(array $constraints, string $installed): bool {
@@ -81,7 +81,7 @@ final class VersRange {
 	/**
 	 * True when an `=` names the version, false when a `!=` does, else null.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param list<array{0: string, 1: string}> $constraints The constraints.
 	 */
 	private static function equality(array $constraints, string $installed): ?bool {
@@ -97,7 +97,7 @@ final class VersRange {
 	/**
 	 * The `<`, `<=`, `>`, `>=` constraints, sorted by version.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param list<array{0: string, 1: string}> $constraints The constraints.
 	 * @return list<array{0: string, 1: string}>
 	 */
@@ -119,7 +119,7 @@ final class VersRange {
 	 *
 	 * @return bool Whether the version falls in one of the intervals.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 */
 	private static function inIntervals(array $constraints, string $version): bool {
 		$count = count($constraints);
@@ -142,7 +142,7 @@ final class VersRange {
 	 * the first pair, an open upper end after the last, or the closed
 	 * interval between a lower and an upper bound.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array{current: array{0: string, 1: string}, next: array{0: string, 1: string}, first: bool, last: bool} $pair The pair.
 	 */
 	private static function pairHolds(array $pair, string $version): bool {
@@ -154,7 +154,7 @@ final class VersRange {
 	/**
 	 * A leading `<` or `<=` the version satisfies.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array{current: array{0: string, 1: string}, next: array{0: string, 1: string}, first: bool, last: bool} $pair The pair.
 	 */
 	private static function openBelow(array $pair, string $version): bool {
@@ -164,7 +164,7 @@ final class VersRange {
 	/**
 	 * A trailing `>` or `>=` the version satisfies.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array{current: array{0: string, 1: string}, next: array{0: string, 1: string}, first: bool, last: bool} $pair The pair.
 	 */
 	private static function openAbove(array $pair, string $version): bool {
@@ -174,7 +174,7 @@ final class VersRange {
 	/**
 	 * A lower bound followed by an upper bound, both satisfied.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array{current: array{0: string, 1: string}, next: array{0: string, 1: string}, first: bool, last: bool} $pair The pair.
 	 */
 	private static function between(array $pair, string $version): bool {
@@ -186,7 +186,7 @@ final class VersRange {
 	/**
 	 * Whether a constraint is `<` or `<=`.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array{0: string, 1: string} $constraint The constraint.
 	 */
 	private static function isUpper(array $constraint): bool {
@@ -196,7 +196,7 @@ final class VersRange {
 	/**
 	 * Whether a constraint is `>` or `>=`.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array{0: string, 1: string} $constraint The constraint.
 	 */
 	private static function isLower(array $constraint): bool {
@@ -211,7 +211,7 @@ final class VersRange {
 	 *
 	 * @return bool The answer.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 */
 	private static function satisfies(string $version, array $constraint): bool {
 		$operator = ['<' => '<', '<=' => '<=', '>' => '>', '>=' => '>='][$constraint[0]];
@@ -225,7 +225,7 @@ final class VersRange {
 	 *
 	 * @return list<array{0: string, 1: string}>|null The constraints.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 */
 	private static function parse(string $vers): ?array {
 		$body = self::body(vers: $vers);
@@ -239,7 +239,7 @@ final class VersRange {
 	/**
 	 * The part after `vers:<scheme>/`, or null for `vers:unknown` or anything that is not a range.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 */
 	private static function body(string $vers): ?string {
 		if (preg_match('#^vers:([a-z0-9.+-]+)/(.+)$#i', trim($vers), $m) !== 1) {
@@ -252,7 +252,7 @@ final class VersRange {
 	/**
 	 * The `|`-joined constraints of a body, or null when one cannot be read.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @return list<array{0: string, 1: string}>|null
 	 */
 	private static function constraints(string $body): ?array {
@@ -271,7 +271,7 @@ final class VersRange {
 	/**
 	 * One constraint as comparator and bound; a bare version means `=`.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @return array{0: string, 1: string}|null
 	 */
 	private static function constraint(string $raw): ?array {

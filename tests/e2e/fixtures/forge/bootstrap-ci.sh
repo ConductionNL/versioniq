@@ -91,8 +91,13 @@ occ() { php "${NC_ROOT}/occ" "$@"; }
 # every fixture install fail as a network error rather than as a finding.
 occ config:app:set versioniq forge.forgejo.api_base --value="${BASE}/api/v1" > /dev/null
 occ config:app:set versioniq forge.forgejo.web_base --value="${BASE}" > /dev/null
-occ config:app:set versioniq forge.github.api_base --value="${BASE}" > /dev/null
-occ config:app:set versioniq forge.github.web_base --value="${BASE}" > /dev/null
+# The GitHub bases go to the fixture's https listener (same routes): the
+# settings API accepts an https GitHub base only, and the Settings tab sends
+# every stored address back on each Save, so an http base here made every
+# Save in the Settings tab fail with "Enter an https address ...".
+TLS_BASE="https://localhost:${FORGE_FIXTURE_TLS_PORT:-9443}"
+occ config:app:set versioniq forge.github.api_base --value="${TLS_BASE}" > /dev/null
+occ config:app:set versioniq forge.github.web_base --value="${TLS_BASE}" > /dev/null
 occ config:system:set allow_local_remote_servers --value=true --type=boolean > /dev/null
 
 # Trust the fixture's self-signed certificate. The OSV double answers on the

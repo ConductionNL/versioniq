@@ -22,7 +22,7 @@ namespace OCA\Versioniq\Service\Inventory;
  * @psalm-type SbomStamp = array{instanceId:string,timestamp:string,uuid:string}
  * @psalm-type SpdxComponent = array{name:string,version:string,purl:string,licence:?string,sha256:?string}
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
  */
 class SbomWriter {
 	public const FORMAT_CYCLONEDX = 'cyclonedx';
@@ -50,7 +50,7 @@ class SbomWriter {
 	 *
 	 * @throws \InvalidArgumentException For an unknown format.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
 	 */
 	public function write(array $inventory, string $format, array $stamp): string {
 		$document = match ($format) {
@@ -67,7 +67,7 @@ class SbomWriter {
 	 *
 	 * @param string|null $licence The declared licence.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
 	 */
 	public static function spdxId(?string $licence): ?string {
 		if ($licence === null) {

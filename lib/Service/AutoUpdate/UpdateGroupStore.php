@@ -24,7 +24,7 @@ use Psr\Log\LoggerInterface;
  *
  * Wired into the planner and the API by tasks 2.2 and 2.4.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  * @psalm-api
  */
 class UpdateGroupStore {
@@ -42,7 +42,7 @@ class UpdateGroupStore {
 	 *
 	 * @return list<UpdateGroup>
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function all(): array {
 		$decoded = $this->decoded();
@@ -99,7 +99,7 @@ class UpdateGroupStore {
 	 *
 	 * @param list<UpdateGroup> $groups
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function replaceAll(array $groups): void {
 		$this->config->setValueString(

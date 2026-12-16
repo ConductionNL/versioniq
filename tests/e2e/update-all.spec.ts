@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	awaitWebInstanceSettled,
 	execInInstance,
@@ -43,7 +44,7 @@ async function resetSecondApp(): Promise<void> {
  * Update all: two fixture apps with a newer release on the forge fixture are
  * updated in one run from the Apps tab, and each install is in the History.
  *
- * @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md
  */
 test.describe("update all", () => {
 	test.beforeEach(async ({ page }) => {

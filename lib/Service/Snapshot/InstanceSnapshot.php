@@ -15,7 +15,7 @@ namespace OCA\Versioniq\Service\Snapshot;
  * version, the bound source and whether it was enabled (install-bulk-rollback
  * design D1).
  *
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  * @psalm-api
  */
 final class InstanceSnapshot {
@@ -35,10 +35,10 @@ final class InstanceSnapshot {
 	 * @throws \InvalidArgumentException without an id, a time or who took it, or with an unknown reason
 	 */
 	public function __construct(array $meta, public readonly array $apps) {
-		$this->id = (string)($meta['id'] ?? '');
-		$this->takenAt = (string)($meta['takenAt'] ?? '');
-		$this->takenBy = (string)($meta['takenBy'] ?? '');
-		$this->reason = (string)($meta['reason'] ?? '');
+		$this->id = $meta['id'] ?? '';
+		$this->takenAt = $meta['takenAt'] ?? '';
+		$this->takenBy = $meta['takenBy'] ?? '';
+		$this->reason = $meta['reason'] ?? '';
 		$this->name = self::stringOrNull($meta['name'] ?? null);
 		$this->assertValid();
 	}
@@ -49,7 +49,7 @@ final class InstanceSnapshot {
 	 *
 	 * @param array{id?: string, takenAt?: string, takenBy?: string, reason?: string, name?: ?string} $meta
 	 * @param list<array<string, mixed>> $installedApps The app cards.
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public static function fromInstalledApps(array $meta, array $installedApps): self {
 		$apps = [];
@@ -64,11 +64,15 @@ final class InstanceSnapshot {
 	/**
 	 * @param array<array-key, mixed> $payload
 	 * @throws \InvalidArgumentException on a payload that is not a snapshot
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public static function fromArray(array $payload): self {
 		$apps = [];
+		/** @var mixed $app */
 		foreach ((array)($payload['apps'] ?? []) as $appId => $app) {
+			if (!is_string($appId)) {
+				throw new \InvalidArgumentException('Malformed app entry in snapshot');
+			}
 			$apps[$appId] = self::storedApp($appId, $app);
 		}
 		$name = self::stringOrNull($payload['name'] ?? null);
@@ -93,7 +97,7 @@ final class InstanceSnapshot {
 	 * is not `notInstalled` and the version is a non-empty string, else null.
 	 *
 	 * @param array<array-key, mixed> $card An app card of `InstallerService::getInstalledApps()`.
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public static function installedVersion(array $card): ?string {
 		$version = $card['installedVersion'] ?? null;
@@ -106,7 +110,7 @@ final class InstanceSnapshot {
 
 	/**
 	 * The value when it is a string, else null.
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public static function stringOrNull(mixed $value): ?string {
 		return is_string($value) ? $value : null;
@@ -139,12 +143,14 @@ final class InstanceSnapshot {
 	 * @return array{version: string, sourceId: ?string, enabled: bool}
 	 */
 	private static function storedApp(mixed $appId, mixed $app): array {
-		if (!is_string($appId) || !is_array($app) || !is_string($app['version'] ?? null)) {
+		/** @var mixed $version */
+		$version = is_array($app) ? ($app['version'] ?? null) : null;
+		if (!is_string($appId) || !is_array($app) || !is_string($version)) {
 			throw new \InvalidArgumentException('Malformed app entry in snapshot');
 		}
 
 		return [
-			'version' => $app['version'],
+			'version' => $version,
 			'sourceId' => self::stringOrNull($app['sourceId'] ?? null),
 			'enabled' => (bool)($app['enabled'] ?? false),
 		];
@@ -164,7 +170,7 @@ final class InstanceSnapshot {
 
 	/**
 	 * @return array{id: string, takenAt: string, takenBy: string, reason: string, name: ?string, apps: array<string, array{version: string, sourceId: ?string, enabled: bool}>}
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function toArray(): array {
 		return [
@@ -181,7 +187,7 @@ final class InstanceSnapshot {
 	 * The index line of this snapshot.
 	 *
 	 * @return array{id: string, takenAt: string, reason: string, name: ?string, appCount: int}
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function summary(): array {
 		return [

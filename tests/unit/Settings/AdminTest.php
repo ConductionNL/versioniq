@@ -60,7 +60,7 @@ final class AdminTest extends TestCase {
 	 * The Integrations tab renders only on this flag, so a page without
 	 * integriq sends nothing to the integriq register (adopt-connection-registry).
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
 	 */
 	public function testTheFormTellsThePageWhetherIntegriqIsInstalled(): void {
 		foreach ([true, false] as $enabled) {
@@ -101,7 +101,7 @@ final class AdminTest extends TestCase {
 	 * The Translate button on release notes shows only when the instance can
 	 * machine-translate; the page learns it from a lazy initial state, so the
 	 * provider is asked only when the page is rendered (releases-notes-reach D3).
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public function testTheFormTellsThePageWhetherNotesCanBeTranslated(): void {
 		foreach ([true, false] as $available) {

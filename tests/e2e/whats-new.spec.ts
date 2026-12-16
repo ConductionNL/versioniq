@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { APIRequestContext } from "@playwright/test";
 
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	dropQueuedJobs,
 	execInInstance,
@@ -30,7 +31,7 @@ import {
  * that never made a request would get nothing and the test would blame
  * Versioniq for the platform skipping an unseen user.
  *
- * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
  */
 
 const USER = "whatsnew-e2e-user";

@@ -17,7 +17,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * they run (autoupdate-run-batching D1). Update groups (D2) are not built yet;
  * until they are, every member stands alone.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 final class AutoUpdatePlan {
 	/**
@@ -36,7 +36,7 @@ final class AutoUpdatePlan {
 	 *
 	 * @return list<AutoUpdateMember>
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function installable(): array {
 		return array_values(array_filter(

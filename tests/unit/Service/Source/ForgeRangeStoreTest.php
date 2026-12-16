@@ -7,7 +7,7 @@
  * inventory-upgrade-readiness task 1.2: a forge release's range is kept per
  * source and version, a release with no range included.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
  */
 
 declare(strict_types=1);

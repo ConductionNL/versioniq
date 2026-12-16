@@ -38,7 +38,7 @@ class RollbackRunner {
 	 * Whether a step installs anything in a run.
 	 *
 	 * @param RollbackStep $step
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public static function isRunnable(array $step, bool $movePins): bool {
 		return $step['kind'] === 'downgrade'
@@ -50,7 +50,7 @@ class RollbackRunner {
 	 * Whether a step moves an app to a lower version.
 	 *
 	 * @param RollbackStep $step
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public static function isDowngrade(array $step): bool {
 		return $step['from'] !== null && $step['to'] !== null && version_compare($step['to'], $step['from'], '<');
@@ -70,7 +70,7 @@ class RollbackRunner {
 	 *
 	 * @param list<RollbackStep> $steps
 	 * @return list<StepOutcome> One outcome per move and per pinned step, in order.
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public function run(array $steps, RunMode $mode): array {
 		$outcomes = [];
@@ -93,7 +93,7 @@ class RollbackRunner {
 	 *
 	 * @param list<array{outcome: string}> $outcomes
 	 * @return array{succeeded: int, failed: int, skipped: int}
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public static function counts(array $outcomes): array {
 		$succeeded = 0;

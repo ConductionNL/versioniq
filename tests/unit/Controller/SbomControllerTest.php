@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Versioniq\Controller\SbomController
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
  */
 final class SbomControllerTest extends TestCase {
 	private function controller(bool $admin, ?SbomExporter $exporter = null, bool $signedIn = true, ?SbomArchive $archive = null): SbomController {

@@ -46,7 +46,7 @@ use ReflectionMethod;
  * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
  * @uses \OCA\Versioniq\Service\Audit\AuditSubject
  * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  */
 final class PatchPolicyControllerTest extends TestCase {
 	use DispatchesLikeNextcloud;

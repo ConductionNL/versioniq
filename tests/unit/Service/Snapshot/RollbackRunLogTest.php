@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Service\Snapshot\RollbackRunLog
  * @uses \OCA\Versioniq\Service\Audit\AuditSubject
  * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 final class RollbackRunLogTest extends TestCase {
 	/** @var list<array{0: AuditSubject, 1: string, 2: ?string}> */

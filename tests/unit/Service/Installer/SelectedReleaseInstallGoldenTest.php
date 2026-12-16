@@ -351,7 +351,7 @@ final class SelectedReleaseInstallGoldenTest extends TestCase {
 	 * made, the archive is copied to the temp file and every check still runs
 	 * (install-manual-upload task 2.1).
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	public function testAnUploadedArchiveIsInstalledWithoutADownload(): void {
 		if (!InstallerGoldenSupport::isUnitOnly()) {
@@ -372,7 +372,7 @@ final class SelectedReleaseInstallGoldenTest extends TestCase {
 	 * An uploaded archive that is gone by the time it is installed stops the
 	 * install before anything is replaced.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	public function testAnUploadedArchiveThatCannotBeReadStopsTheInstall(): void {
 		if (!InstallerGoldenSupport::isUnitOnly()) {
@@ -425,7 +425,7 @@ final class SelectedReleaseInstallGoldenTest extends TestCase {
 	 * An upgrade dry run builds no migration preview when the installed
 	 * version cannot be read at that point.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 */
 	public function testNoPreviewIsBuiltWhenTheInstalledVersionCannotBeRead(): void {
 		if (!InstallerGoldenSupport::isUnitOnly()) {

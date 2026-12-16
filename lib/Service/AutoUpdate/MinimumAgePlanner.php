@@ -31,7 +31,7 @@ use OCA\Versioniq\Service\Audit\AuditSubject;
  * @psalm-type SecurityBypass = array{version: string, advisories: list<string>, reason: string}
  * @psalm-type Plan = array{next: ?string, heldBack: list<HeldVersion>, securityBypass: ?SecurityBypass, exception: ?string, eligible: list<string>, bypassed: ?string}
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  * @psalm-api
  */
 class MinimumAgePlanner {
@@ -59,7 +59,7 @@ class MinimumAgePlanner {
 	 *
 	 * @return Plan
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function plan(AgeQuery $query): array {
 		$appId = $query->target->appId;

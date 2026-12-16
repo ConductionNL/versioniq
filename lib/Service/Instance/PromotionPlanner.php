@@ -47,7 +47,7 @@ class PromotionPlanner {
 	 * manifest, or from a fresh read when $fresh is true; a refusal when it
 	 * cannot be planned.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	 * @return PromotionPlan|PromotionRefusal
 	 */
 	public function plan(string $connectionId, string $appId, bool $fresh = false): array|PromotionRefusal {
@@ -72,7 +72,7 @@ class PromotionPlanner {
 	/**
 	 * The local install of the planned version, with the earlier stage's source and recorded digest.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	 *
 	 * @param PromotionPlan $plan
 	 */

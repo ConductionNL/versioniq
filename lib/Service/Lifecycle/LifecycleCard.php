@@ -18,7 +18,7 @@ namespace OCA\Versioniq\Service\Lifecycle;
  * when the successor list is wired, the successor the app can be replaced
  * with (inventory-lifecycle-signals, design D2 and D4).
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
  *
  * @psalm-api
  */

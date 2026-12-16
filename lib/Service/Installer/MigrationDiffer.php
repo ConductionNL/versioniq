@@ -54,7 +54,7 @@ class MigrationDiffer {
 	 * The read never writes. See design.md D1 of the
 	 * `safety-upgrade-migration-preview` change.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 * @return array{steps: list<string>, estimated: bool}|null
 	 */
 	public function pending(string $appId, ?string $targetAppPath, ?string $installedAppPath = null): ?array {

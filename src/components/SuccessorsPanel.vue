@@ -15,7 +15,7 @@ import { errorMessage } from '../utils/errorMessage.ts'
  * offered on the old app's card only when the successor's source lists a
  * version this server can run.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  */
 export type SuccessorEntry = { from: string, to: string, source: string, custom: boolean }
 

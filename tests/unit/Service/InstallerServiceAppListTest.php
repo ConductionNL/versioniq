@@ -128,9 +128,10 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * Each card names the info.xml authors and carries the marks a named
 	 * source backs for its binding.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public function testACardNamesThePublisherAndItsTrustMarks(): void {
+		self::requireScriptedAppList();
 		\OC_App::$allApps = [
 			['id' => 'deck', 'name' => 'Deck', 'author' => [['@value' => 'Julius Härtl', '@attributes' => ['mail' => 'x@example.org']], 'Nextcloud GmbH']],
 			['id' => 'hermiq', 'name' => 'Hermiq', 'author' => 'Conduction'],
@@ -173,6 +174,7 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * link as null, and only http or https links (inventory-app-details-card).
 	 */
 	public function testTheCardCarriesPublisherLicenceAndSafeLinks(): void {
+		self::requireScriptedAppList();
 		\OC_App::$allApps = [
 			[
 				'id' => 'deck',
@@ -229,9 +231,10 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * An author element with only attributes names nobody: its mail address
 	 * is never read as a name (inventory-app-details-card D2).
 	 *
-	 * @spec openspec/changes/inventory-app-details-card/tasks.md#1-payload
+	 * @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#1-payload
 	 */
 	public function testAnAuthorWithOnlyAttributesNamesNobody(): void {
+		self::requireScriptedAppList();
 		\OC_App::$allApps = [
 			['id' => 'deck', 'name' => 'Deck', 'author' => ['@attributes' => ['mail' => 'julius@example.org']]],
 		];
@@ -252,6 +255,7 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * (install-force-incompatible D5).
 	 */
 	public function testTheCardShowsTheOverridesAndWhatMayBeEnabledAnyway(): void {
+		self::requireScriptedAppList();
 		$overrides = $this->createMock(\OCA\Versioniq\Service\Installer\ForceOverrideStore::class);
 		$overrides->method('get')->willReturnCallback(
 			static fn (string $appId): ?\OCA\Versioniq\Service\Installer\ForceOverride => $appId === 'deck'
@@ -319,5 +323,15 @@ final class InstallerServiceAppListTest extends TestCase {
 
 		self::assertSame(['kind' => 'outside', 'sourceId' => null, 'version' => '1.14.0'], $apps['deck']['provenance']);
 		self::assertNull($apps['hermiq']['provenance']);
+	}
+
+	/**
+	 * The card tests script the app list through the unit-only bootstrap's
+	 * OC_App stub; the server's OC_App has no such seam.
+	 */
+	private static function requireScriptedAppList(): void {
+		if (!property_exists(\OC_App::class, 'allApps')) {
+			self::markTestSkipped('Runs on the unit-only bootstrap, whose OC_App::listAllApps() it scripts.');
+		}
 	}
 }

@@ -35,7 +35,7 @@ class SnapshotPlans {
 	 * The plan to move the instance back to a snapshot.
 	 *
 	 * @return list<RollbackStep>
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function planFor(InstanceSnapshot $snapshot): array {
 		$installed = $this->installer->installedApps();

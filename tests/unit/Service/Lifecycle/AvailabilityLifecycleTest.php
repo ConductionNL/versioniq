@@ -24,7 +24,7 @@ use Psr\Log\NullLogger;
 /**
  * The availability sweep records the life cycle signals of each app.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
  */
 #[CoversClass(AvailabilityService::class)]
 #[UsesClass(AppVersionCheck::class)]

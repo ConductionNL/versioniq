@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Versioniq\Service\Snapshot\SnapshotStore
  * @covers \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 final class SnapshotStoreTest extends TestCase {
 	/** @var array<string, string> */

@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * A catalogue fetch tells the connection report whether the App Store
  * answered, and a cache hit, which makes no request, tells it nothing.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
  */
 final class AppStoreSourceConnectionReportTest extends TestCase {
 	use BuildsByParameterName;

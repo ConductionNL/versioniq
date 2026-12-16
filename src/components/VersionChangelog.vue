@@ -16,7 +16,7 @@ import { getLanguage, t } from '@nextcloud/l10n'
 // translation and the original stays one click away.
 //
 // @spec openspec/specs/changelog-visibility/spec.md
-// @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+// @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 import { computed, ref } from 'vue'
 import { ocsPost } from '../ocs.ts'
 

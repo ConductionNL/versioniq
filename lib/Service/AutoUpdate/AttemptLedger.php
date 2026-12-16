@@ -75,7 +75,7 @@ class AttemptLedger implements AttemptLedgerInterface {
 	 *
 	 * @param string $isoTime The earliest moment counted, ISO 8601.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function countSince(string $isoTime): int {
 		$since = strtotime($isoTime);

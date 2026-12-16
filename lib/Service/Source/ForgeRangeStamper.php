@@ -22,8 +22,8 @@ namespace OCA\Versioniq\Service\Source;
  * {@see MAX_READS} per listing (newest first), and stored, an unreadable
  * file as no range. A request that fails is not stored, so it is asked again.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
- * @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
  * @psalm-api
  */
 class ForgeRangeStamper {
@@ -53,7 +53,7 @@ class ForgeRangeStamper {
 	 * @param list<array<string, mixed>> $versions The listing, newest first.
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
 	 */
 	public function stamp(array $versions, SourceBinding $binding): array {
 		if ($binding->kind !== SourceBinding::KIND_GITHUB_RELEASE) {
@@ -79,18 +79,20 @@ class ForgeRangeStamper {
 	 * @param array{server: string, php: string} $running  This server's version and PHP version.
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
 	 */
 	public static function withVerdicts(array $versions, array $running): array {
-		foreach ($versions as $index => $entry) {
+		$stamped = [];
+		foreach ($versions as $entry) {
 			foreach (self::VERDICTS as $spec => [$verdict, $target]) {
 				if (array_key_exists($spec, $entry) && !array_key_exists($verdict, $entry)) {
-					$versions[$index][$verdict] = self::verdict($running[$target], $entry[$spec]);
+					$entry[$verdict] = self::verdict($running[$target], $entry[$spec]);
 				}
 			}
+			$stamped[] = $entry;
 		}
 
-		return $versions;
+		return $stamped;
 	}
 
 	/**
@@ -135,8 +137,12 @@ class ForgeRangeStamper {
 	private static function withSpecs(array $entry, InfoXmlRanges $ranges): array {
 		$platform = $ranges->platformSpec();
 		$php = $ranges->phpSpec();
-		$entry['platformSpec'] ??= $platform === '' ? null : $platform;
-		$entry['phpSpec'] ??= $php === '' ? null : $php;
+		if (!isset($entry['platformSpec'])) {
+			$entry['platformSpec'] = $platform === '' ? null : $platform;
+		}
+		if (!isset($entry['phpSpec'])) {
+			$entry['phpSpec'] = $php === '' ? null : $php;
+		}
 
 		return $entry;
 	}
