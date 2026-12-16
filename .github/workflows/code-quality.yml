@@ -41,6 +41,7 @@ on:
     # none of which run on a pull_request event.
     branches: [main, 'stable*']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -49,7 +50,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Ceiling for the shared quality pipeline: GitHub validates the called
     # workflow's job permissions against this grant, so it must cover the most
     # any nested job declares.

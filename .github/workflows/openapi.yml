@@ -35,7 +35,9 @@ name: OpenAPI
 # With the fatal gone the extractor reaches this app's controllers for the
 # first time and reports real findings about them. Those are ours, and the
 # trigger is back on so they stay visible.
-on: pull_request
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -50,7 +52,7 @@ jobs:
     # Observed fleet-wide: max 1.0 min (n=5). Deliberately loose.
     timeout-minutes: 20
 
-    if: ${{ github.repository_owner != 'nextcloud-gmbh' }}
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.repository_owner != 'nextcloud-gmbh')
 
     steps:
       - name: Checkout
