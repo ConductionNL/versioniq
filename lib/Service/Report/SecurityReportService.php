@@ -182,10 +182,7 @@ class SecurityReportService {
 				}
 
 				if (isset($open[$key]) === true) {
-					$pair = $pairs[$open[$key]];
-					$pair['resolvedAt'] = $entry->getCreatedAt();
-					$pair['how'] = $entry->getMessage();
-					$pairs[$open[$key]] = $pair;
+					$pairs[$open[$key]] = self::resolved(pair: $pairs[$open[$key]], entry: $entry);
 					unset($open[$key]);
 					continue;
 				}
@@ -202,6 +199,21 @@ class SecurityReportService {
 		}
 
 		return array_values($pairs);
+	}
+
+	/**
+	 * The pair, ended by the entry that resolved it.
+	 *
+	 * @param ExposurePair $pair The open pair.
+	 * @param AuditEntry $entry The resolution entry.
+	 *
+	 * @return ExposurePair
+	 */
+	private static function resolved(array $pair, AuditEntry $entry): array {
+		$pair['resolvedAt'] = $entry->getCreatedAt();
+		$pair['how'] = $entry->getMessage();
+
+		return $pair;
 	}
 
 	/**
