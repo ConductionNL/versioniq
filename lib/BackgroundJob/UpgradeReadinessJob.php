@@ -72,6 +72,7 @@ class UpgradeReadinessJob extends QueuedJob {
 	}
 
 	private static function field(mixed $argument, string $key): string {
+		/** @var mixed $value */
 		$value = is_array($argument) ? ($argument[$key] ?? null) : null;
 
 		return is_string($value) ? trim($value) : '';
