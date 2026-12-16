@@ -138,18 +138,17 @@ class FollowList {
 		if (!is_array($entry)) {
 			return null;
 		}
-
-		/** @var mixed $appId */
-		$appId = ($entry['appId'] ?? null);
-		/** @var mixed $sourceId */
-		$sourceId = ($entry['sourceId'] ?? null);
+		$appId = $entry['appId'] ?? null;
 		if (!is_string($appId) || $appId === '') {
 			return null;
 		}
+		/** @psalm-suppress MixedAssignment A stored entry is untrusted JSON; the next line checks the type. */
+		$rawSource = $entry['sourceId'] ?? null;
+		$sourceId = is_string($rawSource) ? $rawSource : null;
 
 		return [
 			'appId' => $appId,
-			'sourceId' => is_string($sourceId) ? $sourceId : null,
+			'sourceId' => $sourceId,
 			'addedBy' => (string)($entry['addedBy'] ?? ''),
 			'addedAt' => (string)($entry['addedAt'] ?? ''),
 		];

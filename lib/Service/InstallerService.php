@@ -654,7 +654,9 @@ class InstallerService implements InstallerServiceInterface {
 		$reader = new ReleaseNotesReader();
 		return array_map(
 			static function (array $entry) use ($reader): array {
-				$notes = is_string($entry['changelog'] ?? null) ? $entry['changelog'] : '';
+				/** @psalm-suppress MixedAssignment The entry comes from a feed; the next line checks the type. */
+				$changelog = $entry['changelog'] ?? null;
+				$notes = is_string($changelog) ? $changelog : '';
 				$entry['breaking'] = $reader->isBreaking($notes);
 				$entry['knownIssues'] = $reader->knownIssues($notes);
 				return $entry;
@@ -696,6 +698,7 @@ class InstallerService implements InstallerServiceInterface {
 		return array_map(
 			function (array $entry): array {
 				/** @var mixed $changelog */
+				/** @psalm-suppress MixedAssignment The entry comes from a feed; the next line checks the type. */
 				$changelog = $entry['changelog'] ?? null;
 				$entry['changelog'] = is_string($changelog) ? $this->truncateChangelog($changelog) : null;
 
@@ -977,7 +980,6 @@ class InstallerService implements InstallerServiceInterface {
 		if ($actualSha === false || !hash_equals($pending->sha256, strtolower($actualSha))) {
 			return ['installed' => false, 'outcome' => $this->installEnvelope(Http::STATUS_CONFLICT, $this->briefPayload($pending->run, 'The uploaded archive changed after it was inspected. Upload it again.'))];
 		}
-		$target = $pending->run->request->target;
 		$release = $this->upload?->signatures->storeRelease($pending->run->request->target, $path);
 		$refusal = $release === null ? $this->unsignedUploadRefusal($pending) : null;
 		if ($refusal !== null) {
@@ -1345,7 +1347,7 @@ class InstallerService implements InstallerServiceInterface {
 		}
 
 		if ($run->request->pinChoice->overrideRange) {
-			$guard->recordOverride((string)($this->userSession->getUser()?->getUID() ?? ''), $target->appId, $level, new AuditedVersions($run->installedVersion, $target->version, null));
+			$guard->recordOverride($this->userSession->getUser()?->getUID() ?? '', $target->appId, $level, new AuditedVersions($run->installedVersion, $target->version, null));
 			return null;
 		}
 
