@@ -112,7 +112,7 @@ class SecurityReportService {
 	 *
 	 * @param list<AuditEntry>     $entries The entries from the retention cut on.
 	 * @param AuditPeriod          $period  The period.
-	 * @param array<string, mixed> $context deadlines, retentionDays, retentionCut, trackingSince.
+	 * @param array{deadlines: array<string, int|null>, retentionDays: int, retentionCut: string, trackingSince: string|null} $context deadlines, retentionDays, retentionCut, trackingSince.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -258,7 +258,7 @@ class SecurityReportService {
 	 *
 	 * @param list<array<string, mixed>> $pairs   The pairs.
 	 * @param string                     $toUtc   The period's end.
-	 * @param array<string, mixed>       $context deadlines and retentionCut.
+	 * @param array{deadlines: array<string, int|null>, retentionCut: string, ...} $context deadlines and retentionCut.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
