@@ -1632,13 +1632,12 @@ class InstallerService implements InstallerServiceInterface {
 		if ($major === null) {
 			return;
 		}
-		$this->state->forceOverrides->record(
-			$run->request->target->appId,
-			$install->appVersion !== '' ? $install->appVersion : $run->request->target->version,
-			$major,
-			$this->userSession->getUser()?->getUID() ?? 'system',
-			$overrideAdded,
-		);
+		$this->state->forceOverrides->record($run->request->target->appId, [
+			'version' => $install->appVersion !== '' ? $install->appVersion : $run->request->target->version,
+			'serverMajor' => $major,
+			'actorUid' => $this->userSession->getUser()?->getUID() ?? 'system',
+			'addedByVersioniq' => $overrideAdded,
+		]);
 	}
 
 	/**
