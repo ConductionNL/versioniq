@@ -92,8 +92,8 @@ class AdvisoryExposureTracker {
 		$open = $stored ?? [];
 		$active = $this->activePairs($snapshot);
 
-		$open = $this->openNewPairs($open, $active, ['firstRun' => $firstRun, 'checkedAt' => $checkedAt]);
-		$open = $this->resolveGonePairs($open, $active, $snapshot);
+		$open = $this->openNewPairs($open, ['active' => $active, 'firstRun' => $firstRun, 'checkedAt' => $checkedAt]);
+		$open = $this->resolveGonePairs($open, ['active' => $active, 'snapshot' => $snapshot]);
 
 		$this->storeExposures($open);
 	}
@@ -102,13 +102,12 @@ class AdvisoryExposureTracker {
 	 * Records every active pair that is not open yet, and adds it to the open set.
 	 *
 	 * @param array<string, array<string, mixed>> $open The open pairs.
-	 * @param array<string, array{target: string, id: string, severity: string, version: ?string}> $active The pairs that affect the installed version now.
-	 * @param array{firstRun: bool, checkedAt: int} $stamp Whether this is the first check, and its Unix time.
+	 * @param array{active: array<string, array{target: string, id: string, severity: string, version: ?string}>, firstRun: bool, checkedAt: int} $input The pairs that affect the installed version now, whether this is the first check, and its Unix time.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
-	private function openNewPairs(array $open, array $active, array $stamp): array {
-		['firstRun' => $firstRun, 'checkedAt' => $checkedAt] = $stamp;
+	private function openNewPairs(array $open, array $input): array {
+		['active' => $active, 'firstRun' => $firstRun, 'checkedAt' => $checkedAt] = $input;
 		foreach ($active as $key => $pair) {
 			if (isset($open[$key])) {
 				continue;
@@ -134,12 +133,12 @@ class AdvisoryExposureTracker {
 	 * Records every open pair that no longer affects the installed version, and drops it from the open set.
 	 *
 	 * @param array<string, array<string, mixed>> $open The open pairs.
-	 * @param array<string, array{target: string, id: string, severity: string, version: ?string}> $active The pairs that affect the installed version now.
-	 * @param array<string, mixed> $snapshot The correlations.
+	 * @param array{active: array<string, array{target: string, id: string, severity: string, version: ?string}>, snapshot: array<string, mixed>} $input The pairs that affect the installed version now, and the correlations.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
-	private function resolveGonePairs(array $open, array $active, array $snapshot): array {
+	private function resolveGonePairs(array $open, array $input): array {
+		['active' => $active, 'snapshot' => $snapshot] = $input;
 		foreach ($open as $key => $exposure) {
 			if (isset($active[$key])) {
 				continue;

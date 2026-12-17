@@ -78,7 +78,7 @@ class MinimumAgePlanner {
 		$bypassed = null;
 		$excepted = null;
 		foreach ($this->versionsInLevel($query) as $version) {
-			$verdict = $this->ageVerdict($query, $version, $known);
+			$verdict = $this->ageVerdict($query, ['version' => $version, 'known' => $known]);
 			if ($verdict === self::VERDICT_HELD) {
 				$heldBack[] = $this->heldVersion($query, $version);
 				continue;
@@ -128,9 +128,10 @@ class MinimumAgePlanner {
 	/**
 	 * Whether the version is old enough, or let through by the exception or the security fix.
 	 *
-	 * @param array{exception: ?string, security: array{version: string, advisories: list<string>}|null} $known
+	 * @param array{version: string, known: array{exception: ?string, security: array{version: string, advisories: list<string>}|null}} $candidate The version, and the exception and security fix that may let it through.
 	 */
-	private function ageVerdict(AgeQuery $query, string $version, array $known): string {
+	private function ageVerdict(AgeQuery $query, array $candidate): string {
+		['version' => $version, 'known' => $known] = $candidate;
 		$held = $this->minimumAgeRule->isHeld($query->target->appId, $query->byVersion[$version], $query->target->minAgeDays, $query->now());
 
 		return match (true) {

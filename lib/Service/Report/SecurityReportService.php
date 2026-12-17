@@ -228,7 +228,7 @@ class SecurityReportService {
 		['period' => $period, 'deadline' => $deadline] = $frame;
 		$tally = ['opened' => 0, 'byUpdate' => 0, 'byDismissal' => 0, 'within' => 0, 'timedResolved' => 0, 'openPast' => 0, 'days' => []];
 		foreach ($pairs as $pair) {
-			$tally = $this->tally($tally, $pair, $frame);
+			$tally = $this->tally($tally, ['pair' => $pair, 'frame' => $frame]);
 		}
 
 		['within' => $within, 'timedResolved' => $timedResolved] = $tally;
@@ -250,19 +250,19 @@ class SecurityReportService {
 	 * One pair added to the running counts of a severity.
 	 *
 	 * @param array{opened: int, byUpdate: int, byDismissal: int, within: int, timedResolved: int, openPast: int, days: list<float>} $tally The counts so far.
-	 * @param ExposurePair $pair The pair.
-	 * @param array{period: AuditPeriod, deadline: int|null} $frame The period and the deadline.
+	 * @param array{pair: ExposurePair, frame: array{period: AuditPeriod, deadline: int|null}} $item The pair, and the period and deadline.
 	 *
 	 * @return array{opened: int, byUpdate: int, byDismissal: int, within: int, timedResolved: int, openPast: int, days: list<float>}
 	 */
-	private function tally(array $tally, array $pair, array $frame): array {
+	private function tally(array $tally, array $item): array {
+		['pair' => $pair, 'frame' => $frame] = $item;
 		$period = $frame['period'];
 		if ($pair['openedAt'] !== null && $period->contains(createdAt: $pair['openedAt']) === true) {
 			$tally['opened']++;
 		}
 
 		if (self::isFixed(pair: $pair) === true && $period->contains(createdAt: (string)$pair['resolvedAt']) === true) {
-			$tally = $this->tallyResolved($tally, $pair, $frame['deadline']);
+			$tally = $this->tallyResolved($tally, ['pair' => $pair, 'deadline' => $frame['deadline']]);
 		}
 
 		if ($this->isOpenPastDeadline($pair, $frame)) {
@@ -276,12 +276,12 @@ class SecurityReportService {
 	 * A pair resolved inside the period added to the counts.
 	 *
 	 * @param array{opened: int, byUpdate: int, byDismissal: int, within: int, timedResolved: int, openPast: int, days: list<float>} $tally The counts so far.
-	 * @param ExposurePair $pair The pair.
-	 * @param int|null $deadline Days, or null when none is set.
+	 * @param array{pair: ExposurePair, deadline: int|null} $item The pair, and the deadline in days (null when none is set).
 	 *
 	 * @return array{opened: int, byUpdate: int, byDismissal: int, within: int, timedResolved: int, openPast: int, days: list<float>}
 	 */
-	private function tallyResolved(array $tally, array $pair, ?int $deadline): array {
+	private function tallyResolved(array $tally, array $item): array {
+		['pair' => $pair, 'deadline' => $deadline] = $item;
 		$tally['byUpdate'] += (int)($pair['how'] === AdvisoryExposureTracker::HOW_UPDATE);
 		$tally['byDismissal'] += (int)($pair['how'] === self::HOW_DISMISSED);
 		if ($pair['timed'] === true) {
