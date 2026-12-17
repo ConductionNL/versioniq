@@ -81,9 +81,7 @@ class CommandCheck {
 	 */
 	private function collect($process, array $pipes, int $timeout): array {
 		$streams = [$pipes[1], $pipes[2]];
-		foreach ($streams as $stream) {
-			stream_set_blocking($stream, false);
-		}
+		array_map(static fn ($stream): bool => stream_set_blocking($stream, false), $streams);
 		$deadline = microtime(true) + (float)$timeout;
 		$output = '';
 		$exitCode = null;
@@ -104,9 +102,7 @@ class CommandCheck {
 		}
 		// Whatever the program wrote just before it exited.
 		$output = self::keepTail($output . $this->drain($streams));
-		foreach ($streams as $stream) {
-			fclose($stream);
-		}
+		array_map(static fn ($stream): bool => fclose($stream), $streams);
 		proc_close($process);
 
 		return [$exitCode, $output, $timedOut];
