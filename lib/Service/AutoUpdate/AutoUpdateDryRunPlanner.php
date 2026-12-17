@@ -92,16 +92,19 @@ class AutoUpdateDryRunPlanner {
 			if ($policy->level === Policy::LEVEL_NONE) {
 				continue;
 			}
-			$rows[] = $this->rowFor($appId, $policy, $at);
+			$rows[] = $this->rowFor(['appId' => $appId, 'policy' => $policy], $at);
 		}
 
 		return $rows;
 	}
 
 	/**
+	 * @param array{appId: string, policy: Policy} $app The app and its policy.
+	 *
 	 * @return array{appId: string, level: string, fromVersion: ?string, toVersion: ?string, action: string, reason: ?string}
 	 */
-	private function rowFor(string $appId, Policy $policy, \DateTimeInterface $at): array {
+	private function rowFor(array $app, \DateTimeInterface $at): array {
+		['appId' => $appId, 'policy' => $policy] = $app;
 		$row = ['appId' => $appId, 'level' => $policy->level, 'fromVersion' => null, 'toVersion' => null, 'action' => self::ACTION_SKIP, 'reason' => null];
 		if ($this->stores->pinStore->get($appId) !== null) {
 			return ['reason' => self::REASON_PINNED] + $row;
@@ -133,7 +136,7 @@ class AutoUpdateDryRunPlanner {
 
 		// The app's own flag OR the instance rule (admin-settings-tabs 2.2, Goedkeuring).
 		$requiresApproval = $policy->requireApproval || $this->stores->settingsStore->instanceRequiresApproval($installed, $candidate);
-		$held = $this->heldBackBecause($appId, $candidate, $requiresApproval, $at);
+		$held = $this->heldBackBecause(['appId' => $appId, 'candidate' => $candidate, 'requiresApproval' => $requiresApproval], $at);
 
 		return $held === null ? ['action' => self::ACTION_INSTALL] + $row : ['reason' => $held] + $row;
 	}
@@ -141,9 +144,12 @@ class AutoUpdateDryRunPlanner {
 	/**
 	 * Why the job would hold this version back, in the job's order, or null.
 	 *
+	 * @param array{appId: string, candidate: string, requiresApproval: bool} $update The app, its candidate version, and whether approval is required.
+	 *
 	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
-	private function heldBackBecause(string $appId, string $candidate, bool $requiresApproval, \DateTimeInterface $at): ?string {
+	private function heldBackBecause(array $update, \DateTimeInterface $at): ?string {
+		['appId' => $appId, 'candidate' => $candidate, 'requiresApproval' => $requiresApproval] = $update;
 		if ($this->stores->attemptLedger->hasAttempted($appId, $candidate)) {
 			return self::REASON_BLOCKED;
 		}
