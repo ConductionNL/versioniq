@@ -11,8 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Inventory;
 
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCA\Versioniq\Service\Advisory\ServerVersionProvider;
-use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\SourceBindingStore;
 use OCP\App\IAppManager;
@@ -33,7 +33,7 @@ use Throwable;
  */
 class InventoryBuilder {
 	public function __construct(
-		private readonly InstallerService $installer,
+		private readonly InstallerServiceInterface $installer,
 		private readonly SourceBindingStore $bindings,
 		private readonly IAppManager $appManager,
 		private readonly ServerVersionProvider $serverVersion,

@@ -79,20 +79,7 @@ class UploadedArchive {
 		$token = $this->random->generate(32, ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS);
 
 		$folder = $this->folder();
-		$handle = fopen($path, 'rb');
-		if ($handle === false) {
-			throw new InvalidArgumentException('The upload is empty or could not be read.');
-		}
-		try {
-			$folder->newFile($token . '.tar.gz', $handle);
-		} finally {
-			// Nextcloud 34 closes a stream it was given to write; closing it
-			// again is a TypeError, which failed every upload with a 500.
-			/** @psalm-suppress RedundantCondition The server may already have closed the stream. */
-			if (is_resource($handle)) {
-				fclose($handle);
-			}
-		}
+		self::writeArchive($folder, ['token' => $token, 'path' => $path]);
 
 		$record = ['appId' => $appId, 'version' => $version, 'sha256' => $sha256, 'created' => $this->time->getTime()];
 		$folder->newFile($token . '.json', (string)json_encode($record));
@@ -240,6 +227,30 @@ class UploadedArchive {
 		}
 
 		return ['appId' => $appId, 'version' => $version, 'sha256' => $sha256, 'created' => $created];
+	}
+
+	/**
+	 * Writes the uploaded file into the folder as `<token>.tar.gz`.
+	 *
+	 * @param array{token: string, path: string} $upload The token that names the stored file, and the uploaded file's path.
+	 *
+	 * @throws InvalidArgumentException when the file cannot be opened
+	 */
+	private static function writeArchive(ISimpleFolder $folder, array $upload): void {
+		$handle = fopen($upload['path'], 'rb');
+		if ($handle === false) {
+			throw new InvalidArgumentException('The upload is empty or could not be read.');
+		}
+		try {
+			$folder->newFile($upload['token'] . '.tar.gz', $handle);
+		} finally {
+			// Nextcloud 34 closes a stream it was given to write; closing it
+			// again is a TypeError, which failed every upload with a 500.
+			/** @psalm-suppress RedundantCondition The server may already have closed the stream. */
+			if (is_resource($handle)) {
+				fclose($handle);
+			}
+		}
 	}
 
 	private function folder(): ISimpleFolder {

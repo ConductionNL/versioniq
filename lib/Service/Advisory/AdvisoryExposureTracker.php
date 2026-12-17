@@ -92,52 +92,97 @@ class AdvisoryExposureTracker {
 		$open = $stored ?? [];
 		$active = $this->activePairs($snapshot);
 
-		foreach ($active as $key => $pair) {
-			if (isset($open[$key])) {
-				continue;
-			}
-
-			$this->record(
-				target: $pair['target'],
-				operation: self::OPERATION_OPEN,
-				versions: new AuditedVersions(null, $pair['version'], null),
-				message: $firstRun ? self::TRACKING_STARTED : null,
-				advisory: ['id' => $pair['id'], 'severity' => $pair['severity']],
-			);
-			$open[$key] = [
-				'openedAt' => $checkedAt,
-				'severity' => $pair['severity'],
-				'version' => $pair['version'],
-				'trackingStarted' => $firstRun,
-			];
-		}
-
-		foreach ($open as $key => $exposure) {
-			if (isset($active[$key])) {
-				continue;
-			}
-
-			$parts = explode('|', $key, 2);
-			$target = $parts[0];
-			$advisoryId = $parts[1] ?? '';
-			$row = ($snapshot[$target] ?? null);
-			if (is_array($row) && ($row['error'] ?? null) !== null) {
-				// Not reached this time: never count a failure as a fix.
-				continue;
-			}
-
-			$installed = is_array($row) ? ($row['installedVersion'] ?? null) : null;
-			$this->record(
-				target: $target,
-				operation: self::OPERATION_RESOLVED,
-				versions: new AuditedVersions(self::stringOrNull($exposure['version'] ?? null), $installed, null),
-				message: $this->howResolved(exposure: $exposure, advisoryId: $advisoryId, row: $row),
-				advisory: ['id' => $advisoryId, 'severity' => (string)($exposure['severity'] ?? AdvisorySeverity::UNKNOWN)],
-			);
-			unset($open[$key]);
-		}
+		$open = $this->openNewPairs($open, ['active' => $active, 'firstRun' => $firstRun, 'checkedAt' => $checkedAt]);
+		$open = $this->resolveGonePairs($open, ['active' => $active, 'snapshot' => $snapshot]);
 
 		$this->storeExposures($open);
+	}
+
+	/**
+	 * Records every active pair that is not open yet, and adds it to the open set.
+	 *
+	 * @param array<string, array<string, mixed>> $open The open pairs.
+	 * @param array{active: array<string, array{target: string, id: string, severity: string, version: ?string}>, firstRun: bool, checkedAt: int} $input The pairs that affect the installed version now, whether this is the first check, and its Unix time.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function openNewPairs(array $open, array $input): array {
+		foreach ($input['active'] as $key => $pair) {
+			if (!isset($open[$key])) {
+				$open[$key] = $this->openPair($pair, ['firstRun' => $input['firstRun'], 'checkedAt' => $input['checkedAt']]);
+			}
+		}
+
+		return $open;
+	}
+
+	/**
+	 * Records one newly active pair and returns its open-set entry.
+	 *
+	 * @param array{target: string, id: string, severity: string, version: ?string} $pair The pair that affects the installed version now.
+	 * @param array{firstRun: bool, checkedAt: int} $input Whether this is the first check, and its Unix time.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function openPair(array $pair, array $input): array {
+		$this->record(
+			new AuditSubject(self::ACTOR, $pair['target'], self::OPERATION_OPEN),
+			new AuditedVersions(null, $pair['version'], null),
+			['message' => $input['firstRun'] ? self::TRACKING_STARTED : null, 'advisory' => ['id' => $pair['id'], 'severity' => $pair['severity']]],
+		);
+
+		return ['openedAt' => $input['checkedAt'], 'severity' => $pair['severity'], 'version' => $pair['version'], 'trackingStarted' => $input['firstRun']];
+	}
+
+	/**
+	 * Records every open pair that no longer affects the installed version, and drops it from the open set.
+	 *
+	 * @param array<string, array<string, mixed>> $open The open pairs.
+	 * @param array{active: array<string, array{target: string, id: string, severity: string, version: ?string}>, snapshot: array<string, array{appId?: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string}>, error: ?string}>} $input The pairs that affect the installed version now, and the correlations.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function resolveGonePairs(array $open, array $input): array {
+		foreach (array_diff_key($open, $input['active']) as $key => $exposure) {
+			if ($this->resolveGone($key, ['exposure' => $exposure, 'snapshot' => $input['snapshot']])) {
+				unset($open[$key]);
+			}
+		}
+
+		return $open;
+	}
+
+	/**
+	 * Records one gone pair as resolved; false (and nothing recorded) when its target was not reached this time.
+	 *
+	 * @param array{exposure: array<string, mixed>, snapshot: array<string, mixed>} $context The open exposure, and the correlations.
+	 */
+	private function resolveGone(string $key, array $context): bool {
+		[$target, $advisoryId] = explode('|', $key, 2) + [1 => ''];
+		$row = self::rowOf($context['snapshot'], $target);
+		if ($row !== null && ($row['error'] ?? null) !== null) {
+			return false;
+		}
+
+		$this->recordResolved(['target' => $target, 'advisoryId' => $advisoryId, 'row' => $row], $context['exposure']);
+
+		return true;
+	}
+
+	/**
+	 * @param array{target: string, advisoryId: string, row: array<array-key, mixed>|null} $gone The gone pair and its correlation row.
+	 * @param array<string, mixed> $exposure The open exposure.
+	 */
+	private function recordResolved(array $gone, array $exposure): void {
+		$row = $gone['row'];
+		$this->record(
+			new AuditSubject(self::ACTOR, $gone['target'], self::OPERATION_RESOLVED),
+			new AuditedVersions(self::stringOrNull($exposure['version'] ?? null), self::stringOrNull($row['installedVersion'] ?? null), null),
+			[
+				'message' => $this->howResolved(exposure: $exposure, advisoryId: $gone['advisoryId'], row: $row),
+				'advisory' => ['id' => $gone['advisoryId'], 'severity' => (string)($exposure['severity'] ?? AdvisorySeverity::UNKNOWN)],
+			],
+		);
 	}
 
 	/**
@@ -177,7 +222,7 @@ class AdvisoryExposureTracker {
 	 *
 	 * @param array<string, mixed> $exposure The open pair.
 	 * @param string $advisoryId The advisory.
-	 * @param array<string, mixed>|null $row The target's row now, null when it is gone.
+	 * @param array<array-key, mixed>|null $row The target's row now, null when it is gone.
 	 *
 	 * @return string `update`, `withdrawn` or `not_affected`.
 	 */
@@ -221,18 +266,17 @@ class AdvisoryExposureTracker {
 	/**
 	 * Write one exposure entry.
 	 *
-	 * @param string $target The app id or `:server`.
-	 * @param string $operation The audit operation.
+	 * @param AuditSubject $subject The app id or `:server`, and the audit operation.
 	 * @param AuditedVersions $versions From and to version.
-	 * @param string|null $message How, or `tracking started`.
-	 * @param array{id: string, severity: string} $advisory The advisory.
+	 * @param array{message: string|null, advisory: array{id: string, severity: string}} $detail How (or `tracking started`) and the advisory.
 	 */
-	private function record(string $target, string $operation, AuditedVersions $versions, ?string $message, array $advisory): void {
+	private function record(AuditSubject $subject, AuditedVersions $versions, array $detail): void {
+		$advisory = $detail['advisory'];
 		$this->auditLogger->record(
-			new AuditSubject(self::ACTOR, $target, $operation),
+			$subject,
 			$versions,
 			AuditLogger::STATUS_SUCCESS,
-			$message,
+			$detail['message'],
 			[['id' => $advisory['id'], 'severity' => $advisory['severity']]],
 		);
 	}
@@ -277,6 +321,21 @@ class AdvisoryExposureTracker {
 	 */
 	private static function stringOrNull(mixed $value): ?string {
 		return is_string($value) ? $value : null;
+	}
+
+	/**
+	 * The correlation row of one target, or null when the snapshot has none for it.
+	 *
+	 * @param array<string, mixed> $snapshot The correlations.
+	 *
+	 * @return array<array-key, mixed>|null
+	 */
+	private static function rowOf(array $snapshot, string $target): ?array {
+		if (!isset($snapshot[$target]) || !is_array($snapshot[$target])) {
+			return null;
+		}
+
+		return $snapshot[$target];
 	}
 
 	/**

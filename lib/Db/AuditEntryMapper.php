@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Db;
 
+use OCA\Versioniq\Service\Audit\AuditPeriod;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -55,16 +56,19 @@ class AuditEntryMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
 	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+	 * @param array{appId?: string|null, origin?: string|null} $filter Only this app and/or origin (null or '' for all; {@see self::ORIGIN_UNKNOWN} for rows without one).
+	 * @param array{limit: int, offset: int}                   $page   At most `limit` rows, skipping `offset`.
 	 * @return list<AuditEntry>
 	 */
-	public function findPage(?string $appId, int $limit, int $offset, ?string $origin = null): array {
+	public function findPage(array $filter, array $page): array {
+		['appId' => $appId, 'origin' => $origin] = $filter + ['appId' => null, 'origin' => null];
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->tableName)
 			->orderBy('created_at', 'DESC')
 			->addOrderBy('id', 'DESC')
-			->setMaxResults($limit)
-			->setFirstResult($offset);
+			->setMaxResults($page['limit'])
+			->setFirstResult($page['offset']);
 
 		$conditions = [];
 		if ($appId !== null && $appId !== '') {
@@ -76,11 +80,7 @@ class AuditEntryMapper extends QBMapper {
 			$conditions[] = $qb->expr()->eq('origin', $qb->createNamedParameter($origin, IQueryBuilder::PARAM_STR));
 		}
 		foreach ($conditions as $index => $condition) {
-			if ($index === 0) {
-				$qb->where($condition);
-			} else {
-				$qb->andWhere($condition);
-			}
+			$index === 0 ? $qb->where($condition) : $qb->andWhere($condition);
 		}
 
 		return $this->findEntities($qb);
@@ -179,39 +179,33 @@ class AuditEntryMapper extends QBMapper {
 	 * first, optionally for one app and one operation; uses the
 	 * `created_at` index. See audit-security-reports D5.
 	 *
-	 * @param string      $fromUtc   Lower bound, `Y-m-d H:i:s` UTC.
-	 * @param string|null $toUtc     Upper bound, `Y-m-d H:i:s` UTC, or null for none.
-	 * @param string|null $appId     Only this app, or null for all.
-	 * @param string|null $operation Only this operation, or null for all.
-	 * @param int         $limit       At most this many rows.
-	 * @param int         $offset      Skip this many rows first.
-	 * @param bool        $newestFirst Newest first instead of oldest first.
+	 * @param AuditPeriod                                                                                  $period  The UTC bounds, both inclusive; `toUtc` null for no upper bound.
+	 * @param array{appId?: string|null, operation?: string|null, limit: int, offset?: int, newestFirst?: bool} $options Only this app / operation (null or '' for all), at most `limit` rows, skipping `offset`, newest first when `newestFirst`.
 	 *
 	 * @return list<AuditEntry>
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
-	public function findBetween(string $fromUtc, ?string $toUtc, ?string $appId, ?string $operation, int $limit, int $offset = 0, bool $newestFirst = false): array {
-		$direction = $newestFirst ? 'DESC' : 'ASC';
+	public function findBetween(AuditPeriod $period, array $options): array {
+		$direction = ($options['newestFirst'] ?? false) ? 'DESC' : 'ASC';
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->tableName)
-			->where($qb->expr()->gte('created_at', $qb->createNamedParameter($fromUtc, IQueryBuilder::PARAM_STR)))
+			->where($qb->expr()->gte('created_at', $qb->createNamedParameter($period->fromUtc, IQueryBuilder::PARAM_STR)))
 			->orderBy('created_at', $direction)
 			->addOrderBy('id', $direction)
-			->setMaxResults($limit)
-			->setFirstResult($offset);
+			->setMaxResults($options['limit'])
+			->setFirstResult($options['offset'] ?? 0);
 
-		if ($toUtc !== null) {
-			$qb->andWhere($qb->expr()->lte('created_at', $qb->createNamedParameter($toUtc, IQueryBuilder::PARAM_STR)));
+		if ($period->toUtc !== null) {
+			$qb->andWhere($qb->expr()->lte('created_at', $qb->createNamedParameter($period->toUtc, IQueryBuilder::PARAM_STR)));
 		}
 
-		if ($appId !== null && $appId !== '') {
-			$qb->andWhere($qb->expr()->eq('app_id', $qb->createNamedParameter($appId, IQueryBuilder::PARAM_STR)));
-		}
-
-		if ($operation !== null && $operation !== '') {
-			$qb->andWhere($qb->expr()->eq('operation', $qb->createNamedParameter($operation, IQueryBuilder::PARAM_STR)));
+		foreach (['appId' => 'app_id', 'operation' => 'operation'] as $key => $column) {
+			$value = $options[$key] ?? null;
+			if ($value !== null && $value !== '') {
+				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR)));
+			}
 		}
 
 		return $this->findEntities($qb);

@@ -127,30 +127,22 @@ class ExternalReleaseInstallerService {
 	 *
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @spec openspec/specs/migration-safety/spec.md
-	 * @param array<string, mixed> $release
-	 * @param bool $acceptNewSha Single-request bypass of the recorded-SHA-256
-	 *                           check; on success the recorded digest is replaced (password-confirmed
-	 *                           at the API layer, warning-logged and audited here).
-	 * @param string $checkContext Where the request runs, {@see CheckRunner::CONTEXT_WEB} or
-	 *                             {@see CheckRunner::CONTEXT_CLI}; a dry run runs the update checks
-	 *                             that match the app on the unpacked package and returns them as `checks`.
+	 * @param ExternalInstallRequest $request The app, version, resolved release and the flags: `acceptNewSha`
+	 *                                        is the single-request bypass of the recorded-SHA-256 check (on success the
+	 *                                        recorded digest is replaced; password-confirmed at the API layer,
+	 *                                        warning-logged and audited here); `checkContext` is where the request
+	 *                                        runs, {@see CheckRunner::CONTEXT_WEB} or {@see CheckRunner::CONTEXT_CLI},
+	 *                                        so a dry run runs the update checks that match the app on the unpacked
+	 *                                        package and returns them as `checks`.
+	 * @param SourceBinding          $binding The source the release comes from.
 	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>, backup?: array<string, mixed>}
 	 * @throws Exception
 	 * @throws ShaMismatchException
 	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
-	public function installFromExternalRelease(
-		string $appId,
-		string $version,
-		array $release,
-		SourceBinding $binding,
-		bool $dryRun = false,
-		bool $acceptNewSha = false,
-		string $checkContext = CheckRunner::CONTEXT_WEB,
-	): array {
-		$request = new ExternalInstallRequest($appId, $version, $release, new ExternalInstallOptions($dryRun, $acceptNewSha, $checkContext));
+	public function installFromExternalRelease(ExternalInstallRequest $request, SourceBinding $binding): array {
 		$this->beginRun($request, $binding);
-		$run = new ExternalInstallRun($request, $binding, $this->installedVersionOf($appId));
+		$run = new ExternalInstallRun($request, $binding, $this->installedVersionOf($request->appId));
 
 		try {
 			return $this->runInstall($run);
@@ -177,7 +169,7 @@ class ExternalReleaseInstallerService {
 	public function installLocalArchive(string $appId, string $version, LocalArchive $archive, SourceBinding $binding): array {
 		$this->localArchive = $archive;
 		try {
-			return $this->installFromExternalRelease($appId, $version, [], $binding);
+			return $this->installFromExternalRelease(new ExternalInstallRequest($appId, $version, [], new ExternalInstallOptions(false, false)), $binding);
 		} finally {
 			$this->localArchive = null;
 		}

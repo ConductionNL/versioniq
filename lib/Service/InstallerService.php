@@ -21,6 +21,8 @@ use OCA\Versioniq\Service\Channel\VersionChannels;
 use OCA\Versioniq\Service\Discovery\PublisherTrust;
 use OCA\Versioniq\Service\Installer\AppIdFormat;
 use OCA\Versioniq\Service\Installer\DeclaredServerRange;
+use OCA\Versioniq\Service\Installer\ExternalInstallOptions;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCA\Versioniq\Service\Installer\InstallFailure;
 use OCA\Versioniq\Service\Installer\InstallOptions;
@@ -307,14 +309,19 @@ class InstallerService implements InstallerServiceInterface {
 			return is_string($author['@value']) ? trim($author['@value']) : '';
 		}
 
+		return self::joinedAuthorNames($author);
+	}
+
+	/**
+	 * The distinct names of a list of `author` entries, joined with ", ".
+	 *
+	 * @param array<array-key, mixed> $author The parsed `author` list.
+	 */
+	private static function joinedAuthorNames(array $author): string {
 		$names = [];
 		/** @psalm-suppress MixedAssignment The author entries are decoded XML. */
 		foreach ($author as $key => $entry) {
-			if ($key === '@attributes') {
-				continue;
-			}
-
-			$name = self::authorName(author: $entry);
+			$name = $key === '@attributes' ? '' : self::authorName(author: $entry);
 			if ($name !== '' && !in_array($name, $names, true)) {
 				$names[] = $name;
 			}
@@ -359,22 +366,29 @@ class InstallerService implements InstallerServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#1-payload
 	 */
 	private static function webLink(mixed $value): ?string {
-		if (is_array($value) && array_key_exists('@value', $value)) {
-			/** @psalm-suppress MixedAssignment The value is decoded XML. */
-			$value = $value['@value'];
-		}
+		$url = self::plainText($value);
 
-		if (!is_string($value)) {
-			return null;
-		}
+		return self::isWebAddress($url) ? $url : null;
+	}
 
-		$url = trim($value);
+	/**
+	 * The trimmed text of a parsed value, read from `@value` when the element
+	 * carried attributes; '' for anything that is not text.
+	 */
+	private static function plainText(mixed $value): string {
+		/** @psalm-suppress MixedAssignment The value is decoded XML. */
+		$value = is_array($value) && array_key_exists('@value', $value) ? $value['@value'] : $value;
+
+		return is_string($value) ? trim($value) : '';
+	}
+
+	/**
+	 * Whether the text is a valid address with an http or https scheme.
+	 */
+	private static function isWebAddress(string $url): bool {
 		$scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
-		if (!in_array($scheme, ['http', 'https'], true) || filter_var($url, FILTER_VALIDATE_URL) === false) {
-			return null;
-		}
 
-		return $url;
+		return in_array($scheme, ['http', 'https'], true) && filter_var($url, FILTER_VALIDATE_URL) !== false;
 	}
 
 	/**
@@ -558,14 +572,7 @@ class InstallerService implements InstallerServiceInterface {
 		/** @var list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool}> $versions */
 		$versions = $this->applyCachedServerCompatibility($versions, $appId);
 		$versions = $this->applyForgeRanges($versions, $binding);
-		$channel = [];
-		if ($this->channels !== null) {
-			// Stamped, not filtered: the picker reveals the rest and the CLI lists every version.
-			$stamped = $this->channels->stamp($appId, $versions);
-			/** @var list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}> $versions */
-			$versions = $stamped['versions'];
-			$channel = ['channel' => $stamped['channel']];
-		}
+		[$versions, $channel] = $this->stampChannel($appId, $versions);
 
 		return [
 			'installedVersion' => $installedVersion,
@@ -575,6 +582,24 @@ class InstallerService implements InstallerServiceInterface {
 			'sourceId' => $binding->getId(),
 			'statusCode' => Http::STATUS_OK,
 		] + $channel + self::listingErrorFields($result);
+	}
+
+	/**
+	 * The versions stamped with the release channel they are on, and the
+	 * channel key for the envelope; unchanged and empty without channels.
+	 * Stamped, not filtered: the picker reveals the rest and the CLI lists
+	 * every version.
+	 *
+	 * @param list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool}> $versions
+	 * @return array{0: list<array<string, mixed>>, 1: array{channel?: string}}
+	 */
+	private function stampChannel(string $appId, array $versions): array {
+		if ($this->channels === null) {
+			return [$versions, []];
+		}
+		$stamped = $this->channels->stamp($appId, $versions);
+
+		return [$stamped['versions'], ['channel' => $stamped['channel']]];
 	}
 
 	/**
@@ -784,23 +809,56 @@ class InstallerService implements InstallerServiceInterface {
 		}
 
 		return array_map(
-			function (array $entry) use ($appId, $serverVersion): array {
-				$version = $entry['version'] ?? null;
-				if (($entry['cachedOffline'] ?? false) !== true || isset($entry['serverCompatible']) || !is_string($version)) {
-					return $entry;
-				}
-				$spec = $this->state->artifactCache->platformSpecFor($appId, $version);
-				if ($spec !== null) {
-					$entry['serverCompatible'] = AppStoreSource::satisfiesPlatformSpec($serverVersion, $spec);
-					if ($entry['serverCompatible'] === false) {
-						$entry['serverTooNew'] = AppStoreSource::serverAboveMaximum($serverVersion, $spec) === true;
-					}
-				}
-
-				return $entry;
-			},
+			fn (array $entry): array => $this->withCachedCompatibility($entry, ['appId' => $appId, 'serverVersion' => $serverVersion]),
 			$versions
 		);
+	}
+
+	/**
+	 * Whether a version is cached and has no server-compatibility verdict yet.
+	 *
+	 * @param array<string, mixed> $entry
+	 */
+	private static function awaitsCachedVerdict(array $entry): bool {
+		return ($entry['cachedOffline'] ?? false) === true && !isset($entry['serverCompatible']);
+	}
+
+	/**
+	 * A cached version without a verdict yet, with whether the server fits its
+	 * cached platform spec; any other entry is returned as it is.
+	 *
+	 * @param array<string, mixed> $entry
+	 * @param array{appId: string, serverVersion: string} $against The app, and the server version its platform spec is checked against.
+	 * @return array<string, mixed>
+	 */
+	private function withCachedCompatibility(array $entry, array $against): array {
+		['appId' => $appId, 'serverVersion' => $serverVersion] = $against;
+		$version = $entry['version'] ?? null;
+		if (!is_string($version) || !self::awaitsCachedVerdict($entry)) {
+			return $entry;
+		}
+		$spec = $this->state->artifactCache->platformSpecFor($appId, $version);
+		if ($spec === null) {
+			return $entry;
+		}
+		return self::withPlatformVerdict($entry, ['serverVersion' => $serverVersion, 'spec' => $spec]);
+	}
+
+	/**
+	 * The entry with whether the server fits a platform spec, and whether it is too new for it.
+	 *
+	 * @param array<string, mixed> $entry
+	 * @param array{serverVersion: string, spec: string} $against The server version and the platform spec it is checked against.
+	 * @return array<string, mixed>
+	 */
+	private static function withPlatformVerdict(array $entry, array $against): array {
+		['serverVersion' => $serverVersion, 'spec' => $spec] = $against;
+		$entry['serverCompatible'] = AppStoreSource::satisfiesPlatformSpec($serverVersion, $spec);
+		if ($entry['serverCompatible'] === false) {
+			$entry['serverTooNew'] = AppStoreSource::serverAboveMaximum($serverVersion, $spec) === true;
+		}
+
+		return $entry;
 	}
 
 	/**
@@ -1046,16 +1104,13 @@ class InstallerService implements InstallerServiceInterface {
 	 * @return array{statusCode:int, payload:array<string, mixed>}
 	 */
 	private function installUpload(InstallRun $run, LocalArchive $archive): array {
-		$target = $run->request->target;
 		$maintenanceWasSet = false;
 		try {
 			if ($this->shouldEnterMaintenance($run)) {
 				$maintenanceWasSet = true;
 				$this->server->configs->config->setSystemValue('maintenance', true);
 			}
-			$result = $archive->release !== null
-				? $this->installers->signedInstaller->installLocalArchive($target->appId, $archive)
-				: $this->installers->externalInstaller->installLocalArchive($target->appId, $target->version, $archive, $run->binding);
+			$result = $this->installLocalArchive($run, $archive);
 
 			return $this->uploadOutcome($this->installEnvelope(Http::STATUS_OK, $this->uploadSuccessPayload($run, $result)), $archive);
 		} catch (InstallFailure $failure) {
@@ -1067,6 +1122,20 @@ class InstallerService implements InstallerServiceInterface {
 				$this->server->configs->config->setSystemValue('maintenance', false);
 			}
 		}
+	}
+
+	/**
+	 * Installs the archive through the signed installer when a store release
+	 * verified it, else through the external installer.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function installLocalArchive(InstallRun $run, LocalArchive $archive): array {
+		$target = $run->request->target;
+
+		return $archive->release !== null
+			? $this->installers->signedInstaller->installLocalArchive($target->appId, $archive)
+			: $this->installers->externalInstaller->installLocalArchive($target->appId, $target->version, $archive, $run->binding);
 	}
 
 	/**
@@ -1174,16 +1243,30 @@ class InstallerService implements InstallerServiceInterface {
 			return null;
 		}
 
-		$version = $run->request->target->version;
-		$recorded = $run->binding->getRecordedSha($version);
+		$recorded = $run->binding->getRecordedSha($run->request->target->version);
 		if ($recorded === null) {
 			return $this->adoptExpectedSha($run, $expected);
 		}
 
-		return hash_equals($recorded, strtolower($expected)) ? null : $this->installEnvelope(
+		return $this->shaMismatchRefusal($run, ['expected' => $expected, 'recorded' => $recorded]);
+	}
+
+	/**
+	 * A 409 when the expected digest differs from the recorded one, else null.
+	 *
+	 * @param array{expected: string, recorded: string} $digests The digest the promotion expects, and the one the binding recorded.
+	 * @return array{statusCode:int, payload:array<string, mixed>}|null
+	 */
+	private function shaMismatchRefusal(InstallRun $run, array $digests): ?array {
+		['expected' => $expected, 'recorded' => $recorded] = $digests;
+		if (hash_equals($recorded, strtolower($expected))) {
+			return null;
+		}
+
+		return $this->installEnvelope(
 			Http::STATUS_CONFLICT,
 			['code' => 'sha_differs', 'expectedSha' => strtolower($expected), 'recordedSha' => $recorded]
-				+ $this->briefPayload($run, sprintf('The two instances installed different packages for %s.', $version)),
+				+ $this->briefPayload($run, sprintf('The two instances installed different packages for %s.', $run->request->target->version)),
 		);
 	}
 
@@ -1249,23 +1332,42 @@ class InstallerService implements InstallerServiceInterface {
 	 */
 	private function requestRefusal(InstallRequest $request): ?array {
 		$target = $request->target;
+		$malformed = $this->malformedTargetRefusal($target);
+		if ($malformed !== null) {
+			return $malformed;
+		}
+
+		return $this->isManageableApp($target->appId) ? $this->overridePinRefusal($request) : $this->unmanageableRefusal($target);
+	}
+
+	/**
+	 * The 400 for a target without app id or version, or with an invalid app id.
+	 *
+	 * @return array{statusCode:int, payload:array<string, mixed>}|null
+	 */
+	private function malformedTargetRefusal(InstallTarget $target): ?array {
 		if ($target->appId === '' || $target->version === '') {
 			return $this->installEnvelope(Http::STATUS_BAD_REQUEST, ['message' => 'Missing app id or version.']);
 		}
-		if (!AppIdFormat::isValid($target->appId)) {
-			return $this->installEnvelope(Http::STATUS_BAD_REQUEST, ['appId' => $target->appId, 'message' => 'Not a valid app id.']);
-		}
-		if (!$this->isManageableApp($target->appId)) {
-			return $this->installEnvelope(Http::STATUS_FORBIDDEN, [
-				'appId' => $target->appId,
-				'toVersion' => $target->version,
-				'message' => $this->isCoreProtectedApp($target->appId)
-					? 'This core app cannot be installed or updated from Versioniq.'
-					: 'This app cannot be installed or updated from Versioniq.',
-			]);
-		}
 
-		return $this->overridePinRefusal($request);
+		return AppIdFormat::isValid($target->appId)
+			? null
+			: $this->installEnvelope(Http::STATUS_BAD_REQUEST, ['appId' => $target->appId, 'message' => 'Not a valid app id.']);
+	}
+
+	/**
+	 * The 403 for an app Versioniq itself or the core does not let it install.
+	 *
+	 * @return array{statusCode:int, payload:array<string, mixed>}
+	 */
+	private function unmanageableRefusal(InstallTarget $target): array {
+		return $this->installEnvelope(Http::STATUS_FORBIDDEN, [
+			'appId' => $target->appId,
+			'toVersion' => $target->version,
+			'message' => $this->isCoreProtectedApp($target->appId)
+				? 'This core app cannot be installed or updated from Versioniq.'
+				: 'This app cannot be installed or updated from Versioniq.',
+		]);
 	}
 
 	/**
@@ -1334,6 +1436,17 @@ class InstallerService implements InstallerServiceInterface {
 	}
 
 	/**
+	 * The policy level that holds this real install back, or null when there
+	 * is no guard, no level in the way or the run is a dry run.
+	 */
+	private function refusingRangeLevel(InstallRun $run): ?string {
+		$target = $run->request->target;
+		$level = $this->state->rangeGuard?->refusingLevel($target->appId, $run->installedVersion, $target->version);
+
+		return $run->request->options->dryRun ? null : $level;
+	}
+
+	/**
 	 * Refuses, after the pin guard, a real install of a newer version outside
 	 * the level of a policy that holds manual installs, with 409 and category
 	 * `outOfRange`, unless `overrideRange` is set; an override is audited.
@@ -1343,15 +1456,14 @@ class InstallerService implements InstallerServiceInterface {
 	 * @return array{statusCode:int, payload:array<string, mixed>}|null
 	 */
 	private function rangeRefusal(InstallRun $run): ?array {
-		$guard = $this->state->rangeGuard;
 		$target = $run->request->target;
-		$level = $guard?->refusingLevel($target->appId, $run->installedVersion, $target->version);
-		if ($guard === null || $level === null || $run->request->options->dryRun) {
+		$level = $this->refusingRangeLevel($run);
+		if ($level === null) {
 			return null;
 		}
 
 		if ($run->request->pinChoice->overrideRange) {
-			$guard->recordOverride($this->userSession->getUser()?->getUID() ?? '', $target->appId, $level, new AuditedVersions($run->installedVersion, $target->version, null));
+			$this->state->rangeGuard?->recordOverride($this->userSession->getUser()?->getUID() ?? '', $target->appId, $level, new AuditedVersions($run->installedVersion, $target->version, null));
 			return null;
 		}
 
@@ -1569,16 +1681,10 @@ class InstallerService implements InstallerServiceInterface {
 		$overrideAdded = false;
 		$installed = false;
 		try {
-			if ($this->shouldEnterMaintenance($install->run)) {
-				$maintenanceWasSet = true;
-				$this->server->configs->config->setSystemValue('maintenance', true);
-			}
+			$maintenanceWasSet = $this->enterMaintenance($install->run);
 			$overrideAdded = $this->applyForceOverride($install->run);
-			$outcome = $this->installAndReport($install);
+			$outcome = $this->installAndRecord($install, $overrideAdded);
 			$installed = $outcome['statusCode'] === Http::STATUS_OK;
-			if ($installed) {
-				$this->recordForceOverride($install, $overrideAdded);
-			}
 
 			return $outcome;
 		} catch (UntrustedSourceException $error) {
@@ -1590,12 +1696,49 @@ class InstallerService implements InstallerServiceInterface {
 		} catch (Exception $error) {
 			return $this->classifiedFailureOutcome($install->run, $this->installerDebugLog($install->source), $error);
 		} finally {
-			if ($overrideAdded && !$installed) {
-				$this->state->forceOverrides->remove($install->run->request->target->appId);
-			}
-			if ($maintenanceWasSet) {
-				$this->server->configs->config->setSystemValue('maintenance', false);
-			}
+			$this->leaveInstall($install->run, ['maintenanceWasSet' => $maintenanceWasSet, 'overrideAdded' => $overrideAdded, 'installed' => $installed]);
+		}
+	}
+
+	/**
+	 * Runs the install and, when it succeeded, records the force override it used.
+	 *
+	 * @return array{statusCode:int, payload:array<string, mixed>}
+	 */
+	private function installAndRecord(ReleaseInstall $install, bool $overrideAdded): array {
+		$outcome = $this->installAndReport($install);
+		if ($outcome['statusCode'] === Http::STATUS_OK) {
+			$this->recordForceOverride($install, $overrideAdded);
+		}
+
+		return $outcome;
+	}
+
+	/**
+	 * Puts the instance in maintenance mode when this install calls for it;
+	 * returns whether it did.
+	 */
+	private function enterMaintenance(InstallRun $run): bool {
+		if (!$this->shouldEnterMaintenance($run)) {
+			return false;
+		}
+		$this->server->configs->config->setSystemValue('maintenance', true);
+
+		return true;
+	}
+
+	/**
+	 * Undoes what an install set up: drops a force override that did not end in
+	 * an install and leaves maintenance mode when this install entered it.
+	 *
+	 * @param array{maintenanceWasSet: bool, overrideAdded: bool, installed: bool} $did What the install set up, and whether it ended installed.
+	 */
+	private function leaveInstall(InstallRun $run, array $did): void {
+		if ($did['overrideAdded'] && !$did['installed']) {
+			$this->state->forceOverrides->remove($run->request->target->appId);
+		}
+		if ($did['maintenanceWasSet']) {
+			$this->server->configs->config->setSystemValue('maintenance', false);
 		}
 	}
 
@@ -1630,13 +1773,12 @@ class InstallerService implements InstallerServiceInterface {
 		if ($major === null) {
 			return;
 		}
-		$this->state->forceOverrides->record(
-			$run->request->target->appId,
-			$install->appVersion !== '' ? $install->appVersion : $run->request->target->version,
-			$major,
-			$this->userSession->getUser()?->getUID() ?? 'system',
-			$overrideAdded,
-		);
+		$this->state->forceOverrides->record($run->request->target->appId, [
+			'version' => $install->appVersion !== '' ? $install->appVersion : $run->request->target->version,
+			'serverMajor' => $major,
+			'actorUid' => $this->userSession->getUser()?->getUID() ?? 'system',
+			'addedByVersioniq' => $overrideAdded,
+		]);
 	}
 
 	/**
@@ -1729,7 +1871,7 @@ class InstallerService implements InstallerServiceInterface {
 		$run = $install->run;
 		$target = $run->request->target;
 		$options = $run->request->options;
-		$result = $this->installers->externalInstaller->installFromExternalRelease($target->appId, $target->version, $install->release, $run->binding, $options->dryRun, $options->acceptNewSha, $options->checkContext);
+		$result = $this->installers->externalInstaller->installFromExternalRelease(new ExternalInstallRequest($target->appId, $target->version, $install->release, new ExternalInstallOptions($options->dryRun, $options->acceptNewSha, $options->checkContext)), $run->binding);
 		$run->binding = $result['binding'];
 
 		return $result;
@@ -1749,15 +1891,25 @@ class InstallerService implements InstallerServiceInterface {
 	private function appInfoVersion(string $appId): ?string {
 		try {
 			$appPath = $this->server->appManager->getAppPath($appId, true);
-			$appInfo = $this->server->appManager->getAppInfoByPath($appPath . '/appinfo/info.xml');
-			if (is_array($appInfo) && isset($appInfo['version']) && is_string($appInfo['version'])) {
-				return $appInfo['version'];
-			}
+
+			return self::versionOf($this->server->appManager->getAppInfoByPath($appPath . '/appinfo/info.xml'));
 		} catch (Exception) {
 			return null;
 		}
+	}
 
-		return null;
+	/**
+	 * The `version` of a parsed info.xml, or null when it has none.
+	 */
+	private static function versionOf(mixed $appInfo): ?string {
+		if (!is_array($appInfo)) {
+			return null;
+		}
+
+		/** @var mixed $version The `version` node, absent or text. */
+		$version = $appInfo['version'] ?? null;
+
+		return is_string($version) ? $version : null;
 	}
 
 	/**
@@ -1806,6 +1958,16 @@ class InstallerService implements InstallerServiceInterface {
 	 * @return array<string, mixed>
 	 */
 	private function optionalResultFields(array $result): array {
+		return $this->recordedResultFields($result) + $this->previewResultFields($result);
+	}
+
+	/**
+	 * The digest, backup and orphaned-migration fields of an installer result.
+	 *
+	 * @param array<string, mixed> $result
+	 * @return array<string, mixed>
+	 */
+	private function recordedResultFields(array $result): array {
 		$fields = array_filter([
 			'integrityWarning' => $result['integrityWarning'] ?? null,
 			'recordedShaMatched' => $result['recordedShaMatched'] ?? null,
@@ -1822,6 +1984,18 @@ class InstallerService implements InstallerServiceInterface {
 			$orphanedMigrations = $result['orphanedMigrations'];
 			$fields['orphanedMigrations'] = $orphanedMigrations;
 		}
+
+		return $fields;
+	}
+
+	/**
+	 * The dry-run check results and migration preview of an installer result.
+	 *
+	 * @param array<string, mixed> $result
+	 * @return array<string, mixed>
+	 */
+	private function previewResultFields(array $result): array {
+		$fields = [];
 		if (isset($result['checks']) && is_array($result['checks'])) {
 			$fields['checks'] = array_values($result['checks']);
 		}
@@ -2131,36 +2305,46 @@ class InstallerService implements InstallerServiceInterface {
 		$this->server->eventDispatcher->dispatchTyped(new AppUpdateEvent($run->request->target->appId));
 	}
 
+	/**
+	 * The binding a one-off source override names, trusted-source checked.
+	 */
+	private function overrideBinding(string $appId, string $sourceOverride): SourceBinding {
+		$binding = SourceRegistry::parseSourceId($sourceOverride);
+		if ($binding->kind === SourceBinding::KIND_GITHUB_RELEASE) {
+			$this->state->trustedSources->assertBindingAllowed($binding);
+		}
+
+		// A one-off override that names the *same* source as the stored
+		// binding must still honour that binding's recorded SHA-256 digests —
+		// otherwise trust-on-first-use is silently bypassed by passing the
+		// current source id explicitly. Only a genuine rebind to a different
+		// source discards the digests (handled by SourceBindingStore).
+		$stored = $this->sources->bindingStore->get($appId);
+		if ($stored !== null && $stored->getId() === $binding->getId()) {
+			$binding = $binding->withRecordedShaMap($stored->getRecordedShaMap());
+		}
+
+		return $binding;
+	}
+
 	private function resolveBinding(string $appId, ?string $sourceOverride): SourceBinding {
 		if ($sourceOverride !== null && trim($sourceOverride) !== '') {
-			$binding = SourceRegistry::parseSourceId($sourceOverride);
-			if ($binding->kind === SourceBinding::KIND_GITHUB_RELEASE) {
-				$this->state->trustedSources->assertBindingAllowed($binding);
-			}
-
-			// A one-off override that names the *same* source as the stored
-			// binding must still honour that binding's recorded SHA-256 digests —
-			// otherwise trust-on-first-use is silently bypassed by passing the
-			// current source id explicitly. Only a genuine rebind to a different
-			// source discards the digests (handled by SourceBindingStore).
-			$stored = $this->sources->bindingStore->get($appId);
-			if ($stored !== null && $stored->getId() === $binding->getId()) {
-				$binding = $binding->withRecordedShaMap($stored->getRecordedShaMap());
-			}
-
-			return $binding;
+			return $this->overrideBinding($appId, $sourceOverride);
 		}
 
+		return $this->storedBinding($appId) ?? SourceBinding::appStore();
+	}
+
+	/**
+	 * The binding stored for the app, trusted-source checked, or null.
+	 */
+	private function storedBinding(string $appId): ?SourceBinding {
 		$stored = $this->sources->bindingStore->get($appId);
-		if ($stored !== null) {
-			if ($stored->kind === SourceBinding::KIND_GITHUB_RELEASE) {
-				$this->state->trustedSources->assertBindingAllowed($stored);
-			}
-
-			return $stored;
+		if ($stored?->kind === SourceBinding::KIND_GITHUB_RELEASE) {
+			$this->state->trustedSources->assertBindingAllowed($stored);
 		}
 
-		return SourceBinding::appStore();
+		return $stored;
 	}
 
 	/**
@@ -2168,36 +2352,31 @@ class InstallerService implements InstallerServiceInterface {
 	 * `none`, `upgrade` or `downgrade`.
 	 */
 	private function classifyUpdateType(InstallRun $run, string $newVersion): string {
-		$previousVersion = $run->installedVersion;
 		if ($run->request->options->dryRun) {
 			return 'dry-run';
 		}
-		if ($previousVersion === '') {
+		if ($run->installedVersion === '') {
 			return 'install';
 		}
-		if ($newVersion === '' || $newVersion === $previousVersion) {
-			return 'none';
-		}
 
-		return version_compare($newVersion, $previousVersion, '>') ? 'upgrade' : 'downgrade';
+		return match ($newVersion === '' ? 0 : version_compare($newVersion, $run->installedVersion)) {
+			0 => 'none',
+			1 => 'upgrade',
+			default => 'downgrade',
+		};
 	}
 
 	/**
 	 * The human summary of an install's version change.
 	 */
 	private function classifyMessage(InstallRun $run, string $newVersion): string {
-		$previousVersion = $run->installedVersion;
-		if ($run->request->options->dryRun) {
-			return 'Dry run mode: no changes were applied.';
-		}
-		if ($previousVersion === '') {
-			return 'App installed.';
-		}
-		if ($newVersion === '' || $newVersion === $previousVersion) {
-			return 'App already at selected version.';
-		}
-
-		return version_compare($newVersion, $previousVersion, '<') ? 'App downgraded.' : 'App updated.';
+		return match ($this->classifyUpdateType($run, $newVersion)) {
+			'dry-run' => 'Dry run mode: no changes were applied.',
+			'install' => 'App installed.',
+			'none' => 'App already at selected version.',
+			'downgrade' => 'App downgraded.',
+			default => 'App updated.',
+		};
 	}
 
 	/**

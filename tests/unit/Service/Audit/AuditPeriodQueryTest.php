@@ -35,7 +35,7 @@ final class AuditPeriodQueryTest extends TestCase {
 
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->expects($this->once())->method('findBetween')
-			->with('2026-11-01 00:00:00', null, 'fixtureapp', null, AuditPeriodQuery::MAX_SCAN)
+			->with(new AuditPeriod('2026-11-01 00:00:00', null), ['appId' => 'fixtureapp', 'limit' => AuditPeriodQuery::MAX_SCAN])
 			->willReturn([$inside, $after, $server]);
 		$matcher = $this->createMock(SecurityUpdateMatcher::class);
 		$matcher->method('match')->willReturn([

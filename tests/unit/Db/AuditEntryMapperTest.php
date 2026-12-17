@@ -12,6 +12,7 @@ namespace OCA\Versioniq\Tests\Unit\Db;
 use DateTimeImmutable;
 use OCA\Versioniq\Db\AuditEntry;
 use OCA\Versioniq\Db\AuditEntryMapper;
+use OCA\Versioniq\Service\Audit\AuditPeriod;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -123,7 +124,7 @@ final class AuditEntryMapperTest extends TestCase {
 		]);
 		$mapper = new AuditEntryMapper($this->connection($qb));
 
-		$entries = $mapper->findPage(null, 25, 50);
+		$entries = $mapper->findPage([], ['limit' => 25, 'offset' => 50]);
 
 		$this->assertSame([
 			['select', '*'],
@@ -176,7 +177,7 @@ final class AuditEntryMapperTest extends TestCase {
 		$qb = $this->queryBuilder();
 		$mapper = new AuditEntryMapper($this->connection($qb));
 
-		$this->assertSame([], $mapper->findPage('mail', 10, 0));
+		$this->assertSame([], $mapper->findPage(['appId' => 'mail'], ['limit' => 10, 'offset' => 0]));
 
 		$this->assertSame([
 			['select', '*'],
@@ -198,7 +199,7 @@ final class AuditEntryMapperTest extends TestCase {
 	public function testAnOriginFiltersThePageBesideTheAppId(): void {
 		$mapper = new AuditEntryMapper($this->connection($this->queryBuilder()));
 
-		$mapper->findPage('mail', 10, 0, 'job');
+		$mapper->findPage(['appId' => 'mail', 'origin' => 'job'], ['limit' => 10, 'offset' => 0]);
 
 		$this->assertSame([
 			['param', ':p0', 'mail', IQueryBuilder::PARAM_STR],
@@ -214,7 +215,7 @@ final class AuditEntryMapperTest extends TestCase {
 	public function testTheUnknownOriginSelectsRowsWithoutOne(): void {
 		$mapper = new AuditEntryMapper($this->connection($this->queryBuilder()));
 
-		$mapper->findPage(null, 10, 0, AuditEntryMapper::ORIGIN_UNKNOWN);
+		$mapper->findPage(['origin' => AuditEntryMapper::ORIGIN_UNKNOWN], ['limit' => 10, 'offset' => 0]);
 
 		$this->assertContains(['where', 'origin IS NULL'], $this->log);
 		$this->assertNotContains('param', array_column($this->log, 0));
@@ -223,7 +224,7 @@ final class AuditEntryMapperTest extends TestCase {
 	public function testAnEmptyAppIdDoesNotFilter(): void {
 		$mapper = new AuditEntryMapper($this->connection($this->queryBuilder()));
 
-		$mapper->findPage('', 10, 0);
+		$mapper->findPage(['appId' => ''], ['limit' => 10, 'offset' => 0]);
 
 		$this->assertNotContains('where', array_column($this->log, 0));
 	}
@@ -306,7 +307,7 @@ final class AuditEntryMapperTest extends TestCase {
 		]);
 		$mapper = new AuditEntryMapper($this->connection($qb));
 
-		$entries = $mapper->findBetween('2026-11-01 00:00:00', null, null, '', 100);
+		$entries = $mapper->findBetween(new AuditPeriod('2026-11-01 00:00:00', null), ['operation' => '', 'limit' => 100]);
 
 		$this->assertSame([3], array_map(static fn (AuditEntry $e): int => $e->getId(), $entries));
 		$this->assertSame([
@@ -329,7 +330,7 @@ final class AuditEntryMapperTest extends TestCase {
 	public function testBetweenWithEveryFilterIsNewestFirst(): void {
 		$mapper = new AuditEntryMapper($this->connection($this->queryBuilder()));
 
-		$this->assertSame([], $mapper->findBetween('2026-11-01 00:00:00', '2026-11-30 23:59:59', 'mail', 'install', 20, 40, true));
+		$this->assertSame([], $mapper->findBetween(new AuditPeriod('2026-11-01 00:00:00', '2026-11-30 23:59:59'), ['appId' => 'mail', 'operation' => 'install', 'limit' => 20, 'offset' => 40, 'newestFirst' => true]));
 
 		$this->assertSame([
 			['select', '*'],

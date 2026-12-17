@@ -73,7 +73,7 @@ class SnapshotPlans {
 	 * than the snapshot, else null.
 	 */
 	private function newestChangeAfter(string $appId, string $takenAt): ?string {
-		$newest = $this->auditMapper->findPage($appId, 1, 0)[0] ?? null;
+		$newest = $this->auditMapper->findPage(['appId' => $appId], ['limit' => 1, 'offset' => 0])[0] ?? null;
 		if ($newest === null) {
 			return null;
 		}

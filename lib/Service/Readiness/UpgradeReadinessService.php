@@ -11,9 +11,9 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Readiness;
 
-use OCA\Versioniq\Service\InstallerService;
 use OCP\App\IAppManager;
 use Throwable;
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 
 /**
  * Checks every installed app against a target Nextcloud major and a target
@@ -32,7 +32,7 @@ class UpgradeReadinessService {
 	public const VERDICTS = ['shipped', 'ready', 'updateFirst', 'blocked', 'unknown'];
 
 	public function __construct(
-		private InstallerService $installer,
+		private InstallerServiceInterface $installer,
 		private IAppManager $appManager,
 	) {
 	}

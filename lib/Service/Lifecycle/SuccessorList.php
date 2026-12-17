@@ -13,8 +13,8 @@ namespace OCA\Versioniq\Service\Lifecycle;
 
 use InvalidArgumentException;
 use OCA\Versioniq\AppInfo\Application;
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCA\Versioniq\Service\Installer\AppIdFormat;
-use OCA\Versioniq\Service\InstallerService;
 use OCP\IAppConfig;
 
 /**
@@ -38,7 +38,7 @@ class SuccessorList {
 
 	public function __construct(
 		private IAppConfig $config,
-		private InstallerService $installer,
+		private InstallerServiceInterface $installer,
 	) {
 	}
 

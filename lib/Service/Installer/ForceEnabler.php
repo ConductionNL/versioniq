@@ -60,7 +60,7 @@ class ForceEnabler {
 		}
 
 		$major = $this->serverVersion->getMajorVersion();
-		$this->overrides->record($appId, $this->appManager->getAppVersion($appId, false), $major, $actorUid, $added);
+		$this->overrides->record($appId, ['version' => $this->appManager->getAppVersion($appId, false), 'serverMajor' => $major, 'actorUid' => $actorUid, 'addedByVersioniq' => $added]);
 
 		return self::answer(Http::STATUS_OK, ['appId' => $appId, 'enabled' => true, 'forcedOn' => $major]);
 	}

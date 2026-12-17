@@ -98,36 +98,51 @@ class AdvisoryRefreshJob extends TimedJob {
 				$this->logger->error('AdvisoryRefreshJob: advisory exposure could not be recorded', ['message' => $error->getMessage()]);
 			}
 
-			$unreached = count(array_filter(
-				$correlations,
-				static fn (array $entry): bool => ($entry['error'] ?? null) !== null,
-			));
-			if ($unreached > 0) {
-				// Said out loud, because "correlated" and "correlated except
-				// for 30 apps whose source did not answer" look identical in
-				// a UI that only renders badges for what it found.
-				$this->logger->warning('AdvisoryRefreshJob: some apps could not be correlated', [
-					'unreached' => $unreached,
-					'total' => count($correlations),
-				]);
-			}
-
-			$fired = $this->steps->advisoryNotifier->notifyNewAdvisories($correlations);
-			if ($fired > 0) {
-				$this->logger->info('AdvisoryRefreshJob: raised advisory notifications', ['count' => $fired]);
-			}
-
-			// The weekly digest of everything that is NOT urgent. It rate-
-			// limits itself, so calling it on every sweep is correct — the
-			// sweep runs up to 24 times a day and the digest still sends once
-			// a week.
-			$digested = $this->steps->digestNotifier->sendIfDue($correlations, $this->time->getTime());
-			if ($digested > 0) {
-				$this->logger->info('AdvisoryRefreshJob: sent the weekly advisory digest', ['recipients' => $digested]);
-			}
+			$this->warnUnreached($correlations);
+			$this->notify($correlations);
 		} catch (\Throwable $error) {
 			$this->logger->error('AdvisoryRefreshJob: refresh failed', ['message' => $error->getMessage()]);
 			$this->recordFailureUnlessSaved($saved);
+		}
+	}
+
+	/**
+	 * Says out loud how many apps the sweep could not correlate, because
+	 * "correlated" and "correlated except for 30 apps whose source did not
+	 * answer" look identical in a UI that only renders badges for what it found.
+	 *
+	 * @param array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}> $correlations
+	 */
+	private function warnUnreached(array $correlations): void {
+		$unreached = count(array_filter(
+			$correlations,
+			static fn (array $entry): bool => ($entry['error'] ?? null) !== null,
+		));
+		if ($unreached > 0) {
+			$this->logger->warning('AdvisoryRefreshJob: some apps could not be correlated', [
+				'unreached' => $unreached,
+				'total' => count($correlations),
+			]);
+		}
+	}
+
+	/**
+	 * Raises the urgent notifications and sends the weekly digest of
+	 * everything that is NOT urgent. The digest rate-limits itself, so calling
+	 * it on every sweep is correct: the sweep runs up to 24 times a day and
+	 * the digest still sends once a week.
+	 *
+	 * @param array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}> $correlations
+	 */
+	private function notify(array $correlations): void {
+		$fired = $this->steps->advisoryNotifier->notifyNewAdvisories($correlations);
+		if ($fired > 0) {
+			$this->logger->info('AdvisoryRefreshJob: raised advisory notifications', ['count' => $fired]);
+		}
+
+		$digested = $this->steps->digestNotifier->sendIfDue($correlations, $this->time->getTime());
+		if ($digested > 0) {
+			$this->logger->info('AdvisoryRefreshJob: sent the weekly advisory digest', ['recipients' => $digested]);
 		}
 	}
 

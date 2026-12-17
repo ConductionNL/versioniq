@@ -47,8 +47,8 @@ final class ForceEnablerTest extends TestCase {
 		$overrides->method('remove')->willReturnCallback(function (string $appId): void {
 			$this->calls[] = 'remove ' . $appId;
 		});
-		$overrides->method('record')->willReturnCallback(function (string $appId, string $version, int $major, string $actor, bool $wasAdded): void {
-			$this->calls[] = sprintf('record %s %s on %d by %s added=%s', $appId, $version, $major, $actor, var_export($wasAdded, true));
+		$overrides->method('record')->willReturnCallback(function (string $appId, array $fact): void {
+			$this->calls[] = sprintf('record %s %s on %d by %s added=%s', $appId, $fact['version'], $fact['serverMajor'], $fact['actorUid'], var_export($fact['addedByVersioniq'], true));
 		});
 
 		$this->appManager = $this->createMock(IAppManager::class);
