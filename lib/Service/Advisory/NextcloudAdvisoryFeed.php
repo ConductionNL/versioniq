@@ -104,7 +104,7 @@ class NextcloudAdvisoryFeed {
 	/**
 	 * Every advisory of the feed address, page by page; see {@see self::fetchAll()}.
 	 *
-	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>>, error: ?string}
+	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>, error: ?string}
 	 */
 	private function fetchRemote(): array {
 		$client = $this->http->clientService->newClient();
@@ -362,7 +362,7 @@ class NextcloudAdvisoryFeed {
 	 * network request. No copy is an error, not "no advisories".
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
-	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>>, error: ?string}
+	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>, error: ?string}
 	 */
 	private function fetchLocal(): array {
 		$records = $this->localCopy?->records();

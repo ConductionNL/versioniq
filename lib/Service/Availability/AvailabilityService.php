@@ -68,6 +68,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * @spec openspec/specs/pending-updates/spec.md#requirement-the-installed-version-and-pending-updates-are-swept-into-a-snapshot
 	 * @return array<string, array{installedVersion: string, newestVersion: ?string, newestCompatibleVersion: ?string, linesBehind: int, updateAvailable: bool, pinned: bool, sourceId: ?string, error: ?string, installedWithdrawn: ?bool, lifecycle?: array<string, mixed>}>
+	 * @psalm-suppress MoreSpecificReturnType, LessSpecificReturnStatement Followed apps join the rows with the same keys, so the generic helper rows are the declared rows.
 	 * @param list<array{appId: string, sourceId: ?string, ...<string, mixed>}> $followed Followed apps that join the sweep when not installed (releases-new-release-alerts D3).
 	 */
 	public function sweep(float $budgetSeconds, array $followed = []): array {
@@ -170,6 +171,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 		}
 
 		// array_values: getAppVersions() declares a list but its filters keep keys.
+		/** @psalm-suppress RedundantFunctionCallGivenDocblockType The declared list is not one at runtime. */
 		$versions = is_array($listing['availableVersions'] ?? null) ? array_values($listing['availableVersions']) : [];
 
 		return [$versions, null, is_string($listing['sourceId'] ?? null) ? $listing['sourceId'] : $sourceId];
@@ -211,7 +213,10 @@ class AvailabilityService implements AvailabilityServiceInterface {
 		$sourceId = is_string($listing['sourceId'] ?? null) ? $listing['sourceId'] : $check->sourceId;
 		if ($error === null) {
 			// array_values: the listing's filters keep keys although it is declared a list.
-			/** @var list<array<string, mixed>> $versions */
+			/**
+			 * @var list<array<string, mixed>> $versions
+			 * @psalm-suppress RedundantFunctionCallGivenDocblockType The declared list is not one at runtime.
+			 */
 			$this->listings[$appId] = ['installedVersion' => $check->installedVersion, 'versions' => array_values($versions)];
 		}
 
@@ -269,8 +274,10 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * replace the app with it (inventory-lifecycle-signals, design D4).
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
-	 * @param array<string, mixed> $entry
-	 * @return array<string, mixed>
+	 * @template T of array<string, mixed>
+	 * @param T $entry
+	 * @return T
+	 * @psalm-suppress InvalidReturnType, InvalidReturnStatement Adds a `successor` key to the row it was given.
 	 */
 	private function withSuccessor(string $appId, array $entry): array {
 		$offer = $this->lifecycle?->successors?->offerFor($appId);
@@ -309,8 +316,10 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 	 *
-	 * @param array<string, mixed> $entry
-	 * @return array<string, mixed>
+	 * @template T of array<string, mixed>
+	 * @param T $entry
+	 * @return T
+	 * @psalm-suppress InvalidReturnType, InvalidReturnStatement, MixedReturnTypeCoercion Adds lifecycle flags to the row it was given.
 	 */
 	private function withArchived(string $appId, array $entry): array {
 		if (isset($entry['lifecycle']) && $this->lifecycle !== null) {
