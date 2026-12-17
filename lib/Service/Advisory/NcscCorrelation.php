@@ -50,22 +50,7 @@ final class NcscCorrelation {
 			$others[$twin] = $entry;
 		}
 
-		return array_values($others);
-	}
-
-	/**
-	 * The version ranges of an NCSC-NL record as the matcher reads them.
-	 *
-	 * @return list<string|null>
-	 */
-	private static function ranges(mixed $value): array {
-		$ranges = [];
-		/** @var mixed $range */
-		foreach ((is_array($value) ? $value : []) as $range) {
-			$ranges[] = is_string($range) ? $range : null;
-		}
-
-		return $ranges;
+		return $others;
 	}
 
 	/**
