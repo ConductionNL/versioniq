@@ -169,6 +169,7 @@ class InstallerService implements InstallerServiceInterface {
 	 *
 	 * @param AppLists $lists
 	 * @return InstalledAppCard
+	 * @psalm-suppress InvalidReturnType, InvalidReturnStatement The optional flags (forcedOn, serverTooNew, compatibilityOverridden) are added to the row after the literal.
 	 */
 	private function appCard(string $appId, array $lists): array {
 		$binding = $this->sources->bindingStore->get($appId);
@@ -307,6 +308,7 @@ class InstallerService implements InstallerServiceInterface {
 		}
 
 		$names = [];
+		/** @psalm-suppress MixedAssignment The author entries are decoded XML. */
 		foreach ($author as $key => $entry) {
 			if ($key === '@attributes') {
 				continue;
@@ -358,6 +360,7 @@ class InstallerService implements InstallerServiceInterface {
 	 */
 	private static function webLink(mixed $value): ?string {
 		if (is_array($value) && array_key_exists('@value', $value)) {
+			/** @psalm-suppress MixedAssignment The value is decoded XML. */
 			$value = $value['@value'];
 		}
 
@@ -523,6 +526,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * @spec openspec/specs/artifact-cache/spec.md
 	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 * @return array{installedVersion: ?string, availableVersions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, versions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, source: string, sourceId: string, statusCode: int, channel?: string, hasError: bool, error?: string}
+	 * @psalm-suppress MoreSpecificReturnType, LessSpecificReturnStatement, ArgumentTypeCoercion The source returns generic version rows; the declared rows are what the source implementations build.
 	 */
 	public function getAppVersions(string $appId, ?string $sourceOverride = null): array {
 		$appId = trim($appId);
@@ -1808,6 +1812,7 @@ class InstallerService implements InstallerServiceInterface {
 		], static fn (mixed $value): bool => $value !== null);
 		if (is_array($result['backup'] ?? null)) {
 			// The backup kept before the folder was replaced (safety-rollback-backup-and-preflight D3).
+			/** @psalm-suppress MixedAssignment The backup record is passed through as it was written. */
 			$fields['backup'] = $result['backup'];
 		}
 		if (array_key_exists('orphanedMigrations', $result)) {

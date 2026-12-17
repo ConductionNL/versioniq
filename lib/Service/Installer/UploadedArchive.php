@@ -88,6 +88,7 @@ class UploadedArchive {
 		} finally {
 			// Nextcloud 34 closes a stream it was given to write; closing it
 			// again is a TypeError, which failed every upload with a 500.
+			/** @psalm-suppress RedundantCondition The server may already have closed the stream. */
 			if (is_resource($handle)) {
 				fclose($handle);
 			}
@@ -278,7 +279,7 @@ class UploadedArchive {
 			[$size, $type] = self::entryOf($header);
 			$name = $longName ?? self::headerName($header);
 			$longName = null;
-			$padded = (int)(ceil($size / 512) * 512);
+			$padded = intdiv($size + 511, 512) * 512;
 
 			if ($type === 'L') {
 				$longName = rtrim((string)self::readBlock($stream, $padded), "\0");
@@ -342,7 +343,7 @@ class UploadedArchive {
 			throw new InvalidArgumentException('appinfo/info.xml in the archive is too large.');
 		}
 
-		return substr((string)self::readBlock($stream, (int)(ceil($size / 512) * 512)), 0, $size);
+		return substr((string)self::readBlock($stream, intdiv($size + 511, 512) * 512), 0, $size);
 	}
 
 	/**

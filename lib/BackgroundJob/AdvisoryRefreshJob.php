@@ -85,12 +85,14 @@ class AdvisoryRefreshJob extends TimedJob {
 			// half then throws.
 			$this->steps->resultStore->save($correlations, $this->time->getTime());
 			$saved = true;
+			/** @psalm-suppress ArgumentTypeCoercion The correlation rows carry more keys than the triage stamp reads. */
 			$this->stampTriage($correlations);
 
 			// Record what the new snapshot opened and resolved, and a server
 			// upgrade, in the audit history (audit-security-reports D1, D3).
 			// Its own guard: a failure here must not stop the notifications.
 			try {
+				/** @psalm-suppress InvalidArgument The correlation rows carry more keys than the tracker reads. */
 				$this->steps->exposureTracker?->track($correlations, $this->time->getTime());
 			} catch (\Throwable $error) {
 				$this->logger->error('AdvisoryRefreshJob: advisory exposure could not be recorded', ['message' => $error->getMessage()]);

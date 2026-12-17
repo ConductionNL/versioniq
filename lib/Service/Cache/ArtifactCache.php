@@ -326,7 +326,7 @@ class ArtifactCache {
 				return;
 			}
 			yield [self::tarEntryName($header), $offset + 512, $size];
-			$offset += 512 + (int)(ceil($size / 512) * 512);
+			$offset += 512 + intdiv($size + 511, 512) * 512;
 		}
 	}
 

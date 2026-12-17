@@ -70,6 +70,8 @@ class ForceEnabler {
 	 * installed, disabled, not shipped with the server, and kept out by its
 	 * maximum only.
 	 *
+	 * @psalm-suppress DeprecatedMethod isInstalled() is the check the refusal tests pin; its replacement isEnabledForAnyone() is already the next check.
+	 *
 	 * @return array{statusCode: int, payload: array<string, mixed>}|null
 	 */
 	private function refusal(string $appId): ?array {

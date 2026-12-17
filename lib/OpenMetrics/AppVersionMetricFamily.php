@@ -107,8 +107,6 @@ class AppVersionMetricFamily implements IMetricFamily {
 
 	/** The app's release lines behind, or `unknown` when the sweep did not reach it. */
 	private static function behindOf(mixed $update): string {
-		$lines = is_array($update) ? ($update['linesBehind'] ?? null) : null;
-
-		return is_int($lines) ? (string)$lines : 'unknown';
+		return is_array($update) && is_int($update['linesBehind'] ?? null) ? (string)$update['linesBehind'] : 'unknown';
 	}
 }

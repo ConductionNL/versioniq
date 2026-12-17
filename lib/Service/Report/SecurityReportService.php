@@ -447,7 +447,7 @@ class SecurityReportService {
 		sort($values);
 		$count = count($values);
 		$middle = intdiv($count, 2);
-		$median = ($count % 2 === 1) ? $values[$middle] : (($values[$middle - 1] + $values[$middle]) / 2);
+		$median = ($count % 2 === 1) ? $values[$middle] : (($values[$middle - 1] + $values[$middle]) / 2.0);
 		return round($median, 1);
 	}
 

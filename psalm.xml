@@ -50,5 +50,18 @@
 				<file name="lib/Mcp/VersioniqToolProvider.php" />
 			</errorLevel>
 		</UnusedProperty>
+		<!-- Same reason: invokeTool() is reached only through IMcpToolProvider. -->
+		<PossiblyUnusedParam>
+			<errorLevel type="suppress">
+				<file name="lib/Mcp/VersioniqToolProvider.php" />
+			</errorLevel>
+		</PossiblyUnusedParam>
+		<!-- warnIfDue() reports the threshold it sent for callers and tests that
+		     want it; the background job that drives it needs no value. -->
+		<PossiblyUnusedReturnValue>
+			<errorLevel type="suppress">
+				<file name="lib/Kernel/Contracts/ServerEolWarnerInterface.php" />
+			</errorLevel>
+		</PossiblyUnusedReturnValue>
 	</issueHandlers>
 </psalm>
