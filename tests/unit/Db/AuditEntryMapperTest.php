@@ -12,6 +12,7 @@ namespace OCA\Versioniq\Tests\Unit\Db;
 use DateTimeImmutable;
 use OCA\Versioniq\Db\AuditEntry;
 use OCA\Versioniq\Db\AuditEntryMapper;
+use OCA\Versioniq\Service\Audit\AuditPeriod;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -306,7 +307,7 @@ final class AuditEntryMapperTest extends TestCase {
 		]);
 		$mapper = new AuditEntryMapper($this->connection($qb));
 
-		$entries = $mapper->findBetween('2026-11-01 00:00:00', null, null, '', 100);
+		$entries = $mapper->findBetween(new AuditPeriod('2026-11-01 00:00:00', null), ['operation' => '', 'limit' => 100]);
 
 		$this->assertSame([3], array_map(static fn (AuditEntry $e): int => $e->getId(), $entries));
 		$this->assertSame([
@@ -329,7 +330,7 @@ final class AuditEntryMapperTest extends TestCase {
 	public function testBetweenWithEveryFilterIsNewestFirst(): void {
 		$mapper = new AuditEntryMapper($this->connection($this->queryBuilder()));
 
-		$this->assertSame([], $mapper->findBetween('2026-11-01 00:00:00', '2026-11-30 23:59:59', 'mail', 'install', 20, 40, true));
+		$this->assertSame([], $mapper->findBetween(new AuditPeriod('2026-11-01 00:00:00', '2026-11-30 23:59:59'), ['appId' => 'mail', 'operation' => 'install', 'limit' => 20, 'offset' => 40, 'newestFirst' => true]));
 
 		$this->assertSame([
 			['select', '*'],

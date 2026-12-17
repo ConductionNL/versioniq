@@ -81,8 +81,8 @@ class SecurityReportService {
 	public function report(AuditPeriod $period, DateTimeImmutable $now): array {
 		$retentionDays = $this->retentionDays();
 		$retentionCut = $now->setTimezone(new DateTimeZone('UTC'))->sub(new DateInterval('P' . $retentionDays . 'D'))->format(AuditPeriod::FORMAT);
-		$first = $this->mapper->findBetween('1970-01-01 00:00:00', null, null, AdvisoryExposureTracker::OPERATION_OPEN, 1);
-		$entries = $this->mapper->findBetween($retentionCut, null, null, null, self::MAX_SCAN);
+		$first = $this->mapper->findBetween(new AuditPeriod(fromUtc: '1970-01-01 00:00:00', toUtc: null), ['operation' => AdvisoryExposureTracker::OPERATION_OPEN, 'limit' => 1]);
+		$entries = $this->mapper->findBetween(new AuditPeriod(fromUtc: $retentionCut, toUtc: null), ['limit' => self::MAX_SCAN]);
 
 		return $this->compute(
 			entries: $entries,

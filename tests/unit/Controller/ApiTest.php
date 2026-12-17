@@ -23,6 +23,7 @@ use OCA\Versioniq\Db\PatMapper;
 use OCA\Versioniq\Service\Advisory\AdvisoryResultStore;
 use OCA\Versioniq\Service\Advisory\AdvisorySettingsStore;
 use OCA\Versioniq\Service\Advisory\AdvisoryTriageStore;
+use OCA\Versioniq\Service\Audit\AuditPeriod;
 use OCA\Versioniq\Service\AutoUpdate\AttemptLedger;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSchedule;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
@@ -1533,7 +1534,7 @@ final class ApiTest extends TestCase {
 		$mapper->expects($this->never())->method('findPage');
 		$mapper->expects($this->once())
 			->method('findBetween')
-			->with('2026-10-31 23:00:00', '2026-11-30 22:59:59', 'fixtureapp', 'install', 50, 0, true)
+			->with(new AuditPeriod('2026-10-31 23:00:00', '2026-11-30 22:59:59'), ['appId' => 'fixtureapp', 'operation' => 'install', 'limit' => 50, 'offset' => 0, 'newestFirst' => true])
 			->willReturn([AuditRows::entry(2, '2026-11-02 09:00:00', 'install', ['to' => '1.0.1'])]);
 
 		$request = $this->auditRequest(['from' => '2026-11-01', 'to' => '2026-11-30', 'timeZone' => 'Europe/Amsterdam', 'appId' => 'fixtureapp', 'operation' => 'install']);
@@ -1550,7 +1551,7 @@ final class ApiTest extends TestCase {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->expects($this->once())
 			->method('findBetween')
-			->with('2026-11-14 00:00:00', null, null, null, 20000)
+			->with(new AuditPeriod('2026-11-14 00:00:00', null), ['appId' => null, 'limit' => 20000])
 			->willReturn([
 				AuditRows::entry(1, '2026-11-14 08:00:00', 'install', ['appId' => 'other', 'to' => '2.0.0']),
 				AuditRows::entry(2, '2026-11-14 09:00:00', 'install', ['from' => '1.0.0', 'to' => '1.0.1']),
