@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Lifecycle;
 
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
@@ -18,7 +19,6 @@ use OCA\Versioniq\Service\Installer\InstallOptions;
 use OCA\Versioniq\Service\Installer\InstallRequest;
 use OCA\Versioniq\Service\Installer\InstallTarget;
 use OCA\Versioniq\Service\Installer\PinChoice;
-use OCA\Versioniq\Service\InstallerService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 
@@ -40,7 +40,7 @@ class AppReplacer {
 
 	public function __construct(
 		private SuccessorList $successors,
-		private InstallerService $installer,
+		private InstallerServiceInterface $installer,
 		private IAppManager $appManager,
 		private AuditLogger $audit,
 	) {
