@@ -85,7 +85,7 @@ class CheckReadiness extends Command {
 			static fn (array $app): array => [
 				$app['id'],
 				$app['installedVersion'],
-				self::VERDICT_LABELS[$app['verdict']] ?? $app['verdict'],
+				self::VERDICT_LABELS[(string)$app['verdict']] ?? (string)$app['verdict'],
 				$app['version'] ?? '',
 			],
 			$report['apps'],

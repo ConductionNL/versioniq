@@ -184,7 +184,7 @@ class AppBackupStore {
 	 * moved aside first and moved back when the backup cannot be unpacked.
 	 *
 	 * @spec openspec/specs/migration-safety/spec.md#requirement-restoring-a-broken-install-puts-back-files-and-tables
-	 * @param array{appId: string, createdAt: int} $backup
+	 * @param array{appId: string, createdAt: int, ...<string, mixed>} $backup
 	 * @throws RuntimeException When the folder cannot be put back.
 	 */
 	public function restoreFolder(array $backup, string $appPath): void {
@@ -207,7 +207,7 @@ class AppBackupStore {
 	 * The dumped tables of a backup.
 	 *
 	 * @spec openspec/specs/migration-safety/spec.md#requirement-restoring-a-broken-install-puts-back-files-and-tables
-	 * @param array{appId: string, createdAt: int} $backup
+	 * @param array{appId: string, createdAt: int, ...<string, mixed>} $backup
 	 * @return array<string, list<array<string, mixed>>>
 	 */
 	public function tables(array $backup): array {
@@ -334,7 +334,7 @@ class AppBackupStore {
 	}
 
 	/**
-	 * @param array{appId: string, createdAt: int} $backup
+	 * @param array{appId: string, createdAt: int, ...<string, mixed>} $backup
 	 */
 	private function folderOf(array $backup): ISimpleFolder {
 		return $this->getAppData()->getFolder(self::FOLDER_PREFIX . $backup['createdAt'] . '-' . $backup['appId']);

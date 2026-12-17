@@ -50,7 +50,7 @@ final class NcscCorrelation {
 			$others[$twin] = $entry;
 		}
 
-		return array_values($others);
+		return $others;
 	}
 
 	/**
