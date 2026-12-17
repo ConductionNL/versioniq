@@ -841,6 +841,18 @@ class InstallerService implements InstallerServiceInterface {
 		if ($spec === null) {
 			return $entry;
 		}
+		return self::withPlatformVerdict($entry, ['serverVersion' => $serverVersion, 'spec' => $spec]);
+	}
+
+	/**
+	 * The entry with whether the server fits a platform spec, and whether it is too new for it.
+	 *
+	 * @param array<string, mixed> $entry
+	 * @param array{serverVersion: string, spec: string} $against The server version and the platform spec it is checked against.
+	 * @return array<string, mixed>
+	 */
+	private static function withPlatformVerdict(array $entry, array $against): array {
+		['serverVersion' => $serverVersion, 'spec' => $spec] = $against;
 		$entry['serverCompatible'] = AppStoreSource::satisfiesPlatformSpec($serverVersion, $spec);
 		if ($entry['serverCompatible'] === false) {
 			$entry['serverTooNew'] = AppStoreSource::serverAboveMaximum($serverVersion, $spec) === true;
