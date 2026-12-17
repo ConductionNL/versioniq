@@ -49,7 +49,7 @@ final class WebhookTargetInput {
 	 * The fields of a stored target. An address set outside the form (the
 	 * e2e fixture sets an http one with `occ config:app:set`) may be http.
 	 *
-	 * @param array<string, mixed> $stored
+	 * @param array<array-key, mixed> $stored
 	 * @throws InvalidArgumentException naming the first field that is not valid
 	 * @return array{name: string, url: string, format: string, kinds: list<string>, enabled: bool}
 	 */
