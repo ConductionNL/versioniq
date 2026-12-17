@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
+import type { TabName } from "./helpers.ts";
+
 import { expect } from "@playwright/test";
 import { test } from "./confirmed.ts";
-import { occ, openSettings, openTab, type TabName } from "./helpers.ts";
+import { occ, openSettings, openTab } from "./helpers.ts";
 
 /**
  * An instance with no subscription of any kind, and the command checks an
