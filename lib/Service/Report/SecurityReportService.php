@@ -131,7 +131,7 @@ class SecurityReportService {
 		$severities = [];
 		foreach (self::SEVERITIES as $severity) {
 			$own = array_filter($pairs, static fn (array $pair): bool => $pair['severity'] === $severity);
-			$severities[$severity] = $this->figures(pairs: $own, period: $period, deadline: $deadlines[$severity] ?? null);
+			$severities[$severity] = $this->figures(pairs: $own, frame: ['period' => $period, 'deadline' => $deadlines[$severity] ?? null]);
 		}
 
 		return [
@@ -140,7 +140,7 @@ class SecurityReportService {
 			'securityUpdates' => $this->securityUpdates(sorted: $sorted, period: $period),
 			'installs' => $this->installs(sorted: $sorted, period: $period),
 			'severities' => $severities,
-			'trend' => $this->trend(pairs: $pairs, toUtc: $toUtc, context: $context),
+			'trend' => $this->trend(pairs: $pairs, frame: ['toUtc' => $toUtc, 'context' => $context]),
 			'deadlines' => $deadlines,
 			'trackingSince' => $context['trackingSince'],
 			'retentionDays' => $context['retentionDays'],
@@ -220,12 +220,12 @@ class SecurityReportService {
 	 * The figures of one severity's pairs for a period.
 	 *
 	 * @param array<int, ExposurePair> $pairs The pairs.
-	 * @param AuditPeriod $period The period.
-	 * @param int|null $deadline Days, or null when none is set.
+	 * @param array{period: AuditPeriod, deadline: int|null} $frame The period, and the deadline in days (null when none is set).
 	 *
 	 * @return array<string, int|float|null>
 	 */
-	private function figures(array $pairs, AuditPeriod $period, ?int $deadline): array {
+	private function figures(array $pairs, array $frame): array {
+		['period' => $period, 'deadline' => $deadline] = $frame;
 		$opened = 0;
 		$byUpdate = 0;
 		$byDismissal = 0;
@@ -276,12 +276,12 @@ class SecurityReportService {
 	 * retention window.
 	 *
 	 * @param list<ExposurePair> $pairs The pairs.
-	 * @param string $toUtc The period's end.
-	 * @param ReportContext $context deadlines and retentionCut.
+	 * @param array{toUtc: string, context: ReportContext} $frame The period's end, and the context (deadlines and retentionCut).
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function trend(array $pairs, string $toUtc, array $context): array {
+	private function trend(array $pairs, array $frame): array {
+		['toUtc' => $toUtc, 'context' => $context] = $frame;
 		$utc = new DateTimeZone('UTC');
 		$month = (new DateTimeImmutable(substr($toUtc, 0, 7) . '-01 00:00:00', $utc));
 		$trend = [];
@@ -294,8 +294,7 @@ class SecurityReportService {
 
 			$trend[] = ['month' => $start->format('Y-m')] + $this->monthFigures(
 				pairs: $pairs,
-				period: new AuditPeriod(fromUtc: $start->format(AuditPeriod::FORMAT), toUtc: $end->format(AuditPeriod::FORMAT)),
-				deadlines: $context['deadlines'],
+				frame: ['period' => new AuditPeriod(fromUtc: $start->format(AuditPeriod::FORMAT), toUtc: $end->format(AuditPeriod::FORMAT)), 'deadlines' => $context['deadlines']],
 			);
 		}
 
@@ -306,12 +305,12 @@ class SecurityReportService {
 	 * One month of the trend over all severities.
 	 *
 	 * @param list<ExposurePair> $pairs The pairs.
-	 * @param AuditPeriod $period The month.
-	 * @param array<string, int|null> $deadlines Days per severity.
+	 * @param array{period: AuditPeriod, deadlines: array<string, int|null>} $frame The month, and the days per severity.
 	 *
 	 * @return array{opened: int, resolved: int, withinDeadlineShare: float|null, medianDays: float|null}
 	 */
-	private function monthFigures(array $pairs, AuditPeriod $period, array $deadlines): array {
+	private function monthFigures(array $pairs, array $frame): array {
+		['period' => $period, 'deadlines' => $deadlines] = $frame;
 		$opened = 0;
 		$resolved = 0;
 		$counted = 0;
