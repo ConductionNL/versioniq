@@ -45,6 +45,18 @@ class SkipList {
 	}
 
 	/**
+	 * A stored entry's text field, or '' when it is missing or not text.
+	 *
+	 * @param array<array-key, mixed> $entry
+	 */
+	private static function text(array $entry, string $key): string {
+		/** @var mixed $value */
+		$value = $entry[$key] ?? null;
+
+		return is_string($value) ? $value : '';
+	}
+
+	/**
 	 * The skip entries of an app, oldest first; a malformed value reads as none.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
@@ -63,13 +75,15 @@ class SkipList {
 		}
 
 		$entries = [];
+		/** @var mixed $entry */
 		foreach ($decoded as $entry) {
-			if (is_array($entry) && is_string($entry['version'] ?? null) && $entry['version'] !== '') {
+			$version = is_array($entry) ? self::text($entry, 'version') : '';
+			if (is_array($entry) && $version !== '') {
 				$entries[] = [
-					'version' => $entry['version'],
-					'skippedBy' => is_string($entry['skippedBy'] ?? null) ? $entry['skippedBy'] : '',
-					'skippedAt' => is_string($entry['skippedAt'] ?? null) ? $entry['skippedAt'] : '',
-					'reason' => is_string($entry['reason'] ?? null) ? $entry['reason'] : '',
+					'version' => $version,
+					'skippedBy' => self::text($entry, 'skippedBy'),
+					'skippedAt' => self::text($entry, 'skippedAt'),
+					'reason' => self::text($entry, 'reason'),
 				];
 			}
 		}

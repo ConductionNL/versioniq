@@ -54,7 +54,7 @@ class MinimumAgeRule {
 	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public static function eligibleAt(\DateTimeImmutable $releasedAt, int $minAgeDays): \DateTimeImmutable {
-		return $releasedAt->modify('+' . max(0, $minAgeDays) . ' days');
+		return $releasedAt->add(new \DateInterval('P' . max(0, $minAgeDays) . 'D'));
 	}
 
 	/**

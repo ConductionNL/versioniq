@@ -108,7 +108,9 @@ class InstallProgress {
 		$now = $this->time->getTime();
 		$last = array_key_last($this->record['stages']);
 		if ($last !== null && $this->record['stages'][$last]['name'] === $name && $this->record['stages'][$last]['endedAt'] === null) {
-			$this->record['stages'][$last]['detail'] = $detail;
+			$running = $this->record['stages'][$last];
+			$running['detail'] = $detail;
+			$this->replaceRunning(running: $running);
 			$this->save();
 			return;
 		}
@@ -176,6 +178,7 @@ class InstallProgress {
 		}
 
 		try {
+			/** @var mixed $stored */
 			$stored = $this->cache()->get($token);
 		} catch (Throwable $e) {
 			$this->logger->debug('Versioniq install progress could not be read: ' . $e->getMessage());
@@ -197,6 +200,7 @@ class InstallProgress {
 			return null;
 		}
 
+		/** @var mixed $record */
 		$record = json_decode($stored, true);
 
 		return is_array($record) ? self::shape($record) : null;
@@ -217,9 +221,19 @@ class InstallProgress {
 			return null;
 		}
 
+		$list = [];
+		/** @var mixed $stage */
+		foreach ($stages as $stage) {
+			if (is_array($stage)) {
+				/** @var array<string, mixed> $stage */
+				$list[] = $stage;
+			}
+		}
+
+		/** @var mixed $outcome */
 		$outcome = $record['outcome'] ?? null;
 
-		return ['stages' => array_values($stages), 'outcome' => is_string($outcome) ? $outcome : null];
+		return ['stages' => $list, 'outcome' => is_string($outcome) ? $outcome : null];
 	}
 
 	/**
@@ -248,12 +262,26 @@ class InstallProgress {
 	}
 
 	/**
+	 * Put the updated running stage back as the last stage.
+	 *
+	 * @param array{name: string, startedAt: int, endedAt: ?int, detail: array<string, mixed>} $running
+	 */
+	private function replaceRunning(array $running): void {
+		$stages = $this->record['stages'];
+		array_pop($stages);
+		$stages[] = $running;
+		$this->record['stages'] = $stages;
+	}
+
+	/**
 	 * End the running stage, if any.
 	 */
 	private function endRunning(int $now): void {
 		$last = array_key_last($this->record['stages']);
 		if ($last !== null && $this->record['stages'][$last]['endedAt'] === null) {
-			$this->record['stages'][$last]['endedAt'] = $now;
+			$running = $this->record['stages'][$last];
+			$running['endedAt'] = $now;
+			$this->replaceRunning(running: $running);
 		}
 	}
 

@@ -123,6 +123,7 @@ class CsafProductMatcher {
 	 */
 	private function knownAffected(array $document): array {
 		$ids = [];
+		/** @var mixed $vulnerability */
 		foreach ((array)($document['vulnerabilities'] ?? []) as $vulnerability) {
 			foreach (self::affectedIdsOf(vulnerability: $vulnerability) as $id) {
 				$ids[$id] = true;
@@ -155,6 +156,7 @@ class CsafProductMatcher {
 			return [];
 		}
 		$all = [];
+		/** @var mixed $branch */
 		foreach ((array)($node['branches'] ?? []) as $branch) {
 			if (is_array($branch)) {
 				$all[] = $branch;

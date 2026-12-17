@@ -104,7 +104,7 @@ class UpgradeReadinessService {
 	 * targets; else `blocked` when every range was readable, `unknown` when
 	 * one was not or the source did not answer.
 	 *
-	 * @param array{id: string, installedVersion: string, unknownNow: bool} $row The app's id, installed version, and whether its own ranges were unreadable.
+	 * @param array{id: string, installedVersion: string, unknownNow: bool, ...<string, mixed>} $row The app's id, installed version, and whether its own ranges were unreadable.
 	 * @param array{server: string, php: string} $targets
 	 * @return array{verdict: string, version: ?string}
 	 */
@@ -149,10 +149,16 @@ class UpgradeReadinessService {
 	 * @return list<array<string, mixed>>
 	 */
 	private static function newerAscending(mixed $versions, string $installed): array {
-		$newer = array_values(array_filter(
-			is_array($versions) ? $versions : [],
-			static fn (mixed $entry): bool => is_array($entry) && is_string($entry['version'] ?? null) && version_compare($entry['version'], $installed, '>'),
-		));
+		$newer = [];
+		/** @var mixed $entry */
+		foreach (is_array($versions) ? $versions : [] as $entry) {
+			/** @var mixed $version */
+			$version = is_array($entry) ? ($entry['version'] ?? null) : null;
+			if (is_array($entry) && is_string($version) && version_compare($version, $installed, '>')) {
+				/** @var array<string, mixed> $entry */
+				$newer[] = $entry;
+			}
+		}
 		usort($newer, static fn (array $a, array $b): int => version_compare((string)$a['version'], (string)$b['version']));
 
 		return $newer;

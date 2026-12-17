@@ -118,6 +118,7 @@ class TableSizeProbe {
 		$query = $this->db->getQueryBuilder();
 		$query->select($query->func()->count('*', 'row_count'))->from($table);
 		$statement = $query->executeQuery();
+		/** @var mixed $count */
 		$count = $statement->fetchOne();
 		$statement->closeCursor();
 

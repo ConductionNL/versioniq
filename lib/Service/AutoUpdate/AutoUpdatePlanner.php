@@ -94,7 +94,7 @@ final class AutoUpdatePlanner {
 		$planned = [];
 		foreach ($levels ?? PolicyStore::levelsOf($this->stores->policyStore->all()) as $appId => $level) {
 			if ($level !== Policy::LEVEL_NONE) {
-				$planned[] = $this->planIsolated(new PlanTarget((string)$appId, $level, $this->minAgeDaysOf((string)$appId) ?? $instanceMinAge, $now), $run);
+				$planned[] = $this->planIsolated(new PlanTarget($appId, $level, $this->minAgeDaysOf($appId) ?? $instanceMinAge, $now), $run);
 			}
 		}
 
@@ -102,7 +102,7 @@ final class AutoUpdatePlanner {
 		$grouped = AutoUpdateGroups::apply(array_values(array_filter($planned)), $this->stores->groupStore->all());
 		$members = self::firstThenLater($grouped);
 
-		return new AutoUpdatePlan($limiter->apply($members, $now ?? new \DateTimeImmutable()), $run->holds());
+		return new AutoUpdatePlan($limiter->apply($members, $now), $run->holds());
 	}
 
 	/**
@@ -381,7 +381,7 @@ final class AutoUpdatePlanner {
 				continue;
 			}
 			$released = $entry['releasedAt'] ?? null;
-			$entries[] = ['version' => (string)$entry['version'], 'releasedAt' => is_string($released) ? $released : null];
+			$entries[] = ['version' => $entry['version'], 'releasedAt' => is_string($released) ? $released : null];
 		}
 
 		return $entries;

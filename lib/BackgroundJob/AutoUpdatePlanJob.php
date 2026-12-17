@@ -72,9 +72,9 @@ class AutoUpdatePlanJob extends TimedJob {
 				$this->logger->warning('AutoUpdatePlanJob: the time budget ran out; the remaining apps were not planned', ['next' => $appId]);
 				break;
 			}
-			$entry = $this->planIsolated(new PlanTarget((string)$appId, $policy->level, $policy->minAgeDays ?? $instanceMinAge, $now));
+			$entry = $this->planIsolated(new PlanTarget($appId, $policy->level, $policy->minAgeDays ?? $instanceMinAge, $now));
 			if ($entry !== null) {
-				$plans[(string)$appId] = $entry;
+				$plans[$appId] = $entry;
 			}
 		}
 
@@ -124,7 +124,7 @@ class AutoUpdatePlanJob extends TimedJob {
 		$entries = [];
 		foreach ($result['availableVersions'] ?? [] as $listed) {
 			$released = $listed['releasedAt'] ?? null;
-			$entries[] = ['version' => (string)$listed['version'], 'releasedAt' => is_string($released) ? $released : null];
+			$entries[] = ['version' => $listed['version'], 'releasedAt' => is_string($released) ? $released : null];
 		}
 		if ($this->install->planner === null) {
 			return self::entry(self::STATE_FAILED, $minAgeDays, $installed);

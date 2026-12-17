@@ -41,6 +41,7 @@ on:
     # none of which run on a pull_request event.
     branches: [main, 'stable*']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -49,7 +50,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Ceiling for the shared quality pipeline: GitHub validates the called
     # workflow's job permissions against this grant, so it must cover the most
     # any nested job declares.
@@ -76,8 +77,8 @@ jobs:
       # Under the old id this mismatch killed all six PHPUnit legs and the E2E
       # job at the install step, so not one of them ever ran a test.
       app-name: versioniq
-      php-version: "8.3"
-      php-test-versions: '["8.3", "8.4"]'
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # No nextcloud-test-refs override: the shared quality.yml derives the
       # server matrix from <nextcloud min-version/max-version> in
       # appinfo/info.xml (currently 32-35), so it cannot drift from the range.

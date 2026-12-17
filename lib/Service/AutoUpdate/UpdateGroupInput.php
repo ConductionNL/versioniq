@@ -45,6 +45,7 @@ final class UpdateGroupInput {
 		$groups = [];
 		$names = [];
 		$owner = [];
+		/** @var mixed $entry */
 		foreach ($raw as $entry) {
 			$group = self::group($entry, $saved);
 			self::claimName($group, $names);
@@ -108,7 +109,9 @@ final class UpdateGroupInput {
 	 * @throws InvalidArgumentException when it has none
 	 */
 	private static function nameOf(mixed $entry): string {
-		$name = is_array($entry) && is_string($entry['name'] ?? null) ? trim($entry['name']) : '';
+		/** @var mixed $name */
+		$name = is_array($entry) ? ($entry['name'] ?? null) : null;
+		$name = is_string($name) ? trim($name) : '';
 		if ($name === '') {
 			throw new InvalidArgumentException('Every group needs a name.');
 		}
@@ -124,7 +127,9 @@ final class UpdateGroupInput {
 	 * @throws InvalidArgumentException when they are not a list of strings
 	 */
 	private static function appsOf(mixed $entry, string $name): array {
-		$apps = is_array($entry) && is_array($entry['apps'] ?? null) ? array_values($entry['apps']) : null;
+		/** @var mixed $apps */
+		$apps = is_array($entry) ? ($entry['apps'] ?? null) : null;
+		$apps = is_array($apps) ? array_values($apps) : null;
 		if ($apps === null || array_filter($apps, static fn (mixed $app): bool => !is_string($app)) !== []) {
 			throw new InvalidArgumentException(sprintf('The apps of group "%s" must be a list of app ids.', $name));
 		}
@@ -137,8 +142,10 @@ final class UpdateGroupInput {
 	 * The id the entry was sent with, or a fresh one.
 	 */
 	private static function idOf(mixed $entry): string {
-		if (is_array($entry) && is_string($entry['id'] ?? null) && $entry['id'] !== '') {
-			return $entry['id'];
+		/** @var mixed $id */
+		$id = is_array($entry) ? ($entry['id'] ?? null) : null;
+		if (is_string($id) && $id !== '') {
+			return $id;
 		}
 
 		return bin2hex(random_bytes(8));

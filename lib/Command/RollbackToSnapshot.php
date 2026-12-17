@@ -247,7 +247,7 @@ class RollbackToSnapshot extends Command {
 	/**
 	 * 0 when no step failed, else the install exit code of the first failure.
 	 *
-	 * @param list<array{outcome: string, statusCode: ?int, payload: array<array-key, mixed>}> $outcomes
+	 * @param list<array{outcome: string, statusCode: ?int, payload: array<array-key, mixed>, ...<string, mixed>}> $outcomes
 	 */
 	private function exitCode(array $outcomes): int {
 		foreach ($outcomes as $outcome) {

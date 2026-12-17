@@ -71,6 +71,7 @@ class AppTableDumper {
 		$steps = [];
 		foreach ($this->migrationClasses($appPath, $namespace) as $class) {
 			try {
+				/** @var mixed $step */
 				$step = ($this->loadStep)($class);
 			} catch (\Throwable $error) {
 				$this->logger->warning('AppTableDumper: a migration step could not be loaded', ['class' => $class, 'message' => $error->getMessage()]);
@@ -152,6 +153,7 @@ class AppTableDumper {
 				$this->db->getQueryBuilder()->delete($table)->executeStatement();
 				foreach ($rows as $row) {
 					$insert = $this->db->getQueryBuilder()->insert($table);
+					/** @var mixed $value */
 					foreach ($row as $column => $value) {
 						$insert->setValue($column, $insert->createNamedParameter(self::decodeValue($value)));
 					}

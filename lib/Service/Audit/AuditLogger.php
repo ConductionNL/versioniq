@@ -134,7 +134,7 @@ class AuditLogger implements AdminChangeAuditInterface {
 			$entry->setStatus($status);
 			$entry->setMessage($this->sanitizeMessage($subject->operation === self::OPERATION_INSTALL ? AuditNote::applyTo($message) : $message));
 			if ($advisories !== null) {
-				$entry->setAdvisories(json_encode(array_values($advisories), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+				$entry->setAdvisories(json_encode($advisories, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 			}
 			$entry->setCreatedAt($this->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'));
 			$entry->setOrigin($subject->origin ?? AuditOrigin::current());

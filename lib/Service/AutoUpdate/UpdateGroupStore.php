@@ -47,6 +47,7 @@ class UpdateGroupStore {
 	public function all(): array {
 		$decoded = $this->decoded();
 		$groups = [];
+		/** @var mixed $entry */
 		foreach ($decoded as $entry) {
 			try {
 				$groups[] = UpdateGroup::fromArray(is_array($entry) ? $entry : []);
@@ -82,6 +83,7 @@ class UpdateGroupStore {
 	 */
 	private function parsed(string $raw): mixed {
 		try {
+			/** @var mixed $decoded */
 			$decoded = json_decode($raw, true, self::JSON_DEPTH, JSON_THROW_ON_ERROR);
 		} catch (\JsonException $error) {
 			$this->logger->warning('UpdateGroupStore: malformed groups JSON, treating as no groups', [

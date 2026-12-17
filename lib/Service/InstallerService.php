@@ -522,7 +522,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @spec openspec/specs/artifact-cache/spec.md
 	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
-	 * @return array{installedVersion: ?string, availableVersions: list<array{version:string, changelog:?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}>, versions: list<array{version:string, changelog:?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}>, source: string, sourceId: string, statusCode: int, channel?: string, hasError: bool, error?: string}
+	 * @return array{installedVersion: ?string, availableVersions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, versions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, source: string, sourceId: string, statusCode: int, channel?: string, hasError: bool, error?: string}
 	 */
 	public function getAppVersions(string $appId, ?string $sourceOverride = null): array {
 		$appId = trim($appId);
@@ -551,14 +551,14 @@ class InstallerService implements InstallerServiceInterface {
 		$versions = $this->applyChangelogTruncation($versions);
 		$versions = $this->applyRecordedSha($versions, $binding);
 		$versions = $this->applyCachedOffline($versions, $appId);
-		/** @var list<array{version:string, changelog:?string, recordedSha:?string, cachedOffline:bool}> $versions */
+		/** @var list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool}> $versions */
 		$versions = $this->applyCachedServerCompatibility($versions, $appId);
 		$versions = $this->applyForgeRanges($versions, $binding);
 		$channel = [];
 		if ($this->channels !== null) {
 			// Stamped, not filtered: the picker reveals the rest and the CLI lists every version.
 			$stamped = $this->channels->stamp($appId, $versions);
-			/** @var list<array{version:string, changelog:?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}> $versions */
+			/** @var list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}> $versions */
 			$versions = $stamped['versions'];
 			$channel = ['channel' => $stamped['channel']];
 		}
@@ -600,7 +600,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * server release) are never published to the App Store, so a store miss
 	 * for one is explained instead of surfacing a generic "not available".
 	 *
-	 * @return array{versions: list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, releasedAt?: ?string, downloads?: ?int, sourcePreRelease?: true, sourceLts?: true}>, error: ?string}
+	 * @return array{versions: list<array{version: string, changelog?: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}>, error: ?string}
 	 */
 	private function listSourceVersions(string $appId, SourceBinding $binding): array {
 		$result = $this->sources->sourceRegistry->get($binding)->listVersions($appId, $binding);
@@ -654,7 +654,9 @@ class InstallerService implements InstallerServiceInterface {
 		$reader = new ReleaseNotesReader();
 		return array_map(
 			static function (array $entry) use ($reader): array {
-				$notes = is_string($entry['changelog'] ?? null) ? $entry['changelog'] : '';
+				/** @psalm-suppress MixedAssignment The entry comes from a feed; the next line checks the type. */
+				$changelog = $entry['changelog'] ?? null;
+				$notes = is_string($changelog) ? $changelog : '';
 				$entry['breaking'] = $reader->isBreaking($notes);
 				$entry['knownIssues'] = $reader->knownIssues($notes);
 				return $entry;
@@ -696,6 +698,7 @@ class InstallerService implements InstallerServiceInterface {
 		return array_map(
 			function (array $entry): array {
 				/** @var mixed $changelog */
+				/** @psalm-suppress MixedAssignment The entry comes from a feed; the next line checks the type. */
 				$changelog = $entry['changelog'] ?? null;
 				$entry['changelog'] = is_string($changelog) ? $this->truncateChangelog($changelog) : null;
 
@@ -977,7 +980,6 @@ class InstallerService implements InstallerServiceInterface {
 		if ($actualSha === false || !hash_equals($pending->sha256, strtolower($actualSha))) {
 			return ['installed' => false, 'outcome' => $this->installEnvelope(Http::STATUS_CONFLICT, $this->briefPayload($pending->run, 'The uploaded archive changed after it was inspected. Upload it again.'))];
 		}
-		$target = $pending->run->request->target;
 		$release = $this->upload?->signatures->storeRelease($pending->run->request->target, $path);
 		$refusal = $release === null ? $this->unsignedUploadRefusal($pending) : null;
 		if ($refusal !== null) {
@@ -1345,7 +1347,7 @@ class InstallerService implements InstallerServiceInterface {
 		}
 
 		if ($run->request->pinChoice->overrideRange) {
-			$guard->recordOverride((string)($this->userSession->getUser()?->getUID() ?? ''), $target->appId, $level, new AuditedVersions($run->installedVersion, $target->version, null));
+			$guard->recordOverride($this->userSession->getUser()?->getUID() ?? '', $target->appId, $level, new AuditedVersions($run->installedVersion, $target->version, null));
 			return null;
 		}
 

@@ -284,6 +284,7 @@ class InstanceConnectionStore {
 	 * @throws InvalidArgumentException when it is not a whole number in range
 	 */
 	private function order(mixed $value): int {
+		/** @var mixed $value */
 		$value = self::wholeNumber(value: $value);
 		if (!is_int($value) || $value < 0 || $value > self::MAX_ORDER) {
 			throw new InvalidArgumentException('Enter an order from 0 to ' . self::MAX_ORDER . '.');

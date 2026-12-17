@@ -158,6 +158,7 @@ class ServerEolFeed {
 		}
 
 		$majors = [];
+		/** @var mixed $eol */
 		foreach ($cache['majors'] as $major => $eol) {
 			$majors[(int)$major] = (string)$eol;
 		}
@@ -173,13 +174,14 @@ class ServerEolFeed {
 	private function freshCache(string $url): ?array {
 		/** @var mixed $cache */
 		$cache = json_decode($this->config->getValueString(Application::APP_ID, self::KEY_CACHE, ''), true);
-		if (!is_array($cache) || ($cache['url'] ?? null) !== $url || !is_array($cache['majors'] ?? null)) {
+		$majors = is_array($cache) ? ($cache['majors'] ?? null) : null;
+		if (!is_array($cache) || ($cache['url'] ?? null) !== $url || !is_array($majors)) {
 			return null;
 		}
 
 		$age = $this->timeFactory->getTime() - (int)($cache['fetchedAt'] ?? 0);
 
-		return $age < 0 || $age >= self::CACHE_SECONDS ? null : $cache;
+		return $age < 0 || $age >= self::CACHE_SECONDS ? null : ['majors' => $majors];
 	}
 
 	/**

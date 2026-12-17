@@ -91,7 +91,7 @@ class SecurityUpdateMatcher {
 			}
 
 			foreach ($entry->decodedAdvisories() ?? [] as $advisory) {
-				$fixed[] = ['id' => (string)($advisory['id'] ?? ''), 'severity' => (string)($advisory['severity'] ?? 'unknown')];
+				$fixed[] = ['id' => $advisory['id'], 'severity' => $advisory['severity']];
 			}
 		}
 
@@ -108,10 +108,10 @@ class SecurityUpdateMatcher {
 	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public static function sorted(array $entries): array {
-		$sorted = array_values($entries);
+		$sorted = $entries;
 		usort(
 			$sorted,
-			static fn (AuditEntry $a, AuditEntry $b): int => [$a->getCreatedAt(), (int)$a->getId()] <=> [$b->getCreatedAt(), (int)$b->getId()]
+			static fn (AuditEntry $a, AuditEntry $b): int => [$a->getCreatedAt(), $a->getId()] <=> [$b->getCreatedAt(), $b->getId()]
 		);
 		return $sorted;
 	}

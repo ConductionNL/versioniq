@@ -76,7 +76,6 @@ class MinimumAgePlanner {
 		$bypassed = null;
 		$excepted = null;
 		foreach ($query->byVersion as $version => $entry) {
-			$version = (string)$version;
 			if ($this->candidateSelector->select($installedVersion, [$version], $level) !== $version) {
 				continue;
 			}
@@ -102,7 +101,14 @@ class MinimumAgePlanner {
 				'reason' => self::REASON_MINIMUM_AGE,
 			];
 		}
-		usort($heldBack, static fn (array $a, array $b): int => version_compare($a['version'], $b['version']));
+		usort(
+			$heldBack,
+			/**
+			 * @param array{version: string, releasedAt: string, eligibleAt: string, reason: string} $a
+			 * @param array{version: string, releasedAt: string, eligibleAt: string, reason: string} $b
+			 */
+			static fn (array $a, array $b): int => version_compare($a['version'], $b['version'])
+		);
 
 		$next = $this->candidateSelector->select($installedVersion, $eligible, $level);
 
@@ -172,8 +178,13 @@ class MinimumAgePlanner {
 		$ids = [];
 		/** @var mixed $advisory */
 		foreach ((array)($correlation['advisories'] ?? []) as $advisory) {
-			if (is_array($advisory) && is_string($advisory['id'] ?? null)) {
-				$ids[] = $advisory['id'];
+			if (!is_array($advisory)) {
+				continue;
+			}
+			/** @var mixed $id */
+			$id = $advisory['id'] ?? null;
+			if (is_string($id)) {
+				$ids[] = $id;
 			}
 		}
 
