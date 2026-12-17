@@ -198,6 +198,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 *                              the work off the request path does not silently shrink what the
 	 *                              feature covers.
 	 * @return array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}>
+	 * @psalm-suppress ArgumentTypeCoercion The feed still holds raw NCSC-NL records here; NcscCorrelation::prepare() normalises them per target before they are matched.
 	 */
 	public function correlateAll(?float $budgetSeconds = null): array {
 		$deadline = microtime(true) + ($budgetSeconds ?? self::CORRELATE_ALL_BUDGET_SECONDS);
@@ -368,6 +369,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 *                                                                                                                                                                                                                                  of the contract rather than an optional extra.
 	 * @param list<string> $availableVersions
 	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
+	 * @psalm-suppress ArgumentTypeCoercion NcscCorrelation::prepare() returns the normalised records the matching helpers take.
 	 */
 	public function evaluate(string $installedVersion, array $advisories, array $availableVersions): array {
 		if ($advisories === []) {
@@ -458,7 +460,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * Whether one advisory affects the installed version, and its branch
 	 * patch when it carries a patch list.
 	 *
-	 * @param array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string} $advisory
+	 * @param array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string, match?: string} $advisory
 	 * @return array{0: bool, 1: ?string}
 	 */
 	private function assess(string $installedVersion, array $advisory): array {
@@ -499,6 +501,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 *
 	 * @param list<array{id: string, severity: string, summary: string, affected?: list<string>, firstPatchedVersion?: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $advisories
 	 * @return list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string}>
+	 * @psalm-suppress InvalidReturnType, InvalidReturnStatement The summary keeps relatedIds and the NCSC-NL extras (SUMMARY_EXTRAS) on top of the declared keys.
 	 */
 	private function summarise(array $advisories): array {
 		// No array_values(): $advisories is already a list, so mapping it
@@ -718,7 +721,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * source of its own, so it never reads as clean (sources-gitlab-forge D6).
 	 *
 	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
-	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $feedAdvisories The feed's advisories for this app.
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $feedAdvisories The feed's advisories for this app.
 	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
 	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
 	 */
@@ -733,7 +736,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * an empty feed gives the empty result. `$error` is carried on either.
 	 *
 	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
-	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $feedAdvisories The feed's advisories for this app.
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $feedAdvisories The feed's advisories for this app.
 	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
 	 */

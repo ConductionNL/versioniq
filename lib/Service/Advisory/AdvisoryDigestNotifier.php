@@ -65,6 +65,7 @@ class AdvisoryDigestNotifier implements AdvisoryDigestNotifierInterface {
 			return 0;
 		}
 
+		/** @psalm-suppress ArgumentTypeCoercion The correlation rows carry more keys than the triage reads. */
 		$informational = self::informational($this->applyTriage($correlations, $now));
 		if ($informational === []) {
 			// Nothing to say. The clock is NOT advanced, so the first week
