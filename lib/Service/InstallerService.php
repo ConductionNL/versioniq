@@ -21,6 +21,8 @@ use OCA\Versioniq\Service\Channel\VersionChannels;
 use OCA\Versioniq\Service\Discovery\PublisherTrust;
 use OCA\Versioniq\Service\Installer\AppIdFormat;
 use OCA\Versioniq\Service\Installer\DeclaredServerRange;
+use OCA\Versioniq\Service\Installer\ExternalInstallOptions;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCA\Versioniq\Service\Installer\InstallFailure;
 use OCA\Versioniq\Service\Installer\InstallOptions;
@@ -1729,7 +1731,7 @@ class InstallerService implements InstallerServiceInterface {
 		$run = $install->run;
 		$target = $run->request->target;
 		$options = $run->request->options;
-		$result = $this->installers->externalInstaller->installFromExternalRelease($target->appId, $target->version, $install->release, $run->binding, $options->dryRun, $options->acceptNewSha, $options->checkContext);
+		$result = $this->installers->externalInstaller->installFromExternalRelease(new ExternalInstallRequest($target->appId, $target->version, $install->release, new ExternalInstallOptions($options->dryRun, $options->acceptNewSha, $options->checkContext)), $run->binding);
 		$run->binding = $result['binding'];
 
 		return $result;

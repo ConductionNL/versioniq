@@ -17,6 +17,8 @@ use OCA\Versioniq\Db\PatMapper;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
+use OCA\Versioniq\Service\Installer\ExternalInstallOptions;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
 use OCA\Versioniq\Service\Installer\MigrationDiffer;
 use OCA\Versioniq\Service\Pat\PatManager;
@@ -101,9 +103,7 @@ final class ExternalReleaseInstallerBackgroundTokenTest extends TestCase {
 
 		try {
 			$installer->installFromExternalRelease(
-				'privateapp',
-				'1.2.0',
-				['download' => 'https://github.com/ConductionNL/privateapp/releases/download/v1.2.0/privateapp.tar.gz'],
+				new ExternalInstallRequest('privateapp', '1.2.0', ['download' => 'https://github.com/ConductionNL/privateapp/releases/download/v1.2.0/privateapp.tar.gz'], new ExternalInstallOptions(false, false)),
 				SourceBinding::github('ConductionNL', 'privateapp'),
 			);
 		} catch (Throwable) {
