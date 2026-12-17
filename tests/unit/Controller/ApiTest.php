@@ -372,7 +372,7 @@ final class ApiTest extends TestCase {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->expects($this->once())
 			->method('findPage')
-			->with(null, 50, 0)
+			->with(['appId' => null, 'origin' => null], ['limit' => 50, 'offset' => 0])
 			->willReturn([]);
 
 		$installer = $this->createMock(InstallerService::class);
@@ -399,7 +399,7 @@ final class ApiTest extends TestCase {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->expects($this->once())
 			->method('findPage')
-			->with('openregister', 200, 50)
+			->with(['appId' => 'openregister', 'origin' => null], ['limit' => 200, 'offset' => 50])
 			->willReturn([]);
 
 		$installer = $this->createMock(InstallerService::class);

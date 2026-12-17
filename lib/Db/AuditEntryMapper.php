@@ -56,16 +56,20 @@ class AuditEntryMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
 	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+	 * @param array{appId?: string|null, origin?: string|null} $filter Only this app and/or origin (null or '' for all; {@see self::ORIGIN_UNKNOWN} for rows without one).
+	 * @param array{limit: int, offset: int}                   $page   At most `limit` rows, skipping `offset`.
 	 * @return list<AuditEntry>
 	 */
-	public function findPage(?string $appId, int $limit, int $offset, ?string $origin = null): array {
+	public function findPage(array $filter, array $page): array {
+		$appId = $filter['appId'] ?? null;
+		$origin = $filter['origin'] ?? null;
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->tableName)
 			->orderBy('created_at', 'DESC')
 			->addOrderBy('id', 'DESC')
-			->setMaxResults($limit)
-			->setFirstResult($offset);
+			->setMaxResults($page['limit'])
+			->setFirstResult($page['offset']);
 
 		$conditions = [];
 		if ($appId !== null && $appId !== '') {

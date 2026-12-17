@@ -201,7 +201,7 @@ final class ApiControllerBranchesTest extends TestCase {
 	#[DataProvider('auditPages')]
 	public function testTheAuditPageBounds(array $params, ?string $appId, int $limit, int $offset): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
-		$mapper->expects($this->once())->method('findPage')->with($appId, $limit, $offset)->willReturn([]);
+		$mapper->expects($this->once())->method('findPage')->with(['appId' => $appId, 'origin' => null], ['limit' => $limit, 'offset' => $offset])->willReturn([]);
 
 		$response = $this->controller($params, ['auditEntryMapper' => $mapper])->auditLog();
 
@@ -217,8 +217,8 @@ final class ApiControllerBranchesTest extends TestCase {
 	#[DataProvider('auditOrigins')]
 	public function testTheAuditPageFiltersOnAKnownOrigin(string $origin, ?string $passed): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
-		$mapper->expects($this->once())->method('findPage')->willReturnCallback(function (mixed ...$args) use ($passed): array {
-			$this->assertSame($passed, $args[3] ?? null);
+		$mapper->expects($this->once())->method('findPage')->willReturnCallback(function (array $filter) use ($passed): array {
+			$this->assertSame($passed, $filter['origin'] ?? null);
 
 			return [];
 		});
