@@ -58,7 +58,7 @@ class ProposalService {
 			if ($policy->level === Policy::LEVEL_NONE || !isset($versionLists[$appId])) {
 				continue;
 			}
-			$outcome = $this->proposalFor($appId, $policy, $versionLists[$appId], $previous[$appId] ?? null, $now);
+			$outcome = $this->proposalFor($appId, ['policy' => $policy, 'listing' => $versionLists[$appId], 'previous' => $previous[$appId] ?? null], $now);
 			if ($outcome instanceof ProposedUpdate) {
 				$proposals[$appId] = $outcome;
 			} else {
@@ -72,9 +72,10 @@ class ProposalService {
 	/**
 	 * The proposal for one app, or the reason it has none.
 	 *
-	 * @param array{installedVersion: string, versions: list<array<string, mixed>>|null} $listing
+	 * @param array{policy: Policy, listing: array{installedVersion: string, versions: list<array<string, mixed>>|null}, previous: ProposedUpdate|null} $inputs
 	 */
-	private function proposalFor(string $appId, Policy $policy, array $listing, ?ProposedUpdate $previous, \DateTimeImmutable $now): ProposedUpdate|string {
+	private function proposalFor(string $appId, array $inputs, \DateTimeImmutable $now): ProposedUpdate|string {
+		['policy' => $policy, 'listing' => $listing, 'previous' => $previous] = $inputs;
 		if ($this->stores->pinStore->get($appId) !== null) {
 			return self::REASON_PINNED;
 		}
