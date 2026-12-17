@@ -134,6 +134,7 @@ test.describe("version management", () => {
 			expect(after).toBe(before);
 		});
 
+		// @e2e version-management::silent-dry-run
 		test("a silent dry run reports its outcome without changing the version", async ({
 			page,
 		}) => {
@@ -177,6 +178,7 @@ test.describe("version management", () => {
 	});
 
 	test.describe("read-only surfaces", () => {
+		// @e2e version-management::failure-category-drives-http-status
 		test("the failure category drives the HTTP status (409 on a guarded downgrade)", async ({
 			page,
 		}) => {
@@ -196,13 +198,11 @@ test.describe("version management", () => {
 					data: { source: FIXTURE_SOURCE },
 				},
 			);
-			const data = (await res.json())?.ocs?.data;
-			expect(data.category).toBe("downgrade_guard");
-			// The OCS meta carries the category-derived status, never a blanket 500.
-			const meta =
-				(await res.json())?.ocs?.meta ??
-				((await res.request?.()) as never);
-			void meta;
+			const body = await res.json();
+			expect(body?.ocs?.data?.category).toBe("downgrade_guard");
+			// The category-derived status, never a blanket 500.
+			expect(res.status()).not.toBe(500);
+			expect(res.status()).toBe(409);
 		});
 
 		test("a core/shipped app is flagged and not installable on its card", async ({
