@@ -111,7 +111,7 @@ class AdvisoryRefreshJob extends TimedJob {
 	 * "correlated" and "correlated except for 30 apps whose source did not
 	 * answer" look identical in a UI that only renders badges for what it found.
 	 *
-	 * @param array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string}>, recommendedVersion: ?string, error: ?string}> $correlations
+	 * @param array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}> $correlations
 	 */
 	private function warnUnreached(array $correlations): void {
 		$unreached = count(array_filter(
@@ -132,7 +132,7 @@ class AdvisoryRefreshJob extends TimedJob {
 	 * it on every sweep is correct: the sweep runs up to 24 times a day and
 	 * the digest still sends once a week.
 	 *
-	 * @param array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string}>, recommendedVersion: ?string, error: ?string}> $correlations
+	 * @param array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}> $correlations
 	 */
 	private function notify(array $correlations): void {
 		$fired = $this->steps->advisoryNotifier->notifyNewAdvisories($correlations);

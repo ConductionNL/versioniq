@@ -162,7 +162,7 @@ class ProposalService {
 	}
 
 	/**
-	 * @param array{appId: string, installed: string, notes: array<string, string>} $facts
+	 * @param array{appId: string, installed: string, notes: array<string, string>, previous?: ProposedUpdate|null} $facts
 	 */
 	private function stillValid(string $kept, array $facts): bool {
 		return array_key_exists($kept, $facts['notes'])

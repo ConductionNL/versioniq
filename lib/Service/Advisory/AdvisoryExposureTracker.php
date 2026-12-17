@@ -133,7 +133,7 @@ class AdvisoryExposureTracker {
 	 * Records every open pair that no longer affects the installed version, and drops it from the open set.
 	 *
 	 * @param array<string, array<string, mixed>> $open The open pairs.
-	 * @param array{active: array<string, array{target: string, id: string, severity: string, version: ?string}>, snapshot: array<string, mixed>} $input The pairs that affect the installed version now, and the correlations.
+	 * @param array{active: array<string, array{target: string, id: string, severity: string, version: ?string}>, snapshot: array<string, array{appId?: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string}>, error: ?string}>} $input The pairs that affect the installed version now, and the correlations.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */

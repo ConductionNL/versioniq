@@ -225,7 +225,7 @@ class SecurityReportService {
 	 * @return array<string, int|float|null>
 	 */
 	private function figures(array $pairs, array $frame): array {
-		['period' => $period, 'deadline' => $deadline] = $frame;
+		['deadline' => $deadline] = $frame;
 		$tally = ['opened' => 0, 'byUpdate' => 0, 'byDismissal' => 0, 'within' => 0, 'timedResolved' => 0, 'openPast' => 0, 'days' => []];
 		foreach ($pairs as $pair) {
 			$tally = $this->tally($tally, ['pair' => $pair, 'frame' => $frame]);

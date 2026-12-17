@@ -591,7 +591,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * every version.
 	 *
 	 * @param list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool}> $versions
-	 * @return array{0: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}>, 1: array{channel?: string}}
+	 * @return array{0: list<array<string, mixed>>, 1: array{channel?: string}}
 	 */
 	private function stampChannel(string $appId, array $versions): array {
 		if ($this->channels === null) {
@@ -1884,7 +1884,14 @@ class InstallerService implements InstallerServiceInterface {
 	 * The `version` of a parsed info.xml, or null when it has none.
 	 */
 	private static function versionOf(mixed $appInfo): ?string {
-		return is_array($appInfo) && is_string($appInfo['version'] ?? null) ? $appInfo['version'] : null;
+		if (!is_array($appInfo)) {
+			return null;
+		}
+
+		/** @var mixed $version The `version` node, absent or text. */
+		$version = $appInfo['version'] ?? null;
+
+		return is_string($version) ? $version : null;
 	}
 
 	/**

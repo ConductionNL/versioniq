@@ -116,6 +116,7 @@ class MinimumAgePlanner {
 	private function versionsInLevel(AgeQuery $query): array {
 		$versions = [];
 		foreach (array_keys($query->byVersion) as $version) {
+			/** @psalm-suppress RedundantCastGivenDocblockType Numeric version keys such as "5" are ints at runtime. */
 			$version = (string)$version;
 			if ($this->candidateSelector->select($query->installedVersion, [$version], $query->target->level) === $version) {
 				$versions[] = $version;
