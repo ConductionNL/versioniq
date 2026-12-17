@@ -82,6 +82,25 @@ const APPSTORE_CATALOG = [
 			{ version: "5.3.0", isNightly: false },
 		],
 	},
+	// discovery-publisher.spec: two apps whose names differ only in the dash,
+	// from different publishers, so each hit carries a similar-name hint.
+	{
+		id: "whiteboard",
+		name: { en: "Whiteboard" },
+		summary: { en: "A collaborative whiteboard" },
+		website: "https://github.com/nextcloud/whiteboard",
+		authors: [{ name: "Nextcloud GmbH", mail: "", homepage: "" }],
+		isFeatured: true,
+		releases: [{ version: "1.0.0", isNightly: false }],
+	},
+	{
+		id: "white-board",
+		name: { en: "White-board" },
+		summary: { en: "Another whiteboard" },
+		website: "https://example.test/white-board",
+		authors: [{ name: "Other Author", mail: "", homepage: "" }],
+		releases: [{ version: "0.3.0", isNightly: false }],
+	},
 	{
 		id: "notifications",
 		name: { en: "Notifications" },
