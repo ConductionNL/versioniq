@@ -98,11 +98,9 @@ class AdvisoryExposureTracker {
 			}
 
 			$this->record(
-				target: $pair['target'],
-				operation: self::OPERATION_OPEN,
-				versions: new AuditedVersions(null, $pair['version'], null),
-				message: $firstRun ? self::TRACKING_STARTED : null,
-				advisory: ['id' => $pair['id'], 'severity' => $pair['severity']],
+				new AuditSubject(self::ACTOR, $pair['target'], self::OPERATION_OPEN),
+				new AuditedVersions(null, $pair['version'], null),
+				['message' => $firstRun ? self::TRACKING_STARTED : null, 'advisory' => ['id' => $pair['id'], 'severity' => $pair['severity']]],
 			);
 			$open[$key] = [
 				'openedAt' => $checkedAt,
@@ -128,11 +126,12 @@ class AdvisoryExposureTracker {
 
 			$installed = is_array($row) ? ($row['installedVersion'] ?? null) : null;
 			$this->record(
-				target: $target,
-				operation: self::OPERATION_RESOLVED,
-				versions: new AuditedVersions(self::stringOrNull($exposure['version'] ?? null), $installed, null),
-				message: $this->howResolved(exposure: $exposure, advisoryId: $advisoryId, row: $row),
-				advisory: ['id' => $advisoryId, 'severity' => (string)($exposure['severity'] ?? AdvisorySeverity::UNKNOWN)],
+				new AuditSubject(self::ACTOR, $target, self::OPERATION_RESOLVED),
+				new AuditedVersions(self::stringOrNull($exposure['version'] ?? null), $installed, null),
+				[
+					'message' => $this->howResolved(exposure: $exposure, advisoryId: $advisoryId, row: $row),
+					'advisory' => ['id' => $advisoryId, 'severity' => (string)($exposure['severity'] ?? AdvisorySeverity::UNKNOWN)],
+				],
 			);
 			unset($open[$key]);
 		}
@@ -221,18 +220,17 @@ class AdvisoryExposureTracker {
 	/**
 	 * Write one exposure entry.
 	 *
-	 * @param string $target The app id or `:server`.
-	 * @param string $operation The audit operation.
+	 * @param AuditSubject $subject The app id or `:server`, and the audit operation.
 	 * @param AuditedVersions $versions From and to version.
-	 * @param string|null $message How, or `tracking started`.
-	 * @param array{id: string, severity: string} $advisory The advisory.
+	 * @param array{message: string|null, advisory: array{id: string, severity: string}} $detail How (or `tracking started`) and the advisory.
 	 */
-	private function record(string $target, string $operation, AuditedVersions $versions, ?string $message, array $advisory): void {
+	private function record(AuditSubject $subject, AuditedVersions $versions, array $detail): void {
+		$advisory = $detail['advisory'];
 		$this->auditLogger->record(
-			new AuditSubject(self::ACTOR, $target, $operation),
+			$subject,
 			$versions,
 			AuditLogger::STATUS_SUCCESS,
-			$message,
+			$detail['message'],
 			[['id' => $advisory['id'], 'severity' => $advisory['severity']]],
 		);
 	}
