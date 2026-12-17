@@ -67,7 +67,7 @@ class ManifestBuilder implements ManifestBuilderInterface {
 	/**
 	 * One app's manifest entry.
 	 *
-	 * @param array{id:string,boundSourceId:?string,installedVersion:?string,state:string,lkg:?array{version:string,recordedAt:string,sourceId:?string}} $card
+	 * @param array{id:string,boundSourceId:?string,installedVersion:?string,state:string,lkg:?array{version:string,recordedAt:string,sourceId:?string,...},...} $card
 	 * @return ManifestApp
 	 */
 	private function appEntry(array $card): array {
@@ -92,7 +92,7 @@ class ManifestBuilder implements ManifestBuilderInterface {
 	 * when it is for this version, else the newest successful audit row that
 	 * brought the app to it, else null. It never guesses.
 	 *
-	 * @param ?array{version:string,recordedAt:string,sourceId:?string} $lkg
+	 * @param ?array{version:string,recordedAt:string,sourceId:?string,...} $lkg
 	 */
 	private function runningSince(string $appId, ?string $version, ?array $lkg): ?string {
 		if ($version === null || $version === '') {

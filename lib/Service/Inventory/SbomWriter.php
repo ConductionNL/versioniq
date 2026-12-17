@@ -214,7 +214,7 @@ class SbomWriter {
 		$packages = [self::spdxPackage(ref: 'SPDXRef-Package-nextcloud-server', component: $server)];
 		foreach ($inventory['apps'] as $app) {
 			$packages[] = self::spdxPackage(
-				ref: 'SPDXRef-Package-' . preg_replace('/[^A-Za-z0-9.\-]/', '-', $app['id']),
+				ref: 'SPDXRef-Package-' . (string)preg_replace('/[^A-Za-z0-9.\-]/', '-', $app['id']),
 				component: [
 					'name' => $app['id'],
 					'version' => $app['version'],

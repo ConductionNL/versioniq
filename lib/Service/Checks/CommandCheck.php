@@ -84,7 +84,7 @@ class CommandCheck {
 		foreach ($streams as $stream) {
 			stream_set_blocking($stream, false);
 		}
-		$deadline = microtime(true) + $timeout;
+		$deadline = microtime(true) + (float)$timeout;
 		$output = '';
 		$exitCode = null;
 		$timedOut = false;
