@@ -92,6 +92,23 @@ class AdvisoryExposureTracker {
 		$open = $stored ?? [];
 		$active = $this->activePairs($snapshot);
 
+		$open = $this->openNewPairs($open, $active, ['firstRun' => $firstRun, 'checkedAt' => $checkedAt]);
+		$open = $this->resolveGonePairs($open, $active, $snapshot);
+
+		$this->storeExposures($open);
+	}
+
+	/**
+	 * Records every active pair that is not open yet, and adds it to the open set.
+	 *
+	 * @param array<string, array<string, mixed>> $open The open pairs.
+	 * @param array<string, array{target: string, id: string, severity: string, version: ?string}> $active The pairs that affect the installed version now.
+	 * @param array{firstRun: bool, checkedAt: int} $stamp Whether this is the first check, and its Unix time.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function openNewPairs(array $open, array $active, array $stamp): array {
+		['firstRun' => $firstRun, 'checkedAt' => $checkedAt] = $stamp;
 		foreach ($active as $key => $pair) {
 			if (isset($open[$key])) {
 				continue;
@@ -110,6 +127,19 @@ class AdvisoryExposureTracker {
 			];
 		}
 
+		return $open;
+	}
+
+	/**
+	 * Records every open pair that no longer affects the installed version, and drops it from the open set.
+	 *
+	 * @param array<string, array<string, mixed>> $open The open pairs.
+	 * @param array<string, array{target: string, id: string, severity: string, version: ?string}> $active The pairs that affect the installed version now.
+	 * @param array<string, mixed> $snapshot The correlations.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function resolveGonePairs(array $open, array $active, array $snapshot): array {
 		foreach ($open as $key => $exposure) {
 			if (isset($active[$key])) {
 				continue;
@@ -136,7 +166,7 @@ class AdvisoryExposureTracker {
 			unset($open[$key]);
 		}
 
-		$this->storeExposures($open);
+		return $open;
 	}
 
 	/**
