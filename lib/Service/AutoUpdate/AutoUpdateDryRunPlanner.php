@@ -104,23 +104,22 @@ class AutoUpdateDryRunPlanner {
 	 * @return array{appId: string, level: string, fromVersion: ?string, toVersion: ?string, action: string, reason: ?string}
 	 */
 	private function rowFor(array $app, \DateTimeInterface $at): array {
-		['appId' => $appId, 'policy' => $policy] = $app;
-		$row = ['appId' => $appId, 'level' => $policy->level, 'fromVersion' => null, 'toVersion' => null, 'action' => self::ACTION_SKIP, 'reason' => null];
-		if ($this->stores->pinStore->get($appId) !== null) {
+		$row = ['appId' => $app['appId'], 'level' => $app['policy']->level, 'fromVersion' => null, 'toVersion' => null, 'action' => self::ACTION_SKIP, 'reason' => null];
+		if ($this->stores->pinStore->get($app['appId']) !== null) {
 			return ['reason' => self::REASON_PINNED] + $row;
 		}
-		if (!$this->install->installerService->isManageableApp($appId)) {
+		if (!$this->install->installerService->isManageableApp($app['appId'])) {
 			return ['reason' => self::REASON_NOT_MANAGED] + $row;
 		}
 
-		$installed = $this->installedVersionOf($appId);
+		$installed = $this->installedVersionOf($app['appId']);
 		if ($installed === null) {
 			return ['reason' => self::REASON_NOT_INSTALLED] + $row;
 		}
 		$row['fromVersion'] = $installed;
 
 		try {
-			$available = $this->availableVersions($appId);
+			$available = $this->availableVersions($app['appId']);
 		} catch (\Throwable) {
 			$available = null;
 		}
@@ -128,15 +127,15 @@ class AutoUpdateDryRunPlanner {
 			return ['reason' => self::REASON_SOURCE_ERROR] + $row;
 		}
 
-		$candidate = $this->install->candidateSelector->select($installed, $available, $policy->level);
+		$candidate = $this->install->candidateSelector->select($installed, $available, $app['policy']->level);
 		if ($candidate === null) {
 			return ['reason' => self::REASON_NO_CANDIDATE] + $row;
 		}
 		$row['toVersion'] = $candidate;
 
 		// The app's own flag OR the instance rule (admin-settings-tabs 2.2, Goedkeuring).
-		$requiresApproval = $policy->requireApproval || $this->stores->settingsStore->instanceRequiresApproval($installed, $candidate);
-		$held = $this->heldBackBecause(['appId' => $appId, 'candidate' => $candidate, 'requiresApproval' => $requiresApproval], $at);
+		$requiresApproval = $app['policy']->requireApproval || $this->stores->settingsStore->instanceRequiresApproval($installed, $candidate);
+		$held = $this->heldBackBecause(['appId' => $app['appId'], 'candidate' => $candidate, 'requiresApproval' => $requiresApproval], $at);
 
 		return $held === null ? ['action' => self::ACTION_INSTALL] + $row : ['reason' => $held] + $row;
 	}
@@ -149,8 +148,7 @@ class AutoUpdateDryRunPlanner {
 	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
 	private function heldBackBecause(array $update, \DateTimeInterface $at): ?string {
-		['appId' => $appId, 'candidate' => $candidate, 'requiresApproval' => $requiresApproval] = $update;
-		if ($this->stores->attemptLedger->hasAttempted($appId, $candidate)) {
+		if ($this->stores->attemptLedger->hasAttempted($update['appId'], $update['candidate'])) {
 			return self::REASON_BLOCKED;
 		}
 
@@ -158,14 +156,14 @@ class AutoUpdateDryRunPlanner {
 		if ($proposals === null) {
 			return null;
 		}
-		if ($proposals->declineOf($appId, $candidate) !== null) {
+		if ($proposals->declineOf($update['appId'], $update['candidate']) !== null) {
 			return self::REASON_DECLINED;
 		}
-		if ($this->stores->settingsStore->getNoticeDays() > 0 && !self::noticeHasPassed($proposals->proposalFor($appId), $candidate, $at)) {
+		if ($this->stores->settingsStore->getNoticeDays() > 0 && !self::noticeHasPassed($proposals->proposalFor($update['appId']), $update['candidate'], $at)) {
 			return self::REASON_IN_NOTICE;
 		}
 
-		return $requiresApproval && !$proposals->isApproved($appId, $candidate) ? self::REASON_AWAITING_APPROVAL : null;
+		return $update['requiresApproval'] && !$proposals->isApproved($update['appId'], $update['candidate']) ? self::REASON_AWAITING_APPROVAL : null;
 	}
 
 	private static function noticeHasPassed(?ProposedUpdate $proposal, string $candidate, \DateTimeInterface $at): bool {

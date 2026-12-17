@@ -809,7 +809,7 @@ class InstallerService implements InstallerServiceInterface {
 		}
 
 		return array_map(
-			fn (array $entry): array => $this->withCachedCompatibility($entry, $appId, $serverVersion),
+			fn (array $entry): array => $this->withCachedCompatibility($entry, ['appId' => $appId, 'serverVersion' => $serverVersion]),
 			$versions
 		);
 	}
@@ -828,9 +828,11 @@ class InstallerService implements InstallerServiceInterface {
 	 * cached platform spec; any other entry is returned as it is.
 	 *
 	 * @param array<string, mixed> $entry
+	 * @param array{appId: string, serverVersion: string} $against The app, and the server version its platform spec is checked against.
 	 * @return array<string, mixed>
 	 */
-	private function withCachedCompatibility(array $entry, string $appId, string $serverVersion): array {
+	private function withCachedCompatibility(array $entry, array $against): array {
+		['appId' => $appId, 'serverVersion' => $serverVersion] = $against;
 		$version = $entry['version'] ?? null;
 		if (!is_string($version) || !self::awaitsCachedVerdict($entry)) {
 			return $entry;
@@ -1234,15 +1236,17 @@ class InstallerService implements InstallerServiceInterface {
 			return $this->adoptExpectedSha($run, $expected);
 		}
 
-		return $this->shaMismatchRefusal($run, $expected, $recorded);
+		return $this->shaMismatchRefusal($run, ['expected' => $expected, 'recorded' => $recorded]);
 	}
 
 	/**
 	 * A 409 when the expected digest differs from the recorded one, else null.
 	 *
+	 * @param array{expected: string, recorded: string} $digests The digest the promotion expects, and the one the binding recorded.
 	 * @return array{statusCode:int, payload:array<string, mixed>}|null
 	 */
-	private function shaMismatchRefusal(InstallRun $run, string $expected, string $recorded): ?array {
+	private function shaMismatchRefusal(InstallRun $run, array $digests): ?array {
+		['expected' => $expected, 'recorded' => $recorded] = $digests;
 		if (hash_equals($recorded, strtolower($expected))) {
 			return null;
 		}
@@ -1680,7 +1684,7 @@ class InstallerService implements InstallerServiceInterface {
 		} catch (Exception $error) {
 			return $this->classifiedFailureOutcome($install->run, $this->installerDebugLog($install->source), $error);
 		} finally {
-			$this->leaveInstall($install->run, $maintenanceWasSet, $overrideAdded, $installed);
+			$this->leaveInstall($install->run, ['maintenanceWasSet' => $maintenanceWasSet, 'overrideAdded' => $overrideAdded, 'installed' => $installed]);
 		}
 	}
 
@@ -1714,12 +1718,14 @@ class InstallerService implements InstallerServiceInterface {
 	/**
 	 * Undoes what an install set up: drops a force override that did not end in
 	 * an install and leaves maintenance mode when this install entered it.
+	 *
+	 * @param array{maintenanceWasSet: bool, overrideAdded: bool, installed: bool} $did What the install set up, and whether it ended installed.
 	 */
-	private function leaveInstall(InstallRun $run, bool $maintenanceWasSet, bool $overrideAdded, bool $installed): void {
-		if ($overrideAdded && !$installed) {
+	private function leaveInstall(InstallRun $run, array $did): void {
+		if ($did['overrideAdded'] && !$did['installed']) {
 			$this->state->forceOverrides->remove($run->request->target->appId);
 		}
-		if ($maintenanceWasSet) {
+		if ($did['maintenanceWasSet']) {
 			$this->server->configs->config->setSystemValue('maintenance', false);
 		}
 	}
@@ -2340,11 +2346,8 @@ class InstallerService implements InstallerServiceInterface {
 		if ($run->installedVersion === '') {
 			return 'install';
 		}
-		if ($newVersion === '') {
-			return 'none';
-		}
 
-		return match (version_compare($newVersion, $run->installedVersion)) {
+		return match ($newVersion === '' ? 0 : version_compare($newVersion, $run->installedVersion)) {
 			0 => 'none',
 			1 => 'upgrade',
 			default => 'downgrade',

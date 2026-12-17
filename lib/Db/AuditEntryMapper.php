@@ -61,8 +61,7 @@ class AuditEntryMapper extends QBMapper {
 	 * @return list<AuditEntry>
 	 */
 	public function findPage(array $filter, array $page): array {
-		$appId = $filter['appId'] ?? null;
-		$origin = $filter['origin'] ?? null;
+		['appId' => $appId, 'origin' => $origin] = $filter + ['appId' => null, 'origin' => null];
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->tableName)
@@ -81,11 +80,7 @@ class AuditEntryMapper extends QBMapper {
 			$conditions[] = $qb->expr()->eq('origin', $qb->createNamedParameter($origin, IQueryBuilder::PARAM_STR));
 		}
 		foreach ($conditions as $index => $condition) {
-			if ($index === 0) {
-				$qb->where($condition);
-			} else {
-				$qb->andWhere($condition);
-			}
+			$index === 0 ? $qb->where($condition) : $qb->andWhere($condition);
 		}
 
 		return $this->findEntities($qb);

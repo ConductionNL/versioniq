@@ -257,10 +257,7 @@ class SecurityReportService {
 	private function tally(array $tally, array $item): array {
 		['pair' => $pair, 'frame' => $frame] = $item;
 		$period = $frame['period'];
-		if ($pair['openedAt'] !== null && $period->contains(createdAt: $pair['openedAt']) === true) {
-			$tally['opened']++;
-		}
-
+		$tally['opened'] += (int)($pair['openedAt'] !== null && $period->contains(createdAt: $pair['openedAt']) === true);
 		if (self::isFixed(pair: $pair) === true && $period->contains(createdAt: (string)$pair['resolvedAt']) === true) {
 			$tally = $this->tallyResolved($tally, ['pair' => $pair, 'deadline' => $frame['deadline']]);
 		}
@@ -356,15 +353,14 @@ class SecurityReportService {
 	 * @return array{opened: int, resolved: int, withinDeadlineShare: float|null, medianDays: float|null}
 	 */
 	private function monthFigures(array $pairs, array $frame): array {
-		['period' => $period, 'deadlines' => $deadlines] = $frame;
 		$opened = 0;
 		$resolved = 0;
 		$counted = 0;
 		$within = 0;
 		$days = [];
 		foreach ($pairs as $pair) {
-			$opened += (int)($pair['openedAt'] !== null && $period->contains(createdAt: $pair['openedAt']) === true);
-			if (self::isFixed(pair: $pair) === false || $period->contains(createdAt: (string)$pair['resolvedAt']) === false) {
+			$opened += (int)($pair['openedAt'] !== null && $frame['period']->contains(createdAt: $pair['openedAt']) === true);
+			if (self::isFixed(pair: $pair) === false || $frame['period']->contains(createdAt: (string)$pair['resolvedAt']) === false) {
 				continue;
 			}
 
@@ -374,7 +370,7 @@ class SecurityReportService {
 			}
 
 			$days[] = self::daysBetween(from: (string)$pair['openedAt'], to: (string)$pair['resolvedAt']);
-			$deadline = $deadlines[$pair['severity']] ?? null;
+			$deadline = $frame['deadlines'][$pair['severity']] ?? null;
 			if ($deadline !== null) {
 				$counted++;
 				$within += (int)self::byDeadline(pair: $pair, deadline: $deadline, moment: (string)$pair['resolvedAt']);
