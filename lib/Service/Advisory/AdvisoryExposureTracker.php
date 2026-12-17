@@ -109,7 +109,7 @@ class AdvisoryExposureTracker {
 	private function openNewPairs(array $open, array $input): array {
 		foreach ($input['active'] as $key => $pair) {
 			if (!isset($open[$key])) {
-				$open[$key] = $this->openPair($pair, $input);
+				$open[$key] = $this->openPair($pair, ['firstRun' => $input['firstRun'], 'checkedAt' => $input['checkedAt']]);
 			}
 		}
 
@@ -159,8 +159,8 @@ class AdvisoryExposureTracker {
 	 */
 	private function resolveGone(string $key, array $context): bool {
 		[$target, $advisoryId] = explode('|', $key, 2) + [1 => ''];
-		$row = $context['snapshot'][$target] ?? null;
-		if (is_array($row) && ($row['error'] ?? null) !== null) {
+		$row = self::rowOf($context['snapshot'], $target);
+		if ($row !== null && ($row['error'] ?? null) !== null) {
 			return false;
 		}
 
@@ -170,14 +170,14 @@ class AdvisoryExposureTracker {
 	}
 
 	/**
-	 * @param array{target: string, advisoryId: string, row: mixed} $gone The gone pair and its correlation row.
+	 * @param array{target: string, advisoryId: string, row: array<array-key, mixed>|null} $gone The gone pair and its correlation row.
 	 * @param array<string, mixed> $exposure The open exposure.
 	 */
 	private function recordResolved(array $gone, array $exposure): void {
 		$row = $gone['row'];
 		$this->record(
 			new AuditSubject(self::ACTOR, $gone['target'], self::OPERATION_RESOLVED),
-			new AuditedVersions(self::stringOrNull($exposure['version'] ?? null), is_array($row) ? ($row['installedVersion'] ?? null) : null, null),
+			new AuditedVersions(self::stringOrNull($exposure['version'] ?? null), self::stringOrNull($row['installedVersion'] ?? null), null),
 			[
 				'message' => $this->howResolved(exposure: $exposure, advisoryId: $gone['advisoryId'], row: $row),
 				'advisory' => ['id' => $gone['advisoryId'], 'severity' => (string)($exposure['severity'] ?? AdvisorySeverity::UNKNOWN)],
@@ -222,7 +222,7 @@ class AdvisoryExposureTracker {
 	 *
 	 * @param array<string, mixed> $exposure The open pair.
 	 * @param string $advisoryId The advisory.
-	 * @param array<string, mixed>|null $row The target's row now, null when it is gone.
+	 * @param array<array-key, mixed>|null $row The target's row now, null when it is gone.
 	 *
 	 * @return string `update`, `withdrawn` or `not_affected`.
 	 */
@@ -321,6 +321,21 @@ class AdvisoryExposureTracker {
 	 */
 	private static function stringOrNull(mixed $value): ?string {
 		return is_string($value) ? $value : null;
+	}
+
+	/**
+	 * The correlation row of one target, or null when the snapshot has none for it.
+	 *
+	 * @param array<string, mixed> $snapshot The correlations.
+	 *
+	 * @return array<array-key, mixed>|null
+	 */
+	private static function rowOf(array $snapshot, string $target): ?array {
+		if (!isset($snapshot[$target]) || !is_array($snapshot[$target])) {
+			return null;
+		}
+
+		return $snapshot[$target];
 	}
 
 	/**
