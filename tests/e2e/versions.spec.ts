@@ -299,6 +299,7 @@ test.describe("forge release facts in the picker", () => {
 		await expect(listed.getByTestId("version-channel-tag")).toHaveCount(0);
 	});
 
+	// @e2e changelog-visibility::a-publisher-adds-a-known-issue-after-release
 	test("a release shows its date, the breaking badge and its known issues", async ({
 		page,
 	}) => {
