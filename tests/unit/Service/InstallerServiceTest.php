@@ -19,6 +19,7 @@ use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\Checks\CheckRunner;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
 use OCA\Versioniq\Service\Installer\EnvironmentCheck;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCA\Versioniq\Service\Installer\InstallFailure;
 use OCA\Versioniq\Service\Installer\InstallOptions;
@@ -854,7 +855,7 @@ final class InstallerServiceTest extends TestCase {
 		$this->sourceRegistry->method('get')->willReturn($source);
 		$this->externalInstaller->expects(self::once())
 			->method('installFromExternalRelease')
-			->with('someapp', '2.0.0', self::anything(), self::isInstanceOf(SourceBinding::class), true, false, CheckRunner::CONTEXT_CLI)
+			->with(self::callback(static fn (ExternalInstallRequest $request): bool => $request->appId === 'someapp' && $request->version === '2.0.0' && $request->options->dryRun === true && $request->options->acceptNewSha === false && $request->options->checkContext === CheckRunner::CONTEXT_CLI), self::isInstanceOf(SourceBinding::class))
 			->willReturn(['status' => 'dry-run', 'dryRun' => true, 'binding' => SourceBinding::appStore(), 'integrityWarning' => null, 'recordedShaMatched' => false, 'servedFromCache' => false, 'debug' => [], 'installedVersionBefore' => '1.0.0', 'checks' => [self::CHECKS[0]]]);
 
 		$result = $this->service()->installAppVersion(new InstallRequest(

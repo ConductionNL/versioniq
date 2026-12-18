@@ -91,7 +91,7 @@ class NcscAdvisoryFeed {
 			$read->error = $lines;
 			$read->caughtUp = false;
 		} else {
-			$read->deadline = $this->time->getTime() + $budgetSeconds;
+			$read->deadline = (float)$this->time->getTime() + $budgetSeconds;
 			$this->process(read: $read, pending: $this->pending(lines: $lines, cursor: $read->cursor));
 		}
 

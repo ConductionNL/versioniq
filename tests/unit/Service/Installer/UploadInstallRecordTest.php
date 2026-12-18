@@ -21,6 +21,8 @@ use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\Checks\CheckRunner;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
+use OCA\Versioniq\Service\Installer\ExternalInstallOptions;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
 use OCA\Versioniq\Service\Installer\LocalArchive;
 use OCA\Versioniq\Service\Installer\MigrationDiffer;
@@ -206,7 +208,7 @@ final class UploadInstallRecordTest extends TestCase {
 		$installer = $this->externalInstaller($runner);
 		(new ReflectionProperty($installer, 'localArchive'))->setValue($installer, new LocalArchive($archive, (string)hash_file('sha256', $archive)));
 
-		$result = $this->quietly(fn (): array => $installer->installFromExternalRelease('myapp', '2.0.0', [], SourceBinding::appStore(), dryRun: true, checkContext: CheckRunner::CONTEXT_CLI));
+		$result = $this->quietly(fn (): array => $installer->installFromExternalRelease(new ExternalInstallRequest('myapp', '2.0.0', [], new ExternalInstallOptions(true, false, CheckRunner::CONTEXT_CLI)), SourceBinding::appStore()));
 
 		self::assertTrue($result['dryRun']);
 		self::assertSame($checks, $result['checks']);

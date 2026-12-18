@@ -183,7 +183,7 @@ class ChildProcessFinalizer {
 		}
 		[$appId, $appPath, $enabled, $sourceId] = array_pad($args, 4, '');
 		if (!self::namesAnApp($appId, $appPath)) {
-			echo self::RESULT_PREFIX . json_encode(['ok' => false, 'message' => 'Bad arguments for the finalize child process.']) . "\n";
+			echo self::RESULT_PREFIX . (string)json_encode(['ok' => false, 'message' => 'Bad arguments for the finalize child process.']) . "\n";
 
 			return 2;
 		}
@@ -192,12 +192,12 @@ class ChildProcessFinalizer {
 			$info = self::appInfoOf($appId, $appPath);
 			Server::get(InstallFinalizer::class)->finalize($appPath, $info, $enabled, null, $sourceId !== '' ? $sourceId : 'appstore');
 		} catch (\Throwable $e) {
-			echo self::RESULT_PREFIX . json_encode(['ok' => false, 'class' => get_class($e), 'message' => $e->getMessage()], JSON_UNESCAPED_SLASHES) . "\n";
+			echo self::RESULT_PREFIX . (string)json_encode(['ok' => false, 'class' => get_class($e), 'message' => $e->getMessage()], JSON_UNESCAPED_SLASHES) . "\n";
 
 			return 1;
 		}
 
-		echo self::RESULT_PREFIX . json_encode(['ok' => true, 'appId' => $appId]) . "\n";
+		echo self::RESULT_PREFIX . (string)json_encode(['ok' => true, 'appId' => $appId]) . "\n";
 
 		return 0;
 	}
@@ -238,12 +238,12 @@ class ChildProcessFinalizer {
 		try {
 			Server::get(InstallFinalizer::class);
 		} catch (\Throwable $e) {
-			echo self::RESULT_PREFIX . json_encode(['ok' => false, 'class' => get_class($e), 'message' => $e->getMessage()], JSON_UNESCAPED_SLASHES) . "\n";
+			echo self::RESULT_PREFIX . (string)json_encode(['ok' => false, 'class' => get_class($e), 'message' => $e->getMessage()], JSON_UNESCAPED_SLASHES) . "\n";
 
 			return 1;
 		}
 
-		echo self::RESULT_PREFIX . json_encode(['ok' => true, 'probe' => true]) . "\n";
+		echo self::RESULT_PREFIX . (string)json_encode(['ok' => true, 'probe' => true]) . "\n";
 
 		return 0;
 	}

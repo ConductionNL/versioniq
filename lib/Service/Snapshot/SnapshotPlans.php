@@ -42,7 +42,7 @@ class SnapshotPlans {
 		$pins = [];
 		/** @var array-key $appId PHP turns a numeric key into an int, so the cast stays. */
 		foreach ($this->pinStore->all() as $appId => $pin) {
-			$pins[$appId] = $pin->version;
+			$pins[(string)$appId] = $pin->version;
 		}
 		$draft = $this->planner->plan($snapshot, $installed, $pins);
 		$lastChangedAt = $this->lastChanges($draft, $snapshot->takenAt);
@@ -73,7 +73,7 @@ class SnapshotPlans {
 	 * than the snapshot, else null.
 	 */
 	private function newestChangeAfter(string $appId, string $takenAt): ?string {
-		$newest = $this->auditMapper->findPage($appId, 1, 0)[0] ?? null;
+		$newest = $this->auditMapper->findPage(['appId' => $appId], ['limit' => 1, 'offset' => 0])[0] ?? null;
 		if ($newest === null) {
 			return null;
 		}

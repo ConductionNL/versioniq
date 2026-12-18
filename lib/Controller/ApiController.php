@@ -2400,9 +2400,7 @@ class ApiController extends OCSController {
 		$operation = $this->stringParam('operation', '');
 		$securityOnly = $this->readBinaryBool($securityOnly ?? $this->rawParam('securityOnly'), false);
 		if ($from === '' && $to === '' && $operation === '' && $securityOnly === false) {
-			$entries = in_array($origin, self::AUDIT_ORIGINS, true)
-				? $this->reports->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset, $origin)
-				: $this->reports->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset);
+			$entries = $this->reports->auditEntryMapper->findPage(['appId' => $appId !== '' ? $appId : null, 'origin' => in_array($origin, self::AUDIT_ORIGINS, true) ? $origin : null], ['limit' => $limit, 'offset' => $offset]);
 
 			return new DataResponse([
 				'entries' => $this->withSbomFlags($entries),

@@ -11,10 +11,10 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Instance;
 
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
-use OCA\Versioniq\Service\InstallerService;
 use OCP\AppFramework\Http;
 use OCP\IUserSession;
 
@@ -45,7 +45,7 @@ class PromotionService {
 
 	public function __construct(
 		private PromotionPlanner $planner,
-		private InstallerService $installer,
+		private InstallerServiceInterface $installer,
 		private AuditLogger $auditLogger,
 		private IUserSession $userSession,
 	) {

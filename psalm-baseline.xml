@@ -69,10 +69,6 @@
     <MixedArrayOffset>
       <code><![CDATA[$cachedVersions[$entry['version']]]]></code>
     </MixedArrayOffset>
-    <RedundantConditionGivenDocblockType>
-      <code><![CDATA[is_array($appInfo) && isset($appInfo['version']) && is_string($appInfo['version'])]]></code>
-      <code><![CDATA[is_string($appInfo['version'])]]></code>
-    </RedundantConditionGivenDocblockType>
   </file>
   <file src="lib/Service/Source/SourceBinding.php">
     <RedundantConditionGivenDocblockType>

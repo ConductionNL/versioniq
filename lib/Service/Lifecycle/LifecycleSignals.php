@@ -109,12 +109,13 @@ class LifecycleSignals {
 	 * @return array{binding: SourceBinding, source: SourceInterface}|null
 	 */
 	private function boundSource(string $appId): ?array {
-		$binding = $this->sources?->bindingStore->get($appId);
-		if ($binding === null) {
+		$sources = $this->sources;
+		$binding = $sources?->bindingStore->get($appId);
+		if ($sources === null || $binding === null) {
 			return null;
 		}
 		try {
-			$source = $this->sources?->sourceRegistry->get($binding);
+			$source = $sources->sourceRegistry->get($binding);
 		} catch (\Throwable) {
 			return null;
 		}
@@ -152,6 +153,7 @@ class LifecycleSignals {
 	private static function lastReleasedAt(array $versions): ?string {
 		$last = null;
 		foreach ($versions as $version) {
+			/** @var mixed $released */
 			$released = $version['releasedAt'] ?? null;
 			if (is_string($released) && $released !== '' && $released > (string)$last) {
 				$last = $released;

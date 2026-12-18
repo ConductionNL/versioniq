@@ -56,7 +56,7 @@ class AuditPeriodQuery {
 		$operation = $filter['operation'] !== '' ? $filter['operation'] : null;
 
 		if ($filter['securityOnly'] === false) {
-			$entries = $this->mapper->findBetween($period->fromUtc, $period->toUtc, $appId, $operation, $page['limit'], $page['offset'], true);
+			$entries = $this->mapper->findBetween($period, ['appId' => $appId, 'operation' => $operation, 'limit' => $page['limit'], 'offset' => $page['offset'], 'newestFirst' => true]);
 			return [
 				'entries' => array_map(static fn (AuditEntry $entry): array => $entry->jsonSerialize(), $entries),
 				'limit' => $page['limit'],
@@ -88,7 +88,7 @@ class AuditPeriodQuery {
 	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
 	 */
 	public function securityUpdates(AuditPeriod $period, ?string $appId, ?string $operation): array {
-		$entries = $this->mapper->findBetween($period->fromUtc, null, $appId, null, self::MAX_SCAN);
+		$entries = $this->mapper->findBetween(new AuditPeriod(fromUtc: $period->fromUtc, toUtc: null), ['appId' => $appId, 'limit' => self::MAX_SCAN]);
 		$rows    = [];
 		foreach ($this->matcher->match(entries: $entries) as $match) {
 			$entry = $match['entry'];

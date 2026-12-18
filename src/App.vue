@@ -1419,13 +1419,7 @@ function onInstallConfirmResolve (accept: boolean): void {
  * @spec openspec/specs/auto-update-policies/spec.md
  */
 async function onRetryAttempt (appId: string, version: string): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
+	await savePolicyChange(t('versioniq', 'Could not clear the failed attempt.'), async () => {
 		const response = await fetch(apiUrl(withOcsJson(`/ocs/v2.php/apps/versioniq/api/app/${encodeURIComponent(appId)}/attempts/${encodeURIComponent(version)}`)), {
 			method: 'DELETE',
 			headers: { ...ocsHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -1438,11 +1432,7 @@ async function onRetryAttempt (appId: string, version: string): Promise<void> {
 				[appId]: { ...current, blockedVersions: (current.blockedVersions ?? []).filter((entry) => entry.version !== version) },
 			}
 		}
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not clear the failed attempt.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+	})
 }
 
 /**
@@ -1493,6 +1483,29 @@ async function setPolicy (appId: string, level: PolicyLevel, requireApproval?: b
 }
 
 /**
+ * Runs one policy change behind the password confirmation, once at a time,
+ * and shows the fallback text when it fails without a message of its own.
+ *
+ * @param fallback The text shown when the failure carries no message.
+ * @param change The change to run.
+ */
+async function savePolicyChange (fallback: string, change: () => Promise<unknown>): Promise<void> {
+	if (isSavingPolicy.value) {
+		return
+	}
+	isSavingPolicy.value = true
+	errorMessage.value = ''
+	try {
+		await ensurePasswordConfirmation()
+		await change()
+	} catch (e) {
+		errorMessage.value = e instanceof Error ? e.message : fallback
+	} finally {
+		isSavingPolicy.value = false
+	}
+}
+
+/**
  * Sets an app's own minimum age, keeping its level (releases-minimum-age D1).
  *
  * @param appId The app.
@@ -1501,19 +1514,10 @@ async function setPolicy (appId: string, level: PolicyLevel, requireApproval?: b
  */
 async function onPolicyMinAge (appId: string, minAgeDays: number | null): Promise<void> {
 	const level = policyLevelFor(appId)
-	if (isSavingPolicy.value || level === 'none') {
+	if (level === 'none') {
 		return
 	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
-		await setPolicy(appId, level, undefined, undefined, minAgeDays)
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not update the auto-update policy.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+	await savePolicyChange(t('versioniq', 'Could not update the auto-update policy.'), () => setPolicy(appId, level, undefined, undefined, minAgeDays))
 }
 
 /**
@@ -1526,13 +1530,7 @@ async function onPolicyMinAge (appId: string, minAgeDays: number | null): Promis
  * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 async function onMinAgeException (appId: string, version: string, release: boolean): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
+	await savePolicyChange(t('versioniq', 'Could not change the early release.'), async () => {
 		const response = await fetch(apiUrl(withOcsJson(`/ocs/v2.php/apps/versioniq/api/app/${encodeURIComponent(appId)}/min-age-exception/${encodeURIComponent(version)}`)), {
 			method: release ? 'POST' : 'DELETE',
 			headers: { ...ocsHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -1542,11 +1540,7 @@ async function onMinAgeException (appId: string, version: string, release: boole
 		if (current) {
 			policies.value = { ...policies.value, [appId]: { ...current, minAgeException: release ? (payload.exception ?? null) : null } }
 		}
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not change the early release.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+	})
 }
 
 /**
@@ -1555,25 +1549,11 @@ async function onMinAgeException (appId: string, version: string, release: boole
  * @param level
  */
 async function onPolicyChange (appId: string, level: PolicyLevel): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
+	await savePolicyChange(t('versioniq', 'Could not update the auto-update policy.'), () => {
 		// Off is the absence of a policy only while the default is off too;
 		// with another default it is a policy of its own.
-		if (level === 'none' && savedAutoUpdateDefaultLevel.value === 'none') {
-			await clearPolicy(appId)
-		} else {
-			await setPolicy(appId, level)
-		}
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not update the auto-update policy.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+		return level === 'none' && savedAutoUpdateDefaultLevel.value === 'none' ? clearPolicy(appId) : setPolicy(appId, level)
+	})
 }
 
 /**
@@ -1583,19 +1563,7 @@ async function onPolicyChange (appId: string, level: PolicyLevel): Promise<void>
  * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
  */
 async function onPolicyReset (appId: string): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
-		await clearPolicy(appId)
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not update the auto-update policy.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+	await savePolicyChange(t('versioniq', 'Could not update the auto-update policy.'), () => clearPolicy(appId))
 }
 
 /**
@@ -1605,19 +1573,7 @@ async function onPolicyReset (appId: string): Promise<void> {
  * @param requireApproval Whether its automatic updates wait for an admin's approval.
  */
 async function onApprovalChange (appId: string, requireApproval: boolean): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
-		await setPolicy(appId, policyLevelFor(appId), requireApproval)
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not update the auto-update policy.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+	await savePolicyChange(t('versioniq', 'Could not update the auto-update policy.'), () => setPolicy(appId, policyLevelFor(appId), requireApproval))
 }
 
 const isAutoUpdateWindowValid = computed(() => isValidAutoUpdateWindow(autoUpdateWindowInput.value))

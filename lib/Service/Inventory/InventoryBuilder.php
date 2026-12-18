@@ -11,8 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Inventory;
 
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCA\Versioniq\Service\Advisory\ServerVersionProvider;
-use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\SourceBindingStore;
 use OCP\App\IAppManager;
@@ -33,7 +33,7 @@ use Throwable;
  */
 class InventoryBuilder {
 	public function __construct(
-		private readonly InstallerService $installer,
+		private readonly InstallerServiceInterface $installer,
 		private readonly SourceBindingStore $bindings,
 		private readonly IAppManager $appManager,
 		private readonly ServerVersionProvider $serverVersion,
@@ -81,7 +81,7 @@ class InventoryBuilder {
 	/**
 	 * One app's inventory entry.
 	 *
-	 * @param array{id:string,label:string,isShipped:bool,installedVersion:?string} $card The Apps-tab card.
+	 * @param array{id:string,label:string,isShipped:bool,installedVersion:?string,...} $card The Apps-tab card.
 	 *
 	 * @return InventoryApp
 	 */
@@ -170,7 +170,9 @@ class InventoryBuilder {
 	private static function purl(string $appId, string $version, ?SourceBinding $binding): string {
 		$ownerRepo = $binding?->getOwnerRepo();
 		if ($binding !== null && $ownerRepo !== null && $binding->getForge() === SourceBinding::FORGE_GITHUB) {
-			[$owner, $repo] = explode('/', $ownerRepo, 2);
+			$parts = explode('/', $ownerRepo, 2);
+			$owner = $parts[0];
+			$repo = $parts[1] ?? '';
 
 			return 'pkg:github/' . rawurlencode(strtolower($owner)) . '/' . rawurlencode(strtolower($repo)) . '@' . rawurlencode($version);
 		}

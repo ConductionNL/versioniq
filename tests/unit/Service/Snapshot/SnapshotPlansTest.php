@@ -52,8 +52,9 @@ final class SnapshotPlansTest extends TestCase {
 		$pins->method('all')->willReturn(['calendar' => new Pin('4.2.0', 'alice', '2026-09-01T00:00:00+00:00')]);
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$asked = [];
-		$mapper->method('findPage')->willReturnCallback(function (?string $appId, int $limit, int $offset) use (&$asked): array {
-			$asked[] = [$appId, $limit, $offset];
+		$mapper->method('findPage')->willReturnCallback(function (array $filter, array $page) use (&$asked): array {
+			$appId = $filter['appId'];
+			$asked[] = [$appId, $page['limit'], $page['offset']];
 
 			return match ($appId) {
 				'openregister' => [self::entry('2026-09-26 01:05:00')],

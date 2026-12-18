@@ -107,22 +107,24 @@ class ForceOverrideStore {
 	 * Records an override after a successful forced install or enable and
 	 * writes the `force_incompatible` audit row.
 	 *
+	 * @param array{version: string, serverMajor: int, actorUid: string, addedByVersioniq: bool} $fact What was forced, on which server major, by whom, and whether Versioniq added the override.
+	 *
 	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
-	public function record(string $appId, string $version, int $serverMajor, string $actorUid, bool $addedByVersioniq): void {
+	public function record(string $appId, array $fact): void {
 		$override = new ForceOverride(
-			$version,
-			$serverMajor,
-			$actorUid,
+			$fact['version'],
+			$fact['serverMajor'],
+			$fact['actorUid'],
 			$this->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DATE_ATOM),
-			$addedByVersioniq,
+			$fact['addedByVersioniq'],
 		);
 		$this->writeRecord($appId, $override->toArray());
 		$this->auditLogger->record(
-			new AuditSubject($actorUid, $appId, AuditLogger::OPERATION_FORCE_INCOMPATIBLE),
-			new AuditedVersions(null, $version, null),
+			new AuditSubject($fact['actorUid'], $appId, AuditLogger::OPERATION_FORCE_INCOMPATIBLE),
+			new AuditedVersions(null, $fact['version'], null),
 			AuditLogger::STATUS_SUCCESS,
-			'Forced past its declared maximum on Nextcloud ' . $serverMajor . '.',
+			'Forced past its declared maximum on Nextcloud ' . $fact['serverMajor'] . '.',
 		);
 	}
 

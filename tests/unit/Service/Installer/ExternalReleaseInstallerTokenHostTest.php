@@ -17,6 +17,8 @@ use OCA\Versioniq\Db\PatMapper;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
+use OCA\Versioniq\Service\Installer\ExternalInstallOptions;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
 use OCA\Versioniq\Service\Installer\InstallProgress;
 use OCA\Versioniq\Service\Installer\MigrationDiffer;
@@ -136,7 +138,7 @@ final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 		]);
 
 		try {
-			$installer->installFromExternalRelease('privateapp', '1.2.0', $release, SourceBinding::release($forge, 'ConductionNL', 'privateapp'));
+			$installer->installFromExternalRelease(new ExternalInstallRequest('privateapp', '1.2.0', $release, new ExternalInstallOptions(false, false)), SourceBinding::release($forge, 'ConductionNL', 'privateapp'));
 		} catch (Throwable) {
 			// Expected: the install stops after the requests under test.
 		}
