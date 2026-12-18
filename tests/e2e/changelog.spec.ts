@@ -3,6 +3,7 @@
 import type { Page } from "@playwright/test";
 
 import { expect } from "@playwright/test";
+import { NC_ADMIN_USER } from "../../playwright.config";
 import { test } from "./confirmed.ts";
 import {
 	chooseApp,
@@ -12,8 +13,10 @@ import {
 	fixtureControl,
 	installFixture,
 	openSettings,
+	openTab,
 	resetFixture,
 	resetFixtureApp,
+	sqlExec,
 	versionsLoaded,
 } from "./helpers.ts";
 
@@ -248,11 +251,13 @@ test.describe("release notes in the picker", () => {
 	test("an admin records a known issue on a version, and the installed app says so", async ({
 		page,
 	}) => {
-		// Covers the picker and app-card clauses of the scenario 'An admin records
-		// a problem found in testing'; the audit-trail row is not asserted here, so
-		// the scenario carries no @e2e tag yet.
+		// @e2e changelog-visibility::an-admin-records-a-problem-found-in-testing
 		// A run that died before its cleanup must not leave an issue behind.
 		await execInInstance(["php", "occ", "config:app:delete", "versioniq", `known_issues.${FIXTURE_APP}`]);
+		// Earlier runs leave `settings` rows for the fixture app; only this test's write may satisfy the audit check.
+		await sqlExec(
+			`DELETE FROM oc_app_versions_audit WHERE app_id='${FIXTURE_APP}' AND operation='settings'`,
+		);
 		const installed = await installFixture(page, "1.1.0");
 		expect(installed.status, JSON.stringify(installed.body)).toBe(0);
 
@@ -289,6 +294,18 @@ test.describe("release notes in the picker", () => {
 		await expect(page.getByTestId("app-known-issue").first()).toHaveText(
 			"Known issue in the installed version",
 		);
+
+		// The audit trail holds a `settings` row by the admin that names the app.
+		const history = await openTab(page, "History");
+		const auditRow = history
+			.locator(
+				`[data-testid="history-row"][data-operation="settings"][data-app-id="${FIXTURE_APP}"]`,
+			)
+			.first();
+		await expect(auditRow).toBeVisible();
+		await expect(auditRow).toContainText(NC_ADMIN_USER);
+		await expect(auditRow).toContainText("1.1.0");
+
 		await chooseApp(page, FIXTURE_APP);
 		await versionsLoaded(page);
 		await page.getByRole("checkbox", { name: /Safe mode/ }).uncheck();

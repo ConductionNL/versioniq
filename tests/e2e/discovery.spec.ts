@@ -88,6 +88,7 @@ test.describe("app discovery", () => {
 	});
 
 	// @e2e app-discovery::already-installed-apps-annotated
+	// @e2e app-discovery::installed-hit-opens-the-picker
 	test("an installed hit routes into its version picker", async ({
 		page,
 	}) => {
@@ -113,6 +114,10 @@ test.describe("app discovery", () => {
 		// We should land on the Apps tab with that app selected.
 		await expect(page.locator("#apps-panel")).toBeVisible();
 		await expect(page.getByText("Selected app")).toBeVisible();
+		// It is the hit's own app that is selected, not whichever came first.
+		await expect(page.getByText("Selected app").locator("..")).toContainText(
+			"dashboard",
+		);
 	});
 
 	test("the installed-only filter returns only installed apps", async ({
