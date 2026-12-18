@@ -58,6 +58,7 @@ test.describe("version management", () => {
 			);
 		});
 
+		// @e2e version-management::install-from-github-binds-to-that-source
 		test("installing from a forge binds the app to that source", async ({
 			page,
 		}) => {
@@ -75,6 +76,7 @@ test.describe("version management", () => {
 			expect(binding.repo).toBe("fixtureapp");
 		});
 
+		// @e2e version-management::re-binding-overwrites-previous-binding
 		test("re-binding overwrites the previous binding", async ({ page }) => {
 			// Bind to a different (allowlisted) repo, then back — the stored
 			// binding reflects the most recent bind, not an accumulation.
@@ -125,6 +127,7 @@ test.describe("version management", () => {
 			expect(app?.isCore).toBe(false);
 		});
 
+		// @e2e version-management::one-off-query-without-binding-change
 		test("a one-off source query does not change the stored binding", async ({
 			page,
 		}) => {
