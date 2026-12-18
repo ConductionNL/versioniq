@@ -26,7 +26,7 @@
 # `FORGE_FIXTURE_URL`), so CI needs no new fixture code — only a different way
 # to start it and to point the app at it.
 #
-# Invoked from .github/workflows/code-quality.yml as `playwright-seed-command`,
+# Invoked from .github/workflow-sync.yml as `playwright-seed-command`,
 # which runs with cwd at the Nextcloud server root and FAILS THE JOB on a
 # non-zero exit. That is deliberate: if the fixture cannot start, the honest
 # outcome is a red job, not 66 tests skipping for a reason that is no longer
