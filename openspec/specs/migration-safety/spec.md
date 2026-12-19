@@ -152,6 +152,8 @@ automatic-update job, which share `InstallerService`. Code: `lib/Service/Install
 
 #### Scenario: A dry run leaves maintenance mode alone
 
+@e2e exclude covered by tests/unit/Service/InstallerDryRunSideEffectsTest.php::testDryRunNeverTakesMaintenanceMode (phpunit)
+
 - **GIVEN** maintenance mode is off
 - **WHEN** the admin runs a dry run of an install
 - **THEN** maintenance mode MUST NOT be switched on at any point
@@ -178,11 +180,15 @@ Before a real install replaces an app, Versioniq MUST keep a backup of the old a
 
 #### Scenario: The install result names the backup
 
+@e2e exclude covered by tests/unit/Service/Installer/InstallBackupTest.php::testABackupDumpsTheAppsTablesAndNamesSizeAndKeepDate (phpunit)
+
 - **GIVEN** `backup.keep_days` is 14
 - **WHEN** an admin updates Dossiq on 1 October
 - **THEN** the result MUST show "Backup made: database and app folder" with its size and "kept until 15 Oct"
 
 #### Scenario: Expired backups are removed
+
+@e2e exclude covered by tests/unit/Service/Installer/AppBackupStoreTest.php::testAnExpiredBackupIsNotOfferedAndIsPruned (phpunit)
 
 - **GIVEN** a backup older than `backup.keep_days`
 - **WHEN** the daily prune runs
@@ -205,11 +211,15 @@ The system MUST take a snapshot of every app it manages, recording per app the i
 
 #### Scenario: A snapshot precedes the night's updates
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOneSnapshotIsTakenBeforeTheFirstInstallOfASweep (phpunit)
+
 - **GIVEN** the automatic update job is about to install `openregister` 2.3.4 as the first update of tonight's sweep
 - **WHEN** the job runs
 - **THEN** a snapshot with reason `before_auto_update` MUST be stored before the install starts, recording `openregister` 2.3.0
 
 #### Scenario: An admin names a snapshot before a risky change
+
+@e2e exclude covered by tests/unit/Controller/SnapshotControllerTest.php::testANamedSnapshotIsTakenAndAudited (phpunit)
 
 - **WHEN** admin `alice` takes a snapshot named "Before the October upgrade" from the History tab and confirms her password
 - **THEN** it MUST be listed with that name and kept until she deletes it
@@ -233,6 +243,8 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 - **AND** the dialog MUST offer "Continue with the rest"
 
 #### Scenario: Rolling back to a date
+
+@e2e exclude covered by tests/unit/Controller/SnapshotControllerTest.php::testADatePicksTheNewestSnapshotOnOrBeforeIt (phpunit)
 
 - **GIVEN** snapshots taken on 20 and 25 September
 - **WHEN** alice asks for the state of 23 September
