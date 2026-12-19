@@ -60,16 +60,25 @@ test.describe("version listing and release notes", () => {
 		);
 	});
 
+	// @e2e version-management::unbound-app-falls-through-to-app-store
 	test("versions load for an App Store app and name their source", async ({
 		page,
 	}) => {
+		// The scenario's GIVEN: the app carries no source binding.
+		const unbound = await page.request.get(
+			`/ocs/v2.php/apps/versioniq/api/app/${APP}/versions?format=json`,
+			{ headers: { "OCS-APIRequest": "true" } },
+		);
+		const data = (await unbound.json())?.ocs?.data;
+		expect(data?.sourceId).toBe("appstore");
+
 		await openSettings(page);
 		await chooseApp(page, APP);
 		await versionsLoaded(page);
 
 		// The picker always states which source answered and what is installed,
 		// even when the safe-mode filter hides every candidate.
-		await expect(page.getByText(/Versions source:/)).toBeVisible();
+		await expect(page.getByText(/Versions source:.*app ?store/i)).toBeVisible();
 		await expect(page.getByText("Current installed")).toBeVisible();
 	});
 
@@ -299,6 +308,7 @@ test.describe("forge release facts in the picker", () => {
 		await expect(listed.getByTestId("version-channel-tag")).toHaveCount(0);
 	});
 
+	// @e2e changelog-visibility::a-publisher-adds-a-known-issue-after-release
 	test("a release shows its date, the breaking badge and its known issues", async ({
 		page,
 	}) => {
