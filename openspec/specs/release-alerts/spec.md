@@ -70,6 +70,8 @@ An admin MUST be able to follow an app that is not installed, with its source, f
 
 #### Scenario: The feed is not public
 
+@e2e exclude covered by tests/unit/Controller/FeedControllerTest.php::testANonAdminOrAnonymousCallerGets403AndNoRelease (phpunit)
+
 - **GIVEN** a request without credentials, or with those of a user who is not an admin
 - **WHEN** it asks for the feed
 - **THEN** the response MUST NOT contain any app or version
