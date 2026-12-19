@@ -553,6 +553,8 @@ Before downloading, the pre-flight check MUST measure the free space in the apps
 
 #### Scenario: Not enough space
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testSpacePreflightAbortsBeforeDownloadWhenTheInstallDoesNotFit and tests/unit/Service/Installer/EnvironmentCheckTest.php::testSpaceIsThreeTimesThePackageNextToTheAppAndTwiceInTemp (phpunit)
+
 - **GIVEN** the apps folder has 40 MB free and the package is 20 MB
 - **WHEN** an admin installs the version
 - **THEN** the install MUST be refused before download with category `preflight_space` and HTTP 409
@@ -759,12 +761,16 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 
 #### Scenario: The override is lifted after the upgrade to the next major
 
+@e2e exclude covered by tests/unit/Service/Installer/ForceOverrideReconcilerTest.php::testAnUnsupportedAppIsLiftedAndDisabledAfterTheUpgrade (phpunit)
+
 - **GIVEN** Versioniq forced `hermiq` 1.4.0 on Nextcloud 33, and the server was upgraded to 34 without clearing the list
 - **WHEN** the reconcile job runs
 - **THEN** `hermiq` MUST be removed from `app_install_overwrite` and disabled, because 1.4.0 does not declare support for 34
 - **AND** admins MUST get a notification naming `hermiq`, and the audit trail MUST record the lift
 
 #### Scenario: An override set by someone else is left alone
+
+@e2e exclude covered by tests/unit/Service/Installer/ForceOverrideReconcilerTest.php::testAnOverrideWithoutARecordIsNeverTouched and testAnEntryVersioniqDidNotAddIsNotRemoved (phpunit)
 
 - **GIVEN** `calendar` was forced through Nextcloud's own force enable, with no Versioniq record
 - **WHEN** the server moves to the next major and the reconcile job runs

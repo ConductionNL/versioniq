@@ -364,6 +364,8 @@ For every target whose installed version is affected, the sweep MUST record a fi
 
 #### Scenario: The fix needs a newer Nextcloud
 
+@e2e exclude covered by tests/unit/Service/Advisory/FixStatusTest.php::testNeedsANewerServerWhenTheFixAndEveryLaterVersionAreIncompatible (phpunit)
+
 
 - **GIVEN** `calendar` is affected, the fix is 4.8.0, and the App Store marks 4.8.0 and every later release incompatible with this server
 - **WHEN** the admin opens the Advisories tab

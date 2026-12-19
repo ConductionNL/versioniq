@@ -28,6 +28,8 @@ Every day the system MUST check the signing certificate of every installed App S
 
 #### Scenario: A list with a bad signature is ignored
 
+@e2e exclude covered by tests/unit/Service/Safety/RevocationListTest.php::testAListWithABadSignatureIsIgnored (phpunit)
+
 - **GIVEN** the configured address serves a revocation list whose signature does not validate against Nextcloud's root certificate
 - **WHEN** the recheck runs
 - **THEN** the system MUST use the server's shipped list and MUST NOT flag any app from the fetched list
