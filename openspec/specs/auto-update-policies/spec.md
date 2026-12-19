@@ -227,6 +227,8 @@ A per-app policy MUST carry a switch that holds Versioniq's own install path to 
 
 #### Scenario: A broken file stops automatic updates instead of guessing
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testABrokenPolicyFileInstallsNothingAndLogsTheErrorWithItsPath (phpunit)
+
 - GIVEN `config.php` names a policy file that contains the level `weekly`
 - WHEN the nightly job runs inside the window
 - THEN it MUST install nothing and log the file error with its JSON path
@@ -271,6 +273,8 @@ A background job MUST work out, every six hours and whether automatic updates ar
 An admin MUST be able to release one held version of an app early, and to withdraw that, through admin-only, password-confirmed endpoints that are recorded in the audit trail. The job MUST treat that version as old enough. The system MUST remove the exception by itself, and MUST record why in the audit trail, once the app runs that version or a newer one, once the version reaches the minimum age anyway, or once the source no longer lists it.
 
 #### Scenario: A needed fix goes out tonight
+
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testAnExceptionMakesItsVersionEligible and testASpentExceptionIsRemovedAndAudited (phpunit)
 
 - **GIVEN** `openregister` 2.3.2 is held back until next week
 - **WHEN** alice picks "Release now" on 2.3.2 in the overview and confirms her password

@@ -51,6 +51,8 @@ For a forge-bound app, the system MUST read the server and PHP range of a listed
 
 #### Scenario: An uncached forge release shows whether it runs here
 
+@e2e exclude covered by tests/unit/Service/Source/ForgeRangeStamperTest.php::testAnUncachedReleaseShowsWhetherItRunsHereAndIsReadOnce (phpunit)
+
 - **GIVEN** `hermiq` is bound to a GitHub repository, release 1.4.0 is not in the artifact cache, and its `appinfo/info.xml` declares Nextcloud 31 to 33
 - **WHEN** an admin opens the `hermiq` version list on a Nextcloud 32 server
 - **THEN** 1.4.0 MUST show "Runs on this server"
