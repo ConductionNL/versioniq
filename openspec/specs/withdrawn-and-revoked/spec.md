@@ -20,6 +20,8 @@ Every day the system MUST check the signing certificate of every installed App S
 
 #### Scenario: A certificate revoked after install is caught
 
+@e2e exclude covered by tests/unit/BackgroundJob/CertificateRecheckJobTest.php::testEveryAdminIsNotifiedOncePerAppAndSerial (phpunit)
+
 - **GIVEN** `badapp` was installed from the App Store last month, and Nextcloud has since revoked its certificate in a newer, validly signed revocation list
 - **WHEN** the daily certificate recheck runs
 - **THEN** every admin MUST receive one notification naming `badapp`

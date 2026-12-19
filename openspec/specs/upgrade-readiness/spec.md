@@ -27,6 +27,8 @@ The system MUST let an admin check every installed app against a target Nextclou
 
 #### Scenario: A PHP upgrade is checked the same way
 
+@e2e exclude covered by tests/unit/Service/Readiness/UpgradeReadinessServiceTest.php::testAPhpUpgradeIsCheckedTheSameWay and tests/unit/Command/CheckReadinessTest.php::testJsonOutputAndExitCodeZero (phpunit)
+
 - **GIVEN** `calendar` 5.0.0 is installed and declares PHP up to 8.3
 - **WHEN** an admin runs `occ versioniq:readiness --server=32 --php=8.4 --json`
 - **THEN** the JSON MUST give `calendar` a verdict other than `ready`
