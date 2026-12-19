@@ -653,6 +653,8 @@ When an app that was enabled is found disabled while its own version or the serv
 
 #### Scenario: A server upgrade leaves an app off, and it runs
 
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testAServerUpgradeLeavingARunnableAppOffNotifiesWhileTheSwitchIsOff (phpunit)
+
 - **GIVEN** `forms` 4.3.0 was enabled and declares support for Nextcloud 32 to 34, the server was upgraded from 33 to 34, and `forms` is disabled afterwards
 - **WHEN** the hourly check runs with automatic re-enabling off
 - **THEN** admins MUST be notified that `forms` was left disabled and runs on this server
@@ -660,17 +662,23 @@ When an app that was enabled is found disabled while its own version or the serv
 
 #### Scenario: With the switch on, Versioniq enables it
 
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testWithTheSwitchOnARunnableAppIsEnabledAgainAndRecorded (phpunit)
+
 - **GIVEN** the same situation and automatic re-enabling is on
 - **WHEN** the hourly check runs
 - **THEN** `forms` MUST be enabled and the audit trail MUST hold a `reactivate` entry with status success
 
 #### Scenario: An app that does not run stays off
 
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testAnAppThatDoesNotRunStaysOffWithTheSwitchOnAndNamesTheVersionThatDoes (phpunit)
+
 - **GIVEN** `hermiq` 1.4.0 declares at most Nextcloud 33, the server moved to 34, and `hermiq` was disabled by the upgrade
 - **WHEN** the hourly check runs, with the switch on or off
 - **THEN** `hermiq` MUST stay disabled, and the notification MUST say it does not run on Nextcloud 34
 
 #### Scenario: A deliberate disable is left alone
+
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testADisableWithoutAVersionChangeIsRecordedAndLeftAlone (phpunit)
 
 - **GIVEN** admin `bob` disables `calendar` on the Apps page, with no version change
 - **WHEN** the hourly check runs with the switch on
@@ -742,6 +750,8 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 - **THEN** 3.0.0 MUST read "Needs a newer Nextcloud; cannot be forced" and MUST NOT offer "Install anyway"
 
 #### Scenario: A failed forced install leaves no override behind
+
+@e2e exclude covered by tests/unit/Service/InstallerForceIncompatibleTest.php::testAFailedForcedInstallRemovesTheEntryItAdded (phpunit)
 
 - **GIVEN** `hermiq` is not in `app_install_overwrite`
 - **WHEN** a forced install of 1.4.0 fails its checksum
