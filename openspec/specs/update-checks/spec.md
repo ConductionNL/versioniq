@@ -37,6 +37,8 @@ An admin MUST be able to add, edit and remove up to 10 verdict checks on the Set
 
 #### Scenario: An operator's smoke test runs on the unpacked package
 
+@e2e exclude covered by tests/unit/Service/Checks/CheckRunnerTest.php::testTheCommandRunsInTheUnpackedPackage and tests/unit/Command/InstallVersionTest.php::testAFailedCheckInADryRunExitsTwelveAndPrintsEachCheck (phpunit)
+
 - **GIVEN** `config.php` defines a command check "Lint" running `/opt/checks/lint.sh {path}` with a timeout of 30 s
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.0 --dry-run`
 - **THEN** the script MUST run with the path of the unpacked 2.4.0 package, and its result MUST be printed

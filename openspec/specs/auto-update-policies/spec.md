@@ -205,6 +205,8 @@ A per-app policy MUST carry a switch that holds Versioniq's own install path to 
 
 #### Scenario: A manual major upgrade is held back
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testAnInstallOutsideTheHeldLevelIsRefusedNamingTheLevel and testTheOverrideInstallsAndWritesARangeOverrideAuditRow (phpunit)
+
 - **GIVEN** `openregister` 2.3.0 has policy `patch` with "Also hold manual installs to this level" on
 - **WHEN** an admin picks 3.0.0 in the version picker and clicks Install
 - **THEN** the install MUST be refused with category `outOfRange`, naming the patch level
@@ -311,12 +313,16 @@ When at least one verdict or command check matches an app, the automatic update 
 
 #### Scenario: A failed verdict holds the night's update
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testAFailedCheckBlocksTheVersionRecordsAndNotifies (phpunit)
+
 - **GIVEN** `openregister` 2.3.0 with policy `patch`, the source offers 2.3.4, and the verdict check "Staging tests" answers 500 for 2.3.4
 - **WHEN** the job runs inside the window
 - **THEN** 2.3.4 MUST NOT be installed
 - **AND** admins MUST be notified that "Staging tests" failed with status 500, and the Automatic updates overview MUST list 2.3.4 as blocked with Retry
 
 #### Scenario: Passing checks let the update through
+
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testPassingChecksRunADryRunThenTheInstall (phpunit)
 
 - **GIVEN** the same app, and the verdict check answers 200 for 2.3.4
 - **WHEN** the job runs inside the window
@@ -480,6 +486,8 @@ The system MUST classify each candidate version by the step from the installed v
 - **AND** no major update MUST run on 12 October
 
 #### Scenario: A bad schedule is refused whole
+
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testABadMinorScheduleWithANewWindowIsRefusedWhole (phpunit)
 
 - **GIVEN** an admin sends a schedule with day 8 for minors and a new window `02:00-04:00`
 - **WHEN** they call `PUT /ocs/v2.php/apps/versioniq/api/auto-update/settings`
