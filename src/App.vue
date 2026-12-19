@@ -118,8 +118,8 @@ type AppOption = {
 	description: string
 	summary: string
 	preview: string
-	author?: string
-	licence?: string
+	author?: string | null
+	licence?: string | null
 	links?: { website: string | null, repository: string | null, bugs: string | null }
 	isCore: boolean
 	isShipped?: boolean

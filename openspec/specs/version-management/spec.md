@@ -624,6 +624,8 @@ When an admin opens an app's versions, the page MUST show an "About <app>" card 
 
 #### Scenario: The list payload carries the metadata
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceAppListTest.php::testTheCardCarriesPublisherLicenceAndSafeLinks and tests/unit/Service/InstallerServiceAppListGoldenTest.php::testMatchesTheGolden (phpunit)
+
 - **WHEN** an admin calls `GET /api/apps`
 - **THEN** every installed app MUST carry `author`, `licence` and `links`
 - **AND** a value the app does not declare MUST be `null`

@@ -268,20 +268,35 @@ class InstallerService implements InstallerServiceInterface {
 	 *
 	 * @param array<string, mixed> $app The app's parsed info.
 	 *
-	 * @return array{author: string, licence: string, links: array{website: ?string, repository: ?string, bugs: ?string}}
+	 * A value the app does not declare is null, not an empty string
+	 * (version-management "The list payload carries the metadata").
+	 *
+	 * @return array{author: ?string, licence: ?string, links: array{website: ?string, repository: ?string, bugs: ?string}}
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#1-payload
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	private static function appAbout(array $app): array {
 		return [
-			'author' => self::authorName(author: $app['author'] ?? null),
-			'licence' => self::licenceName(licence: $app['licence'] ?? ($app['license'] ?? null)),
+			'author' => self::declared(value: self::authorName(author: $app['author'] ?? null)),
+			'licence' => self::declared(value: self::licenceName(licence: $app['licence'] ?? ($app['license'] ?? null))),
 			'links' => [
 				'website' => self::webLink(value: $app['website'] ?? null),
 				'repository' => self::webLink(value: $app['repository'] ?? null),
 				'bugs' => self::webLink(value: $app['bugs'] ?? null),
 			],
 		];
+	}
+
+	/**
+	 * The value, or null when the app declares nothing (an empty string).
+	 *
+	 * @param string $value The parsed value.
+	 *
+	 * @return ?string The value, or null.
+	 */
+	private static function declared(string $value): ?string {
+		return $value === '' ? null : $value;
 	}
 
 	/**
