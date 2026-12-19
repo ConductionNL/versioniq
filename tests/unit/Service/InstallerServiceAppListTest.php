@@ -221,9 +221,9 @@ final class InstallerServiceAppListTest extends TestCase {
 		self::assertSame('agpl, mit', $apps['calendar']['licence']);
 		self::assertSame(['website' => null, 'repository' => null, 'bugs' => null], $apps['calendar']['links']);
 
-		// An app the server does not know (bound, not installed) has an empty card.
-		self::assertSame('', $apps['hermiq']['author']);
-		self::assertSame('', $apps['hermiq']['licence']);
+		// An app the server does not know (bound, not installed) declares nothing: null, not ''.
+		self::assertNull($apps['hermiq']['author']);
+		self::assertNull($apps['hermiq']['licence']);
 		self::assertSame(['website' => null, 'repository' => null, 'bugs' => null], $apps['hermiq']['links']);
 	}
 
@@ -245,7 +245,7 @@ final class InstallerServiceAppListTest extends TestCase {
 			\OC_App::$allApps = [];
 		}
 
-		self::assertSame('', $apps['deck']['author']);
+		self::assertNull($apps['deck']['author']);
 	}
 
 	/**
