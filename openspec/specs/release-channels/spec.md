@@ -63,6 +63,8 @@ The automatic update job MUST pass only versions with `onChannel: true` to candi
 
 #### Scenario: A policy of all skips a pre-release on a stable channel
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOnlyVersionsOnTheChannelReachTheSelector (phpunit)
+
 - **GIVEN** `openregister` 2.5.2 is installed with policy `all`, its effective channel is `stable`, and the source lists 2.6.0-beta.1 and 2.5.3
 - **WHEN** the job runs inside the window
 - **THEN** it MUST install 2.5.3 and MUST NOT consider 2.6.0-beta.1
