@@ -156,6 +156,8 @@ Each version entry MUST say which language its release notes are in, or that the
 
 #### Scenario: A Dutch admin reads English notes in Dutch
 
+@e2e exclude covered by tests/unit/Service/Release/NotesTranslatorTest.php::testTheTaskCarriesTheNotesAndBothLanguages and testTranslatesOnceAndServesTheSecondRequestFromTheStore (phpunit)
+
 - **GIVEN** the admin's language is Dutch, the instance has a translation provider, and `openregister` 2.4.1 has English release notes only
 - **WHEN** the admin opens the 2.4.1 release notes and clicks "Translate to Dutch"
 - **THEN** the notes MUST show in Dutch, marked "Machine translation"

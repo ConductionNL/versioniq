@@ -66,6 +66,8 @@ The Instances tab MUST show one row per app and one column per instance in chain
 
 #### Scenario: A remote is down
 
+@e2e exclude covered by tests/unit/Service/Instance/RemoteInstanceReaderTest.php::testATimeoutKeepsThePreviousManifestAndLogsNoPassword (phpunit)
+
 - **GIVEN** the acceptance manifest was read yesterday and acceptance does not answer now
 - **WHEN** alice clicks Refresh
 - **THEN** the Acceptance column MUST keep yesterday's versions, say how old they are, and show the connection error

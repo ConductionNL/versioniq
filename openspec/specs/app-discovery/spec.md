@@ -165,6 +165,8 @@ The system MUST expose `GET /api/discover` with admin-only access and consistent
 
 #### Scenario: Source filter
 
+@e2e exclude covered by tests/unit/Service/Discovery/DiscoveryAggregatorTest.php::testSourceFilterRestrictsToNamedProvider (phpunit)
+
 
 - **GIVEN** an admin calls `GET /api/discover?q=register&sources=appstore`
 - **WHEN** discovery runs

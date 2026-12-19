@@ -270,6 +270,8 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: A step that already ran is not listed
 
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testAStepThatRanAndShipsAgainIsNotListed (phpunit)
+
 - **GIVEN** 2.4.0 ships steps A and B, and Nextcloud recorded A as run during an earlier install of 2.4.0 that was later downgraded
 - **WHEN** the preview is built
 - **THEN** only B MUST be listed
