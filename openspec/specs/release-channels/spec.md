@@ -38,6 +38,8 @@ An admin MUST be able to set an instance default channel and a channel per app, 
 
 #### Scenario: A non-admin cannot change a channel
 
+@e2e exclude covered by tests/unit/Controller/ChannelControllerTest.php::testANonAdminIsRefusedEverywhereAndNothingChanges (phpunit)
+
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `PUT /ocs/v2.php/apps/versioniq/api/app/hermiq/channel`
 - **THEN** the response MUST be 403 and no channel MUST change

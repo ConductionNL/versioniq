@@ -35,5 +35,7 @@ Versioniq MUST be published under the EUPL-1.2 licence, declared in `appinfo/inf
 
 #### Scenario: The licence is declared
 
+@e2e exclude covered by tests/unit/Service/DeclaredLicenceTest.php::testInfoXmlDeclaresTheEuplAndAgreesWithComposerAndTheLicenceFile (phpunit)
+
 - **WHEN** a reader opens `appinfo/info.xml`
 - **THEN** the `licence` element MUST read `EUPL-1.2`
