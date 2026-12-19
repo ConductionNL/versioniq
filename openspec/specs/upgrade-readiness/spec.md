@@ -27,6 +27,8 @@ The system MUST let an admin check every installed app against a target Nextclou
 
 #### Scenario: A PHP upgrade is checked the same way
 
+@e2e exclude covered by tests/unit/Service/Readiness/UpgradeReadinessServiceTest.php::testAPhpUpgradeIsCheckedTheSameWay and tests/unit/Command/CheckReadinessTest.php::testJsonOutputAndExitCodeZero (phpunit)
+
 - **GIVEN** `calendar` 5.0.0 is installed and declares PHP up to 8.3
 - **WHEN** an admin runs `occ versioniq:readiness --server=32 --php=8.4 --json`
 - **THEN** the JSON MUST give `calendar` a verdict other than `ready`
@@ -48,6 +50,8 @@ The system MUST let an admin check every installed app against a target Nextclou
 For a forge-bound app, the system MUST read the server and PHP range of a listed release from `appinfo/info.xml` at the release tag on the forge, when neither a stored range nor a cached archive exists, and MUST store the answer so the same release is not read again. A release without a readable `info.xml` MUST be stored as having no range and MUST read unknown, never incompatible.
 
 #### Scenario: An uncached forge release shows whether it runs here
+
+@e2e exclude covered by tests/unit/Service/Source/ForgeRangeStamperTest.php::testAnUncachedReleaseShowsWhetherItRunsHereAndIsReadOnce (phpunit)
 
 - **GIVEN** `hermiq` is bound to a GitHub repository, release 1.4.0 is not in the artifact cache, and its `appinfo/info.xml` declares Nextcloud 31 to 33
 - **WHEN** an admin opens the `hermiq` version list on a Nextcloud 32 server

@@ -264,11 +264,15 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: An update on Nextcloud's Apps page is recorded
 
+@e2e exclude covered by tests/unit/Listener/AppUpdatedListenerTest.php::testAnUnpinnedAppUpdateIsRecordedWithItsActorAndTrigger (phpunit)
+
 - **GIVEN** `calendar` is not pinned and Versioniq last saw it at 5.1.0
 - **WHEN** admin `bob` updates it to 5.2.0 on Nextcloud's own Apps page
 - **THEN** the History tab MUST show an `external_update` entry by bob from 5.1.0 to 5.2.0 with the web request path as the trigger
 
 #### Scenario: A command-line update names the command
+
+@e2e exclude covered by tests/unit/Service/Audit/TriggerDescriberTest.php::testAnOccCommandIsNamedWithItsArguments and testTheOriginIsTheSignedInUserOrSystem (phpunit)
 
 - **GIVEN** Versioniq last saw `openregister` at 2.3.0
 - **WHEN** an operator runs `occ app:update openregister`
@@ -283,6 +287,8 @@ The system MUST keep the last version and enabled state it saw for every app, an
 - **THEN** an `external_update` entry from 4.3.0 to 4.2.1 MUST say it was found by the hourly check
 
 #### Scenario: Versioniq's own install is not counted twice
+
+@e2e exclude covered by tests/unit/Service/Installer/InstallFinalizerGoldenTest.php::testASuccessfulInstallIsRememberedAsSeen and tests/unit/Listener/AppUpdatedListenerTest.php::testAnUnchangedVersionIsNotRecordedTwice (phpunit)
 
 - **WHEN** an admin installs `openregister` 2.4.0 through Versioniq
 - **THEN** the History tab MUST show the `install` entry only, and no `external_update` entry for it
@@ -314,11 +320,15 @@ After recording an audit row, the system MUST dispatch the platform's critical a
 
 #### Scenario: The security team's log collector sees an update
 
+@e2e exclude covered by tests/unit/Service/Audit/AuditOriginAndForwardingTest.php::testEachRowIsForwardedAsACriticalActionWithTheRedactedMessage (phpunit)
+
 - **GIVEN** `admin_audit` is enabled with `log_type_audit` set to syslog
 - **WHEN** an admin updates `openregister` through Versioniq
 - **THEN** a syslog line MUST name Versioniq, the app, both versions, the actor and the origin
 
 #### Scenario: An admin reads the update in their activity stream
+
+@e2e exclude covered by tests/unit/Service/Audit/ActivityPublisherTest.php::testAPinReachesEachAdminOnce and tests/unit/Activity/ProviderTest.php::testAPinNamesTheAdminTheAppAndTheVersion (phpunit)
 
 - **GIVEN** the activity app is enabled and admin `bob` keeps the Versioniq activity setting on
 - **WHEN** admin `alice` pins `openregister` to 2.3.0
@@ -337,6 +347,8 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 - **THEN** the history MUST hold an `advisory_open` entry for 1.0.0 and an `advisory_resolved` entry from 1.0.0 to 1.0.1 stating it was resolved by an update
 
 #### Scenario: An unreached app keeps its advisory open
+
+@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryExposureTrackerTest.php::testAnUnreachedAppKeepsItsPairsOpen (phpunit)
 
 - **GIVEN** an advisory affects `deck` and the next check cannot reach the source of `deck`
 - **WHEN** the check completes

@@ -333,17 +333,23 @@ A background job runs with no signed-in user: the advisory refresh, the automati
 
 #### Scenario: The nightly update reaches a private repository through a shared token
 
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceBackgroundTokenTest.php::testReleasesUseTheSharedTokenWithoutASessionUser (phpunit)
+
 - **GIVEN** an app is bound to the private repository `acme/tool` and an admin shared a GitHub token for `acme/*` with all admins
 - **WHEN** the automatic update job checks `acme/tool` for a newer version
 - **THEN** the request MUST carry the shared token
 
 #### Scenario: A private token is never used by a background job
 
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceBackgroundTokenTest.php::testAPrivateTokenIsNeverSentWithoutASessionUser (phpunit)
+
 - **GIVEN** the only token matching `acme/tool` belongs to one admin and is not shared
 - **WHEN** the advisory refresh job reads `acme/tool`
 - **THEN** the request MUST NOT carry that token
 
 #### Scenario: A signed-in admin still uses their own private token
+
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceBackgroundTokenTest.php::testASessionUserGetsTheirOwnToken (phpunit)
 
 - **GIVEN** an admin owns a private token for `acme/tool`
 - **WHEN** that admin opens the version list of the app bound to `acme/tool`

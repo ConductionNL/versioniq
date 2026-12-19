@@ -27,6 +27,8 @@ An admin MUST be able to add, edit and remove a connection to another Nextcloud 
 
 #### Scenario: A non-admin account on the remote is refused
 
+@e2e exclude covered by tests/unit/Service/Instance/RemoteInstanceReaderTest.php::testA401SaysTheAccountIsNotAnAdminThereAndShowsNoData (phpunit)
+
 - **GIVEN** the app password belongs to an account that is not an admin on the remote instance
 - **WHEN** alice saves the connection
 - **THEN** the connection MUST be saved with the error "This account is not an admin on that instance."
@@ -38,11 +40,15 @@ An admin MUST be able to add, edit and remove a connection to another Nextcloud 
 
 #### Scenario: Acceptance reports what it runs
 
+@e2e exclude covered by tests/unit/Service/Instance/ManifestBuilderTest.php::testAForgeAppCarriesItsRecordedDigestAndFallsBackToTheAuditRow (phpunit)
+
 - **GIVEN** `openregister` 2.4.1 was installed on acceptance through Versioniq from `github:ConductionNL/openregister` on 2026-09-01
 - **WHEN** production reads the acceptance manifest
 - **THEN** the entry for `openregister` MUST name 2.4.1, that source id, the recorded SHA-256 and `runningSince` 2026-09-01
 
 #### Scenario: A non-admin cannot read the manifest
+
+@e2e tests/e2e/instances.spec.ts
 
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/instance/manifest`
@@ -60,6 +66,8 @@ The Instances tab MUST show one row per app and one column per instance in chain
 
 #### Scenario: A remote is down
 
+@e2e exclude covered by tests/unit/Service/Instance/RemoteInstanceReaderTest.php::testATimeoutKeepsThePreviousManifestAndLogsNoPassword (phpunit)
+
 - **GIVEN** the acceptance manifest was read yesterday and acceptance does not answer now
 - **WHEN** alice clicks Refresh
 - **THEN** the Acceptance column MUST keep yesterday's versions, say how old they are, and show the connection error
@@ -69,6 +77,8 @@ The Instances tab MUST show one row per app and one column per instance in chain
 On this instance, an admin MUST be able to promote the version an earlier stage runs, through `POST /api/app/{appId}/promote` with password confirmation. The system MUST read that stage's manifest again before installing, and MUST install through `InstallerService::installAppVersion()` with the earlier stage's source, so the trusted-source allowlist, the pin guard, the downgrade guard, maintenance mode and the outcome taxonomy apply unchanged. For a forge source the SHA-256 the earlier stage recorded MUST match the package this instance installs, and a different recorded digest on this instance MUST refuse the promotion. Each promotion MUST be recorded in the audit trail with operation `promote` and the connection it came from. After a promotion the page MUST offer the last-known-good rollback.
 
 #### Scenario: Production takes the version acceptance tested
+
+@e2e exclude covered by tests/unit/Service/Instance/PromotionServiceTest.php::testAnUpgradeInstallsTheRemoteVersionFromItsSourceWithItsDigestAndIsAudited (phpunit)
 
 - **GIVEN** acceptance runs `openregister` 2.4.1 from `github:ConductionNL/openregister` with a recorded SHA-256, and production runs 2.3.0
 - **WHEN** alice clicks "Promote from Acceptance" on the `openregister` row and confirms her password
@@ -94,12 +104,16 @@ An admin MUST be able to set, on the Settings tab, how many days a version must 
 
 #### Scenario: Two weeks on acceptance first
 
+@e2e exclude covered by tests/unit/Service/Instance/PromotionServiceTest.php::testTheWaitingPeriodNotMetIsRefusedWithTheDaysLeftAndInstallsNothing and tests/unit/Controller/InstanceControllerTest.php::testAWaitingPeriodNotMetAnswers409WithTheDaysLeft (phpunit)
+
 - **GIVEN** the waiting period is 14 days and acceptance runs `openregister` 2.4.1 since 5 days ago
 - **WHEN** alice promotes 2.4.1 from Acceptance
 - **THEN** the response MUST be 409 saying 9 days are left
 - **AND** nothing MUST be installed
 
 #### Scenario: An urgent promotion is overridden and recorded
+
+@e2e exclude covered by tests/unit/Service/Instance/PromotionServiceTest.php::testAnOverrideInstallsAndIsWrittenIntoTheAuditMessage (phpunit)
 
 - **GIVEN** the same situation
 - **WHEN** alice promotes with the override and confirms her password
