@@ -44,11 +44,13 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 - **AND** the card MUST show the policy as security fixes only
 
 #### Scenario: An app without a policy follows the default
+@e2e exclude covered by tests/unit/Service/Policy/PolicyStoreTest.php::testEffectiveLevelIsTheStoredLevelElseTheDefaultElseNone (phpunit)
 - GIVEN the instance default level is `patch` and an app has no stored policy
 - WHEN the nightly job runs in the window and a patch release of that app is available
 - THEN the job installs the patch release, as for a patch policy
 
 #### Scenario: The default at none changes nothing
+@e2e exclude covered by tests/unit/Service/AutoUpdate/CandidateSelectorTest.php::testNoneLevelNeverSelectsACandidate (phpunit)
 - GIVEN the instance default level is `none` and an app has no stored policy
 - WHEN the nightly job runs in the window and a newer release of that app is available
 - THEN the app is left at its installed version
@@ -114,6 +116,7 @@ Each attempted install MUST produce an admin notification: success (app, old →
 
 #### Scenario: Failure notification carries the classification
 
+@e2e exclude covered by tests/unit/Service/AutoUpdate/AutoUpdateNotifierTest.php::testNotifyFailureCarriesTheClassifiedHint (phpunit)
 
 - GIVEN the 2.3.4 install fails with category `checksum_mismatch`
 - THEN admins MUST receive a failure notification naming the category-derived hint
@@ -233,12 +236,16 @@ An admin MUST be able to set a minimum release age in days, from 0 to 90, for th
 
 #### Scenario: A fresh release waits a week
 
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testTheNewestEligibleVersionIsTakenWhileANewerOneWaits (phpunit)
+
 - **GIVEN** `openregister` 2.3.0 is installed with policy `patch`, the minimum age is 7 days, and the App Store lists 2.3.1 released 10 days ago and 2.3.2 released 2 days ago
 - **WHEN** the job runs inside the window
 - **THEN** it MUST install 2.3.1
 - **AND** it MUST NOT install 2.3.2 until 7 days after its release
 
 #### Scenario: A forge release without a date waits from first sight
+
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgeRuleTest.php::testAnUndatedVersionSeenDaysAgoCountsFromThen (phpunit)
 
 - **GIVEN** a forge release 1.4.0 without `published_at`, first listed by Versioniq 3 days ago, and a minimum age of 7 days
 - **WHEN** the job runs
@@ -270,6 +277,8 @@ An admin MUST be able to release one held version of an app early, and to withdr
 
 #### Scenario: An exception that is no longer needed disappears
 
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testASpentExceptionIsRemovedAndAudited (phpunit)
+
 - **GIVEN** an exception for 2.3.2 and the automatic update of 2.3.2 failed, so it stays blocked
 - **WHEN** 2.3.2 reaches the minimum age
 - **THEN** the exception MUST be removed with an audit row saying the version reached the minimum age
@@ -280,12 +289,16 @@ When the stored advisory snapshot says the installed version of an app is inside
 
 #### Scenario: A patch for a known advisory is installed at once
 
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testASecurityFixInsideTheLevelSkipsTheHoldWhileNewerVersionsStillWait and tests/unit/Service/AutoUpdate/AutoUpdateNotifierTest.php::testNotifySuccessCarriesTheAdvisoriesOfAnEarlySecurityFix (phpunit)
+
 - **GIVEN** `openregister` 2.3.0 is installed with policy `patch` and a minimum age of 7 days, the advisory snapshot says 2.3.0 is affected by GHSA-xxxx-yyyy-zzzz with recommended version 2.3.3, and 2.3.3 was released yesterday
 - **WHEN** the job runs inside the window
 - **THEN** it MUST install 2.3.3
 - **AND** the notification MUST say it is a security fix installed before the minimum age, naming GHSA-xxxx-yyyy-zzzz
 
 #### Scenario: A fix outside the policy level is not installed
+
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testASecurityFixOutsideTheLevelIsNotInstalledAndThePlanSaysWhy (phpunit)
 
 - **GIVEN** the same advisory, but the recommended version is 3.0.1 and the policy is `minor`
 - **WHEN** the job runs
