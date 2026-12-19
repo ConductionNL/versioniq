@@ -237,6 +237,8 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 
 #### Scenario: A failure stops the run
 
+@e2e exclude covered by tests/unit/Service/Snapshot/RollbackRunnerTest.php::testTheFirstFailureStopsTheRunAndTheRestAreSkipped and testContinueGoesOnAfterAFailure (phpunit)
+
 - **GIVEN** a plan with three downgrade steps where the second fails its checksum
 - **WHEN** alice runs it
 - **THEN** the first app MUST be rolled back, the second MUST be reverted to what it ran before the step, the third MUST NOT be touched
