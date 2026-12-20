@@ -1134,13 +1134,17 @@ function recordedShaBadgeLabel (version: string): string {
 
 /**
  * The advisory badge text for an app card, with the highest severity (#438).
+ * Only an installed version an advisory affects carries a badge: once it is
+ * safe (`advisory-available`) the card shows none, and the app's advisory
+ * history stays in the Advisories tab ('An admin fixes an advisory in one
+ * action': after the next sweep the card no longer shows the advisory).
  *
  * @param appId The app the card is for.
- * @spec openspec/specs/security-advisory-correlation/spec.md
+ * @spec openspec/specs/security-advisory-correlation/spec.md#requirement-an-admin-updates-to-the-safe-version-straight-from-the-advisory
  */
 function advisoryBadgeLabel (appId: string): string {
 	const row = advisoryFor(appId)
-	return row === null || row.state === 'none' ? '' : advisoryBadgeText(row)
+	return row === null || row.state !== 'pinned-to-vulnerable' ? '' : advisoryBadgeText(row)
 }
 
 // Pins, like advisories, are fetched separately from the app list and never
@@ -3907,7 +3911,7 @@ watch(dryRunEnabled, () => {
 																		📌 {{ t('versioniq', 'Pinned {version}', { version: pinFor(app.id)?.version ?? '' }) }}
 																	</span>
 																	<a
-																		v-if="advisoryFor(app.id)?.state && advisoryFor(app.id)?.state !== 'none'"
+																		v-if="advisoryFor(app.id)?.state === 'pinned-to-vulnerable'"
 																		:href="'#' + advisoryAnchor(app.id)"
 																		:class="[$style.advisoryBadge, { [$style.advisoryBadgeVulnerable]: advisoryFor(app.id)?.state === 'pinned-to-vulnerable' }]"
 																		data-testid="advisory-badge"

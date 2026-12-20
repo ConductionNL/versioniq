@@ -206,6 +206,8 @@ The advisory sweep and the update availability sweep MUST each store their outco
 
 #### Scenario: A failed advisory feed
 
+@e2e tests/e2e/advisory-feed-failure.spec.ts
+
 - **GIVEN** the advisory feed answered with an error at 06:00
 - **WHEN** an admin opens the Apps tab
 - **THEN** the check line MUST say the advisories could not be checked at 06:00
@@ -240,6 +242,8 @@ The advisory feed setting MUST offer to import a local copy: an admin uploads a 
 When an app's advisory state names a recommended version, the card MUST offer "Update to safe version {version}". It MUST show which advisory that version resolves, and after one confirmation it MUST install that version through the normal install endpoint, with every guard of that endpoint in place. The system MUST still never install it without the admin's action.
 
 #### Scenario: An admin fixes an advisory in one action
+
+@e2e tests/e2e/advisories.spec.ts
 
 - **GIVEN** `openregister` 2.3.0 is affected by advisory GHSA-xxxx and the recommended version is 2.3.4
 - **WHEN** an admin clicks "Update to safe version 2.3.4" on the card and confirms
