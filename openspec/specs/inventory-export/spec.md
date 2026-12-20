@@ -50,6 +50,8 @@ On Nextcloud 33 and later, the system MUST add the metric family `versioniq_app_
 
 #### Scenario: A monitoring system scrapes app versions
 
+@e2e exclude covered by tests/unit/OpenMetrics/AppVersionMetricFamilyTest.php::testItIsAGaugeNamedVersioniqAppVersion and testEachAppIsOneSampleWithItsLabels (phpunit)
+
 - **GIVEN** a Nextcloud 33 instance with `calendar` shipped and `openregister` 2.3.0 from the App Store
 - **WHEN** the monitoring system scrapes `/metrics` with the server's metrics access
 - **THEN** it MUST read `nextcloud_versioniq_app_version` samples for `calendar` with `shipped="true"` and for `openregister` with `version="2.3.0"`

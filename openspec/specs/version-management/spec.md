@@ -553,6 +553,8 @@ Before downloading, the pre-flight check MUST measure the free space in the apps
 
 #### Scenario: Not enough space
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testSpacePreflightAbortsBeforeDownloadWhenTheInstallDoesNotFit and tests/unit/Service/Installer/EnvironmentCheckTest.php::testSpaceIsThreeTimesThePackageNextToTheAppAndTwiceInTemp (phpunit)
+
 - **GIVEN** the apps folder has 40 MB free and the package is 20 MB
 - **WHEN** an admin installs the version
 - **THEN** the install MUST be refused before download with category `preflight_space` and HTTP 409
@@ -655,6 +657,8 @@ When an app that was enabled is found disabled while its own version or the serv
 
 #### Scenario: A server upgrade leaves an app off, and it runs
 
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testAServerUpgradeLeavingARunnableAppOffNotifiesWhileTheSwitchIsOff (phpunit)
+
 - **GIVEN** `forms` 4.3.0 was enabled and declares support for Nextcloud 32 to 34, the server was upgraded from 33 to 34, and `forms` is disabled afterwards
 - **WHEN** the hourly check runs with automatic re-enabling off
 - **THEN** admins MUST be notified that `forms` was left disabled and runs on this server
@@ -662,17 +666,23 @@ When an app that was enabled is found disabled while its own version or the serv
 
 #### Scenario: With the switch on, Versioniq enables it
 
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testWithTheSwitchOnARunnableAppIsEnabledAgainAndRecorded (phpunit)
+
 - **GIVEN** the same situation and automatic re-enabling is on
 - **WHEN** the hourly check runs
 - **THEN** `forms` MUST be enabled and the audit trail MUST hold a `reactivate` entry with status success
 
 #### Scenario: An app that does not run stays off
 
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testAnAppThatDoesNotRunStaysOffWithTheSwitchOnAndNamesTheVersionThatDoes (phpunit)
+
 - **GIVEN** `hermiq` 1.4.0 declares at most Nextcloud 33, the server moved to 34, and `hermiq` was disabled by the upgrade
 - **WHEN** the hourly check runs, with the switch on or off
 - **THEN** `hermiq` MUST stay disabled, and the notification MUST say it does not run on Nextcloud 34
 
 #### Scenario: A deliberate disable is left alone
+
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testADisableWithoutAVersionChangeIsRecordedAndLeftAlone (phpunit)
 
 - **GIVEN** admin `bob` disables `calendar` on the Apps page, with no version change
 - **WHEN** the hourly check runs with the switch on
@@ -745,11 +755,15 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 
 #### Scenario: A failed forced install leaves no override behind
 
+@e2e exclude covered by tests/unit/Service/InstallerForceIncompatibleTest.php::testAFailedForcedInstallRemovesTheEntryItAdded (phpunit)
+
 - **GIVEN** `hermiq` is not in `app_install_overwrite`
 - **WHEN** a forced install of 1.4.0 fails its checksum
 - **THEN** `app_install_overwrite` MUST NOT contain `hermiq`
 
 #### Scenario: The override is lifted after the upgrade to the next major
+
+@e2e exclude covered by tests/unit/Service/Installer/ForceOverrideReconcilerTest.php::testAnUnsupportedAppIsLiftedAndDisabledAfterTheUpgrade (phpunit)
 
 - **GIVEN** Versioniq forced `hermiq` 1.4.0 on Nextcloud 33, and the server was upgraded to 34 without clearing the list
 - **WHEN** the reconcile job runs
@@ -757,6 +771,8 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 - **AND** admins MUST get a notification naming `hermiq`, and the audit trail MUST record the lift
 
 #### Scenario: An override set by someone else is left alone
+
+@e2e exclude covered by tests/unit/Service/Installer/ForceOverrideReconcilerTest.php::testAnOverrideWithoutARecordIsNeverTouched and testAnEntryVersioniqDidNotAddIsNotRemoved (phpunit)
 
 - **GIVEN** `calendar` was forced through Nextcloud's own force enable, with no Versioniq record
 - **WHEN** the server moves to the next major and the reconcile job runs

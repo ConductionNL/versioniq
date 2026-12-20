@@ -20,11 +20,15 @@ For every installed app the system MUST record whether it was removed from the A
 
 #### Scenario: An admin sees an app that left the App Store
 
+@e2e exclude covered by tests/unit/Service/Lifecycle/LifecycleSignalsTest.php::testAStoreAppTheCatalogueNoLongerListsIsRemovedFromTheStore (phpunit)
+
 - **GIVEN** `oldmaps` is bound to the App Store, is not shipped with the server, and the App Store catalogue no longer lists it
 - **WHEN** the availability sweep has run and an admin opens the Apps tab
 - **THEN** the `oldmaps` card MUST show "Removed from the App Store"
 
 #### Scenario: An app with no release for any maintained server is out of support
+
+@e2e exclude covered by tests/unit/Service/Lifecycle/LifecycleSignalsTest.php::testAnAppWhoseReleasesOnlySupportPastMajorsIsOutOfSupport (phpunit)
 
 - **GIVEN** every Nextcloud major that `legacyapp` supports has passed its end-of-life date
 - **WHEN** an admin opens the Apps tab

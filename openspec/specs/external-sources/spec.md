@@ -512,11 +512,15 @@ An admin MUST be able to bind an app to `gitlab:{path}`, where the path is a Git
 
 #### Scenario: A token never leaves the forge's host
 
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerTokenHostTest.php::testAnAssetOnAnotherHostIsFetchedWithoutTheToken (phpunit)
+
 - **GIVEN** a GitLab release whose asset link points at `https://downloads.example.org`, and a stored GitLab token
 - **WHEN** an admin installs that release
 - **THEN** the download request to `downloads.example.org` MUST carry no `Authorization` header
 
 #### Scenario: A token only travels over https to the forge's own port
+
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerTokenHostTest.php::testTheForgeHostAloneDoesNotGetTheToken (phpunit)
 
 - **GIVEN** a release whose asset link is `http://github.com/...` or `https://github.com:8443/...`, and a stored GitHub token
 - **WHEN** an admin installs that release
@@ -536,6 +540,8 @@ The system MUST NOT offer a retired forge (`codeberg`) for a new binding, a new 
 - **AND** installing one MUST go through the standard installer with the recorded-digest check
 
 #### Scenario: No new Codeberg binding
+
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testBindSourceOnTheRetiredCodebergForgeIsRefused and tests/unit/Service/InstallerServiceTrustedPatternTest.php::testANewCodebergBindingIsRefusedAndStoresNothing (phpunit)
 
 - **WHEN** an admin calls `POST /api/source/{appId}/bind` with forge `codeberg`
 - **THEN** the binding MUST be refused with 400 and nothing MUST be stored

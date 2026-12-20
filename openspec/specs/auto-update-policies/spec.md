@@ -44,11 +44,13 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 - **AND** the card MUST show the policy as security fixes only
 
 #### Scenario: An app without a policy follows the default
+@e2e exclude covered by tests/unit/Service/Policy/PolicyStoreTest.php::testEffectiveLevelIsTheStoredLevelElseTheDefaultElseNone (phpunit)
 - GIVEN the instance default level is `patch` and an app has no stored policy
 - WHEN the nightly job runs in the window and a patch release of that app is available
 - THEN the job installs the patch release, as for a patch policy
 
 #### Scenario: The default at none changes nothing
+@e2e exclude covered by tests/unit/Service/AutoUpdate/CandidateSelectorTest.php::testNoneLevelNeverSelectsACandidate (phpunit)
 - GIVEN the instance default level is `none` and an app has no stored policy
 - WHEN the nightly job runs in the window and a newer release of that app is available
 - THEN the app is left at its installed version
@@ -114,6 +116,7 @@ Each attempted install MUST produce an admin notification: success (app, old →
 
 #### Scenario: Failure notification carries the classification
 
+@e2e exclude covered by tests/unit/Service/AutoUpdate/AutoUpdateNotifierTest.php::testNotifyFailureCarriesTheClassifiedHint (phpunit)
 
 - GIVEN the 2.3.4 install fails with category `checksum_mismatch`
 - THEN admins MUST receive a failure notification naming the category-derived hint
@@ -202,6 +205,8 @@ A per-app policy MUST carry a switch that holds Versioniq's own install path to 
 
 #### Scenario: A manual major upgrade is held back
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testAnInstallOutsideTheHeldLevelIsRefusedNamingTheLevel and testTheOverrideInstallsAndWritesARangeOverrideAuditRow (phpunit)
+
 - **GIVEN** `openregister` 2.3.0 has policy `patch` with "Also hold manual installs to this level" on
 - **WHEN** an admin picks 3.0.0 in the version picker and clicks Install
 - **THEN** the install MUST be refused with category `outOfRange`, naming the patch level
@@ -222,6 +227,8 @@ A per-app policy MUST carry a switch that holds Versioniq's own install path to 
 
 #### Scenario: A broken file stops automatic updates instead of guessing
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testABrokenPolicyFileInstallsNothingAndLogsTheErrorWithItsPath (phpunit)
+
 - GIVEN `config.php` names a policy file that contains the level `weekly`
 - WHEN the nightly job runs inside the window
 - THEN it MUST install nothing and log the file error with its JSON path
@@ -233,12 +240,16 @@ An admin MUST be able to set a minimum release age in days, from 0 to 90, for th
 
 #### Scenario: A fresh release waits a week
 
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testTheNewestEligibleVersionIsTakenWhileANewerOneWaits (phpunit)
+
 - **GIVEN** `openregister` 2.3.0 is installed with policy `patch`, the minimum age is 7 days, and the App Store lists 2.3.1 released 10 days ago and 2.3.2 released 2 days ago
 - **WHEN** the job runs inside the window
 - **THEN** it MUST install 2.3.1
 - **AND** it MUST NOT install 2.3.2 until 7 days after its release
 
 #### Scenario: A forge release without a date waits from first sight
+
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgeRuleTest.php::testAnUndatedVersionSeenDaysAgoCountsFromThen (phpunit)
 
 - **GIVEN** a forge release 1.4.0 without `published_at`, first listed by Versioniq 3 days ago, and a minimum age of 7 days
 - **WHEN** the job runs
@@ -263,12 +274,16 @@ An admin MUST be able to release one held version of an app early, and to withdr
 
 #### Scenario: A needed fix goes out tonight
 
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testAnExceptionMakesItsVersionEligible and testASpentExceptionIsRemovedAndAudited (phpunit)
+
 - **GIVEN** `openregister` 2.3.2 is held back until next week
 - **WHEN** alice picks "Release now" on 2.3.2 in the overview and confirms her password
 - **THEN** the next run inside the window MUST install 2.3.2
 - **AND** after that install the exception MUST be gone, with an audit row saying it was removed because 2.3.2 is installed
 
 #### Scenario: An exception that is no longer needed disappears
+
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testASpentExceptionIsRemovedAndAudited (phpunit)
 
 - **GIVEN** an exception for 2.3.2 and the automatic update of 2.3.2 failed, so it stays blocked
 - **WHEN** 2.3.2 reaches the minimum age
@@ -280,12 +295,16 @@ When the stored advisory snapshot says the installed version of an app is inside
 
 #### Scenario: A patch for a known advisory is installed at once
 
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testASecurityFixInsideTheLevelSkipsTheHoldWhileNewerVersionsStillWait and tests/unit/Service/AutoUpdate/AutoUpdateNotifierTest.php::testNotifySuccessCarriesTheAdvisoriesOfAnEarlySecurityFix (phpunit)
+
 - **GIVEN** `openregister` 2.3.0 is installed with policy `patch` and a minimum age of 7 days, the advisory snapshot says 2.3.0 is affected by GHSA-xxxx-yyyy-zzzz with recommended version 2.3.3, and 2.3.3 was released yesterday
 - **WHEN** the job runs inside the window
 - **THEN** it MUST install 2.3.3
 - **AND** the notification MUST say it is a security fix installed before the minimum age, naming GHSA-xxxx-yyyy-zzzz
 
 #### Scenario: A fix outside the policy level is not installed
+
+@e2e exclude covered by tests/unit/Service/AutoUpdate/MinimumAgePlannerTest.php::testASecurityFixOutsideTheLevelIsNotInstalledAndThePlanSaysWhy (phpunit)
 
 - **GIVEN** the same advisory, but the recommended version is 3.0.1 and the policy is `minor`
 - **WHEN** the job runs
@@ -298,12 +317,16 @@ When at least one verdict or command check matches an app, the automatic update 
 
 #### Scenario: A failed verdict holds the night's update
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testAFailedCheckBlocksTheVersionRecordsAndNotifies (phpunit)
+
 - **GIVEN** `openregister` 2.3.0 with policy `patch`, the source offers 2.3.4, and the verdict check "Staging tests" answers 500 for 2.3.4
 - **WHEN** the job runs inside the window
 - **THEN** 2.3.4 MUST NOT be installed
 - **AND** admins MUST be notified that "Staging tests" failed with status 500, and the Automatic updates overview MUST list 2.3.4 as blocked with Retry
 
 #### Scenario: Passing checks let the update through
+
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testPassingChecksRunADryRunThenTheInstall (phpunit)
 
 - **GIVEN** the same app, and the verdict check answers 200 for 2.3.4
 - **WHEN** the job runs inside the window
@@ -468,6 +491,8 @@ The system MUST classify each candidate version by the step from the installed v
 
 #### Scenario: A bad schedule is refused whole
 
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testABadMinorScheduleWithANewWindowIsRefusedWhole (phpunit)
+
 - **GIVEN** an admin sends a schedule with day 8 for minors and a new window `02:00-04:00`
 - **WHEN** they call `PUT /ocs/v2.php/apps/versioniq/api/auto-update/settings`
 - **THEN** the response MUST be 400 and name the minor days
@@ -507,6 +532,8 @@ For an app on level `security` the nightly job MUST install a version only when 
 - **THEN** it MUST NOT install anything for `calendar`
 
 #### Scenario: A fix behind a major is explained, not installed
+
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobPatchPolicyTest.php::testASecurityAppRecordsWhyNoFixInstalled and tests/unit/Controller/ApiPoliciesOverviewTest.php::testHoldsFreshnessAndByHandKindsAreListed (phpunit)
 
 
 - **GIVEN** `deck` 1.9.2 on level `security`, affected, with recommended version 2.0.1
