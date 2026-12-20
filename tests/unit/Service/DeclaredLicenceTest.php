@@ -21,7 +21,10 @@ final class DeclaredLicenceTest extends TestCase {
 	private const ROOT = __DIR__ . '/../../..';
 
 	public function testInfoXmlDeclaresTheEuplAndAgreesWithComposerAndTheLicenceFile(): void {
-		$info = simplexml_load_file(self::ROOT . '/appinfo/info.xml');
+		// Parse the bytes, not the path: Nextcloud's lib/base.php nulls libxml's
+		// external entity loader, so simplexml_load_file() returns false for a
+		// valid file under the Nextcloud bootstrap (see ConnectionsDeclarationTest).
+		$info = simplexml_load_string((string)file_get_contents(self::ROOT . '/appinfo/info.xml'));
 		self::assertNotFalse($info, 'appinfo/info.xml must parse');
 		self::assertSame('EUPL-1.2', trim((string)$info->licence));
 
