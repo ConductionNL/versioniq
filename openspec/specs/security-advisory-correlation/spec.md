@@ -243,6 +243,8 @@ When an app's advisory state names a recommended version, the card MUST offer "U
 
 #### Scenario: An admin fixes an advisory in one action
 
+@e2e tests/e2e/advisories.spec.ts
+
 - **GIVEN** `openregister` 2.3.0 is affected by advisory GHSA-xxxx and the recommended version is 2.3.4
 - **WHEN** an admin clicks "Update to safe version 2.3.4" on the card and confirms
 - **THEN** `openregister` 2.3.4 MUST be installed through the install endpoint
