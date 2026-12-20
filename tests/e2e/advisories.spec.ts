@@ -719,6 +719,51 @@ test.describe("per-app advisory detail and compliance", () => {
 		await expect(page.getByTestId("advisory-compliance")).toHaveText("Compliant");
 	});
 
+	// @e2e security-advisory-correlation::an-admin-fixes-an-advisory-in-one-action
+	test("Update to safe version installs the fix through the install endpoint, and after the next sweep the card no longer shows the advisory", async ({
+		page,
+	}) => {
+		test.setTimeout(180_000);
+		await sweep(page, [advisory("< 1.0.1", "1.0.1")]);
+
+		await openSettings(page);
+		await openTab(page, "Apps");
+		const card = page
+			.locator("article")
+			.filter({ has: page.getByText(FIXTURE_APP, { exact: true }) })
+			.first();
+		await expect(card.getByTestId("advisory-badge")).toBeVisible();
+		const button = card.getByTestId("safe-version-button");
+		await expect(button).toHaveText("Update to safe version 1.0.1");
+		await button.click();
+
+		const dialog = page.getByRole("dialog", { name: `Update ${FIXTURE_APP}` });
+		await expect(dialog.getByTestId("quick-update-advisory")).toHaveText(
+			`This version resolves advisory ${ADVISORY}.`,
+		);
+		await dialog.getByRole("button", { name: "Update", exact: true }).click();
+		const password = page.locator('[role="dialog"] input[type="password"]').first();
+		if (await password.waitFor({ state: "visible", timeout: 5_000 }).then(() => true, () => false)) {
+			await password.fill(NC_ADMIN_PASS);
+			await password.press("Enter");
+		}
+
+		await expect
+			.poll(async () => (await occ("config:app:get", FIXTURE_APP, "installed_version")).trim(), { timeout: 60_000 })
+			.toBe("1.0.1");
+
+		await runJob("AdvisoryRefreshJob");
+		await openSettings(page);
+		await openTab(page, "Apps");
+		const after = page
+			.locator("article")
+			.filter({ has: page.getByText(FIXTURE_APP, { exact: true }) })
+			.first();
+		await expect(after).toBeVisible();
+		await expect(after.getByTestId("advisory-badge")).toHaveCount(0);
+		await expect(after.getByTestId("safe-version-button")).toHaveCount(0);
+	});
+
 	// @e2e security-advisory-correlation::no-fix-is-published-yet
 	test("an advisory without a patched version covering every release says no fix is published yet", async ({
 		page,
