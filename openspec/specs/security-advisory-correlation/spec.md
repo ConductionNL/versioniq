@@ -221,6 +221,8 @@ The advisory sweep and the update availability sweep MUST each store their outco
 
 #### Scenario: Some apps could not be checked for updates
 
+@e2e tests/e2e/pending-updates.spec.ts
+
 - **GIVEN** the 06:02 availability sweep could not reach the source of Pipelinq
 - **WHEN** an admin opens the Apps tab
 - **THEN** the check line MUST say updates were checked at 06:02 except for Pipelinq
