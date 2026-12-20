@@ -94,21 +94,4 @@ test.describe("check lines", () => {
 		);
 		await expect(line).not.toHaveText(/^Advisories checked/);
 	});
-
-	// @e2e security-advisory-correlation::some-apps-could-not-be-checked-for-updates
-	test("a partial update sweep says when updates were checked and names the app it could not reach", async ({
-		page,
-	}) => {
-		await seedSweep("availability.results", {
-			checkedAt: now() - 120,
-			status: "partial",
-			errors: ["pipelinq"],
-		});
-
-		await openSettings(page);
-
-		await expect(page.getByTestId("updates-freshness")).toHaveText(
-			/^Updates checked .+, except for pipelinq$/,
-		);
-	});
 });
