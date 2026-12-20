@@ -206,6 +206,8 @@ The advisory sweep and the update availability sweep MUST each store their outco
 
 #### Scenario: A failed advisory feed
 
+@e2e tests/e2e/advisory-feed-failure.spec.ts
+
 - **GIVEN** the advisory feed answered with an error at 06:00
 - **WHEN** an admin opens the Apps tab
 - **THEN** the check line MUST say the advisories could not be checked at 06:00
