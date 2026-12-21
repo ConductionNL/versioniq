@@ -55,7 +55,7 @@ PATs MUST be encrypted via `\OCP\Security\ICrypto::encrypt()` before persistence
 
 #### Scenario: Plaintext never reaches a property
 
-@e2e tests/e2e/pat-validation.spec.ts
+@e2e exclude covered by tests/unit/Service/Pat/PatManagerTest.php::testPlaintextNeverReachesAPropertyOrCrossesAMethodBoundary (no manager property holds the token, only the callback result crosses the boundary, the manager has no logger, no row field carries it) (phpunit)
 
 - **GIVEN** a PAT is being used to authenticate a GitHub fetch
 - **WHEN** the request runs
@@ -143,7 +143,7 @@ When a PAT visible to the current admin matches the source binding's forge AND `
 
 #### Scenario: No matching PAT — unauthenticated path
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Pat/PatResolverTest.php::testACodebergBindingWithOnlyGithubTokensResolvesNothing (resolver returns null for a Codeberg binding, so the caller sends no token) (phpunit)
 
 - **GIVEN** there is no PAT covering `codeberg:Conduction/openregister`
 - **WHEN** the version list runs

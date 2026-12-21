@@ -143,4 +143,20 @@ final class PatResolverTest extends TestCase {
 
 		$this->assertNull((new PatResolver($mapper))->findFor('github', 'ConductionNL/private-app', null));
 	}
+
+	/**
+	 * @spec openspec/specs/pat-management/spec.md
+	 */
+	public function testACodebergBindingWithOnlyGithubTokensResolvesNothing(): void {
+		$github = $this->makePat(1, 'alice', 'Conduction/*');
+		$github->setSharedWithAdmins(true);
+
+		$mapper = $this->createMock(PatMapper::class);
+		$mapper->method('findAll')->willReturn([$github]);
+		$mapper->method('findVisibleTo')->willReturn([$github]);
+
+		// No Codeberg PAT covers the repo: the caller gets null and goes unauthenticated.
+		$this->assertNull((new PatResolver($mapper))->findFor('codeberg', 'Conduction/openregister', 'alice'));
+		$this->assertNull((new PatResolver($mapper))->findFor('codeberg', 'Conduction/openregister', null));
+	}
 }
