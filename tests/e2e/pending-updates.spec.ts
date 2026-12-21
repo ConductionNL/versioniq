@@ -176,6 +176,7 @@ test.describe("pending updates", () => {
 
 	// @e2e pending-updates::a-non-admin-cannot-read-the-snapshot
 	test("a non-admin gets 403 and no app data", async ({ baseURL }) => {
+		// @e2e admin-api::a-non-admin-is-refused
 		await occ("user:delete", "updates-e2e-user");
 		await execInInstance(
 			["php", "occ", "user:add", "--password-from-env", "updates-e2e-user"],
