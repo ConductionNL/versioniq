@@ -94,7 +94,7 @@ The system MUST probe a PAT against `GET {forge.apiBaseUrl}/user` (using the for
 
 #### Scenario: Codeberg token — validated via Forgejo, accepted unverifiable-scope
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e exclude covered by tests/unit/Service/Pat/PatValidatorTest.php::testCodebergProbeUsesTheTokenAuthHeaderAndWarnsAboutScope (probe URL, `token` auth header, accepted with the Codeberg unverifiable_scope warning) (phpunit)
 
 - **GIVEN** the admin uploads a Codeberg access token for `forge = codeberg`
 - **WHEN** the system probes `https://codeberg.org/api/v1/user` with `Authorization: token <token>` and the endpoint returns 200
@@ -133,7 +133,7 @@ When a PAT visible to the current admin matches the source binding's forge AND `
 
 #### Scenario: Private Codeberg repo accessible via Codeberg PAT
 
-@e2e tests/e2e/pat-validation.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceTest.php::testAPrivateCodebergRepoIsReadWithTheCodebergTokenAndMarksItUsed (the Codeberg request carries `Authorization: token <token>`, the releases come back, last_used_at is set) (phpunit)
 
 - **GIVEN** admin A is bound to source `codeberg:Conduction/private-build` and has uploaded a Codeberg token with `forge = codeberg`, `target_pattern = Conduction/*`
 - **WHEN** the version list runs

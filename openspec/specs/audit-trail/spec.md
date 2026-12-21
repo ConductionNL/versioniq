@@ -21,7 +21,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: Successful App Store install is recorded
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerAuditHookTest.php::testSelectedInstallerRecordsSuccessAgainstAppStore (the row carries actor alice, openregister, install, 2.5.0 to 2.3.0, appstore, success) and tests/unit/Service/Audit/AuditLoggerTest.php::testTheOperationTimeIsStoredInUtcWhateverTheServerZone (created_at in UTC) (phpunit)
 
 - GIVEN admin `alice` has `openregister@2.5.0` installed
 - WHEN she installs `openregister@2.3.0` from the App Store via Versioniq and the install succeeds
