@@ -201,7 +201,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: Matching digest proceeds
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceShaPinningTest.php::testMatchingRecordedShaSurfacesInTheResponsePayload (200 and the response says the artifact matched the first-install checksum) (phpunit)
 
 - GIVEN the binding records `sha256["2.3.0"]` for `openregister`
 - WHEN the admin rolls back to 2.3.0 and the downloaded artifact hashes to the recorded digest
