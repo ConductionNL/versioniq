@@ -350,7 +350,7 @@ The install result MUST report one of three outcomes via `installStatus`: `insta
 
 #### Scenario: Pre-finalize failure reports reverted
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testPreFinalizeFailureReportsReverted (phpunit)
 
 - GIVEN the file copy fails before `finalize()` runs
 - WHEN the failure is handled
