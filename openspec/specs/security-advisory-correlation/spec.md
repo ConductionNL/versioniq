@@ -464,7 +464,7 @@ An admin MUST be able to assign a stored advisory to a user in the admin group o
 
 #### Scenario: No deadline set
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by src/components/SecurityReportPanel.spec.ts::"asks for last month and renders the null share with the patch policy hint" (vitest)
 
 - **GIVEN** no patch policy deadline is recorded
 - **WHEN** an admin opens the security report for this month

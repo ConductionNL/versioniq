@@ -84,7 +84,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Untrusted Codeberg source rejected
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testAnUntrustedCodebergSourceIsRejectedAndNamed (the throw and the named source) and tests/unit/Controller/ApiBindSourceTest.php::testEveryOutcome (untrusted: HTTP 403 with the message, only bindSource called, nothing downloaded) (phpunit)
 
 - **GIVEN** trusted_sources is `["github:ConductionNL/*", "codeberg:Conduction/*"]`
 - **WHEN** an admin tries to install from `codeberg:randomuser/randomapp`
@@ -263,10 +263,10 @@ The system MUST provide HTTP endpoints for listing registered sources and the tr
 
 #### Scenario: List sources
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiRequestValidationTest.php::testSourcesListsEveryForgeAndLeaksNoSecret (phpunit)
 
 - **GIVEN** an admin calls `GET /api/sources`
-- **THEN** the response MUST contain the registered source ids (including both github and codeberg forges) and the trusted-source patterns
+- **THEN** the response MUST contain the registered source ids (the App Store, github and forgejo, which serves Codeberg: Codeberg is not a source of its own since issue #437) and the trusted-source patterns
 - **AND** the response MUST NOT contain any secrets
 
 #### Scenario: Bind a source
