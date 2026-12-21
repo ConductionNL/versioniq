@@ -297,7 +297,7 @@ The system MUST detect environment conditions that prevent a successful install 
 
 #### Scenario: Non-manageable app is flagged on its card
 
-@e2e tests/e2e/version-management.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceAppListTest.php::testAnAppWhoseFolderIsNotWritableIsFlaggedAndStillListed (card carries manageable false plus the warning and is still listed; mutation-checked) and tests/unit/Service/Installer/EnvironmentCheckTest.php::testAnAppFolderWithoutAParentDirectoryIsNotManageable (the warning comes from l10n t()) (phpunit)
 
 - GIVEN an app folder whose parent directory is not writable by the web-server user (e.g. a bind-mounted dev checkout)
 - WHEN the installed-apps list loads
