@@ -75,14 +75,20 @@ final class ForgeReleaseSourceTest extends TestCase {
 			['tag_name' => 'v2.5.0'], // duplicate
 		], JSON_THROW_ON_ERROR);
 
+		$capturedUrl = null;
 		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturn($this->mockResponse(200, $body));
+		$client->method('get')->willReturnCallback(function (string $url) use (&$capturedUrl, $body): IResponse {
+			$capturedUrl = $url;
+
+			return $this->mockResponse(200, $body);
+		});
 
 		$result = $this->buildSource($client)->listVersions(
 			'openregister',
 			SourceBinding::github('ConductionNL', 'openregister')
 		);
 
+		$this->assertStringStartsWith('https://api.github.com/repos/ConductionNL/openregister/releases', (string)$capturedUrl);
 		$this->assertNull($result['error']);
 		$this->assertCount(3, $result['versions']);
 		$this->assertSame('2.6.0', $result['versions'][0]['version']);

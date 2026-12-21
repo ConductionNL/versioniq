@@ -34,7 +34,7 @@ The system MUST support querying public releases from any registered forge throu
 
 #### Scenario: Public releases available
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceTest.php::testListVersionsReturnsSortedTags (GitHub releases URL, leading v stripped, newest first, duplicates dropped) (phpunit)
 
 - **GIVEN** an admin has bound app `openregister` to source `github:ConductionNL/openregister`
 - **WHEN** the version picker loads
