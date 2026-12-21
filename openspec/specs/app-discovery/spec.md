@@ -156,7 +156,7 @@ The system MUST expose `GET /api/discover` with admin-only access and consistent
 
 #### Scenario: Query too short
 
-@e2e tests/e2e/discovery.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiRequestValidationTest.php::testDiscoverRefusesQueriesOutsideTheBounds (phpunit)
 
 - **GIVEN** an admin calls `GET /api/discover?q=a`
 - **WHEN** the request is processed
@@ -175,7 +175,7 @@ The system MUST expose `GET /api/discover` with admin-only access and consistent
 
 #### Scenario: Non-admin blocked
 
-@e2e tests/e2e/shell.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused and testAnAnonymousCallerIsRefused (discover) (phpunit)
 
 - **GIVEN** a non-admin user calls the endpoint
 - **THEN** the response MUST be 403 Forbidden

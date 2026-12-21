@@ -242,7 +242,7 @@ Recorded digests MUST live inside the source binding payload so their lifecycle 
 
 #### Scenario: Rebinding to a different source discards digests
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testSetOnDifferentSourceDiscardsPreviouslyRecordedDigests (phpunit)
 
 - GIVEN `openregister` is bound to `github:ConductionNL/openregister` with recorded digests
 - WHEN the admin rebinds it to `github:myorg/openregister-fork`
@@ -271,7 +271,7 @@ The system MUST provide HTTP endpoints for listing registered sources and the tr
 
 #### Scenario: Bind a source
 
-@e2e tests/e2e/version-management.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiBindSourceTest.php::testEveryOutcome (github release, default forge and pattern) (phpunit)
 
 - **GIVEN** an admin calls `POST /api/source/openregister/bind` with body `{forge: "github", kind: "github-release", owner: "ConductionNL", repo: "openregister"}`
 - **THEN** the system MUST validate the source against the trusted-source allowlist
@@ -364,7 +364,7 @@ The system MUST provide admin-only, password-confirmed endpoints to curate the t
 
 #### Scenario: Non-admin forbidden
 
-@e2e tests/e2e/shell.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused (addTrustedSource, removeTrustedSource) (phpunit)
 
 - **GIVEN** a non-admin user calls `POST /api/trusted-sources` or `DELETE /api/trusted-sources?pattern=…`
 - **THEN** the system MUST return HTTP 403 Forbidden
