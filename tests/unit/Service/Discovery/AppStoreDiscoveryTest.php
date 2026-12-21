@@ -134,6 +134,7 @@ final class AppStoreDiscoveryTest extends TestCase {
 
 		$this->assertCount(1, $result->hits);
 		$this->assertSame('openregister', $result->hits[0]->appId);
+		$this->assertSame(['kind' => 'appstore'], $result->hits[0]->sourceBinding);
 	}
 
 	public function testCaseInsensitiveAcrossFields(): void {
