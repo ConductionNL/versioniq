@@ -210,7 +210,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: Rewritten release fails closed
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testRewrittenReleaseFailsClosedEvenWithARewrittenSiblingDigest (digests named, no extraction, sibling never consulted; the 422 sha_mismatch code by InstallerServiceShaPinningTest::testShaMismatchIsReportedAs422WithMachineReadableCode) (phpunit)
 
 - GIVEN the binding records `sha256["2.3.0"]` and the upstream release asset has since been replaced with different bytes
 - WHEN the admin attempts to reinstall 2.3.0 without `acceptNewSha`
