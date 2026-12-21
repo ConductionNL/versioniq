@@ -113,7 +113,7 @@ The system MUST expose audit entries through `GET /api/audit` — admin-only, pa
 
 #### Scenario: Non-admin is blocked
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused (auditLog) (phpunit)
 
 - GIVEN a non-admin authenticated user
 - WHEN they call `GET /api/audit`
