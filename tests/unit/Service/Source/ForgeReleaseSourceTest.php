@@ -317,6 +317,48 @@ final class ForgeReleaseSourceTest extends TestCase {
 		$this->assertSame('1.2.0', $result['versions'][0]['version']);
 	}
 
+	public function testAPrivateCodebergRepoIsReadWithTheCodebergTokenAndMarksItUsed(): void {
+		$options = [];
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturnCallback(function (string $url, array $requestOptions) use (&$options): IResponse {
+			$options = $requestOptions;
+
+			return $this->mockResponse(200, json_encode([['tag_name' => 'v2.0.0']], JSON_THROW_ON_ERROR));
+		});
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$pat = new Pat();
+		$pat->setEncryptedToken('blob');
+		$patResolver = $this->createMock(PatResolver::class);
+		$patResolver->expects($this->once())->method('findFor')->with('codeberg', 'Conduction/private-build', 'admin-a')->willReturn($pat);
+		$crypto = $this->createMock(\OCP\Security\ICrypto::class);
+		$crypto->method('decrypt')->with('blob')->willReturn('cb-secret');
+		$patManager = new PatManager($this->createMock(\OCA\Versioniq\Db\PatMapper::class), $crypto);
+
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('admin-a');
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+
+		$source = $this->buildByName(ForgeReleaseSource::class, [
+			'clientService' => $clientService,
+			'logger' => $this->createMock(LoggerInterface::class),
+			'patResolver' => $patResolver,
+			'patManager' => $patManager,
+			'userSession' => $userSession,
+			'forgeRegistry' => new ForgeRegistry($this->createMock(\OCP\IAppConfig::class)),
+			'config' => $this->createMock(\OCP\IConfig::class),
+		]);
+
+		$result = $source->listVersions('private-build', SourceBinding::codeberg('Conduction', 'private-build'));
+
+		$this->assertSame('token cb-secret', $options['headers']['Authorization'] ?? null);
+		$this->assertNull($result['error']);
+		$this->assertSame('2.0.0', $result['versions'][0]['version']);
+		$this->assertNotNull($pat->getLastUsedAt());
+	}
+
 	public function testCodebergRepoNotFoundUsesCodebergWording(): void {
 		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockResponse(404, ''));
