@@ -82,7 +82,7 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 
 #### Scenario: Success updates the record
 
-@e2e tests/e2e/install-effects.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/InstallFinalizerGoldenTest.php::testASuccessfulFinalizeRecordsTheVersionTheTimeAndTheSource (finalize 2.5.0 with a source; the stored record carries version, time and source; mutation-checked) (phpunit)
 
 - GIVEN `openregister` finalizes 2.5.0 successfully
 - THEN `lkg.openregister` MUST record version 2.5.0 with timestamp and source

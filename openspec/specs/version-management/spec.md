@@ -297,7 +297,7 @@ The system MUST detect environment conditions that prevent a successful install 
 
 #### Scenario: Non-manageable app is flagged on its card
 
-@e2e tests/e2e/version-management.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceAppListTest.php::testAnAppWhoseFolderIsNotWritableIsFlaggedAndStillListed (card carries manageable false plus the warning and is still listed; mutation-checked) and tests/unit/Service/Installer/EnvironmentCheckTest.php::testAnAppFolderWithoutAParentDirectoryIsNotManageable (the warning comes from l10n t()) (phpunit)
 
 - GIVEN an app folder whose parent directory is not writable by the web-server user (e.g. a bind-mounted dev checkout)
 - WHEN the installed-apps list loads
@@ -725,6 +725,8 @@ Every forge version entry MUST carry `downloads`: the download count of the rele
 - **THEN** 1.4.0 MUST show 312 downloads
 
 #### Scenario: Installs on other instances are counted
+
+@e2e exclude covered by src/utils/versionFacts.spec.ts::adds two readable instances and names the unreadable one (test 1 ok + 1 failed, acceptance 1 ok, this instance none: 'Installed 2 times on 2 instances, 1 failure'; the same text the version list renders from VersionFacts.spec.ts; mutation-checked) (vitest)
 
 - **GIVEN** production is connected to test and acceptance, 2.4.1 installed once on each of them and failed once on test, and never on production
 - **WHEN** an admin on production opens the version list of `openregister`

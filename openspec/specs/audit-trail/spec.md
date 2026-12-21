@@ -280,7 +280,7 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: Files replaced by hand are found within the hour
 
-@e2e tests/e2e/jobs.spec.ts
+@e2e exclude covered by tests/unit/BackgroundJob/ExternalChangeReconcileJobTest.php::testAVersionChangedWithoutAnEventIsRecordedAsFoundByTheHourlyCheck (forms seen at 4.3.0, installed 4.2.1, no event: the hourly run records 4.3.0 to 4.2.1 with the hourly-check trigger; mutation-checked) (phpunit)
 
 - **GIVEN** Versioniq last saw `forms` at 4.3.0, and an operator restored a backup holding 4.2.1 without any update event
 - **WHEN** the hourly check runs

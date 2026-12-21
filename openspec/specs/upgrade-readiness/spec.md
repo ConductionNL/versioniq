@@ -20,6 +20,8 @@ The system MUST let an admin check every installed app against a target Nextclou
 
 #### Scenario: An admin sees what blocks the next server major
 
+@e2e exclude covered by tests/unit/Service/Readiness/UpgradeReadinessServiceTest.php::testOneVerdictPerApp (target 33 on PHP 8.2: openregister 2.3.0 is updateFirst with 2.5.0, oldapp is blocked; the report the tab renders; mutation-checked) (phpunit)
+
 - **GIVEN** the server runs Nextcloud 32 on PHP 8.2, `openregister` 2.3.0 supports up to 32 and 2.5.0 supports 33, and `oldapp` has no release that supports 33
 - **WHEN** an admin opens the Upgrade readiness tab, keeps the target 33 and PHP 8.2, clicks Check, and the job completes
 - **THEN** the report MUST list `openregister` under "Update first" with 2.5.0
