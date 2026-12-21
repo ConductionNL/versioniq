@@ -183,6 +183,7 @@ test.describe("version listing and release notes", () => {
 	test("the API refuses an unacknowledged downgrade with a 409", async ({
 		page,
 	}) => {
+		// @e2e migration-safety::api-downgrade-without-acknowledgement
 		// The downgrade guard is server-enforced, so assert it at the API boundary
 		// where every consumer (UI, occ, scripts) hits it. The target must be a
 		// version the source actually lists and that is older than what is
@@ -221,6 +222,7 @@ test.describe("version listing and release notes", () => {
 				data: {},
 			},
 		);
+		expect(res.status()).toBe(409);
 		const body = await res.text();
 		// Must be refused as a downgrade, and must explain itself rather than 500
 		// or a bare "not found".
