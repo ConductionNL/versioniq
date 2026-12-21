@@ -726,6 +726,8 @@ Every forge version entry MUST carry `downloads`: the download count of the rele
 
 #### Scenario: Installs on other instances are counted
 
+@e2e exclude covered by src/utils/versionFacts.spec.ts::adds two readable instances and names the unreadable one (test 1 ok + 1 failed, acceptance 1 ok, this instance none: 'Installed 2 times on 2 instances, 1 failure'; the same text the version list renders from VersionFacts.spec.ts; mutation-checked) (vitest)
+
 - **GIVEN** production is connected to test and acceptance, 2.4.1 installed once on each of them and failed once on test, and never on production
 - **WHEN** an admin on production opens the version list of `openregister`
 - **THEN** 2.4.1 MUST read "Installed 2 times on 2 instances, 1 failure"
