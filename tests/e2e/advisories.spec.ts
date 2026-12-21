@@ -549,6 +549,7 @@ test.describe("NCSC-NL advisories", () => {
 	});
 
 	// @e2e security-advisory-correlation::an-ncsc-nl-advisory-about-the-server-version-in-use
+	// @e2e security-advisory-correlation::no-version-stated-is-not-an-alarm
 	test("switched on, a sweep shows the affected and the version-not-stated advisory on the server", async ({
 		page,
 	}) => {
