@@ -123,6 +123,7 @@ test.describe("app discovery", () => {
 	test("the installed-only filter returns only installed apps", async ({
 		page,
 	}) => {
+		// @e2e app-discovery::installedonly-filter
 		// The Discover tab exposes an installed-only toggle backed by the API's
 		// `installedOnly` param; assert the contract at the API the UI calls.
 		const res = await page.request.get(
