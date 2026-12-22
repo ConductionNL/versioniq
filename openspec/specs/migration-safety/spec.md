@@ -37,7 +37,7 @@ When the requested version is lower than the installed version (`version_compare
 
 #### Scenario: Upgrades are unaffected
 
-@e2e tests/e2e/version-management.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testUpgradesAreUnaffectedByTheDowngradeGuard (installed 1.0.0, 2.0.0 requested without allowDowngrade answers 200; its twin testDowngradeWithoutAcknowledgementIsRefusedBeforeAnyDownload shows the guard fires the other way) (phpunit)
 
 - GIVEN installed 2.3.0
 - WHEN 2.5.0 is requested without `allowDowngrade`
@@ -82,7 +82,7 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 
 #### Scenario: Success updates the record
 
-@e2e tests/e2e/install-effects.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/InstallFinalizerGoldenTest.php::testASuccessfulFinalizeRecordsTheVersionTheTimeAndTheSource (finalize 2.5.0 with a source; the stored record carries version, time and source; mutation-checked) (phpunit)
 
 - GIVEN `openregister` finalizes 2.5.0 successfully
 - THEN `lkg.openregister` MUST record version 2.5.0 with timestamp and source

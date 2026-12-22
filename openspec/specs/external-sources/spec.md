@@ -34,7 +34,7 @@ The system MUST support querying public releases from any registered forge throu
 
 #### Scenario: Public releases available
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceTest.php::testListVersionsReturnsSortedTags (GitHub releases URL, leading v stripped, newest first, duplicates dropped) (phpunit)
 
 - **GIVEN** an admin has bound app `openregister` to source `github:ConductionNL/openregister`
 - **WHEN** the version picker loads
@@ -84,7 +84,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Untrusted Codeberg source rejected
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testAnUntrustedCodebergSourceIsRejectedAndNamed (the throw and the named source) and tests/unit/Controller/ApiBindSourceTest.php::testEveryOutcome (untrusted: HTTP 403 with the message, only bindSource called, nothing downloaded) (phpunit)
 
 - **GIVEN** trusted_sources is `["github:ConductionNL/*", "codeberg:Conduction/*"]`
 - **WHEN** an admin tries to install from `codeberg:randomuser/randomapp`
@@ -201,7 +201,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: Matching digest proceeds
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceShaPinningTest.php::testMatchingRecordedShaSurfacesInTheResponsePayload (200 and the response says the artifact matched the first-install checksum) (phpunit)
 
 - GIVEN the binding records `sha256["2.3.0"]` for `openregister`
 - WHEN the admin rolls back to 2.3.0 and the downloaded artifact hashes to the recorded digest
@@ -210,7 +210,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: Rewritten release fails closed
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testRewrittenReleaseFailsClosedEvenWithARewrittenSiblingDigest (digests named, no extraction, sibling never consulted; the 422 sha_mismatch code by InstallerServiceShaPinningTest::testShaMismatchIsReportedAs422WithMachineReadableCode) (phpunit)
 
 - GIVEN the binding records `sha256["2.3.0"]` and the upstream release asset has since been replaced with different bytes
 - WHEN the admin attempts to reinstall 2.3.0 without `acceptNewSha`
@@ -263,10 +263,10 @@ The system MUST provide HTTP endpoints for listing registered sources and the tr
 
 #### Scenario: List sources
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiRequestValidationTest.php::testSourcesListsEveryForgeAndLeaksNoSecret (phpunit)
 
 - **GIVEN** an admin calls `GET /api/sources`
-- **THEN** the response MUST contain the registered source ids (including both github and codeberg forges) and the trusted-source patterns
+- **THEN** the response MUST contain the registered source ids (the App Store, github and forgejo, which serves Codeberg: Codeberg is not a source of its own since issue #437) and the trusted-source patterns
 - **AND** the response MUST NOT contain any secrets
 
 #### Scenario: Bind a source

@@ -21,7 +21,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: Successful App Store install is recorded
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerAuditHookTest.php::testSelectedInstallerRecordsSuccessAgainstAppStore (the row carries actor alice, openregister, install, 2.5.0 to 2.3.0, appstore, success) and tests/unit/Service/Audit/AuditLoggerTest.php::testTheOperationTimeIsStoredInUtcWhateverTheServerZone (created_at in UTC) (phpunit)
 
 - GIVEN admin `alice` has `openregister@2.5.0` installed
 - WHEN she installs `openregister@2.3.0` from the App Store via Versioniq and the install succeeds
@@ -280,7 +280,7 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: Files replaced by hand are found within the hour
 
-@e2e tests/e2e/jobs.spec.ts
+@e2e exclude covered by tests/unit/BackgroundJob/ExternalChangeReconcileJobTest.php::testAVersionChangedWithoutAnEventIsRecordedAsFoundByTheHourlyCheck (forms seen at 4.3.0, installed 4.2.1, no event: the hourly run records 4.3.0 to 4.2.1 with the hourly-check trigger; mutation-checked) (phpunit)
 
 - **GIVEN** Versioniq last saw `forms` at 4.3.0, and an operator restored a backup holding 4.2.1 without any update event
 - **WHEN** the hourly check runs

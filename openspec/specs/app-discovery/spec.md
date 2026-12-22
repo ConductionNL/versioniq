@@ -33,7 +33,7 @@ The system MUST search the Nextcloud App Store catalog by case-insensitive subst
 
 #### Scenario: Match by name
 
-@e2e tests/e2e/discovery.spec.ts
+@e2e exclude covered by tests/unit/Service/Discovery/AppStoreDiscoveryTest.php::testFetchesAndFiltersByName (catalog with Open Register: searching 'register' yields one hit, appId openregister, sourceBinding kind appstore; mutation-checked) (phpunit)
 
 - **GIVEN** the App Store catalog contains an app with name "Open Register"
 - **WHEN** an admin searches for `register`
