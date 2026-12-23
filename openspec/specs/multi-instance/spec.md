@@ -20,6 +20,8 @@ An admin MUST be able to add, edit and remove a connection to another Nextcloud 
 
 #### Scenario: An admin connects the acceptance instance
 
+@e2e exclude covered by tests/unit/Service/Instance/InstanceConnectionStoreTest.php::testASavedConnectionHoldsNoPlaintextPassword and tests/unit/Service/Instance/RemoteInstanceReaderTest.php::testA200CachesTheManifestWithItsReadTime (phpunit)
+
 - **GIVEN** admin `alice` on production and an admin account `versioniq-reader` on `https://acc.example.org`
 - **WHEN** she adds a connection named "Acceptance", stage acceptance, with that account's app password, and confirms her password
 - **THEN** the Instances tab MUST list "Acceptance" with the time its manifest was read
@@ -59,6 +61,8 @@ An admin MUST be able to add, edit and remove a connection to another Nextcloud 
 The Instances tab MUST show one row per app and one column per instance in chain order, this instance included, each cell holding the installed version and, when known, since when it runs. A row whose versions differ MUST be marked, and a filter MUST show only those rows. A remote that could not be read MUST keep its last manifest with its age and the error. A remote whose Versioniq has no manifest endpoint MUST be shown as running an older Versioniq.
 
 #### Scenario: An admin sees that production lags acceptance
+
+@e2e exclude covered by src/components/InstancesPanel.spec.ts: shows a differing row with each instance's version in chain order (vitest)
 
 - **GIVEN** acceptance runs `openregister` 2.4.1 and production runs 2.3.0
 - **WHEN** alice opens the Instances tab on production
