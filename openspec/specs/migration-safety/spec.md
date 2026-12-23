@@ -180,8 +180,6 @@ Before a real install replaces an app, Versioniq MUST keep a backup of the old a
 
 #### Scenario: The install result names the backup
 
-@e2e exclude covered by tests/unit/Service/Installer/InstallBackupTest.php::testABackupDumpsTheAppsTablesAndNamesSizeAndKeepDate (phpunit)
-
 - **GIVEN** `backup.keep_days` is 14
 - **WHEN** an admin updates Dossiq on 1 October
 - **THEN** the result MUST show "Backup made: database and app folder" with its size and "kept until 15 Oct"

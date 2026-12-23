@@ -20,8 +20,6 @@ version.
 
 #### Scenario: A pinned older version with an open advisory is flagged
 
-@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryServiceTest.php::testPinnedToVulnerableFlaggedWithRecommendation (phpunit)
-
 - **GIVEN** an app the admin has pinned to an older version that has a published security advisory
 - **WHEN** the version list is shown
 - **THEN** that app MUST be marked `pinned-to-vulnerable`, with the advisory id, severity, and summary
@@ -29,8 +27,6 @@ version.
 - **AND** the system MUST NOT change the pin automatically
 
 #### Scenario: An app with no advisory shows a clean state
-
-@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryServiceTest.php::testNoAdvisoriesYieldsNoneState (phpunit)
 
 - **GIVEN** an installed app whose current version has no known advisory from its bound source
 - **THEN** its advisory state MUST be `none`
@@ -330,8 +326,6 @@ When an admin switched on NCSC-NL checks (off by default), the advisory sweep MU
 
 #### Scenario: Off by default
 
-@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryServiceNcscTest.php::testSwitchedOffNothingIsAskedOfNcsc (phpunit)
-
 - **GIVEN** an admin never switched on NCSC-NL checks
 - **WHEN** the advisory sweep runs
 - **THEN** no request MUST be sent to the NCSC-NL directory
@@ -392,8 +386,6 @@ For every target whose installed version is affected, the sweep MUST record a fi
 
 #### Scenario: An old check is not reported as compliant
 
-@e2e exclude covered by tests/unit/Service/Advisory/ComplianceStatusTest.php::testStaleOneSecondPastTwiceTheInterval (phpunit)
-
 
 - **GIVEN** the advisory interval is 6 hours and the last check completed 13 hours ago with nothing affected
 - **WHEN** the admin opens the Apps tab
@@ -423,8 +415,6 @@ An admin MUST be able to dismiss one stored advisory for one app, or for the ser
 
 #### Scenario: A planned fix needs an end date
 
-@e2e exclude covered by tests/unit/Controller/AdvisoryTriageControllerTest.php::testAPlannedFixWithoutAnEndDateIs400AndNothingIsStored (phpunit)
-
 - **GIVEN** an admin dismisses an advisory with reason `fix_planned` and no end date
 - **WHEN** the request reaches `POST /api/advisory-triage/dismiss`
 - **THEN** the response MUST be 400 and nothing MUST be stored
@@ -443,8 +433,6 @@ An admin MUST be able to assign a stored advisory to a user in the admin group o
 - **AND** bob MUST see it when he filters the Advisories tab on "Assigned to me"
 
 #### Scenario: A non-admin cannot be the owner
-
-@e2e exclude covered by tests/unit/Controller/AdvisoryTriageControllerTest.php::testANonAdminUserCannotBeTheOwner (phpunit)
 
 - **GIVEN** `carol` is not an admin
 - **WHEN** an admin assigns an advisory to `user:carol`
