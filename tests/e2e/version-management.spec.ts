@@ -112,6 +112,7 @@ test.describe("version management", () => {
 			).toBe("fixtureapp");
 		});
 
+		// @e2e admin-api::a-script-lists-the-installed-apps
 		test("a manageable app reports manageable with no blocking warning", async ({
 			page,
 		}) => {

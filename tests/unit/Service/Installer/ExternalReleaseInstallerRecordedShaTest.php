@@ -112,6 +112,57 @@ final class ExternalReleaseInstallerRecordedShaTest extends TestCase {
 		$this->assertTrue($stages[0]['data']['acceptNewSha']);
 	}
 
+	/**
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
+	public function testAcceptNewShaWithoutARecordedDigestBehavesLikeAFirstInstall(): void {
+		$stageFor = function (bool $acceptNewSha): array {
+			$installer = $this->installer($this->createMock(InstallFinalizer::class), $this->createMock(IAppManager::class), $this->createMock(AuditLogger::class));
+			try {
+				$installer->installFromExternalRelease($this->request($acceptNewSha), SourceBinding::github('ConductionNL', 'privateapp'));
+			} catch (ShaMismatchException $error) {
+				$this->fail('no digest is recorded, so nothing can mismatch: ' . $error->getMessage());
+			} catch (Throwable) {
+				// The bytes are not a real archive, so the install stops after the digest check; that is all this test needs.
+			}
+			$stages = array_values(array_filter($installer->getDebugLog(), static fn (array $entry): bool => $entry['stage'] === 'recorded-sha-check'));
+			$this->assertCount(1, $stages);
+
+			return $stages[0]['data'];
+		};
+
+		$normal = $stageFor(false);
+		$accepting = $stageFor(true);
+
+		$this->assertNull($accepting['recordedSha']);
+		$this->assertFalse($accepting['matched']);
+		$this->assertSame($normal['actualSha'], $accepting['actualSha']);
+		$this->assertSame($normal['recordedSha'], $accepting['recordedSha']);
+		$this->assertSame($normal['matched'], $accepting['matched']);
+	}
+
+	/**
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
+	public function testTheSha256SiblingIsFetchedAndAMismatchFailsTheInstall(): void {
+		$finalizer = $this->createMock(InstallFinalizer::class);
+		$finalizer->expects($this->never())->method($this->anything());
+		$installer = $this->installer($finalizer, $this->createMock(IAppManager::class), $this->createMock(AuditLogger::class), self::ORIGINAL);
+
+		try {
+			$installer->installFromExternalRelease($this->request(false), SourceBinding::github('ConductionNL', 'privateapp'));
+			$this->fail('an archive that does not match its .sha256 must fail the install');
+		} catch (Throwable $error) {
+			$this->assertStringContainsString('SHA-256 mismatch', $error->getMessage());
+			$this->assertStringContainsString(hash('sha256', self::ORIGINAL), $error->getMessage());
+			$this->assertStringContainsString(hash('sha256', self::REWRITTEN), $error->getMessage());
+		}
+
+		$this->assertCount(2, $this->requested);
+		$this->assertStringEndsWith('privateapp.tar.gz', $this->requested[0]);
+		$this->assertStringEndsWith('privateapp.tar.gz.sha256', $this->requested[1]);
+	}
+
 	private function request(bool $acceptNewSha): ExternalInstallRequest {
 		return new ExternalInstallRequest(
 			'privateapp',
@@ -124,15 +175,16 @@ final class ExternalReleaseInstallerRecordedShaTest extends TestCase {
 		);
 	}
 
-	private function installer(InstallFinalizer $finalizer, IAppManager $appManager, AuditLogger $auditLogger): ExternalReleaseInstallerService {
+	private function installer(InstallFinalizer $finalizer, IAppManager $appManager, AuditLogger $auditLogger, string $siblingBytes = self::REWRITTEN): ExternalReleaseInstallerService {
 		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturnCallback(function (string $url, array $options): IResponse {
+		$client->method('get')->willReturnCallback(function (string $url, array $options) use ($siblingBytes): IResponse {
 			$this->requested[] = $url;
 			if (isset($options['sink'])) {
 				file_put_contents($options['sink'], self::REWRITTEN);
 			}
 			$response = $this->createMock(IResponse::class);
-			$response->method('getBody')->willReturn(hash('sha256', self::REWRITTEN) . '  privateapp.tar.gz');
+			$response->method('getStatusCode')->willReturn(200);
+			$response->method('getBody')->willReturn(hash('sha256', $siblingBytes) . '  privateapp.tar.gz');
 
 			return $response;
 		});

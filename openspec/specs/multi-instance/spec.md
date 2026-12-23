@@ -87,6 +87,8 @@ On this instance, an admin MUST be able to promote the version an earlier stage 
 
 #### Scenario: A different package is refused
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceShaPinningTest.php::testADifferentRecordedDigestIsRefusedBeforeAnyDownload (phpunit)
+
 - **GIVEN** the release asset of `openregister` 2.4.1 was replaced after acceptance installed it
 - **WHEN** alice promotes 2.4.1 from Acceptance
 - **THEN** the install MUST be refused with a checksum mismatch before any file is swapped
