@@ -42,8 +42,6 @@ An admin MUST be able to add, edit and remove a connection to another Nextcloud 
 
 #### Scenario: Acceptance reports what it runs
 
-@e2e exclude covered by tests/unit/Service/Instance/ManifestBuilderTest.php::testAForgeAppCarriesItsRecordedDigestAndFallsBackToTheAuditRow (phpunit)
-
 - **GIVEN** `openregister` 2.4.1 was installed on acceptance through Versioniq from `github:ConductionNL/openregister` on 2026-09-01
 - **WHEN** production reads the acceptance manifest
 - **THEN** the entry for `openregister` MUST name 2.4.1, that source id, the recorded SHA-256 and `runningSince` 2026-09-01

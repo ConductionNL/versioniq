@@ -682,8 +682,6 @@ When an app that was enabled is found disabled while its own version or the serv
 
 #### Scenario: A deliberate disable is left alone
 
-@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testADisableWithoutAVersionChangeIsRecordedAndLeftAlone (phpunit)
-
 - **GIVEN** admin `bob` disables `calendar` on the Apps page, with no version change
 - **WHEN** the hourly check runs with the switch on
 - **THEN** `calendar` MUST stay disabled, and the History tab MUST show an `external_disable` entry by bob
@@ -756,8 +754,6 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 - **THEN** 3.0.0 MUST read "Needs a newer Nextcloud; cannot be forced" and MUST NOT offer "Install anyway"
 
 #### Scenario: A failed forced install leaves no override behind
-
-@e2e exclude covered by tests/unit/Service/InstallerForceIncompatibleTest.php::testAFailedForcedInstallRemovesTheEntryItAdded (phpunit)
 
 - **GIVEN** `hermiq` is not in `app_install_overwrite`
 - **WHEN** a forced install of 1.4.0 fails its checksum
