@@ -141,7 +141,7 @@ The system MUST verify the integrity of an externally-sourced artifact before in
 
 #### Scenario: SHA-256 verification when provided
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testTheSha256SiblingIsFetchedAndAMismatchFailsTheInstall (phpunit)
 
 - **GIVEN** the GitHub release has both `openregister-2.5.0.tar.gz` and `openregister-2.5.0.tar.gz.sha256` assets
 - **WHEN** the system downloads the archive
@@ -230,7 +230,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: acceptNewSha without a recorded digest is harmless
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testAcceptNewShaWithoutARecordedDigestBehavesLikeAFirstInstall (phpunit)
 
 - GIVEN no digest is recorded for the requested version
 - WHEN the admin installs with `acceptNewSha: true`

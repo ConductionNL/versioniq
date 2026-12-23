@@ -186,7 +186,7 @@ The admin SPA MUST provide a Discover tab containing a debounced search input (c
 
 #### Scenario: Search renders multi-source hits
 
-@e2e tests/e2e/discovery.spec.ts
+@e2e exclude covered by src/components/DiscoverPanel.spec.ts: renders hit cards with source badges and the installed version (vitest)
 
 - GIVEN an admin on the Discover tab with a PAT configured
 - WHEN they type "openregister" (debounced)
@@ -268,6 +268,8 @@ Every Discover hit and every app card MUST name the app's publisher: the App Sto
 - **AND** both hits MUST show a similar-name hint naming the other publisher
 
 #### Scenario: A GitHub hit from a verified organisation
+
+@e2e exclude covered by src/components/PublisherMark.spec.ts: names the publisher, and shows each backed mark in a fixed order (vitest), with tests/unit/Service/Discovery/GithubOrganisationLookupTest.php::testTheAnswerFollowsTheOrganisationsFlag and tests/unit/Service/Discovery/DiscoveryPublisherTest.php::testTrustMarksComeFromEveryCandidateInDisplayOrder (phpunit)
 
 - **GIVEN** public GitHub search is on and a hit comes from an organisation whose domain GitHub verified
 - **WHEN** an admin searches Discover
