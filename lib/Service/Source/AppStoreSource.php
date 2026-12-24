@@ -405,6 +405,11 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 		if ($filtered !== null) {
 			return $filtered === false ? null : $filtered;
 		}
+		// The whole catalogue just came back without the app: the platform
+		// catalogue is a part of it, so asking that too cannot find it.
+		if ($this->knownAbsent($appId)) {
+			return null;
+		}
 
 		$platformVersion = $this->getPlatformVersion();
 		$platformEndpoint = $this->apiBase() . '/platform/' . rawurlencode($platformVersion) . '/apps.json';
@@ -486,7 +491,10 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 		foreach ($list['entries'] as $id => $entry) {
 			$this->writeCachedPayload($id, $entry);
 		}
-		if ($list['ids'] !== []) {
+		// Only a list that carries apps besides the one asked for is the whole
+		// catalogue; were the store to honour `filter`, its answer would say
+		// nothing about any other app.
+		if (array_diff_key($list['ids'], [$appId => true]) !== []) {
 			$this->catalogueCache->writeIndex($list['ids'], time());
 		}
 

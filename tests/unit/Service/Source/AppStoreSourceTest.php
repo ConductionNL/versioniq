@@ -560,6 +560,42 @@ final class AppStoreSourceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Were the store to honour `filter`, its answer would carry only the app
+	 * asked for. That says nothing about other apps, so it must not mark them
+	 * absent.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
+	 */
+	public function testAnAnswerCarryingOnlyTheAskedForAppMarksNoOtherAbsent(): void {
+		$files = [];
+		$gets = 0;
+		$notes = json_encode([['id' => 'notes', 'releases' => [['version' => '4.13.0']]]], JSON_THROW_ON_ERROR);
+		$this->cachedSource($notes, $files, $gets)->listVersions('notes', $this->binding());
+
+		$this->assertArrayNotHasKey('index.json', $files);
+		$deck = json_encode([['id' => 'deck', 'releases' => [['version' => '1.14.0']]]], JSON_THROW_ON_ERROR);
+		$result = $this->cachedSource($deck, $files, $gets)->listVersions('deck', $this->binding());
+		$this->assertSame('1.14.0', $result['versions'][0]['version']);
+	}
+
+	/**
+	 * When the whole catalogue came back without the app, the platform
+	 * catalogue (a part of it) is not downloaded as well.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
+	 */
+	public function testAnAppTheWholeCatalogueLacksSkipsThePlatformCatalogue(): void {
+		$files = [];
+		$gets = 0;
+		$body = json_encode([['id' => 'notes'], ['id' => 'deck']], JSON_THROW_ON_ERROR);
+
+		$result = $this->cachedSource($body, $files, $gets)->listVersions('mycustomapp', $this->binding());
+
+		$this->assertSame(AppStoreSource::NOT_IN_STORE, $result['error']);
+		$this->assertSame(1, $gets);
+	}
+
 	public function testAMalformedFreshCacheIsIgnoredAndAFailedCacheWriteIsHarmless(): void {
 		$body = json_encode([['id' => 'deck', 'releases' => [['version' => '1.0.0']]]], JSON_THROW_ON_ERROR);
 		$response = $this->createMock(IResponse::class);
