@@ -542,8 +542,32 @@ class InstallerService implements InstallerServiceInterface {
 		$result = $this->listSourceVersions($appId, $binding);
 		$installedVersion = $this->installedVersionOrNull($appId);
 
+		$listing = $this->enrichVersions($appId, $binding, $result['versions']);
+		$versions = $listing['versions'];
+		$channel = $listing['channel'];
+
+		return [
+			'installedVersion' => $installedVersion,
+			'availableVersions' => $versions,
+			'versions' => $versions,
+			'source' => $binding->kind,
+			'sourceId' => $binding->getId(),
+			'statusCode' => Http::STATUS_OK,
+		] + $channel + self::listingErrorFields($result);
+	}
+
+	/**
+	 * Stamps the listed versions with their facts: release notes, install
+	 * outcomes, known issues, recorded SHA, offline cache, compatibility and,
+	 * with release channels wired, the channel flags.
+	 *
+	 * @param list<array<string, mixed>> $versions The versions the source listed.
+	 *
+	 * @return array{versions: list<array{version:string, changelog:?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}>, channel: array{channel?: string}}
+	 */
+	private function enrichVersions(string $appId, SourceBinding $binding, array $versions): array {
 		// releases-version-facts D3/D4: read the full notes, before truncation.
-		$versions = self::applyReleaseNotesFacts($result['versions']);
+		$versions = self::applyReleaseNotesFacts($versions);
 		// releases-version-facts D2: how installs of each version went here.
 		$versions = $this->state->outcomes?->stamp($versions, $appId) ?? $versions;
 		// releases-version-facts D4: the admin's own notes on each version.
@@ -554,23 +578,14 @@ class InstallerService implements InstallerServiceInterface {
 		/** @var list<array{version:string, changelog:?string, recordedSha:?string, cachedOffline:bool}> $versions */
 		$versions = $this->applyCachedServerCompatibility($versions, $appId);
 		$versions = $this->applyForgeRanges($versions, $binding);
-		$channel = [];
-		if ($this->channels !== null) {
-			// Stamped, not filtered: the picker reveals the rest and the CLI lists every version.
-			$stamped = $this->channels->stamp($appId, $versions);
-			/** @var list<array{version:string, changelog:?string, recordedSha:?string, cachedOffline:bool, preRelease?: bool, lts?: bool, onChannel?: bool}> $versions */
-			$versions = $stamped['versions'];
-			$channel = ['channel' => $stamped['channel']];
+		if ($this->channels === null) {
+			return ['versions' => $versions, 'channel' => []];
 		}
 
-		return [
-			'installedVersion' => $installedVersion,
-			'availableVersions' => $versions,
-			'versions' => $versions,
-			'source' => $binding->kind,
-			'sourceId' => $binding->getId(),
-			'statusCode' => Http::STATUS_OK,
-		] + $channel + self::listingErrorFields($result);
+		// Stamped, not filtered: the picker reveals the rest and the CLI lists every version.
+		$stamped = $this->channels->stamp($appId, $versions);
+
+		return ['versions' => $stamped['versions'], 'channel' => ['channel' => $stamped['channel']]];
 	}
 
 	/**
