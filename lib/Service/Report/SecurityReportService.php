@@ -149,50 +149,92 @@ class SecurityReportService {
 	 * @return list<array{severity: string, openedAt: string|null, resolvedAt: string|null, how: string|null, timed: bool}>
 	 */
 	private function pairs(array $sorted): array {
-		$pairs = [];
-		$open  = [];
+		$state = ['pairs' => [], 'open' => []];
 		foreach ($sorted as $entry) {
-			$operation = $entry->getOperation();
-			if ($operation !== AdvisoryExposureTracker::OPERATION_OPEN && $operation !== AdvisoryExposureTracker::OPERATION_RESOLVED) {
-				continue;
-			}
-
-			foreach ($entry->decodedAdvisories() ?? [] as $advisory) {
-				$key = $entry->getAppId() . '|' . (string)($advisory['id'] ?? '');
-				if ($operation === AdvisoryExposureTracker::OPERATION_OPEN) {
-					if (isset($open[$key]) === false) {
-						$open[$key] = count($pairs);
-						$pairs[] = [
-							'severity' => self::severity(value: $advisory['severity'] ?? null),
-							'openedAt' => $entry->getCreatedAt(),
-							'resolvedAt' => null,
-							'how' => null,
-							'timed' => $entry->getMessage() !== AdvisoryExposureTracker::TRACKING_STARTED,
-						];
-					}
-
-					continue;
-				}
-
-				if (isset($open[$key]) === true) {
-					$pairs[$open[$key]]['resolvedAt'] = $entry->getCreatedAt();
-					$pairs[$open[$key]]['how'] = $entry->getMessage();
-					unset($open[$key]);
-					continue;
-				}
-
-				// Opened before the retention cut: a resolution with no known start.
-				$pairs[] = [
-					'severity' => self::severity(value: $advisory['severity'] ?? null),
-					'openedAt' => null,
-					'resolvedAt' => $entry->getCreatedAt(),
-					'how' => $entry->getMessage(),
-					'timed' => false,
-				];
-			}
+			self::pairEntry($state, $entry);
 		}
 
-		return $pairs;
+		return $state['pairs'];
+	}
+
+	/**
+	 * Open or resolve a pair for every advisory an exposure entry names;
+	 * other entries are skipped.
+	 *
+	 * @param array{pairs: list<array<string, mixed>>, open: array<string, int>} $state The pairs so far and the open ones by key.
+	 * @param AuditEntry $entry The entry.
+	 */
+	private static function pairEntry(array &$state, AuditEntry $entry): void {
+		$operation = $entry->getOperation();
+		if (!in_array($operation, [AdvisoryExposureTracker::OPERATION_OPEN, AdvisoryExposureTracker::OPERATION_RESOLVED], true)) {
+			return;
+		}
+
+		foreach ($entry->decodedAdvisories() ?? [] as $advisory) {
+			$row = self::advisoryRow($entry, $advisory);
+			if ($operation === AdvisoryExposureTracker::OPERATION_OPEN) {
+				self::openPair($state, $row);
+				continue;
+			}
+			self::resolvePair($state, $row);
+		}
+	}
+
+	/**
+	 * One advisory of an exposure entry: its pair key (app and advisory id),
+	 * the entry and the advisory's severity.
+	 *
+	 * @param array<string, mixed> $advisory The advisory as the entry stores it.
+	 *
+	 * @return array{key: string, entry: AuditEntry, severity: string}
+	 */
+	private static function advisoryRow(AuditEntry $entry, array $advisory): array {
+		return [
+			'key' => $entry->getAppId() . '|' . (string)($advisory['id'] ?? ''),
+			'entry' => $entry,
+			'severity' => self::severity(value: $advisory['severity'] ?? null),
+		];
+	}
+
+	/**
+	 * Start a pair for an opened exposure unless one is already open.
+	 *
+	 * @param array{pairs: list<array<string, mixed>>, open: array<string, int>} $state The pairs so far and the open ones by key.
+	 * @param array{key: string, entry: AuditEntry, severity: string} $row The advisory of the entry.
+	 */
+	private static function openPair(array &$state, array $row): void {
+		if (isset($state['open'][$row['key']]) === true) {
+			return;
+		}
+
+		$state['open'][$row['key']] = count($state['pairs']);
+		$state['pairs'][] = [
+			'severity' => $row['severity'],
+			'openedAt' => $row['entry']->getCreatedAt(),
+			'resolvedAt' => null,
+			'how' => null,
+			'timed' => $row['entry']->getMessage() !== AdvisoryExposureTracker::TRACKING_STARTED,
+		];
+	}
+
+	/**
+	 * End the open pair of a resolved exposure; one opened before the
+	 * retention cut becomes a resolution with no known start.
+	 *
+	 * @param array{pairs: list<array<string, mixed>>, open: array<string, int>} $state The pairs so far and the open ones by key.
+	 * @param array{key: string, entry: AuditEntry, severity: string} $row The advisory of the entry.
+	 */
+	private static function resolvePair(array &$state, array $row): void {
+		$entry = $row['entry'];
+		if (isset($state['open'][$row['key']]) === true) {
+			$index = $state['open'][$row['key']];
+			$state['pairs'][$index]['resolvedAt'] = $entry->getCreatedAt();
+			$state['pairs'][$index]['how'] = $entry->getMessage();
+			unset($state['open'][$row['key']]);
+			return;
+		}
+
+		$state['pairs'][] = ['severity' => $row['severity'], 'openedAt' => null, 'resolvedAt' => $entry->getCreatedAt(), 'how' => $entry->getMessage(), 'timed' => false];
 	}
 
 	/**
