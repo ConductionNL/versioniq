@@ -55,6 +55,8 @@ class CatalogueCache {
 	 * The cached payload of the app with the time it was stored, or null.
 	 *
 	 * @return array{ts: int, payload: array<array-key, mixed>}|null
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public function read(string $appId): ?array {
 		if (array_key_exists($appId, $this->memory)) {
@@ -78,6 +80,8 @@ class CatalogueCache {
 	 * Stores the app's payload, stamped with the given time.
 	 *
 	 * @param array<array-key, mixed> $payload
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public function write(string $appId, array $payload, int $ts): void {
 		$this->memory[$appId] = ['ts' => $ts, 'payload' => $payload];
@@ -88,6 +92,8 @@ class CatalogueCache {
 	 * The ids the last full catalogue listed, with the time it was read, or null.
 	 *
 	 * @return array{ts: int, ids: array<string, true>}|null
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public function readIndex(): ?array {
 		if ($this->index !== false) {
@@ -118,6 +124,8 @@ class CatalogueCache {
 	 * Stores the ids a full catalogue listed.
 	 *
 	 * @param array<string, true> $ids
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public function writeIndex(array $ids, int $ts): void {
 		$this->index = ['ts' => $ts, 'ids' => $ids];
@@ -127,6 +135,8 @@ class CatalogueCache {
 	/**
 	 * Removes the cached payload of one app, or the whole cache with the
 	 * index when no app is named. Returns the number of files removed.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public function clear(?string $appId = null): int {
 		$this->index = false;

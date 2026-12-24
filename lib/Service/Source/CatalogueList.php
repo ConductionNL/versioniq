@@ -45,6 +45,8 @@ final class CatalogueList {
 	 * @param array<string, true> $wanted
 	 * @return array{ids: array<string, true>, entries: array<string, array<array-key, mixed>>}
 	 * @throws UnexpectedValueException when the list is not well formed.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public static function read(string $body, array $wanted): array {
 		$length = strlen($body);
