@@ -28,26 +28,32 @@ final class CatalogueCacheTest extends TestCase {
 
 	public function testAPayloadRoundTripsThroughAFileOfItsOwn(): void {
 		$files = [];
-		$this->memoryCatalogueCache($files)->write('notes', ['id' => 'notes', 'releases' => []], 1234);
+		$before = time();
+		$this->memoryCatalogueCache($files)->write('notes', ['id' => 'notes', 'releases' => []]);
 
 		$this->assertSame(['app-notes.json'], array_keys($files));
 		// A new instance reads the file, as the next request would.
-		$this->assertSame(['ts' => 1234, 'payload' => ['id' => 'notes', 'releases' => []]], $this->memoryCatalogueCache($files)->read('notes'));
+		$read = $this->memoryCatalogueCache($files)->read('notes');
+		$this->assertSame(['id' => 'notes', 'releases' => []], $read['payload'] ?? null);
+		$this->assertGreaterThanOrEqual($before, $read['ts'] ?? 0);
 		$this->assertNull($this->memoryCatalogueCache($files)->read('deck'));
 	}
 
 	public function testAnUnsafeAppIdCannotLeaveTheFolder(): void {
 		$files = [];
-		$this->memoryCatalogueCache($files)->write('../x y', ['id' => 'x'], 1);
+		$this->memoryCatalogueCache($files)->write('../x y', ['id' => 'x']);
 
 		$this->assertSame(['app-.._x_y.json'], array_keys($files));
 	}
 
 	public function testTheIndexRoundTrips(): void {
 		$files = [];
-		$this->memoryCatalogueCache($files)->writeIndex(['notes' => true, 'deck' => true], 99);
+		$before = time();
+		$this->memoryCatalogueCache($files)->writeIndex(['notes' => true, 'deck' => true]);
 
-		$this->assertSame(['ts' => 99, 'ids' => ['notes' => true, 'deck' => true]], $this->memoryCatalogueCache($files)->readIndex());
+		$index = $this->memoryCatalogueCache($files)->readIndex();
+		$this->assertSame(['notes' => true, 'deck' => true], $index['ids'] ?? null);
+		$this->assertGreaterThanOrEqual($before, $index['ts'] ?? 0);
 		$empty = [];
 		$this->assertNull($this->memoryCatalogueCache($empty)->readIndex());
 	}
@@ -68,9 +74,9 @@ final class CatalogueCacheTest extends TestCase {
 	public function testClearRemovesOneAppOrEverything(): void {
 		$files = [];
 		$cache = $this->memoryCatalogueCache($files);
-		$cache->write('notes', ['id' => 'notes'], 1);
-		$cache->write('deck', ['id' => 'deck'], 1);
-		$cache->writeIndex(['notes' => true], 1);
+		$cache->write('notes', ['id' => 'notes']);
+		$cache->write('deck', ['id' => 'deck']);
+		$cache->writeIndex(['notes' => true]);
 
 		$this->assertSame(1, $cache->clear('notes'));
 		$this->assertNull($cache->read('notes'));
@@ -87,15 +93,16 @@ final class CatalogueCacheTest extends TestCase {
 	public function testAnUnreachableAppDataIsHarmless(): void {
 		$appData = $this->createMock(IAppData::class);
 		$appData->method('getFolder')->willThrowException(new NotFoundException());
+		// Writes go through the folder newFolder() answers, which here fails.
 		$appData->method('newFolder')->willThrowException(new RuntimeException('read-only'));
 		$cache = new CatalogueCache($appData);
 
 		$this->assertNull($cache->read('notes'));
 		$this->assertNull($cache->readIndex());
-		$cache->write('notes', ['id' => 'notes'], 5);
-		$cache->writeIndex(['notes' => true], 5);
-		$this->assertSame(['ts' => 5, 'payload' => ['id' => 'notes']], $cache->read('notes'));
-		$this->assertSame(['ts' => 5, 'ids' => ['notes' => true]], $cache->readIndex());
+		$cache->write('notes', ['id' => 'notes']);
+		$cache->writeIndex(['notes' => true]);
+		$this->assertSame(['id' => 'notes'], $cache->read('notes')['payload'] ?? null);
+		$this->assertSame(['notes' => true], $cache->readIndex()['ids'] ?? null);
 		$this->assertSame(0, $cache->clear());
 	}
 }

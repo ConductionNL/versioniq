@@ -70,6 +70,8 @@ final class CatalogueListTest extends TestCase {
 			'missing comma' => ['[{"id": "a"} {"id": "b"}]'],
 			'trailing comma' => ['[{"id": "a"},'],
 			'empty element' => ['[,]'],
+			'escape at the very end' => ['[{"id": "a\\'],
+			'nothing after the bracket' => ['['],
 		];
 	}
 

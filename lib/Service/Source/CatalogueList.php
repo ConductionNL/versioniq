@@ -30,8 +30,33 @@ use UnexpectedValueException;
 final class CatalogueList {
 	private const WHITESPACE = " \t\r\n";
 
+	private int $offset;
+
+	private int $length;
+
+	private bool $expectValue = true;
+
+	/** @var array<string, true> */
+	private array $ids = [];
+
+	/** @var array<string, array<array-key, mixed>> */
+	private array $entries = [];
+
+	/**
+	 * @param array<string, true> $wanted
+	 */
+	private function __construct(
+		private readonly string $body,
+		private readonly array $wanted,
+	) {
+		$this->length = strlen($body);
+		$this->offset = strspn($body, self::WHITESPACE) + 1;
+	}
+
 	/**
 	 * Whether the body is a JSON list (its first non-blank byte is `[`).
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public static function isList(string $body): bool {
 		$start = strspn($body, self::WHITESPACE);
@@ -49,68 +74,92 @@ final class CatalogueList {
 	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public static function read(string $body, array $wanted): array {
-		$length = strlen($body);
-		$offset = strspn($body, self::WHITESPACE) + 1;
-		$ids = [];
-		$entries = [];
-		$expectValue = true;
-		while (true) {
-			$offset += strspn($body, self::WHITESPACE, $offset);
-			if ($offset >= $length) {
-				throw new UnexpectedValueException('Unterminated catalogue list');
-			}
-			if ($body[$offset] === ']') {
-				break;
-			}
-			if (!$expectValue) {
-				throw new UnexpectedValueException('Malformed catalogue list');
-			}
-			$start = $offset;
-			$offset = self::skipValue($body, $offset, $length);
-			if ($body[$start] === '{') {
-				self::collect($body, $start, $offset - $start, $wanted, $ids, $entries);
-			}
-			$offset += strspn($body, self::WHITESPACE, $offset);
-			if ($offset < $length && $body[$offset] === ',') {
-				$offset++;
-				continue;
-			}
-			$expectValue = false;
-		}
+		$list = new self($body, $wanted);
+		$list->walk();
 
-		return ['ids' => $ids, 'entries' => $entries];
+		return ['ids' => $list->ids, 'entries' => $list->entries];
 	}
 
 	/**
-	 * Notes the entry's id and decodes it when it is wanted.
-	 *
-	 * @param array<string, true> $wanted
-	 * @param array<string, true> $ids
-	 * @param array<string, array<array-key, mixed>> $entries
-	 * @param-out array<string, true> $ids
-	 * @param-out array<string, array<array-key, mixed>> $entries
+	 * Walks the list's elements, collecting each object.
 	 */
-	private static function collect(string $body, int $start, int $size, array $wanted, array &$ids, array &$entries): void {
-		$id = self::leadingId($body, $start);
+	private function walk(): void {
+		while ($this->atElement()) {
+			$start = $this->offset;
+			$this->skipValue();
+			if ($this->body[$start] === '{') {
+				$this->collect($start, $this->offset - $start);
+			}
+			$this->afterElement();
+		}
+	}
+
+	/**
+	 * Whether an element starts at the offset; false at the closing bracket.
+	 */
+	private function atElement(): bool {
+		$this->offset += strspn($this->body, self::WHITESPACE, $this->offset);
+		$this->assertNotAtEnd('Unterminated catalogue list');
+		if ($this->body[$this->offset] === ']') {
+			return false;
+		}
+		if (!$this->expectValue) {
+			throw new UnexpectedValueException('Malformed catalogue list');
+		}
+
+		return true;
+	}
+
+	/**
+	 * Steps over the comma after an element; without one, only `]` may follow.
+	 */
+	private function afterElement(): void {
+		$this->offset += strspn($this->body, self::WHITESPACE, $this->offset);
+		$this->expectValue = $this->offset < $this->length && $this->body[$this->offset] === ',';
+		if ($this->expectValue) {
+			$this->offset++;
+		}
+	}
+
+	/**
+	 * Notes the entry's id and keeps it decoded when it is wanted.
+	 */
+	private function collect(int $start, int $size): void {
 		$decoded = null;
+		$id = self::leadingId($this->body, $start);
 		if ($id === null) {
 			// The id is not the first key: decode this one entry to find it.
-			$decoded = self::decodeEntry(substr($body, $start, $size));
-			/** @var mixed $found */
-			$found = $decoded['id'] ?? null;
-			$id = is_string($found) ? $found : null;
+			$decoded = self::decodeEntry(substr($this->body, $start, $size));
+			$id = self::idOf($decoded);
 		}
-		if ($id === null || $id === '') {
+		if ($id === null) {
 			return;
 		}
-		$ids[$id] = true;
-		if (!isset($wanted[$id]) || isset($entries[$id])) {
-			return;
+		$this->ids[$id] = true;
+		if (isset($this->wanted[$id]) && !isset($this->entries[$id])) {
+			$this->keep($id, $decoded ?? self::decodeEntry(substr($this->body, $start, $size)));
 		}
-		$decoded ??= self::decodeEntry(substr($body, $start, $size));
+	}
+
+	/**
+	 * @param array<array-key, mixed>|null $decoded
+	 */
+	private function keep(string $id, ?array $decoded): void {
 		if ($decoded !== null) {
-			$entries[$id] = $decoded;
+			$this->entries[$id] = $decoded;
 		}
+	}
+
+	/**
+	 * The entry's non-empty id, or null.
+	 *
+	 * @param array<array-key, mixed>|null $decoded
+	 */
+	private static function idOf(?array $decoded): ?string {
+		/** @var mixed $id */
+		$id = $decoded['id'] ?? null;
+
+		return is_string($id) && $id !== '' ? $id : null;
 	}
 
 	/**
@@ -135,60 +184,81 @@ final class CatalogueList {
 		/** @var mixed $id */
 		$id = json_decode($match[1]);
 
-		return is_string($id) ? $id : null;
+		return is_string($id) && $id !== '' ? $id : null;
 	}
 
 	/**
-	 * The offset just past the JSON value that starts at the offset.
+	 * Moves the offset just past the JSON value that starts there.
 	 *
 	 * @throws UnexpectedValueException
 	 */
-	private static function skipValue(string $body, int $offset, int $length): int {
-		$char = $body[$offset];
+	private function skipValue(): void {
+		$char = $this->body[$this->offset];
 		if ($char === '"') {
-			return self::skipString($body, $offset + 1, $length);
+			$this->offset++;
+			$this->skipString();
+			return;
 		}
-		if ($char !== '{' && $char !== '[') {
-			$end = $offset + strcspn($body, ',]' . self::WHITESPACE, $offset);
-			if ($end === $offset) {
-				throw new UnexpectedValueException('Malformed catalogue list');
-			}
+		if ($char === '{' || $char === '[') {
+			$this->skipContainer();
+			return;
+		}
+		$this->skipScalar();
+	}
 
-			return $end;
+	/**
+	 * @throws UnexpectedValueException
+	 */
+	private function skipScalar(): void {
+		$end = $this->offset + strcspn($this->body, ',]' . self::WHITESPACE, $this->offset);
+		if ($end === $this->offset) {
+			throw new UnexpectedValueException('Malformed catalogue list');
 		}
+		$this->offset = $end;
+	}
+
+	/**
+	 * Moves past an object or list, strings and nesting included.
+	 *
+	 * @throws UnexpectedValueException
+	 */
+	private function skipContainer(): void {
 		$depth = 0;
 		do {
-			$offset += strcspn($body, '"{}[]', $offset);
-			if ($offset >= $length) {
-				throw new UnexpectedValueException('Unterminated catalogue entry');
-			}
-			$char = $body[$offset];
+			$this->offset += strcspn($this->body, '"{}[]', $this->offset);
+			$this->assertNotAtEnd('Unterminated catalogue entry');
+			$char = $this->body[$this->offset++];
 			if ($char === '"') {
-				$offset = self::skipString($body, $offset + 1, $length);
+				$this->skipString();
 				continue;
 			}
 			$depth += ($char === '{' || $char === '[') ? 1 : -1;
-			$offset++;
 		} while ($depth > 0);
-
-		return $offset;
 	}
 
 	/**
-	 * The offset just past the closing quote of a string whose content starts at the offset.
+	 * Moves past the closing quote of a string whose content starts at the offset.
 	 *
 	 * @throws UnexpectedValueException
 	 */
-	private static function skipString(string $body, int $offset, int $length): int {
+	private function skipString(): void {
 		while (true) {
-			$offset += strcspn($body, '"\\', $offset);
-			if ($offset >= $length) {
-				throw new UnexpectedValueException('Unterminated catalogue string');
+			$this->offset += strcspn($this->body, '"\\', $this->offset);
+			$this->assertNotAtEnd('Unterminated catalogue string');
+			if ($this->body[$this->offset] === '"') {
+				$this->offset++;
+				return;
 			}
-			if ($body[$offset] === '"') {
-				return $offset + 1;
-			}
-			$offset += 2;
+			$this->offset += 2;
+		}
+	}
+
+	/**
+	 * @throws UnexpectedValueException
+	 */
+	private function assertNotAtEnd(string $message): void {
+		if ($this->offset >= $this->length) {
+			throw new UnexpectedValueException($message);
 		}
 	}
 }

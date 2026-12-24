@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Service\Source;
 
 use OCP\Files\IAppData;
-use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use Throwable;
 
@@ -77,15 +76,15 @@ class CatalogueCache {
 	}
 
 	/**
-	 * Stores the app's payload, stamped with the given time.
+	 * Stores the app's payload, stamped with the current time.
 	 *
 	 * @param array<array-key, mixed> $payload
 	 *
 	 * @spec openspec/specs/version-management/spec.md
 	 */
-	public function write(string $appId, array $payload, int $ts): void {
-		$this->memory[$appId] = ['ts' => $ts, 'payload' => $payload];
-		$this->writeJson(self::fileName($appId), ['ts' => $ts, 'payload' => $payload]);
+	public function write(string $appId, array $payload): void {
+		$this->memory[$appId] = ['ts' => time(), 'payload' => $payload];
+		$this->writeJson(self::fileName($appId), $this->memory[$appId]);
 	}
 
 	/**
@@ -96,40 +95,23 @@ class CatalogueCache {
 	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public function readIndex(): ?array {
-		if ($this->index !== false) {
-			return $this->index;
+		if ($this->index === false) {
+			$this->index = self::indexFrom($this->readJson(self::INDEX_FILE));
 		}
-		$decoded = $this->readJson(self::INDEX_FILE);
-		$index = null;
-		/** @var mixed $ts */
-		$ts = $decoded['ts'] ?? null;
-		/** @var mixed $list */
-		$list = $decoded['ids'] ?? null;
-		if (is_int($ts) && is_array($list)) {
-			$ids = [];
-			/** @var mixed $id */
-			foreach ($list as $id) {
-				if (is_string($id)) {
-					$ids[$id] = true;
-				}
-			}
-			$index = ['ts' => $ts, 'ids' => $ids];
-		}
-		$this->index = $index;
 
-		return $index;
+		return $this->index;
 	}
 
 	/**
-	 * Stores the ids a full catalogue listed.
+	 * Stores the ids a full catalogue listed, stamped with the current time.
 	 *
 	 * @param array<string, true> $ids
 	 *
 	 * @spec openspec/specs/version-management/spec.md
 	 */
-	public function writeIndex(array $ids, int $ts): void {
-		$this->index = ['ts' => $ts, 'ids' => $ids];
-		$this->writeJson(self::INDEX_FILE, ['ts' => $ts, 'ids' => array_map('strval', array_keys($ids))]);
+	public function writeIndex(array $ids): void {
+		$this->index = ['ts' => time(), 'ids' => $ids];
+		$this->writeJson(self::INDEX_FILE, ['ts' => $this->index['ts'], 'ids' => array_map('strval', array_keys($ids))]);
 	}
 
 	/**
@@ -140,26 +122,59 @@ class CatalogueCache {
 	 */
 	public function clear(?string $appId = null): int {
 		$this->index = false;
-		if ($appId !== null) {
-			unset($this->memory[$appId]);
-		} else {
-			$this->memory = [];
-		}
-		$removed = 0;
+		$this->forget($appId);
 		try {
-			$folder = $this->appData->getFolder(self::FOLDER);
-			foreach ($folder->getDirectoryListing() as $file) {
-				$name = $file->getName();
-				if ($appId === null || $name === self::fileName($appId)) {
-					$file->delete();
-					$removed++;
-				}
-			}
+			$folder = $this->existingFolder();
+
+			return $folder === null ? 0 : $this->removeFiles($folder, $appId);
 		} catch (Throwable) {
-			// Nothing cached, or nothing removable: either way nothing to report.
+			// Nothing removable: nothing to report.
+			return 0;
+		}
+	}
+
+	/**
+	 * Drops one app, or every app, from this request's memory.
+	 */
+	private function forget(?string $appId): void {
+		if ($appId === null) {
+			$this->memory = [];
+			return;
+		}
+		unset($this->memory[$appId]);
+	}
+
+	/**
+	 * Deletes the app's file, or every file when no app is named.
+	 */
+	private function removeFiles(ISimpleFolder $folder, ?string $appId): int {
+		$removed = 0;
+		foreach ($folder->getDirectoryListing() as $file) {
+			if ($appId === null || $file->getName() === self::fileName($appId)) {
+				$file->delete();
+				$removed++;
+			}
 		}
 
 		return $removed;
+	}
+
+	/**
+	 * An index read from its file, or null when it is missing or malformed.
+	 *
+	 * @param array<array-key, mixed>|null $decoded
+	 * @return array{ts: int, ids: array<string, true>}|null
+	 */
+	private static function indexFrom(?array $decoded): ?array {
+		/** @var mixed $ts */
+		$ts = $decoded['ts'] ?? null;
+		/** @var mixed $list */
+		$list = $decoded['ids'] ?? null;
+		if (!is_int($ts) || !is_array($list)) {
+			return null;
+		}
+
+		return ['ts' => $ts, 'ids' => array_fill_keys(array_values(array_filter($list, 'is_string')), true)];
 	}
 
 	private static function fileName(string $appId): string {
@@ -174,9 +189,9 @@ class CatalogueCache {
 	 */
 	private function readJson(string $name): ?array {
 		try {
-			$content = $this->appData->getFolder(self::FOLDER)->getFile($name)->getContent();
+			$content = $this->existingFolder()?->getFile($name)->getContent();
 			/** @var mixed $decoded */
-			$decoded = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+			$decoded = json_decode((string)$content, true, 512, JSON_THROW_ON_ERROR);
 		} catch (Throwable) {
 			return null;
 		}
@@ -185,27 +200,32 @@ class CatalogueCache {
 	}
 
 	/**
+	 * Writes the data as JSON; a failure is swallowed (see the class docblock).
+	 *
 	 * @param array<array-key, mixed> $data
 	 */
 	private function writeJson(string $name, array $data): void {
 		try {
 			$json = json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-			$folder = $this->folder();
-			try {
+			$folder = $this->existingFolder() ?? $this->appData->newFolder(self::FOLDER);
+			if ($folder->fileExists($name)) {
 				$folder->getFile($name)->putContent($json);
-			} catch (NotFoundException) {
-				$folder->newFile($name, $json);
+				return;
 			}
+			$folder->newFile($name, $json);
 		} catch (Throwable) {
 			// Cache write problems are non-fatal by design.
 		}
 	}
 
-	private function folder(): ISimpleFolder {
+	/**
+	 * The cache folder, or null when it does not exist (yet) or cannot be read.
+	 */
+	private function existingFolder(): ?ISimpleFolder {
 		try {
 			return $this->appData->getFolder(self::FOLDER);
-		} catch (NotFoundException) {
-			return $this->appData->newFolder(self::FOLDER);
+		} catch (Throwable) {
+			return null;
 		}
 	}
 }

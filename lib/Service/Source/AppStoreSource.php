@@ -309,12 +309,10 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * @return array<array-key, mixed>|null
 	 */
 	private function fetchAppPayload(string $appId): ?array {
-		$cached = $this->readCachedPayload($appId, false);
+		// false: a full catalogue read within the TTL did not list the app.
+		$cached = $this->knownAbsent($appId) ? false : $this->readCachedPayload($appId, false);
 		if ($cached !== null) {
-			return $cached;
-		}
-		if ($this->knownAbsent($appId)) {
-			return null;
+			return $cached === false ? null : $cached;
 		}
 
 		$this->catalogueOutcome = ['answered' => false, 'failure' => ''];
@@ -376,7 +374,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * @param array<array-key, mixed> $payload
 	 */
 	private function writeCachedPayload(string $appId, array $payload): void {
-		$this->catalogueCache->write($appId, $payload, time());
+		$this->catalogueCache->write($appId, $payload);
 	}
 
 	/**
@@ -402,13 +400,10 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 		);
 		$filteredQuery->stopOnBadBody = true;
 		$filtered = $this->searchCatalogue($client, $filteredQuery);
-		if ($filtered !== null) {
-			return $filtered === false ? null : $filtered;
-		}
-		// The whole catalogue just came back without the app: the platform
+		// When the whole catalogue just came back without the app, the platform
 		// catalogue is a part of it, so asking that too cannot find it.
-		if ($this->knownAbsent($appId)) {
-			return null;
+		if ($filtered !== null || $this->knownAbsent($appId)) {
+			return $filtered === false ? null : $filtered;
 		}
 
 		$platformVersion = $this->getPlatformVersion();
@@ -432,40 +427,10 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * @return array<array-key, mixed>|false|null
 	 */
 	private function searchCatalogue(IClient $client, CatalogueQuery $query): array|false|null {
-		for ($page = 1; $page <= self::MAX_PAGES; $page++) {
-			$body = $this->readCataloguePage($client, ($query->endpoint)($page));
-			if ($body === false && $query->stopOnBadBody) {
-				return false;
-			}
-			if (!is_string($body)) {
-				continue;
-			}
-			if (CatalogueList::isList($body)) {
-				$found = $this->searchList($body, $query->appId);
-				if ($found === false) {
-					continue;
-				}
-
-				// A bare list carries no paging: it is the whole answer.
-				return $found;
-			}
-			$decoded = $this->decodeCataloguePage($body);
-			unset($body);
-			if ($decoded === false && $query->stopOnBadBody) {
-				return false;
-			}
-			if (!is_array($decoded)) {
-				continue;
-			}
-			$this->catalogueOutcome['answered'] = true;
-			// The whole catalogue arrived regardless of the filter; keep what this instance runs.
-			$this->cacheCatalogueEntries($decoded, $this->wantedIds($query->appId));
-			$appPayload = $this->extractAppPayload($decoded, $query->appId);
-			if (is_array($appPayload)) {
-				return $appPayload;
-			}
-			if (!$this->hasPossibleNextPage($decoded, $page)) {
-				break;
+		for ($query->page = 1; $query->page <= self::MAX_PAGES; $query->page++) {
+			$answer = $this->searchPage($client, $query);
+			if ($answer !== true) {
+				return $answer;
 			}
 		}
 
@@ -473,32 +438,86 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	}
 
 	/**
-	 * Looks the app up in a catalogue that arrived as one JSON list, without
-	 * decoding the list (see {@see CatalogueList}). Caches every installed
-	 * app it carries and the ids it lists. Returns the payload, null when the
-	 * list does not carry the app, or false when the list is unreadable.
+	 * Reads one page of the query. Returns true to go on to the next page,
+	 * otherwise the lookup's answer: the payload, null when the app is not
+	 * there, or false when a bad body ends the lookup.
 	 *
-	 * @return array<array-key, mixed>|false|null
+	 * @return array<array-key, mixed>|bool|null
 	 */
-	private function searchList(string $body, string $appId): array|false|null {
+	private function searchPage(IClient $client, CatalogueQuery $query): array|bool|null {
+		$body = $this->readCataloguePage($client, ($query->endpoint)($query->page));
+		if (!is_string($body)) {
+			return self::goesOn($body, $query);
+		}
+
+		return CatalogueList::isList($body) ? $this->searchList($body, $query->appId) : $this->searchDecoded($this->decodeCataloguePage($body), $query);
+	}
+
+	/**
+	 * Whether a page that gave nothing usable lets the lookup go on: only a
+	 * bad body (false) on a query that stops on one ends it.
+	 */
+	private static function goesOn(mixed $page, CatalogueQuery $query): bool {
+		return !($page === false && $query->stopOnBadBody);
+	}
+
+	/**
+	 * Looks the app up in a decoded page (a mirror's paged envelope).
+	 *
+	 * @param array<array-key, mixed>|false|null $decoded
+	 * @return array<array-key, mixed>|bool|null
+	 */
+	private function searchDecoded(array|false|null $decoded, CatalogueQuery $query): array|bool|null {
+		if (!is_array($decoded)) {
+			return self::goesOn($decoded, $query);
+		}
+		$this->catalogueOutcome['answered'] = true;
+		// The whole catalogue arrived regardless of the filter; keep what this instance runs.
+		$this->cacheCatalogueEntries($decoded, $this->wantedIds($query->appId));
+		$appPayload = $this->extractAppPayload($decoded, $query->appId);
+		if (is_array($appPayload)) {
+			return $appPayload;
+		}
+
+		return $this->hasPossibleNextPage($decoded, $query->page) ? true : null;
+	}
+
+	/**
+	 * Looks the app up in a catalogue that arrived as one JSON list, without
+	 * decoding the list (see {@see CatalogueList}). Caches every enabled app
+	 * it carries and the ids it lists. Returns the payload, null when the list
+	 * does not carry the app (a bare list carries no paging: it is the whole
+	 * answer), or true when the list is unreadable, to try the next page.
+	 *
+	 * @return array<array-key, mixed>|bool|null
+	 */
+	private function searchList(string $body, string $appId): array|bool|null {
 		try {
 			$list = CatalogueList::read($body, $this->wantedIds($appId));
 		} catch (UnexpectedValueException) {
 			$this->noteCatalogueFailure('no readable answer');
-			return false;
+			return true;
 		}
 		$this->catalogueOutcome['answered'] = true;
 		foreach ($list['entries'] as $id => $entry) {
 			$this->writeCachedPayload($id, $entry);
 		}
-		// Only a list that carries apps besides the one asked for is the whole
-		// catalogue; were the store to honour `filter`, its answer would say
-		// nothing about any other app.
-		if (array_diff_key($list['ids'], [$appId => true]) !== []) {
-			$this->catalogueCache->writeIndex($list['ids'], time());
-		}
+		$this->rememberIds($list['ids'], $appId);
 
 		return $list['entries'][$appId] ?? null;
+	}
+
+	/**
+	 * Keeps the ids of a list that carries apps besides the one asked for:
+	 * only that is the whole catalogue. Were the store to honour `filter`,
+	 * its answer would say nothing about any other app.
+	 *
+	 * @param array<string, true> $ids
+	 */
+	private function rememberIds(array $ids, string $appId): void {
+		if (array_diff_key($ids, [$appId => true]) !== []) {
+			$this->catalogueCache->writeIndex($ids);
+		}
 	}
 
 	/**

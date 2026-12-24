@@ -610,6 +610,7 @@ final class AppStoreSourceTest extends TestCase {
 		$file->expects($this->atLeastOnce())->method('putContent')->willThrowException(new \RuntimeException('read-only'));
 		$folder = $this->createMock(\OCP\Files\SimpleFS\ISimpleFolder::class);
 		$folder->method('getFile')->willReturn($file);
+		$folder->method('fileExists')->willReturn(true);
 		$appData = $this->createMock(\OCP\Files\IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 

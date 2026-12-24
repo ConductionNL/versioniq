@@ -45,6 +45,9 @@ trait FakesAppData {
 
 			return $this->fakeFile($name, $files);
 		});
+		$folder->method('fileExists')->willReturnCallback(static function (string $name) use (&$files): bool {
+			return array_key_exists($name, $files);
+		});
 		$folder->method('newFile')->willReturnCallback(function (string $name, mixed $content = null) use (&$files): ISimpleFile {
 			$files[$name] = (string)$content;
 
