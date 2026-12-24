@@ -41,13 +41,8 @@ class MinAgeExceptionStore {
 		if ($raw === '') {
 			return null;
 		}
-		try {
-			/** @var mixed $value */
-			$value = json_decode($raw, true, 4, JSON_THROW_ON_ERROR);
-		} catch (\JsonException) {
-			return null;
-		}
-		if (!is_array($value) || !is_string($value['version'] ?? null) || $value['version'] === '') {
+		$value = self::decode($raw);
+		if ($value === null || !is_string($value['version'] ?? null) || $value['version'] === '') {
 			return null;
 		}
 
@@ -56,6 +51,20 @@ class MinAgeExceptionStore {
 			'by' => is_string($value['by'] ?? null) ? $value['by'] : '',
 			'at' => is_string($value['at'] ?? null) ? $value['at'] : '',
 		];
+	}
+
+	/**
+	 * @return array<array-key, mixed>|null the stored JSON object, or null when it is not valid JSON or not an object
+	 */
+	private static function decode(string $raw): ?array {
+		try {
+			/** @var mixed $value */
+			$value = json_decode($raw, true, 4, JSON_THROW_ON_ERROR);
+		} catch (\JsonException) {
+			return null;
+		}
+
+		return is_array($value) ? $value : null;
 	}
 
 	/**

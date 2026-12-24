@@ -86,11 +86,8 @@ final class ReleaseNotesReader {
 		}
 
 		$text = trim(implode("\n", $collected));
-		if ($level === null || $text === '') {
-			return null;
-		}
 
-		return $text;
+		return $level === null || $text === '' ? null : $text;
 	}
 
 	/**

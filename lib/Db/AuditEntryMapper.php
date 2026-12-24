@@ -221,15 +221,21 @@ class AuditEntryMapper extends QBMapper {
 			$qb->andWhere($qb->expr()->lte('created_at', $qb->createNamedParameter($toUtc, IQueryBuilder::PARAM_STR)));
 		}
 
-		if ($appId !== null && $appId !== '') {
-			$qb->andWhere($qb->expr()->eq('app_id', $qb->createNamedParameter($appId, IQueryBuilder::PARAM_STR)));
-		}
-
-		if ($operation !== null && $operation !== '') {
-			$qb->andWhere($qb->expr()->eq('operation', $qb->createNamedParameter($operation, IQueryBuilder::PARAM_STR)));
-		}
+		$this->whereEquals($qb, 'app_id', $appId);
+		$this->whereEquals($qb, 'operation', $operation);
 
 		return $this->findEntities($qb);
+	}
+
+	/**
+	 * Narrows the query to rows whose column equals the value; null or an empty value leaves it unnarrowed.
+	 */
+	private function whereEquals(IQueryBuilder $qb, string $column, ?string $value): void {
+		if ($value === null || $value === '') {
+			return;
+		}
+
+		$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR)));
 	}
 
 	/**
@@ -248,13 +254,7 @@ class AuditEntryMapper extends QBMapper {
 			->orderBy('created_at', 'ASC')
 			->setMaxResults($batchSize);
 
-		$result = $selectQb->executeQuery();
-		$ids = [];
-		while (($id = $result->fetchOne()) !== false) {
-			$ids[] = (int)$id;
-		}
-		$result->closeCursor();
-
+		$ids = $this->idsOf($selectQb);
 		if ($ids === []) {
 			return 0;
 		}
@@ -264,5 +264,21 @@ class AuditEntryMapper extends QBMapper {
 			->where($deleteQb->expr()->in('id', $deleteQb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
 
 		return $deleteQb->executeStatement();
+	}
+
+	/**
+	 * The first column of every row the query returns, as integers.
+	 *
+	 * @return list<int>
+	 */
+	private function idsOf(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
+		$ids = [];
+		while (($id = $result->fetchOne()) !== false) {
+			$ids[] = (int)$id;
+		}
+		$result->closeCursor();
+
+		return $ids;
 	}
 }
