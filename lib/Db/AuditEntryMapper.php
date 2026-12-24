@@ -66,6 +66,23 @@ class AuditEntryMapper extends QBMapper {
 			->setMaxResults($limit)
 			->setFirstResult($offset);
 
+		foreach ($this->pageConditions($qb, $appId, $origin) as $index => $condition) {
+			if ($index === 0) {
+				$qb->where($condition);
+			} else {
+				$qb->andWhere($condition);
+			}
+		}
+
+		return $this->findEntities($qb);
+	}
+
+	/**
+	 * The where conditions of a findPage() filter, in application order.
+	 *
+	 * @return list<string|\OCP\DB\QueryBuilder\ICompositeExpression>
+	 */
+	private function pageConditions(IQueryBuilder $qb, ?string $appId, ?string $origin): array {
 		$conditions = [];
 		if ($appId !== null && $appId !== '') {
 			$conditions[] = $qb->expr()->eq('app_id', $qb->createNamedParameter($appId, IQueryBuilder::PARAM_STR));
@@ -75,15 +92,8 @@ class AuditEntryMapper extends QBMapper {
 		} elseif ($origin !== null && $origin !== '') {
 			$conditions[] = $qb->expr()->eq('origin', $qb->createNamedParameter($origin, IQueryBuilder::PARAM_STR));
 		}
-		foreach ($conditions as $index => $condition) {
-			if ($index === 0) {
-				$qb->where($condition);
-			} else {
-				$qb->andWhere($condition);
-			}
-		}
 
-		return $this->findEntities($qb);
+		return $conditions;
 	}
 
 	/**
@@ -133,11 +143,7 @@ class AuditEntryMapper extends QBMapper {
 			if (!is_string($version) || $version === '') {
 				continue;
 			}
-			$key = match ($row['status'] ?? null) {
-				AuditEntry::STATUS_SUCCESS => 'succeeded',
-				AuditEntry::STATUS_FAILURE => 'failed',
-				default => null,
-			};
+			$key = $this->outcomeKey($row['status'] ?? null);
 			if ($key === null) {
 				continue;
 			}
@@ -147,6 +153,17 @@ class AuditEntryMapper extends QBMapper {
 		$result->closeCursor();
 
 		return $counts;
+	}
+
+	/**
+	 * The counts key an install status is tallied under, or null for a status that is not counted.
+	 */
+	private function outcomeKey(mixed $status): ?string {
+		return match ($status) {
+			AuditEntry::STATUS_SUCCESS => 'succeeded',
+			AuditEntry::STATUS_FAILURE => 'failed',
+			default => null,
+		};
 	}
 
 	/**
