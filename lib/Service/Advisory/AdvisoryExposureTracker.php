@@ -86,12 +86,29 @@ class AdvisoryExposureTracker {
 		$this->trackServerVersion();
 
 		$stored = $this->loadExposures();
-		$firstRun = ($stored === null);
-		$open = $stored ?? [];
-		$active = $this->activePairs($snapshot);
+		$run = [
+			'snapshot' => $snapshot,
+			'checkedAt' => $checkedAt,
+			'firstRun' => ($stored === null),
+			'active' => $this->activePairs($snapshot),
+			'open' => $stored ?? [],
+		];
+		$this->openNew($run);
+		$this->resolveGone($run);
 
-		foreach ($active as $key => $pair) {
-			if (isset($open[$key])) {
+		$this->storeExposures($run['open']);
+	}
+
+	/**
+	 * Record an opening for every active pair that is not open yet, and open it.
+	 *
+	 * @param array{snapshot: array<string, array<string, mixed>>, checkedAt: int, firstRun: bool, active: array<string, array<string, mixed>>, open: array<string, array<string, mixed>>} $run The check.
+	 *
+	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 */
+	private function openNew(array &$run): void {
+		foreach ($run['active'] as $key => $pair) {
+			if (isset($run['open'][$key])) {
 				continue;
 			}
 
@@ -99,41 +116,53 @@ class AdvisoryExposureTracker {
 				target: $pair['target'],
 				operation: self::OPERATION_OPEN,
 				versions: new AuditedVersions(null, $pair['version'], null),
-				message: $firstRun ? self::TRACKING_STARTED : null,
+				message: $run['firstRun'] ? self::TRACKING_STARTED : null,
 				advisory: $pair,
 			);
-			$open[$key] = [
-				'openedAt' => $checkedAt,
-				'severity' => $pair['severity'],
-				'version' => $pair['version'],
-				'trackingStarted' => $firstRun,
-			];
+			$run['open'][$key] = ['openedAt' => $run['checkedAt'], 'severity' => $pair['severity'], 'version' => $pair['version'], 'trackingStarted' => $run['firstRun']];
+		}
+	}
+
+	/**
+	 * Resolve every open pair that is no longer active, unless its target was
+	 * not reached this time.
+	 *
+	 * @param array{snapshot: array<string, array<string, mixed>>, checkedAt: int, firstRun: bool, active: array<string, array<string, mixed>>, open: array<string, array<string, mixed>>} $run The check.
+	 *
+	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 */
+	private function resolveGone(array &$run): void {
+		foreach ($run['open'] as $key => $exposure) {
+			if (!isset($run['active'][$key]) && $this->recordResolution($run['snapshot'], ['key' => $key] + $exposure)) {
+				unset($run['open'][$key]);
+			}
+		}
+	}
+
+	/**
+	 * Record the resolution of one exposure; false when its target failed to
+	 * answer this time (never count a failure as a fix).
+	 *
+	 * @param array<string, array<string, mixed>> $snapshot The correlations, keyed by target.
+	 * @param array<string, mixed> $exposure The open exposure, with its `key` (`target|advisoryId`).
+	 *
+	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 */
+	private function recordResolution(array $snapshot, array $exposure): bool {
+		[$target, $advisoryId] = explode('|', $exposure['key'], 2);
+		$row = ($snapshot[$target] ?? null);
+		if (is_array($row) && ($row['error'] ?? null) !== null) {
+			return false;
 		}
 
-		foreach ($open as $key => $exposure) {
-			if (isset($active[$key])) {
-				continue;
-			}
-
-			[$target, $advisoryId] = explode('|', $key, 2);
-			$row = ($snapshot[$target] ?? null);
-			if (is_array($row) && ($row['error'] ?? null) !== null) {
-				// Not reached this time: never count a failure as a fix.
-				continue;
-			}
-
-			$installed = is_array($row) ? ($row['installedVersion'] ?? null) : null;
-			$this->record(
-				target: $target,
-				operation: self::OPERATION_RESOLVED,
-				versions: new AuditedVersions($exposure['version'] ?? null, $installed, null),
-				message: $this->howResolved(exposure: $exposure, advisoryId: $advisoryId, row: $row),
-				advisory: ['id' => $advisoryId, 'severity' => (string)($exposure['severity'] ?? AdvisorySeverity::UNKNOWN)],
-			);
-			unset($open[$key]);
-		}
-
-		$this->storeExposures($open);
+		$this->record(
+			target: $target,
+			operation: self::OPERATION_RESOLVED,
+			versions: new AuditedVersions($exposure['version'] ?? null, is_array($row) ? ($row['installedVersion'] ?? null) : null, null),
+			message: $this->howResolved(exposure: $exposure, advisoryId: $advisoryId, row: $row),
+			advisory: ['id' => $advisoryId, 'severity' => (string)($exposure['severity'] ?? AdvisorySeverity::UNKNOWN)],
+		);
+		return true;
 	}
 
 	/**
