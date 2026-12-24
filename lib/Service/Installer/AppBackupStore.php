@@ -88,15 +88,7 @@ class AppBackupStore {
 		$createdAt = $this->timeFactory->getTime();
 		$zip = $this->zipFolder($source->appPath);
 		$tablesJson = json_encode($tables, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-		$meta = [
-			'appId' => $source->appId,
-			'version' => $source->version,
-			'enabled' => $source->enabled,
-			'createdAt' => $createdAt,
-			'keptUntil' => $createdAt + $keepDays * self::DAY,
-			'sizeBytes' => (int)filesize($zip) + strlen($tablesJson),
-			'tables' => array_keys($tables),
-		];
+		$meta = self::metaOf($source, $tables, ['createdAt' => $createdAt, 'keepDays' => $keepDays, 'sizeBytes' => (int)filesize($zip) + strlen($tablesJson)]);
 		$files = [self::ZIP => $zip, self::TABLES => $tablesJson, self::META => json_encode($meta, JSON_THROW_ON_ERROR)];
 		try {
 			$this->writeBackup(name: self::FOLDER_PREFIX . $createdAt . '-' . $source->appId, files: $files);
@@ -105,6 +97,25 @@ class AppBackupStore {
 		}
 
 		return $meta;
+	}
+
+	/**
+	 * The metadata record stored beside a backup.
+	 *
+	 * @param array<string, list<array<string, mixed>>> $tables
+	 * @param array{createdAt: int, keepDays: int, sizeBytes: int} $measured
+	 * @return array{appId: string, version: string, enabled: string, createdAt: int, keptUntil: int, sizeBytes: int, tables: list<string>}
+	 */
+	private static function metaOf(BackupSource $source, array $tables, array $measured): array {
+		return [
+			'appId' => $source->appId,
+			'version' => $source->version,
+			'enabled' => $source->enabled,
+			'createdAt' => $measured['createdAt'],
+			'keptUntil' => $measured['createdAt'] + $measured['keepDays'] * self::DAY,
+			'sizeBytes' => $measured['sizeBytes'],
+			'tables' => array_keys($tables),
+		];
 	}
 
 	/**
