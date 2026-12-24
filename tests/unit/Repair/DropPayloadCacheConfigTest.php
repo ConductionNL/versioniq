@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for the repair step that marks the App Store payload cache lazy.
+ * Tests for the repair step that removes the App Store payload cache from app config.
  *
  * @category  Test
  * @package   OCA\Versioniq\Tests\Unit\Repair
@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Repair;
 
-use OCA\Versioniq\Repair\MarkPayloadCacheLazy;
+use OCA\Versioniq\Repair\DropPayloadCacheConfig;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -28,31 +28,27 @@ use RuntimeException;
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Versioniq\Repair\MarkPayloadCacheLazy
+ * @covers \OCA\Versioniq\Repair\DropPayloadCacheConfig
  * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  *
- * @spec exclude Performance repair of a cache row's storage flag; no
+ * @spec exclude Performance repair removing a retired cache's rows; no
  *  capability spec covers how the payload cache is stored.
  */
-final class MarkPayloadCacheLazyTest extends TestCase {
+final class DropPayloadCacheConfigTest extends TestCase {
 
 	public function testTheNameSaysWhatTheStepDoes(): void {
-		$step = new MarkPayloadCacheLazy($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class));
+		$step = new DropPayloadCacheConfig($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class));
 
-		$this->assertSame('Mark the App Store payload cache as lazy app config', $step->getName());
+		$this->assertSame('Remove the App Store payload cache from app config', $step->getName());
 	}
 
 	/**
-	 * Only payload cache keys are flipped, and each one is flipped TO lazy.
-	 *
-	 * Asserts the keys and the flag, not a call count: flipping `pin.*` or
-	 * `policy.*` would also move them out of the preload, and a count-only
-	 * assertion would not notice.
+	 * Only payload cache keys are deleted; `pin.*` or `policy.*` are settings.
 	 *
 	 * @return void
 	 */
-	public function testFlipsOnlyPayloadCacheKeysToLazy(): void {
-		$flipped = [];
+	public function testDeletesOnlyPayloadCacheKeys(): void {
+		$deleted = [];
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getKeys')->with('versioniq')->willReturn([
@@ -63,26 +59,17 @@ final class MarkPayloadCacheLazyTest extends TestCase {
 			'pin.openregister',
 			'policy.hermiq',
 		]);
-		$appConfig->method('updateLazy')->willReturnCallback(
-			function (string $app, string $key, bool $lazy) use (&$flipped): bool {
+		$appConfig->method('deleteKey')->willReturnCallback(
+			function (string $app, string $key) use (&$deleted): void {
 				$this->assertSame('versioniq', $app);
-				$flipped[$key] = $lazy;
-
-				return true;
+				$deleted[] = $key;
 			},
 		);
 
-		$step = new MarkPayloadCacheLazy($appConfig, $this->createMock(LoggerInterface::class));
+		$step = new DropPayloadCacheConfig($appConfig, $this->createMock(LoggerInterface::class));
 		$step->run($this->createMock(IOutput::class));
 
-		$this->assertSame(
-			[
-				'appstore.payload.mail' => true,
-				'appstore.payload_ts.mail' => true,
-				'appstore.payload.calendar' => true,
-			],
-			$flipped,
-		);
+		$this->assertSame(['appstore.payload.mail', 'appstore.payload_ts.mail', 'appstore.payload.calendar'], $deleted);
 	}
 
 	/**
@@ -91,34 +78,32 @@ final class MarkPayloadCacheLazyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingKeyDoesNotAbortTheStep(): void {
-		$flipped = [];
+		$deleted = [];
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getKeys')->willReturn(['appstore.payload.mail', 'appstore.payload.deck']);
-		$appConfig->method('updateLazy')->willReturnCallback(
-			function (string $app, string $key, bool $lazy) use (&$flipped): bool {
+		$appConfig->method('deleteKey')->willReturnCallback(
+			function (string $app, string $key) use (&$deleted): void {
 				if ($key === 'appstore.payload.mail') {
 					throw new RuntimeException('boom');
 				}
-				$flipped[] = $key;
-
-				return true;
+				$deleted[] = $key;
 			},
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		$step = new MarkPayloadCacheLazy($appConfig, $logger);
+		$step = new DropPayloadCacheConfig($appConfig, $logger);
 		$step->run($this->createMock(IOutput::class));
 
-		$this->assertSame(['appstore.payload.deck'], $flipped);
+		$this->assertSame(['appstore.payload.deck'], $deleted);
 	}
 
 	/**
 	 * Keys that cannot be listed end the step with a warning on both channels;
-	 * otherwise the step reports how many keys it flipped (an update that
-	 * changes nothing is not counted).
+	 * otherwise the step reports how many keys it deleted (a failed delete is
+	 * not counted).
 	 */
 	public function testTheWarningsAndTheReportLine(): void {
 		$lines = [];
@@ -135,17 +120,22 @@ final class MarkPayloadCacheLazyTest extends TestCase {
 
 		$broken = $this->createMock(IAppConfig::class);
 		$broken->method('getKeys')->willThrowException(new RuntimeException('db down'));
-		(new MarkPayloadCacheLazy($broken, $logger))->run($output);
+		(new DropPayloadCacheConfig($broken, $logger))->run($output);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getKeys')->willReturn(['appstore.payload.mail', 'other', 'appstore.payload.deck']);
-		$appConfig->method('updateLazy')->willReturnCallback(static fn (string $app, string $key, bool $lazy): bool => $key === 'appstore.payload.deck');
-		(new MarkPayloadCacheLazy($appConfig, $logger))->run($output);
+		$appConfig->method('deleteKey')->willReturnCallback(static function (string $app, string $key): void {
+			if ($key !== 'appstore.payload.deck') {
+				throw new RuntimeException('locked');
+			}
+		});
+		(new DropPayloadCacheConfig($appConfig, $logger))->run($output);
 
 		$this->assertSame([
-			['log', '[MarkPayloadCacheLazy] Could not list app config keys: db down', 'versioniq'],
+			['log', '[DropPayloadCacheConfig] Could not list app config keys: db down', 'versioniq'],
 			['warning', 'Could not list app config keys: db down'],
-			['info', 'Marked 1 App Store payload cache keys lazy'],
+			['log', '[DropPayloadCacheConfig] Could not delete appstore.payload.mail: locked', 'versioniq'],
+			['info', 'Removed 1 App Store payload cache keys from app config'],
 		], $lines);
 	}
 }
