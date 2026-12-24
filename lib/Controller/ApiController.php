@@ -1277,6 +1277,137 @@ class ApiController extends OCSController {
 	}
 
 	/**
+	 * One read-only row per app the policy file names.
+	 *
+	 * @param array<string, string> $levels Level per app id
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function filePolicyRows(array $levels, string $readAt): array {
+		$rows = [];
+		foreach ($levels as $appId => $level) {
+			$rows[] = ['appId' => $appId, 'level' => $level, 'setBy' => 'file', 'setAt' => $readAt, 'blockedVersions' => $this->autoUpdate->attemptLedger->blockedVersions($appId)];
+		}
+
+		return $rows;
+	}
+
+	/** The first problem in the window, schedule, default level or time zone of a settings update, else null. */
+	private function settingsRequestProblem(string $window, mixed $schedule, string $defaultLevel): ?DataResponse {
+		return $this->autoUpdateSettingsProblem($window, $schedule)
+			?? $this->defaultLevelProblem($defaultLevel)
+			?? $this->timeZoneProblem();
+	}
+
+	/**
+	 * The `enabled` request value, or null when omitted.
+	 *
+	 * The null default is load-bearing, as it was with getParam() and no
+	 * default: an omitted `enabled` must leave the kill switch untouched,
+	 * which is a different thing from `enabled=0` turning it off.
+	 *
+	 * AN EMPTY STRING IS AN EXPLICIT FALSE, not "unspecified". A declared
+	 * string parameter means Nextcloud casts what arrives, and PHP casts a
+	 * JSON `false` to "" rather than "0". readBinaryBool() answers an
+	 * unrecognised string with its default — the CURRENT stored value — so
+	 * without this normalisation, switching the kill switch off returned
+	 * 200 and changed nothing. The caller now sends '1'/'0', and this is
+	 * the belt to that braces: any client that sends a bare `false` still
+	 * gets the behaviour it asked for.
+	 */
+	private function enabledSwitchParam(?string $enabled): ?string {
+		$enabled ??= $this->optionalStringParam('autoUpdateEnabled');
+
+		return ($enabled === '') ? '0' : $enabled;
+	}
+
+	/** Store the default level when the request carries one. */
+	private function storeDefaultLevel(string $level): void {
+		if ($level !== '') {
+			$this->autoUpdate->settingsStore->setDefaultLevel($level);
+		}
+	}
+
+	/**
+	 * The policy file's contents and the reason it could not be read, if any.
+	 *
+	 * @return array{0: PolicyFileContents, 1: ?string}
+	 */
+	private function readPolicyFile(): array {
+		$file = new PolicyFileContents(false, null, null, []);
+		try {
+			return [$this->autoUpdate->policySource?->current() ?? $file, null];
+		} catch (PolicyFileException $failure) {
+			return [$file, $failure->getMessage()];
+		}
+	}
+
+	/**
+	 * The settings as stored, with the notice and the caps and the schedule.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function storedSettingsAnswer(): array {
+		return $this->storedSettingsView() + [
+			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
+			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
+		] + $this->autoUpdateCaps() + $this->scheduleView();
+	}
+
+	/**
+	 * Store the run caps, the schedule, the minimum age and the approval rule the request carries.
+	 *
+	 * @param array<string, int|null> $caps The validated caps
+	 */
+	private function storeCapsAndSchedule(array $caps, mixed $schedule): void {
+		$this->storeCaps($caps);
+		$this->storeSchedule($schedule);
+		$minAgeDays = $this->optionalMinAgeDays();
+		$this->storeMinAgeDays($minAgeDays === false ? null : $minAgeDays);
+		$this->storeApprovalRule();
+	}
+
+	/**
+	 * The validated caps, or the first refusal of the caps, notice and minimum age.
+	 * Both caps are checked before anything is stored, so a bad one changes
+	 * nothing (autoupdate-run-batching D4).
+	 *
+	 * @return array<string, int|null>|DataResponse<int, array<string, mixed>, array<string, mixed>>
+	 */
+	private function capsOrRefusal(?string $noticeDays, ?string $noticeGroup): array|DataResponse {
+		$caps = $this->capParams();
+
+		return $caps instanceof DataResponse ? $caps : ($this->noticeRefusal($noticeDays, $noticeGroup) ?? $this->minAgeProblem() ?? $caps);
+	}
+
+	/** 403 for a non-administrator, 409 in file mode, else null. */
+	private function adminWriteRefusal(): ?DataResponse {
+		if (!$this->isAdmin()) {
+			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $this->fileModeRefusal();
+	}
+
+	/** 400 when `minAgeDays` is present and not a whole number from 0 to 90, else null. */
+	private function minAgeProblem(): ?DataResponse {
+		return $this->optionalMinAgeDays() === false ? self::minAgeRefusal() : null;
+	}
+
+	/** 400 naming the levels a policy may take. */
+	private static function levelRefusal(): DataResponse {
+		return new DataResponse(
+			['message' => 'level must be one of: ' . implode(', ', Policy::VALID_LEVELS) . '.'],
+			Http::STATUS_BAD_REQUEST
+		);
+	}
+
+	/** The current UTC time as an ATOM string. */
+	private function utcNowAtom(): string {
+		return $this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM);
+	}
+
+	/**
 	 * The answer of GET /api/policies in file mode (design D4): the file's
 	 * settings and levels, read-only, and `managedBy` naming the file, when it
 	 * was read and why it cannot be used, if it cannot.
@@ -1286,30 +1417,18 @@ class ApiController extends OCSController {
 	 * @return array<string, mixed>
 	 */
 	private function filePolicies(): array {
-		$source = $this->autoUpdate->policySource;
-		$readAt = $this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM);
-		$error = null;
-		$file = new PolicyFileContents(false, null, null, []);
-		try {
-			$file = $source?->current() ?? $file;
-		} catch (PolicyFileException $failure) {
-			$error = $failure->getMessage();
-		}
-
-		$policies = [];
-		foreach ($file->policies as $appId => $level) {
-			$policies[] = ['appId' => $appId, 'level' => $level, 'setBy' => 'file', 'setAt' => $readAt, 'blockedVersions' => $this->autoUpdate->attemptLedger->blockedVersions($appId)];
-		}
+		$readAt = $this->utcNowAtom();
+		[$file, $error] = $this->readPolicyFile();
 
 		return [
-			'policies' => $policies,
+			'policies' => $this->filePolicyRows($file->policies, $readAt),
 			'autoUpdateEnabled' => $file->enabled ?? false,
 			'autoUpdateWindow' => $file->window ?? AutoUpdateWindow::DEFAULT_WINDOW,
 			'autoUpdateTimeZone' => $this->autoUpdate->settingsStore->getTimeZoneName(),
 			'autoUpdateDefaultLevel' => $file->defaultLevel ?? Policy::LEVEL_NONE,
 			'approvalRequiredFor' => $this->autoUpdate->settingsStore->getApprovalRequiredFor(),
 			'autoApplyPatches' => $this->autoUpdate->settingsStore->getAutoApplyPatches(),
-			'managedBy' => ['file' => $source?->filePath(), 'readAt' => $readAt, 'error' => $error],
+			'managedBy' => ['file' => $this->autoUpdate->policySource?->filePath(), 'readAt' => $readAt, 'error' => $error],
 			'groups' => self::groupsPayload($this->autoUpdate->groupStore->all()),
 			'waiting' => (object)$this->autoUpdate->settingsStore->getDeferred(),
 			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
@@ -1486,39 +1605,23 @@ class ApiController extends OCSController {
 
 		$level = $this->stringParam('level', '');
 		if (!Policy::isValidLevel($level)) {
-			return new DataResponse(
-				['message' => 'level must be one of: ' . implode(', ', Policy::VALID_LEVELS) . '.'],
-				Http::STATUS_BAD_REQUEST
-			);
+			return self::levelRefusal();
 		}
 
+		$stored = $this->autoUpdate->policyStore->get($appId);
 		// An omitted requireApproval keeps what the app's policy had, so a
 		// level change from an older client never drops the approval step.
-		$approval = $this->readBinaryBool(
-			$requireApproval === '' ? '0' : $requireApproval,
-			$this->autoUpdate->policyStore->get($appId)?->requireApproval ?? false,
-		);
+		$approval = $this->readBinaryBool($requireApproval === '' ? '0' : $requireApproval, $stored?->requireApproval ?? false);
 		// Left out, the switch keeps its stored value (pinning-ranges-and-skips).
-		$holdManual = $this->readBinaryBool(
-			$holdManual ?? $this->rawParam('holdManual'),
-			$this->autoUpdate->policyStore->get($appId)?->holdManual ?? false
-		);
+		$holdManual = $this->readBinaryBool($holdManual ?? $this->rawParam('holdManual'), $stored?->holdManual ?? false);
 		$minAgeDays = $this->optionalMinAgeDays();
 		if ($minAgeDays === false) {
 			return self::minAgeRefusal();
 		}
 
-		$policy = new Policy(
-			$level,
-			$user->getUID(),
-			$this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
-			$approval,
-			$holdManual,
-			$minAgeDays,
-		);
-		$before = $this->reports->ruleAudit === null ? null : $this->autoUpdate->policyStore->get($appId)?->level;
+		$policy = new Policy($level, $user->getUID(), $this->utcNowAtom(), $approval, $holdManual, $minAgeDays);
 		$this->autoUpdate->policyStore->set($appId, $policy);
-		$this->reports->ruleAudit?->policySet($user->getUID(), $appId, $before, $level);
+		$this->reports->ruleAudit?->policySet($user->getUID(), $appId, $stored?->level, $level);
 
 		return new DataResponse(['appId' => $appId, 'policy' => $policy->toArray()]);
 	}
@@ -1635,78 +1738,39 @@ class ApiController extends OCSController {
 	#[ApiRoute(verb: 'PUT', url: '/api/auto-update/settings')]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1/auto-update/settings', postfix: 'v1')]
 	public function updateAutoUpdateSettings(?string $enabled = null, ?string $noticeDays = null, ?string $noticeGroup = null, mixed $schedule = null): DataResponse {
-		if (!$this->isAdmin()) {
-			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$refusal = $this->fileModeRefusal();
+		$refusal = $this->adminWriteRefusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		// The null default is load-bearing, as it was with getParam() and no
-		// default: an omitted `enabled` must leave the kill switch untouched,
-		// which is a different thing from `enabled=0` turning it off.
-		//
-		// AN EMPTY STRING IS AN EXPLICIT FALSE, not "unspecified". A declared
-		// string parameter means Nextcloud casts what arrives, and PHP casts a
-		// JSON `false` to "" rather than "0". readBinaryBool() answers an
-		// unrecognised string with its default — the CURRENT stored value — so
-		// without this normalisation, switching the kill switch off returned
-		// 200 and changed nothing. The caller now sends '1'/'0', and this is
-		// the belt to that braces: any client that sends a bare `false` still
-		// gets the behaviour it asked for.
+		// An omitted `enabled` leaves the kill switch untouched; see enabledSwitchParam().
 		// GET names these autoUpdateEnabled/Window/DefaultLevel; a client that sends
 		// those names back has them checked and stored, not silently dropped.
-		$enabled ??= $this->optionalStringParam('autoUpdateEnabled');
-		$enabledParam = ($enabled === '') ? '0' : $enabled;
+		$enabledParam = $this->enabledSwitchParam($enabled);
 		$windowParam = $this->stringParam('window', $this->stringParam('autoUpdateWindow', ''));
-
+		$defaultLevelParam = $this->stringParam('defaultLevel', $this->stringParam('autoUpdateDefaultLevel', ''));
 		// The window and the schedule are checked in full before anything is written, so a bad
 		// one leaves the switch and the window as they were (autoupdate-schedules, D6).
 		/** @var mixed $scheduleParam */
 		$scheduleParam = $schedule ?? $this->rawParam('schedule');
-		$defaultLevelParam = $this->stringParam('defaultLevel', $this->stringParam('autoUpdateDefaultLevel', ''));
-		$problem = $this->autoUpdateSettingsProblem($windowParam, $scheduleParam)
-			?? $this->defaultLevelProblem($defaultLevelParam)
-			?? $this->timeZoneProblem();
+		$problem = $this->settingsRequestProblem($windowParam, $scheduleParam, $defaultLevelParam);
 		if ($problem !== null) {
 			return $problem;
 		}
 
-		// autoupdate-run-batching D4: both caps are checked before anything is
-		// stored, so a bad one changes nothing.
-		$caps = $this->capParams();
+		$caps = $this->capsOrRefusal($noticeDays, $noticeGroup);
 		if ($caps instanceof DataResponse) {
 			return $caps;
-		}
-
-		$noticeRefusal = $this->noticeRefusal($noticeDays, $noticeGroup);
-		if ($noticeRefusal !== null) {
-			return $noticeRefusal;
-		}
-
-		$minAgeDays = $this->optionalMinAgeDays();
-		if ($minAgeDays === false) {
-			return self::minAgeRefusal();
 		}
 
 		$before = $this->reports->ruleAudit === null ? [] : $this->autoUpdateRule();
 		$this->storeNotice($noticeDays, $noticeGroup);
 		$this->storeSwitchAndWindow($enabledParam, $windowParam);
-		if ($defaultLevelParam !== '') {
-			$this->autoUpdate->settingsStore->setDefaultLevel($defaultLevelParam);
-		}
-		$this->storeCaps($caps);
-		$this->storeSchedule($scheduleParam);
-		$this->storeMinAgeDays($minAgeDays);
-		$this->storeApprovalRule();
+		$this->storeDefaultLevel($defaultLevelParam);
+		$this->storeCapsAndSchedule($caps, $scheduleParam);
 		$this->reports->ruleAudit?->autoUpdateSettings($this->callerUid(), $before, $this->autoUpdateRule());
 
-		return new DataResponse($this->storedSettingsView() + [
-			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
-			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
-		] + $this->autoUpdateCaps() + $this->scheduleView());
+		return new DataResponse($this->storedSettingsAnswer());
 	}
 
 	/**
