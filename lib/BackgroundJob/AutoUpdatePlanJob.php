@@ -121,11 +121,7 @@ class AutoUpdatePlanJob extends TimedJob {
 		if (($result['hasError'] ?? false) === true) {
 			return self::entry(self::STATE_SOURCE_ERROR, $minAgeDays, $installed);
 		}
-		$entries = [];
-		foreach ($result['availableVersions'] ?? [] as $listed) {
-			$released = $listed['releasedAt'] ?? null;
-			$entries[] = ['version' => (string)$listed['version'], 'releasedAt' => is_string($released) ? $released : null];
-		}
+		$entries = self::listedEntries($result['availableVersions'] ?? []);
 		if ($this->install->planner === null) {
 			return self::entry(self::STATE_FAILED, $minAgeDays, $installed);
 		}
@@ -138,6 +134,22 @@ class AutoUpdatePlanJob extends TimedJob {
 			'securityBypass' => $plan['securityBypass'],
 			'exception' => $plan['exception'],
 		]);
+	}
+
+	/**
+	 * The listed releases reduced to version and release date.
+	 *
+	 * @param array<int, array<string, mixed>> $available
+	 *
+	 * @return list<array{version: string, releasedAt: ?string}>
+	 */
+	private static function listedEntries(array $available): array {
+		$entries = [];
+		foreach ($available as $listed) {
+			$released = $listed['releasedAt'] ?? null;
+			$entries[] = ['version' => (string)$listed['version'], 'releasedAt' => is_string($released) ? $released : null];
+		}
+		return $entries;
 	}
 
 	/**
