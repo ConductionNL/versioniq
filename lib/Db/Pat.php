@@ -140,18 +140,27 @@ class Pat extends Entity {
 	}
 
 	/**
+	 * The scopes the last validation saw, or null when none were stored or the value is not JSON.
+	 *
+	 * @return array<array-key, mixed>|null
+	 */
+	private function validatedScopes(): ?array {
+		$lastValidated = $this->lastValidatedScopes;
+		if (!is_string($lastValidated) || $lastValidated === '') {
+			return null;
+		}
+
+		/** @var mixed $decoded */
+		$decoded = json_decode($lastValidated, true);
+
+		return is_array($decoded) ? $decoded : null;
+	}
+
+	/**
 	 * @return array<string, mixed>
 	 */
 	public function toRedacted(): array {
-		$validated = null;
-		$lastValidated = $this->lastValidatedScopes;
-		if (is_string($lastValidated) && $lastValidated !== '') {
-			/** @var mixed $decoded */
-			$decoded = json_decode($lastValidated, true);
-			if (is_array($decoded)) {
-				$validated = $decoded;
-			}
-		}
+		$validated = $this->validatedScopes();
 
 		return [
 			'id' => $this->getId(),

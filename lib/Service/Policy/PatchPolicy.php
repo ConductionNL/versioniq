@@ -128,17 +128,24 @@ final class PatchPolicy {
 			if (!array_key_exists($severity, $raw)) {
 				continue;
 			}
-			$row = $raw[$severity];
-			if (!is_array($row)) {
-				throw new InvalidArgumentException('security.' . $severity . ' must be an object.');
-			}
-			$security[$severity] = [
-				'deadlineDays' => self::deadlineFrom($severity, $row['deadlineDays'] ?? null),
-				'handling' => self::oneOf('security.' . $severity . '.handling', $row['handling'] ?? self::HANDLING_SCHEDULED, self::SECURITY_HANDLINGS),
-			];
+			$security[$severity] = self::securityRow($severity, $raw[$severity]);
 		}
 
 		return $security;
+	}
+
+	/**
+	 * @return array{deadlineDays: ?int, handling: string}
+	 */
+	private static function securityRow(string $severity, mixed $row): array {
+		if (!is_array($row)) {
+			throw new InvalidArgumentException('security.' . $severity . ' must be an object.');
+		}
+
+		return [
+			'deadlineDays' => self::deadlineFrom($severity, $row['deadlineDays'] ?? null),
+			'handling' => self::oneOf('security.' . $severity . '.handling', $row['handling'] ?? self::HANDLING_SCHEDULED, self::SECURITY_HANDLINGS),
+		];
 	}
 
 	private static function deadlineFrom(string $severity, mixed $raw): ?int {
