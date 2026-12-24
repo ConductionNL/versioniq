@@ -11,12 +11,16 @@ Versioniq MUST keep all of its state in the Nextcloud instance it runs on: its d
 
 #### Scenario: An instance with no internet access points Versioniq at internal mirrors
 
+@e2e exclude covered by tests/unit/Service/Advisory/NextcloudAdvisoryFeedTest.php::testAConfiguredMirrorIsTheOnlyAddressTheFeedIsReadFrom, tests/unit/Service/Source/ForgeRegistryTest.php::testApiBaseOverrideIsApplied and tests/unit/Service/Source/AppStoreFetchGoldenTest.php (phpunit)
+
 - **GIVEN** an admin sets `appstore.api_base`, `forge.github.api_base` and `advisory.feed_base` to internal mirror addresses
 - **WHEN** Versioniq lists versions, installs a version and refreshes advisories
 - **THEN** every outbound request MUST go to the mirror addresses
 - **AND** no request MUST go to apps.nextcloud.com, api.github.com or a Conduction host
 
 #### Scenario: Versioniq keeps working when Conduction's services are unreachable
+
+@e2e exclude covered by tests/unit/Service/NoConductionHostTest.php::testNoStringInTheBackendNamesAConductionHost (phpunit): the backend names no Conduction host, so no feature can depend on one
 
 - **GIVEN** no Conduction host can be reached from the instance
 - **WHEN** an admin uses any feature of Versioniq

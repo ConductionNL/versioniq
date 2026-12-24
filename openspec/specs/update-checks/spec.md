@@ -20,6 +20,8 @@ A dry run MUST validate the unpacked package's `appinfo/info.xml` with the same 
 
 #### Scenario: A dry run catches a missing PHP extension
 
+@e2e exclude covered by tests/unit/Service/InstallerDryRunSideEffectsTest.php::testASignedDryRunValidatesTheUnpackedPackageAndChangesNothing, data set "a PHP extension is missing" (phpunit)
+
 - **GIVEN** the App Store package of `openregister` 2.4.0 requires a PHP extension the server lacks
 - **WHEN** an admin runs a dry run of 2.4.0 from the picker
 - **THEN** the result MUST report the failed dependency check

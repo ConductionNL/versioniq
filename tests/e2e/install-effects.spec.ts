@@ -89,6 +89,7 @@ test.describe("install effects", () => {
 	});
 
 	// --- artifact-cache ----------------------------------------------------
+	// @e2e artifact-cache::successful-install-populates-the-cache
 	test("a successful install populates the artifact cache", async ({
 		page,
 	}) => {

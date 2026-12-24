@@ -180,8 +180,6 @@ Before a real install replaces an app, Versioniq MUST keep a backup of the old a
 
 #### Scenario: The install result names the backup
 
-@e2e exclude covered by tests/unit/Service/Installer/InstallBackupTest.php::testABackupDumpsTheAppsTablesAndNamesSizeAndKeepDate (phpunit)
-
 - **GIVEN** `backup.keep_days` is 14
 - **WHEN** an admin updates Dossiq on 1 October
 - **THEN** the result MUST show "Backup made: database and app folder" with its size and "kept until 15 Oct"
@@ -199,6 +197,8 @@ Before a real install replaces an app, Versioniq MUST keep a backup of the old a
 When an install ends installed-but-broken, the result MUST offer "Restore installation". Restoring MUST put back the old app folder and the app's tables from the backup made before that install, then the previous installed version and enabled state. It MUST require password confirmation. Without a backup it MUST refuse and point to a rollback instead.
 
 #### Scenario: A failed migration is undone
+
+@e2e exclude covered by tests/unit/Service/Installer/AppRestorerTest.php::testARestorePutsBackFolderTablesVersionAndEnabledStateInThatOrder (phpunit)
 
 - **GIVEN** an update of Dossiq to 0.4.50 applied one migration and then failed to finalize
 - **WHEN** the admin chooses "Restore installation" and confirms their password
@@ -229,6 +229,8 @@ The system MUST take a snapshot of every app it manages, recording per app the i
 An admin MUST be able to pick a snapshot, or a date that selects the newest snapshot taken on or before it, and see a plan with one step per app: unchanged, downgrade, upgrade, pinned elsewhere, removed since, or added since. A check MUST run a dry-run install for every downgrade step and show the migrations it would orphan, without changing anything. A run MUST take a snapshot first, ask for the password once, and install the downgrade and upgrade steps one app at a time through the standard install path, from the snapshot's source, newest change first. Pinned steps MUST be skipped unless the admin chose to move the pins. Removed and added apps MUST be left alone. A run MUST stop at the first failure and offer to continue with the rest. The start and the end of a run MUST be recorded in the audit trail with the snapshot and the counts of steps that succeeded, failed and were skipped.
 
 #### Scenario: Last night's updates are undone
+
+@e2e exclude covered by tests/unit/Service/Snapshot/RollbackRunnerTest.php::testEveryMoveIsInstalledInOrderFromTheSnapshotSource and tests/unit/Service/Snapshot/RollbackRunLogTest.php::testTheStartRowNamesTheSnapshotAndTheSteps (phpunit)
 
 - **GIVEN** last night's sweep moved `openregister` from 2.3.0 to 2.3.4 and `opencatalogi` from 1.8.0 to 1.8.2, after a `before_auto_update` snapshot
 - **WHEN** alice picks that snapshot on the History tab, runs the check, and runs the plan
