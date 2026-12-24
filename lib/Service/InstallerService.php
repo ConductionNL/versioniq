@@ -1563,10 +1563,7 @@ class InstallerService implements InstallerServiceInterface {
 		$overrideAdded = false;
 		$installed = false;
 		try {
-			if ($this->shouldEnterMaintenance($install->run)) {
-				$maintenanceWasSet = true;
-				$this->server->configs->config->setSystemValue('maintenance', true);
-			}
+			$maintenanceWasSet = $this->enterMaintenance($install->run);
 			$overrideAdded = $this->applyForceOverride($install->run);
 			$outcome = $this->installAndReport($install);
 			$installed = $outcome['statusCode'] === Http::STATUS_OK;
@@ -1575,14 +1572,8 @@ class InstallerService implements InstallerServiceInterface {
 			}
 
 			return $outcome;
-		} catch (UntrustedSourceException $error) {
-			return $this->installEnvelope(Http::STATUS_FORBIDDEN, $this->briefPayload($install->run, $error->getMessage()));
-		} catch (ShaMismatchException $error) {
-			return $this->shaMismatchOutcome($install, $error);
-		} catch (InstallFailure $failure) {
-			return $install->run->withDebugLog($this->installFailureOutcome($install->run, $failure), $this->installerDebugLog($install->source));
 		} catch (Exception $error) {
-			return $this->classifiedFailureOutcome($install->run, $this->installerDebugLog($install->source), $error);
+			return $this->installErrorOutcome($install, $error);
 		} finally {
 			if ($overrideAdded && !$installed) {
 				$this->state->forceOverrides->remove($install->run->request->target->appId);
@@ -1591,6 +1582,36 @@ class InstallerService implements InstallerServiceInterface {
 				$this->server->configs->config->setSystemValue('maintenance', false);
 			}
 		}
+	}
+
+	/** Puts the instance in maintenance mode when the run needs it; returns whether it did. */
+	private function enterMaintenance(InstallRun $run): bool {
+		if (!$this->shouldEnterMaintenance($run)) {
+			return false;
+		}
+		$this->server->configs->config->setSystemValue('maintenance', true);
+
+		return true;
+	}
+
+	/**
+	 * Maps an install exception to its response envelope: untrusted source,
+	 * checksum mismatch and install failures each have their own outcome.
+	 *
+	 * @return array{statusCode:int, payload:array<string, mixed>}
+	 */
+	private function installErrorOutcome(ReleaseInstall $install, Exception $error): array {
+		if ($error instanceof UntrustedSourceException) {
+			return $this->installEnvelope(Http::STATUS_FORBIDDEN, $this->briefPayload($install->run, $error->getMessage()));
+		}
+		if ($error instanceof ShaMismatchException) {
+			return $this->shaMismatchOutcome($install, $error);
+		}
+		if ($error instanceof InstallFailure) {
+			return $install->run->withDebugLog($this->installFailureOutcome($install->run, $error), $this->installerDebugLog($install->source));
+		}
+
+		return $this->classifiedFailureOutcome($install->run, $this->installerDebugLog($install->source), $error);
 	}
 
 	/**
