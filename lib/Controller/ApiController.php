@@ -1051,28 +1051,64 @@ class ApiController extends OCSController {
 			return $user;
 		}
 
+		$installedVersion = $this->installedVersionOf($appId);
+		$pin = $this->pinRefusal($installedVersion) ?? $this->newPin($installedVersion, $user);
+		if ($pin instanceof DataResponse) {
+			return $pin;
+		}
+
+		$this->autoUpdate->pinStore->set($appId, $pin);
+
+		return new DataResponse(['appId' => $appId, 'pin' => $pin->toArray()]);
+	}
+
+	/**
+	 * The installed version of an app; '' when it is not installed (Nextcloud
+	 * answers '0' for an app it has no info.xml for).
+	 *
+	 * @spec openspec/specs/version-pinning/spec.md
+	 */
+	private function installedVersionOf(string $appId): string {
 		try {
 			$installedVersion = $this->install->appManager->getAppVersion($appId, false);
 		} catch (\Exception) {
-			$installedVersion = '';
+			return '';
 		}
-		// Nextcloud answers '0' for an app it has no info.xml for, so '0' is "not installed" too.
-		if ($installedVersion === '' || $installedVersion === '0') {
+		return $installedVersion === '0' ? '' : $installedVersion;
+	}
+
+	/**
+	 * Why the pin may not be stored: the app is not installed, or a `version`
+	 * other than the installed one was supplied; null when it may.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
+	 *
+	 * @spec openspec/specs/version-pinning/spec.md
+	 */
+	private function pinRefusal(string $installedVersion): ?DataResponse {
+		if ($installedVersion === '') {
 			return new DataResponse(['message' => 'App is not installed.'], Http::STATUS_BAD_REQUEST);
 		}
 
 		$requestedVersion = $this->stringParam('version', '');
 		if ($requestedVersion !== '' && $requestedVersion !== $installedVersion) {
-			return new DataResponse(
-				['message' => 'Only the installed version can be pinned.'],
-				Http::STATUS_BAD_REQUEST
-			);
+			return new DataResponse(['message' => 'Only the installed version can be pinned.'], Http::STATUS_BAD_REQUEST);
 		}
+		return null;
+	}
 
+	/**
+	 * The pin of the installed version by this admin, with the request's
+	 * reason; the refusal when the pin is invalid.
+	 *
+	 * @return Pin|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>
+	 *
+	 * @spec openspec/specs/version-pinning/spec.md
+	 */
+	private function newPin(string $installedVersion, IUser $user): Pin|DataResponse {
 		$reason = $this->stringParam('reason', '');
-
 		try {
-			$pin = new Pin(
+			return new Pin(
 				$installedVersion,
 				$user->getUID(),
 				$this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
@@ -1081,13 +1117,6 @@ class ApiController extends OCSController {
 		} catch (InvalidArgumentException $error) {
 			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
-
-		$this->autoUpdate->pinStore->set($appId, $pin);
-
-		return new DataResponse([
-			'appId' => $appId,
-			'pin' => $pin->toArray(),
-		]);
 	}
 
 	/**
