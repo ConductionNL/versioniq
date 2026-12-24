@@ -197,20 +197,13 @@ class MinimumAgePlanner {
 	 */
 	private function liveException(AgeQuery $query): ?string {
 		$appId = $query->target->appId;
-		$installedVersion = $query->installedVersion;
-		$byVersion = $query->byVersion;
 		$stored = $this->exceptions->get($appId);
 		if ($stored === null) {
 			return null;
 		}
 		$version = $stored['version'];
 
-		$reason = match (true) {
-			version_compare($installedVersion, $version, '>=') => 'version ' . $installedVersion . ' is installed',
-			!isset($byVersion[$version]) => 'the source no longer lists it',
-			!$this->minimumAgeRule->isHeld($appId, $byVersion[$version], $query->target->minAgeDays, $query->now()) => 'it reached the minimum age',
-			default => null,
-		};
+		$reason = $this->doneBecause($query, $version);
 		if ($reason === null) {
 			return $version;
 		}
@@ -218,12 +211,24 @@ class MinimumAgePlanner {
 		$this->exceptions->remove($appId);
 		$this->auditLogger->record(
 			new AuditSubject('', $appId, AuditLogger::OPERATION_SETTINGS),
-			new AuditedVersions($installedVersion, $version, null),
+			new AuditedVersions($query->installedVersion, $version, null),
 			AuditLogger::STATUS_SUCCESS,
 			sprintf('Minimum-age exception for %s removed: %s', $version, $reason),
 		);
 
 		return null;
+	}
+
+	/**
+	 * Why the exception for $version has done its work, or null while it still has some.
+	 */
+	private function doneBecause(AgeQuery $query, string $version): ?string {
+		return match (true) {
+			version_compare($query->installedVersion, $version, '>=') => 'version ' . $query->installedVersion . ' is installed',
+			!isset($query->byVersion[$version]) => 'the source no longer lists it',
+			!$this->minimumAgeRule->isHeld($query->target->appId, $query->byVersion[$version], $query->target->minAgeDays, $query->now()) => 'it reached the minimum age',
+			default => null,
+		};
 	}
 
 	/**

@@ -81,35 +81,48 @@ class CommandCheck {
 	 */
 	private function collect($process, array $pipes, int $timeout): array {
 		$streams = [$pipes[1], $pipes[2]];
-		foreach ($streams as $stream) {
-			stream_set_blocking($stream, false);
-		}
-		$deadline = microtime(true) + $timeout;
-		$output = '';
-		$exitCode = null;
-		$timedOut = false;
+		array_walk($streams, static fn ($stream): bool => stream_set_blocking($stream, false));
+		[$exitCode, $output, $timedOut] = $this->poll($process, $streams, microtime(true) + $timeout);
+		$output = self::keepTail($output . $this->drain($streams));
+		$this->close($process, $streams);
 
+		return [$exitCode, $output, $timedOut];
+	}
+
+	/**
+	 * Reads the streams until the program exits or the deadline passes, killing it then.
+	 *
+	 * @param resource $process
+	 * @param list<resource> $streams
+	 * @return array{0: ?int, 1: string, 2: bool} exit code, output tail, timed out
+	 */
+	private function poll($process, array $streams, float $deadline): array {
+		$output = '';
 		while (true) {
 			$output = self::keepTail($output . $this->readAvailable($streams));
 			$status = proc_get_status($process);
 			if (!$status['running']) {
-				$exitCode = $status['exitcode'];
-				break;
+				return [$status['exitcode'], $output, false];
 			}
 			if (microtime(true) >= $deadline) {
-				$timedOut = true;
 				proc_terminate($process, 9);
-				break;
+
+				return [null, $output, true];
 			}
 		}
-		// Whatever the program wrote just before it exited.
-		$output = self::keepTail($output . $this->drain($streams));
+	}
+
+	/**
+	 * Closes the streams, then the process.
+	 *
+	 * @param resource $process
+	 * @param list<resource> $streams
+	 */
+	private function close($process, array $streams): void {
 		foreach ($streams as $stream) {
 			fclose($stream);
 		}
 		proc_close($process);
-
-		return [$exitCode, $output, $timedOut];
 	}
 
 	/**
