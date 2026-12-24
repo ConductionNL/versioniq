@@ -85,47 +85,86 @@ class AdvisoryRefreshJob extends TimedJob {
 			// half then throws.
 			$this->steps->resultStore->save($correlations, $this->time->getTime());
 			$saved = true;
-			$this->stampTriage($correlations);
-
-			// Record what the new snapshot opened and resolved, and a server
-			// upgrade, in the audit history (audit-security-reports D1, D3).
-			// Its own guard: a failure here must not stop the notifications.
-			try {
-				$this->steps->exposureTracker?->track($correlations, $this->time->getTime());
-			} catch (\Throwable $error) {
-				$this->logger->error('AdvisoryRefreshJob: advisory exposure could not be recorded', ['message' => $error->getMessage()]);
-			}
-
-			$unreached = count(array_filter(
-				$correlations,
-				static fn (array $entry): bool => ($entry['error'] ?? null) !== null,
-			));
-			if ($unreached > 0) {
-				// Said out loud, because "correlated" and "correlated except
-				// for 30 apps whose source did not answer" look identical in
-				// a UI that only renders badges for what it found.
-				$this->logger->warning('AdvisoryRefreshJob: some apps could not be correlated', [
-					'unreached' => $unreached,
-					'total' => count($correlations),
-				]);
-			}
-
-			$fired = $this->steps->advisoryNotifier->notifyNewAdvisories($correlations);
-			if ($fired > 0) {
-				$this->logger->info('AdvisoryRefreshJob: raised advisory notifications', ['count' => $fired]);
-			}
-
-			// The weekly digest of everything that is NOT urgent. It rate-
-			// limits itself, so calling it on every sweep is correct — the
-			// sweep runs up to 24 times a day and the digest still sends once
-			// a week.
-			$digested = $this->steps->digestNotifier->sendIfDue($correlations, $this->time->getTime());
-			if ($digested > 0) {
-				$this->logger->info('AdvisoryRefreshJob: sent the weekly advisory digest', ['recipients' => $digested]);
-			}
+			$this->afterSave($correlations);
 		} catch (\Throwable $error) {
 			$this->logger->error('AdvisoryRefreshJob: refresh failed', ['message' => $error->getMessage()]);
 			$this->recordFailureUnlessSaved($saved);
+		}
+	}
+
+	/**
+	 * What follows a stored snapshot: triage stamps, the exposure history,
+	 * a warning for unreached apps, the notifications and the weekly digest.
+	 *
+	 * @param array<string, array<string, mixed>> $correlations The stored snapshot.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	private function afterSave(array $correlations): void {
+		$this->stampTriage($correlations);
+		$this->trackExposure($correlations);
+		$this->warnUnreached($correlations);
+		$this->notify($correlations);
+	}
+
+	/**
+	 * Record what the new snapshot opened and resolved, and a server upgrade,
+	 * in the audit history (audit-security-reports D1, D3). Its own guard: a
+	 * failure here must not stop the notifications.
+	 *
+	 * @param array<string, array<string, mixed>> $correlations The stored snapshot.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	private function trackExposure(array $correlations): void {
+		try {
+			$this->steps->exposureTracker?->track($correlations, $this->time->getTime());
+		} catch (\Throwable $error) {
+			$this->logger->error('AdvisoryRefreshJob: advisory exposure could not be recorded', ['message' => $error->getMessage()]);
+		}
+	}
+
+	/**
+	 * Say out loud that some apps could not be correlated: "correlated" and
+	 * "correlated except for 30 apps whose source did not answer" look
+	 * identical in a UI that only renders badges for what it found.
+	 *
+	 * @param array<string, array<string, mixed>> $correlations The stored snapshot.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	private function warnUnreached(array $correlations): void {
+		$unreached = count(array_filter(
+			$correlations,
+			static fn (array $entry): bool => ($entry['error'] ?? null) !== null,
+		));
+		if ($unreached > 0) {
+			$this->logger->warning('AdvisoryRefreshJob: some apps could not be correlated', [
+				'unreached' => $unreached,
+				'total' => count($correlations),
+			]);
+		}
+	}
+
+	/**
+	 * Raise the notifications for newly affecting advisories, and the weekly
+	 * digest of everything that is NOT urgent. The digest rate-limits itself,
+	 * so calling it on every sweep is correct: the sweep runs up to 24 times a
+	 * day and the digest still sends once a week.
+	 *
+	 * @param array<string, array<string, mixed>> $correlations The stored snapshot.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	private function notify(array $correlations): void {
+		$fired = $this->steps->advisoryNotifier->notifyNewAdvisories($correlations);
+		if ($fired > 0) {
+			$this->logger->info('AdvisoryRefreshJob: raised advisory notifications', ['count' => $fired]);
+		}
+
+		$digested = $this->steps->digestNotifier->sendIfDue($correlations, $this->time->getTime());
+		if ($digested > 0) {
+			$this->logger->info('AdvisoryRefreshJob: sent the weekly advisory digest', ['recipients' => $digested]);
 		}
 	}
 

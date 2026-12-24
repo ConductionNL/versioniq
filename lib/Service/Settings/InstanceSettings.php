@@ -215,43 +215,80 @@ class InstanceSettings implements InstanceSettingsInterface {
 	public function update(array $fields): array {
 		// Every field is validated before anything is written, so a refusal
 		// leaves the stored settings as they were.
-		$ints = $this->validatedInts($fields);
-		$cleared = [...$this->validatedLagLimit($fields), ...$this->validatedWaitDays($fields), ...$this->validatedUrls($fields)];
-		$reactivate = self::validatedSwitch($fields, 'reactivateAuto', 'Automatic re-enabling');
-		$githubSearch = self::validatedSwitch($fields, 'githubSearchEnabled', 'GitHub search');
-		$notify = self::validatedSwitch($fields, 'notifyUsersOnUpdate', 'Telling users about updates');
-		$feedSource = self::validatedFeedSource($fields);
-		$unsigned = self::validatedSwitch($fields, 'allowUnsignedUpload', 'Allow unsigned uploads');
-		$eolFeed = isset($fields['eolFeedUrl']) ? $this->url($fields['eolFeedUrl'], false) : null;
-		$safety = $this->validatedSafety($fields);
+		$valid = $this->validatedFields($fields);
 
-		$this->storeInts($ints);
-		$this->storeSafety($safety);
-		if ($githubSearch !== null) {
-			$this->config->setValueString(Application::APP_ID, self::KEY_GITHUB_SEARCH, $githubSearch);
-		}
-		if ($notify !== null) {
-			$this->config->setValueBool(Application::APP_ID, self::KEY_NOTIFY_USERS_ON_UPDATE, $notify === 'true');
-		}
-		if ($feedSource !== null) {
-			$this->config->setValueString(Application::APP_ID, NextcloudAdvisoryFeed::CONFIG_FEED_SOURCE, $feedSource);
-		}
-		if ($unsigned !== null) {
-			$this->config->setValueBool(Application::APP_ID, self::KEY_ALLOW_UNSIGNED_UPLOAD, $unsigned === 'true');
-		}
-		foreach ($cleared as $key => $value) {
+		$this->storeInts($valid['ints']);
+		$this->storeSafety($valid['safety']);
+		$this->storeChoices($valid);
+		foreach ($valid['cleared'] as $key => $value) {
 			$this->storeOrClear($key, $value);
 		}
-		if ($reactivate !== null) {
-			$this->config->setValueBool(Application::APP_ID, self::KEY_REACTIVATE_AUTO, $reactivate === 'true');
-		}
-		if ($eolFeed !== null) {
-			// Unlike the other addresses, an empty end-of-life feed is kept:
-			// it switches the warnings off instead of falling back to the default.
-			$this->config->setValueString(Application::APP_ID, ServerEolFeed::KEY_FEED, $eolFeed);
-		}
+		$this->storeReactivateAndEolFeed($valid);
 
 		return self::appliedFields($fields);
+	}
+
+	/**
+	 * Every given field validated, in the order the checks have always run.
+	 *
+	 * @param array<string, string> $fields
+	 * @return array<string, mixed>
+	 * @throws InvalidArgumentException when any field is out of range or not an acceptable URL
+	 *
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
+	private function validatedFields(array $fields): array {
+		return [
+			'ints' => $this->validatedInts($fields),
+			'cleared' => [...$this->validatedLagLimit($fields), ...$this->validatedWaitDays($fields), ...$this->validatedUrls($fields)],
+			'reactivate' => self::validatedSwitch($fields, 'reactivateAuto', 'Automatic re-enabling'),
+			'githubSearch' => self::validatedSwitch($fields, 'githubSearchEnabled', 'GitHub search'),
+			'notify' => self::validatedSwitch($fields, 'notifyUsersOnUpdate', 'Telling users about updates'),
+			'feedSource' => self::validatedFeedSource($fields),
+			'unsigned' => self::validatedSwitch($fields, 'allowUnsignedUpload', 'Allow unsigned uploads'),
+			'eolFeed' => isset($fields['eolFeedUrl']) ? $this->url($fields['eolFeedUrl'], false) : null,
+			'safety' => $this->validatedSafety($fields),
+		];
+	}
+
+	/**
+	 * Store the GitHub search, user notice, advisory feed and unsigned upload choices that were given.
+	 *
+	 * @param array<string, mixed> $valid The validated fields.
+	 *
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
+	private function storeChoices(array $valid): void {
+		if ($valid['githubSearch'] !== null) {
+			$this->config->setValueString(Application::APP_ID, self::KEY_GITHUB_SEARCH, $valid['githubSearch']);
+		}
+		if ($valid['notify'] !== null) {
+			$this->config->setValueBool(Application::APP_ID, self::KEY_NOTIFY_USERS_ON_UPDATE, $valid['notify'] === 'true');
+		}
+		if ($valid['feedSource'] !== null) {
+			$this->config->setValueString(Application::APP_ID, NextcloudAdvisoryFeed::CONFIG_FEED_SOURCE, $valid['feedSource']);
+		}
+		if ($valid['unsigned'] !== null) {
+			$this->config->setValueBool(Application::APP_ID, self::KEY_ALLOW_UNSIGNED_UPLOAD, $valid['unsigned'] === 'true');
+		}
+	}
+
+	/**
+	 * Store the re-enabling switch and the end-of-life feed when given.
+	 *
+	 * @param array<string, mixed> $valid The validated fields.
+	 *
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
+	private function storeReactivateAndEolFeed(array $valid): void {
+		if ($valid['reactivate'] !== null) {
+			$this->config->setValueBool(Application::APP_ID, self::KEY_REACTIVATE_AUTO, $valid['reactivate'] === 'true');
+		}
+		if ($valid['eolFeed'] !== null) {
+			// Unlike the other addresses, an empty end-of-life feed is kept:
+			// it switches the warnings off instead of falling back to the default.
+			$this->config->setValueString(Application::APP_ID, ServerEolFeed::KEY_FEED, $valid['eolFeed']);
+		}
 	}
 
 	/**

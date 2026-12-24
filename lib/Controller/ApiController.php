@@ -1051,28 +1051,64 @@ class ApiController extends OCSController {
 			return $user;
 		}
 
+		$installedVersion = $this->installedVersionOf($appId);
+		$pin = $this->pinRefusal($installedVersion) ?? $this->newPin($installedVersion, $user);
+		if ($pin instanceof DataResponse) {
+			return $pin;
+		}
+
+		$this->autoUpdate->pinStore->set($appId, $pin);
+
+		return new DataResponse(['appId' => $appId, 'pin' => $pin->toArray()]);
+	}
+
+	/**
+	 * The installed version of an app; '' when it is not installed (Nextcloud
+	 * answers '0' for an app it has no info.xml for).
+	 *
+	 * @spec openspec/specs/version-pinning/spec.md
+	 */
+	private function installedVersionOf(string $appId): string {
 		try {
 			$installedVersion = $this->install->appManager->getAppVersion($appId, false);
 		} catch (\Exception) {
-			$installedVersion = '';
+			return '';
 		}
-		// Nextcloud answers '0' for an app it has no info.xml for, so '0' is "not installed" too.
-		if ($installedVersion === '' || $installedVersion === '0') {
+		return $installedVersion === '0' ? '' : $installedVersion;
+	}
+
+	/**
+	 * Why the pin may not be stored: the app is not installed, or a `version`
+	 * other than the installed one was supplied; null when it may.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
+	 *
+	 * @spec openspec/specs/version-pinning/spec.md
+	 */
+	private function pinRefusal(string $installedVersion): ?DataResponse {
+		if ($installedVersion === '') {
 			return new DataResponse(['message' => 'App is not installed.'], Http::STATUS_BAD_REQUEST);
 		}
 
 		$requestedVersion = $this->stringParam('version', '');
 		if ($requestedVersion !== '' && $requestedVersion !== $installedVersion) {
-			return new DataResponse(
-				['message' => 'Only the installed version can be pinned.'],
-				Http::STATUS_BAD_REQUEST
-			);
+			return new DataResponse(['message' => 'Only the installed version can be pinned.'], Http::STATUS_BAD_REQUEST);
 		}
+		return null;
+	}
 
+	/**
+	 * The pin of the installed version by this admin, with the request's
+	 * reason; the refusal when the pin is invalid.
+	 *
+	 * @return Pin|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>
+	 *
+	 * @spec openspec/specs/version-pinning/spec.md
+	 */
+	private function newPin(string $installedVersion, IUser $user): Pin|DataResponse {
 		$reason = $this->stringParam('reason', '');
-
 		try {
-			$pin = new Pin(
+			return new Pin(
 				$installedVersion,
 				$user->getUID(),
 				$this->access->caller->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
@@ -1081,13 +1117,6 @@ class ApiController extends OCSController {
 		} catch (InvalidArgumentException $error) {
 			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
-
-		$this->autoUpdate->pinStore->set($appId, $pin);
-
-		return new DataResponse([
-			'appId' => $appId,
-			'pin' => $pin->toArray(),
-		]);
 	}
 
 	/**
@@ -2379,40 +2408,102 @@ class ApiController extends OCSController {
 			return new DataResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$appId = $this->stringParam('appId', '');
-		$limit = $this->intParam('limit', 50);
-		$limit = max(1, min($limit, 200));
-		$offset = max(0, $this->intParam('offset', 0));
-
-		$origin = $this->stringParam('origin', '');
-		$from = $this->stringParam('from', '');
-		$to = $this->stringParam('to', '');
-		$operation = $this->stringParam('operation', '');
-		$securityOnly = $this->readBinaryBool($securityOnly ?? $this->rawParam('securityOnly'), false);
-		if ($from === '' && $to === '' && $operation === '' && $securityOnly === false) {
-			$entries = in_array($origin, self::AUDIT_ORIGINS, true)
-				? $this->reports->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset, $origin)
-				: $this->reports->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset);
-
-			return new DataResponse([
-				'entries' => $this->withSbomFlags($entries),
-				'limit' => $limit,
-				'offset' => $offset,
-			]);
+		$page = $this->auditPage();
+		$filters = $this->auditFilters($securityOnly);
+		if (self::isPlainAuditQuery($filters)) {
+			return $this->plainAuditPage($page, $filters['origin']);
 		}
 
-		// audit-security-reports D5: a period in the admin's time zone, a
-		// single operation, and the security updates only.
+		return $this->periodAuditPage($page, $filters);
+	}
+
+	/**
+	 * The requested page of the history: app filter, limit (1-200, default 50) and offset.
+	 *
+	 * @return array{appId: string, limit: int, offset: int}
+	 *
+	 * @spec openspec/specs/audit-trail/spec.md
+	 */
+	private function auditPage(): array {
+		return [
+			'appId' => $this->stringParam('appId', ''),
+			'limit' => max(1, min($this->intParam('limit', 50), 200)),
+			'offset' => max(0, $this->intParam('offset', 0)),
+		];
+	}
+
+	/**
+	 * The requested filters of the history: origin, period, operation and security only.
+	 *
+	 * @return array{origin: string, from: string, to: string, operation: string, securityOnly: bool}
+	 *
+	 * @spec openspec/specs/audit-trail/spec.md
+	 */
+	private function auditFilters(mixed $securityOnly): array {
+		return [
+			'origin' => $this->stringParam('origin', ''),
+			'from' => $this->stringParam('from', ''),
+			'to' => $this->stringParam('to', ''),
+			'operation' => $this->stringParam('operation', ''),
+			'securityOnly' => $this->readBinaryBool($securityOnly ?? $this->rawParam('securityOnly'), false),
+		];
+	}
+
+	/**
+	 * Whether the filters ask for no period, operation or security-only cut.
+	 *
+	 * @param array{origin: string, from: string, to: string, operation: string, securityOnly: bool} $filters
+	 *
+	 * @spec openspec/specs/audit-trail/spec.md
+	 */
+	private static function isPlainAuditQuery(array $filters): bool {
+		return $filters['from'] === '' && $filters['to'] === '' && $filters['operation'] === '' && $filters['securityOnly'] === false;
+	}
+
+	/**
+	 * A page of the history without a period, optionally of one origin.
+	 *
+	 * @param array{appId: string, limit: int, offset: int} $page
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>
+	 *
+	 * @spec openspec/specs/audit-trail/spec.md
+	 */
+	private function plainAuditPage(array $page, string $origin): DataResponse {
+		$appId = $page['appId'] !== '' ? $page['appId'] : null;
+		$entries = in_array($origin, self::AUDIT_ORIGINS, true)
+			? $this->reports->auditEntryMapper->findPage($appId, $page['limit'], $page['offset'], $origin)
+			: $this->reports->auditEntryMapper->findPage($appId, $page['limit'], $page['offset']);
+
+		return new DataResponse([
+			'entries' => $this->withSbomFlags($entries),
+			'limit' => $page['limit'],
+			'offset' => $page['offset'],
+		]);
+	}
+
+	/**
+	 * A page of the history cut to a period in the admin's time zone, a single
+	 * operation and/or the security updates only (audit-security-reports D5).
+	 *
+	 * @param array{appId: string, limit: int, offset: int} $page
+	 * @param array{origin: string, from: string, to: string, operation: string, securityOnly: bool} $filters
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>
+	 *
+	 * @spec openspec/specs/audit-trail/spec.md
+	 */
+	private function periodAuditPage(array $page, array $filters): DataResponse {
 		try {
-			$period = AuditPeriod::fromDays($from, $to, $this->stringParam('timeZone', ''));
+			$period = AuditPeriod::fromDays($filters['from'], $filters['to'], $this->stringParam('timeZone', ''));
 		} catch (InvalidArgumentException $error) {
 			return new DataResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
 		$result = (new AuditPeriodQuery($this->reports->auditEntryMapper))->page(
 			$period,
-			['appId' => $appId, 'operation' => $operation, 'securityOnly' => $securityOnly],
-			['limit' => $limit, 'offset' => $offset],
+			['appId' => $page['appId'], 'operation' => $filters['operation'], 'securityOnly' => $filters['securityOnly']],
+			['limit' => $page['limit'], 'offset' => $page['offset']],
 		);
 		$result['entries'] = $this->withSbomFlags($result['entries']);
 

@@ -62,57 +62,131 @@ class MinimumAgePlanner {
 	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function plan(AgeQuery $query): array {
-		$appId = $query->target->appId;
-		$installedVersion = $query->installedVersion;
-		$level = $query->target->level;
-		$minAgeDays = $query->target->minAgeDays;
-		$now = $query->now();
-
-		$exception = $this->liveException($query);
-		$security = $this->securityFix($appId);
-
-		$eligible = [];
-		$heldBack = [];
-		$bypassed = null;
-		$excepted = null;
-		foreach ($query->byVersion as $version => $entry) {
-			$version = (string)$version;
-			if ($this->candidateSelector->select($installedVersion, [$version], $level) !== $version) {
-				continue;
-			}
-			if (!$this->minimumAgeRule->isHeld($appId, $entry, $minAgeDays, $now)) {
-				$eligible[] = $version;
-				continue;
-			}
-			if ($version === $exception) {
-				$eligible[] = $version;
-				$excepted = $version;
-				continue;
-			}
-			if ($security !== null && $version === $security['version']) {
-				$eligible[] = $version;
-				$bypassed = $version;
-				continue;
-			}
-			$releasedAt = $this->minimumAgeRule->releasedAt($appId, $entry, $now);
-			$heldBack[] = [
-				'version' => $version,
-				'releasedAt' => $releasedAt->format(DATE_ATOM),
-				'eligibleAt' => MinimumAgeRule::eligibleAt($releasedAt, $minAgeDays)->format(DATE_ATOM),
-				'reason' => self::REASON_MINIMUM_AGE,
-			];
-		}
-		usort($heldBack, static fn (array $a, array $b): int => version_compare($a['version'], $b['version']));
-
-		$next = $this->candidateSelector->select($installedVersion, $eligible, $level);
+		$state = $this->sortedState($query);
+		$next = $this->candidateSelector->select($query->installedVersion, $state['eligible'], $query->target->level);
 
 		return [
 			'next' => $next,
-			'heldBack' => $heldBack,
-			'securityBypass' => $this->securityBypass($query, ['security' => $security, 'bypassed' => $bypassed, 'next' => $next]),
-			'exception' => $excepted,
-			'eligible' => $eligible,
-			'bypassed' => $bypassed,
+			'heldBack' => $state['heldBack'],
+			'securityBypass' => $this->securityBypass($query, ['security' => $state['security'], 'bypassed' => $state['bypassed'], 'next' => $next]),
+			'exception' => $state['excepted'],
+			'eligible' => $state['eligible'],
+			'bypassed' => $state['bypassed'],
+		];
+	}
+
+	/**
+	 * The planning state with every candidate sorted into eligible or held
+	 * back, the held-back rows in version order.
+	 *
+	 * @return array{query: AgeQuery, exception: ?string, security: ?array, eligible: list<string>, heldBack: list<array<string, string>>, bypassed: ?string, excepted: ?string}
+	 *
+	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 */
+	private function sortedState(AgeQuery $query): array {
+		$state = $this->initialState($query);
+		foreach ($this->candidates($query) as $version) {
+			$this->place($state, $version);
+		}
+		usort($state['heldBack'], static fn (array $a, array $b): int => version_compare($a['version'], $b['version']));
+		return $state;
+	}
+
+	/**
+	 * The planning state before any version is sorted: the live exception and
+	 * the security fix, nothing eligible or held back yet.
+	 *
+	 * @return array{query: AgeQuery, exception: ?string, security: ?array, eligible: list<string>, heldBack: list<array<string, string>>, bypassed: ?string, excepted: ?string}
+	 *
+	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 */
+	private function initialState(AgeQuery $query): array {
+		return [
+			'query' => $query,
+			'exception' => $this->liveException($query),
+			'security' => $this->securityFix($query->target->appId),
+			'eligible' => [],
+			'heldBack' => [],
+			'bypassed' => null,
+			'excepted' => null,
+		];
+	}
+
+	/**
+	 * The source's versions the policy level would move to from the installed one.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 */
+	private function candidates(AgeQuery $query): array {
+		$candidates = [];
+		foreach (array_keys($query->byVersion) as $version) {
+			$version = (string)$version;
+			if ($this->candidateSelector->select($query->installedVersion, [$version], $query->target->level) === $version) {
+				$candidates[] = $version;
+			}
+		}
+		return $candidates;
+	}
+
+	/**
+	 * Sort one candidate into eligible (old enough, the exception, or the
+	 * security fix) or held back by the minimum age.
+	 *
+	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 */
+	private function place(array &$state, string $version): void {
+		$why = $this->whyEligible($state, $version);
+		if ($why === '') {
+			$state['heldBack'][] = $this->heldBackRow($state['query'], $version);
+			return;
+		}
+		$state['eligible'][] = $version;
+		if ($why === 'exception') {
+			$state['excepted'] = $version;
+		}
+		if ($why === 'security') {
+			$state['bypassed'] = $version;
+		}
+	}
+
+	/**
+	 * Why a candidate may be installed: 'age' when the minimum age does not
+	 * hold it, 'exception' or 'security' when it does but that lets it
+	 * through; '' when it is held back.
+	 *
+	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 */
+	private function whyEligible(array $state, string $version): string {
+		$query = $state['query'];
+		if (!$this->minimumAgeRule->isHeld($query->target->appId, $query->byVersion[$version], $query->target->minAgeDays, $query->now())) {
+			return 'age';
+		}
+		if ($version === $state['exception']) {
+			return 'exception';
+		}
+		if ($version === ($state['security']['version'] ?? null)) {
+			return 'security';
+		}
+		return '';
+	}
+
+	/**
+	 * The held-back row of a version: when it was released and when the
+	 * minimum age lets it through.
+	 *
+	 * @return array{version: string, releasedAt: string, eligibleAt: string, reason: string}
+	 *
+	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 */
+	private function heldBackRow(AgeQuery $query, string $version): array {
+		$releasedAt = $this->minimumAgeRule->releasedAt($query->target->appId, $query->byVersion[$version], $query->now());
+		return [
+			'version' => $version,
+			'releasedAt' => $releasedAt->format(DATE_ATOM),
+			'eligibleAt' => MinimumAgeRule::eligibleAt($releasedAt, $query->target->minAgeDays)->format(DATE_ATOM),
+			'reason' => self::REASON_MINIMUM_AGE,
 		];
 	}
 
