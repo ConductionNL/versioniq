@@ -51,15 +51,7 @@ class PatResolver {
 		));
 
 		// Prefer owner-owned PATs over shared ones; within each tier, prefer most-specific pattern.
-		usort($candidates, function (Pat $a, Pat $b) use ($currentUid): int {
-			$aOwn = $a->getOwnerUid() === $currentUid;
-			$bOwn = $b->getOwnerUid() === $currentUid;
-			if ($aOwn !== $bOwn) {
-				return $aOwn ? -1 : 1;
-			}
-
-			return strlen($b->getTargetPattern()) <=> strlen($a->getTargetPattern());
-		});
+		usort($candidates, static fn (Pat $a, Pat $b): int => self::compare($a, $b, $currentUid));
 
 		foreach ($candidates as $pat) {
 			if ($pat->getExpiresAt() !== null && $pat->getExpiresAt() <= $now) {
@@ -71,6 +63,19 @@ class PatResolver {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Orders an owner's own token before a shared one, then the longer target pattern first.
+	 */
+	private static function compare(Pat $a, Pat $b, ?string $currentUid): int {
+		$aOwn = $a->getOwnerUid() === $currentUid;
+		$bOwn = $b->getOwnerUid() === $currentUid;
+		if ($aOwn !== $bOwn) {
+			return $aOwn ? -1 : 1;
+		}
+
+		return strlen($b->getTargetPattern()) <=> strlen($a->getTargetPattern());
 	}
 
 	/**
