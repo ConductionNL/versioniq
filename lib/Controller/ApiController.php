@@ -1202,6 +1202,21 @@ class ApiController extends OCSController {
 		}
 
 		$snapshot = $this->autoUpdate->planStore?->read() ?? ['plans' => [], 'checkedAt' => null];
+
+		return new DataResponse(
+			['policies' => $this->policyRows($snapshot['plans'])] + $this->storedSettingsView() + ['managedBy' => null] + $this->securityView()
+			+ $this->policiesRunView($snapshot['checkedAt']) + $this->autoUpdateCaps() + $this->scheduleView()
+		);
+	}
+
+	/**
+	 * One row per stored policy, with what blocks it and what the next run would do.
+	 *
+	 * @param array<string, mixed> $plans The plans of the six-hourly run, keyed by app id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function policyRows(array $plans): array {
 		$policies = [];
 		foreach ($this->autoUpdate->policyStore->all() as $appId => $policy) {
 			$policies[] = $policy->toArray() + [
@@ -1211,25 +1226,34 @@ class ApiController extends OCSController {
 				'blockedVersions' => $this->autoUpdate->attemptLedger->blockedVersions($appId),
 				// What the next run would do, from the six-hourly plan, and the
 				// version an admin released early (releases-minimum-age D4, D5).
-				'plan' => $snapshot['plans'][$appId] ?? null,
+				'plan' => $plans[$appId] ?? null,
 				'minAgeException' => $this->autoUpdate->minAgeExceptions?->get($appId),
 			];
 		}
 
-		return new DataResponse(
-			['policies' => $policies] + $this->storedSettingsView() + ['managedBy' => null] + $this->securityView() + [
-				// Update groups, in their stored order, and the units a cap held
-				// back with the time each was first held (autoupdate-run-batching D2, D5).
-				'groups' => self::groupsPayload($this->autoUpdate->groupStore->all()),
-				'waiting' => (object)$this->autoUpdate->settingsStore->getDeferred(),
-				'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
-				'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
-				// When the plan was last worked out; null when it never was (releases-minimum-age).
-				'planCheckedAt' => $snapshot['checkedAt'],
-				// The last run's outcome for the Uitkomsten card; null before the first run.
-				'lastRun' => $this->autoUpdate->settingsStore->getLastRun(),
-			] + $this->autoUpdateCaps() + $this->scheduleView()
-		);
+		return $policies;
+	}
+
+	/**
+	 * The update groups, the deferred units, the notice settings and the last run.
+	 *
+	 * @param int|string|null $checkedAt When the plan was last worked out; null when it never was.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function policiesRunView(int|string|null $checkedAt): array {
+		return [
+			// Update groups, in their stored order, and the units a cap held
+			// back with the time each was first held (autoupdate-run-batching D2, D5).
+			'groups' => self::groupsPayload($this->autoUpdate->groupStore->all()),
+			'waiting' => (object)$this->autoUpdate->settingsStore->getDeferred(),
+			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
+			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
+			// When the plan was last worked out; null when it never was (releases-minimum-age).
+			'planCheckedAt' => $checkedAt,
+			// The last run's outcome for the Uitkomsten card; null before the first run.
+			'lastRun' => $this->autoUpdate->settingsStore->getLastRun(),
+		];
 	}
 
 	/**
