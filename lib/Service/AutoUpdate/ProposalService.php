@@ -93,8 +93,20 @@ class ProposalService {
 		}
 
 		$target = $this->keptTarget($appId, $previous, $installed, $notes) ?? $candidate;
+		$proposal = self::planned($appId, $installed, $target, $previous, $notes, $now);
+
+		return $this->scheduled($proposal, $policy, $now);
+	}
+
+	/**
+	 * A planned proposal for the target, carrying over the times of an unchanged previous one.
+	 *
+	 * @param array<string, string> $notes
+	 */
+	private static function planned(string $appId, string $installed, string $target, ?ProposedUpdate $previous, array $notes, \DateTimeImmutable $now): ProposedUpdate {
 		$same = $previous !== null && $previous->toVersion === $target && $previous->fromVersion === $installed;
-		$proposal = new ProposedUpdate(
+
+		return new ProposedUpdate(
 			$appId,
 			$installed,
 			$target,
@@ -105,8 +117,6 @@ class ProposalService {
 			$same ? $previous->announcedAt : null,
 			ProposedUpdate::excerpt($notes[$target] ?? ''),
 		);
-
-		return $this->scheduled($proposal, $policy, $now);
 	}
 
 	/**
@@ -142,16 +152,8 @@ class ProposalService {
 		}
 
 		$noticeDays = $this->stores->settingsStore->getNoticeDays();
-		$announcedAt = $proposal->announcedAt;
-		if ($noticeDays > 0 && $announcedAt === null) {
-			$announcedAt = self::iso($now);
-		}
-
-		$earliest = $now;
-		if ($noticeDays > 0 && $announcedAt !== null) {
-			$noticeEnds = (new \DateTimeImmutable($announcedAt))->add(new \DateInterval('P' . $noticeDays . 'D'));
-			$earliest = $noticeEnds > $now ? $noticeEnds : $now;
-		}
+		$announcedAt = $noticeDays > 0 && $proposal->announcedAt === null ? self::iso($now) : $proposal->announcedAt;
+		$earliest = $this->earliestStart($noticeDays, $announcedAt, $now);
 		$plannedFor = $this->nextOpening($earliest);
 
 		$approval = $this->proposals->approval($proposal->appId);
@@ -170,6 +172,18 @@ class ProposalService {
 		}
 
 		return $scheduled;
+	}
+
+	/**
+	 * The earliest moment the update may start: the end of the notice period, or now.
+	 */
+	private function earliestStart(int $noticeDays, ?string $announcedAt, \DateTimeImmutable $now): \DateTimeImmutable {
+		if ($noticeDays <= 0 || $announcedAt === null) {
+			return $now;
+		}
+		$noticeEnds = (new \DateTimeImmutable($announcedAt))->add(new \DateInterval('P' . $noticeDays . 'D'));
+
+		return $noticeEnds > $now ? $noticeEnds : $now;
 	}
 
 	/**

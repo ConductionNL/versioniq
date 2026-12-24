@@ -77,20 +77,29 @@ class UploadedArchive {
 		$token = $this->random->generate(32, ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS);
 
 		$folder = $this->folder();
-		$handle = fopen($path, 'rb');
-		if ($handle === false) {
-			throw new InvalidArgumentException('The upload is empty or could not be read.');
-		}
-		try {
-			$folder->newFile($token . '.tar.gz', $handle);
-		} finally {
-			fclose($handle);
-		}
+		self::copyInto($folder, $token . '.tar.gz', $path);
 
 		$record = ['appId' => $appId, 'version' => $version, 'sha256' => $sha256, 'created' => $this->time->getTime()];
 		$folder->newFile($token . '.json', (string)json_encode($record));
 
 		return ['token' => $token, 'appId' => $appId, 'version' => $version, 'sha256' => $sha256];
+	}
+
+	/**
+	 * Copies the file at `$path` into the folder under `$name`.
+	 *
+	 * @throws InvalidArgumentException when the file cannot be opened
+	 */
+	private static function copyInto(ISimpleFolder $folder, string $name, string $path): void {
+		$handle = fopen($path, 'rb');
+		if ($handle === false) {
+			throw new InvalidArgumentException('The upload is empty or could not be read.');
+		}
+		try {
+			$folder->newFile($name, $handle);
+		} finally {
+			fclose($handle);
+		}
 	}
 
 	/**
