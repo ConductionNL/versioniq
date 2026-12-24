@@ -114,11 +114,7 @@ class AutoUpdateDryRunPlanner {
 		}
 		$row['fromVersion'] = $installed;
 
-		try {
-			$available = $this->availableVersions($appId);
-		} catch (\Throwable) {
-			$available = null;
-		}
+		$available = $this->availableOrNull($appId);
 		if ($available === null) {
 			return ['reason' => self::REASON_SOURCE_ERROR] + $row;
 		}
@@ -129,11 +125,29 @@ class AutoUpdateDryRunPlanner {
 		}
 		$row['toVersion'] = $candidate;
 
-		// The app's own flag OR the instance rule (admin-settings-tabs 2.2, Goedkeuring).
-		$requiresApproval = $policy->requireApproval || $this->stores->settingsStore->instanceRequiresApproval($installed, $candidate);
-		$held = $this->heldBackBecause($appId, $candidate, $requiresApproval, $at);
+		$held = $this->heldBackBecause($appId, $candidate, $this->requiresApproval($policy, $installed, $candidate), $at);
 
 		return $held === null ? ['action' => self::ACTION_INSTALL] + $row : ['reason' => $held] + $row;
+	}
+
+	/**
+	 * The versions the source lists for the app, or null when the source fails.
+	 *
+	 * @return list<string>|null
+	 */
+	private function availableOrNull(string $appId): ?array {
+		try {
+			return $this->availableVersions($appId);
+		} catch (\Throwable) {
+			return null;
+		}
+	}
+
+	/**
+	 * Whether the app's own flag OR the instance rule asks for approval (admin-settings-tabs 2.2, Goedkeuring).
+	 */
+	private function requiresApproval(Policy $policy, string $installed, string $candidate): bool {
+		return $policy->requireApproval || $this->stores->settingsStore->instanceRequiresApproval($installed, $candidate);
 	}
 
 	/**
