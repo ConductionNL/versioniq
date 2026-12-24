@@ -247,47 +247,75 @@ class SecurityReportService {
 	 * @return array<string, int|float|null>
 	 */
 	private function figures(array $pairs, AuditPeriod $period, ?int $deadline): array {
-		$opened = 0;
-		$byUpdate = 0;
-		$byDismissal = 0;
-		$within = 0;
-		$timedResolved = 0;
-		$openPast = 0;
-		$days = [];
+		$tally = ['opened' => 0, 'byUpdate' => 0, 'byDismissal' => 0, 'within' => 0, 'timed' => 0, 'openPast' => 0, 'days' => []];
 		$end = (string)$period->toUtc;
 		foreach ($pairs as $pair) {
-			if ($pair['openedAt'] !== null && $period->contains(createdAt: $pair['openedAt']) === true) {
-				$opened++;
-			}
-
+			$tally['opened'] += (int)($pair['openedAt'] !== null && $period->contains(createdAt: $pair['openedAt']) === true);
 			if (self::isFixed(pair: $pair) === true && $period->contains(createdAt: (string)$pair['resolvedAt']) === true) {
-				$byUpdate += (int)($pair['how'] === AdvisoryExposureTracker::HOW_UPDATE);
-				$byDismissal += (int)($pair['how'] === self::HOW_DISMISSED);
-				if ($pair['timed'] === true) {
-					$timedResolved++;
-					$days[] = self::daysBetween(from: (string)$pair['openedAt'], to: (string)$pair['resolvedAt']);
-					$within += (int)($deadline !== null && self::byDeadline(pair: $pair, deadline: $deadline, moment: (string)$pair['resolvedAt']) === true);
-				}
+				$tally = self::tallyResolved(tally: $tally, pair: $pair, deadline: $deadline);
 			}
 
-			if ($deadline !== null && $pair['timed'] === true && $pair['openedAt'] <= $end
-				&& ($pair['resolvedAt'] === null || $pair['resolvedAt'] > $end)
-				&& self::byDeadline(pair: $pair, deadline: $deadline, moment: $end) === false
-			) {
-				$openPast++;
-			}
+			$tally['openPast'] += (int)self::isOpenPastDeadline(pair: $pair, deadline: $deadline, end: $end);
 		}
 
+		return self::figureRows(tally: $tally, deadline: $deadline);
+	}
+
+	/**
+	 * Add one pair resolved inside the period to the running tally.
+	 *
+	 * @param array<string, mixed> $tally    The running counters.
+	 * @param array<string, mixed> $pair     The resolved pair.
+	 * @param int|null             $deadline The deadline in days, or null.
+	 *
+	 * @return array<string, mixed> The updated counters.
+	 */
+	private static function tallyResolved(array $tally, array $pair, ?int $deadline): array {
+		$tally['byUpdate'] += (int)($pair['how'] === AdvisoryExposureTracker::HOW_UPDATE);
+		$tally['byDismissal'] += (int)($pair['how'] === self::HOW_DISMISSED);
+		if ($pair['timed'] === true) {
+			$tally['timed']++;
+			$tally['days'][] = self::daysBetween(from: (string)$pair['openedAt'], to: (string)$pair['resolvedAt']);
+			$tally['within'] += (int)($deadline !== null && self::byDeadline(pair: $pair, deadline: $deadline, moment: (string)$pair['resolvedAt']) === true);
+		}
+
+		return $tally;
+	}
+
+	/**
+	 * Whether a timed pair was still open at the end of the period and past its deadline.
+	 *
+	 * @param array<string, mixed> $pair     The pair.
+	 * @param int|null             $deadline The deadline in days, or null.
+	 * @param string               $end      The period end (UTC).
+	 *
+	 * @return bool True when open past the deadline.
+	 */
+	private static function isOpenPastDeadline(array $pair, ?int $deadline, string $end): bool {
+		return $deadline !== null && $pair['timed'] === true && $pair['openedAt'] <= $end
+			&& ($pair['resolvedAt'] === null || $pair['resolvedAt'] > $end)
+			&& self::byDeadline(pair: $pair, deadline: $deadline, moment: $end) === false;
+	}
+
+	/**
+	 * Turn the tally into the figures row.
+	 *
+	 * @param array<string, mixed> $tally    The counters.
+	 * @param int|null             $deadline The deadline in days, or null.
+	 *
+	 * @return array<string, mixed> The figures.
+	 */
+	private static function figureRows(array $tally, ?int $deadline): array {
 		return [
-			'opened' => $opened,
-			'resolvedByUpdate' => $byUpdate,
-			'resolvedByDismissal' => $byDismissal,
-			'resolvedWithinDeadline' => $deadline === null ? null : $within,
-			'withinDeadlineShare' => ($deadline === null || $timedResolved === 0) ? null : round($within / $timedResolved, 4),
-			'openPastDeadline' => $deadline === null ? null : $openPast,
+			'opened' => $tally['opened'],
+			'resolvedByUpdate' => $tally['byUpdate'],
+			'resolvedByDismissal' => $tally['byDismissal'],
+			'resolvedWithinDeadline' => $deadline === null ? null : $tally['within'],
+			'withinDeadlineShare' => ($deadline === null || $tally['timed'] === 0) ? null : round($tally['within'] / $tally['timed'], 4),
+			'openPastDeadline' => $deadline === null ? null : $tally['openPast'],
 			// Dismissals arrive with advisories-triage; until then none is active.
 			'openExceptions' => 0,
-			'medianDays' => self::median(values: $days),
+			'medianDays' => self::median(values: $tally['days']),
 		];
 	}
 

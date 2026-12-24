@@ -106,6 +106,20 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * @return array{auditRetentionDays: int, auditRetentionMinDays: int, auditRetentionMaxDays: int, artifactCacheKeep: int, artifactCacheKeepMax: int, appStoreApiBase: string, appStoreApiDefault: string, githubApiBase: string, githubApiDefault: string, githubWebBase: string, githubWebDefault: string, advisoryFeedUrl: string, advisoryFeedDefault: string, eolFeedUrl: string, eolFeedOff: bool, eolFeedDefault: string, ncscFeedUrl: string, ncscFeedDefault: string, osvApiBase: string, osvApiDefault: string, maxLinesBehind: ?int, maxLinesBehindMax: int, reactivateAuto: bool, githubSearchEnabled: bool, advisoryFeedSource: string, advisoryFeedCopiedAt: ?int, advisoryFeedCopyMaxAgeDays: int, notifyUsersOnUpdate: bool, allowUnsignedUpload: bool, crlUrl: string, crlUrlDefault: string, disableRevoked: bool}
 	 */
 	public function read(): array {
+		return [
+			...$this->retention(),
+			...$this->endpoints(),
+			...$this->limitsAndToggles(),
+			...$this->tail(),
+		];
+	}
+
+	/**
+	 * The audit retention and artifact cache values.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function retention(): array {
 		$retention = $this->config->getValueInt(Application::APP_ID, PruneAuditJob::CONFIG_KEY_RETENTION_DAYS, PruneAuditJob::DEFAULT_RETENTION_DAYS);
 
 		return [
@@ -115,6 +129,16 @@ class InstanceSettings implements InstanceSettingsInterface {
 			'auditRetentionMaxDays' => self::MAX_RETENTION_DAYS,
 			'artifactCacheKeep' => $this->config->getValueInt(Application::APP_ID, ArtifactCache::CONFIG_KEEP, ArtifactCache::DEFAULT_KEEP),
 			'artifactCacheKeepMax' => self::MAX_CACHE_KEEP,
+		];
+	}
+
+	/**
+	 * The stored endpoint overrides and the defaults they fall back to.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function endpoints(): array {
+		return [
 			'appStoreApiBase' => $this->stored(self::KEY_APPSTORE_API_BASE),
 			'appStoreApiDefault' => AppStoreSource::DEFAULT_API_BASE,
 			'githubApiBase' => $this->stored(self::KEY_GITHUB_API_BASE),
@@ -131,12 +155,32 @@ class InstanceSettings implements InstanceSettingsInterface {
 			'ncscFeedDefault' => NcscAdvisoryFeed::DEFAULT_BASE,
 			'osvApiBase' => $this->stored(self::KEY_OSV_API_BASE),
 			'osvApiDefault' => OsvClient::DEFAULT_API_BASE,
+		];
+	}
+
+	/**
+	 * The line, promotion and reactivation limits and the search toggle.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function limitsAndToggles(): array {
+		return [
 			'maxLinesBehind' => $this->maxLinesBehind(),
 			'maxLinesBehindMax' => self::MAX_LINES_BEHIND,
 			'promotionMinDays' => $this->promotionMinDays(),
 			'promotionMinDaysMax' => self::MAX_PROMOTION_MIN_DAYS,
 			'reactivateAuto' => $this->config->getValueBool(Application::APP_ID, self::KEY_REACTIVATE_AUTO, false),
 			'githubSearchEnabled' => $this->config->getValueString(Application::APP_ID, self::KEY_GITHUB_SEARCH, 'false') === 'true',
+		];
+	}
+
+	/**
+	 * The feed source, upload, notification and safety values.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function tail(): array {
+		return [
 			...$this->feedSource(),
 			'allowUnsignedUpload' => $this->allowsUnsignedUpload(),
 			'notifyUsersOnUpdate' => $this->config->getValueBool(Application::APP_ID, self::KEY_NOTIFY_USERS_ON_UPDATE, true),
