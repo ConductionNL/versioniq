@@ -98,7 +98,23 @@ class InstallFinalizer {
 		}
 
 		$appId = self::appIdOf($info);
+		$this->activateInstalledCode($appId, $appPath, $info, $output);
 
+		$installedVersion = $this->installedVersionOf($info);
+		$this->recordInstalledState($appId, $info, $installedVersion, $enabled, $sourceId);
+
+		return $appId;
+	}
+
+	/**
+	 * Wires the extracted code into this process and runs its migrations, background jobs, install
+	 * script and install repair steps, in that order.
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md
+	 * @param array<string, mixed> $info
+	 * @throws Exception
+	 */
+	private function activateInstalledCode(string $appId, string $appPath, array $info, ?IOutput $output): void {
 		// Lazy registration must run before autoload + migrations so app-registered
 		// event listeners are wired up when migrations dispatch events.
 		Server::get(Coordinator::class)->runLazyRegistration($appId);
@@ -112,8 +128,16 @@ class InstallFinalizer {
 		$this->runInstallScript($appPath, $appId);
 		$this->progress?->stage(name: 'install-repair-steps');
 		self::executeRepairSteps($appId, self::repairStepsOf($info, 'install'));
+	}
 
-		$installedVersion = $this->installedVersionOf($info);
+	/**
+	 * Writes the installed version and enabled state, registers routes and records the last-known-good
+	 * version. Reached only after every earlier step succeeded.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
+	 * @param array<string, mixed> $info
+	 */
+	private function recordInstalledState(string $appId, array $info, string $installedVersion, string $enabled, string $sourceId): void {
 		/**
 		 * setAppValue, not setValueString, for the keys core owns.
 		 *
@@ -152,8 +176,6 @@ class InstallFinalizer {
 			$sourceId,
 		));
 		$this->rememberInstall($appId, ['version' => $installedVersion, 'enabled' => $enabled !== 'no']);
-
-		return $appId;
 	}
 
 	/**
