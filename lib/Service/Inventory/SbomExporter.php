@@ -20,7 +20,9 @@ use OCP\Security\ISecureRandom;
  * D5): the route, the command and the copy written after an update all build it
  * here, with this instance's id, the time and a fresh UUID.
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ *
+ * @psalm-api
  */
 class SbomExporter {
 	/** The media type of each format. */
@@ -45,7 +47,7 @@ class SbomExporter {
 	 *
 	 * @throws \InvalidArgumentException For an unknown format.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
 	 */
 	public function export(string $format): string {
 		if (!in_array($format, SbomWriter::FORMATS, true)) {
@@ -64,7 +66,7 @@ class SbomExporter {
 	 *
 	 * @param string $format cyclonedx or spdx.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
 	 */
 	public function fileName(string $format): string {
 		$stamp = $this->time->getDateTime('now', new \DateTimeZone('UTC'))->format('Ymd-His');
@@ -81,9 +83,8 @@ class SbomExporter {
 	/** A random RFC 4122 version 4 UUID. */
 	private function uuid(): string {
 		$hex = $this->random->generate(32, '0123456789abcdef');
-		$hex[12] = '4';
-		$hex[16] = '89ab'[hexdec($hex[16]) & 3];
+		$variant = substr('89ab', ((int)hexdec(substr($hex, 16, 1))) & 3, 1);
 
-		return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
+		return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-4' . substr($hex, 13, 3) . '-' . $variant . substr($hex, 17, 3) . '-' . substr($hex, 20, 12);
 	}
 }

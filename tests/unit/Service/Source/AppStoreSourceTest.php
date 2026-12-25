@@ -10,10 +10,13 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 require_once __DIR__ . '/../../Support/BuildsByParameterName.php';
+require_once __DIR__ . '/../../Support/FakesAppData.php';
 
 use OCA\Versioniq\Service\Source\AppStoreSource;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
+use OCA\Versioniq\Tests\Unit\Support\FakesAppData;
+use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -28,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class AppStoreSourceTest extends TestCase {
 	use BuildsByParameterName;
+	use FakesAppData;
 
 	/**
 	 * @param array<string, mixed> $appPayload
@@ -123,7 +127,7 @@ final class AppStoreSourceTest extends TestCase {
 	 * Versioniq#480: every App Store version carries its release date from the
 	 * release's `created`, normalised to ISO 8601 UTC, or null when absent or unreadable.
 	 *
-	 * @spec openspec/changes/releases-version-facts/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/tasks.md#task-1.1
 	 */
 	public function testEachVersionCarriesItsReleaseDate(): void {
 		$source = $this->buildSource([
@@ -154,7 +158,7 @@ final class AppStoreSourceTest extends TestCase {
 	 * A release the store marks nightly carries `sourcePreRelease`; an unflagged
 	 * or absent flag carries nothing, so the suffix rule decides.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
 	 */
 	public function testANightlyReleaseIsMarkedAsAPreRelease(): void {
 		$source = $this->buildSource([
@@ -181,7 +185,7 @@ final class AppStoreSourceTest extends TestCase {
 	 * language when the release has it, English as the fallback, nothing
 	 * without notes (releases-notes-reach 2.1).
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public function testEachVersionNamesTheLanguageOfItsNotes(): void {
 		$releases = [
@@ -211,7 +215,7 @@ final class AppStoreSourceTest extends TestCase {
 	/**
 	 * A version listed twice keeps the language of the notes it keeps.
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public function testAVersionListedTwiceKeepsTheLanguageOfTheNotesItKeeps(): void {
 		$result = $this->buildSource([
@@ -301,231 +305,114 @@ final class AppStoreSourceTest extends TestCase {
 	}
 
 	/**
-	 * The App Store catalogue endpoint ignores its `filter` parameter and returns
-	 * ~30 MB for every call, so a resolved payload must be reused rather than
-	 * refetched on the next listing.
+	 * A source over a canned catalogue body, an in-memory cache and the given
+	 * installed apps; `$gets` counts the HTTP requests.
 	 *
-	 * @spec openspec/specs/version-management/spec.md
+	 * @param array<string, string> $files The cache's files, shared by reference.
+	 * @param list<string> $installed
 	 */
-	public function testResolvedPayloadIsCachedAndNotRefetched(): void {
-		$body = json_encode([
-			'data' => [[
-				'id' => 'openregister',
-				'releases' => [['version' => '2.3.0']],
-			]],
-		], JSON_THROW_ON_ERROR);
-
+	private function cachedSource(string $body, array &$files, int &$gets, array $installed = []): AppStoreSource {
 		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn($body);
 
 		$client = $this->createMock(IClient::class);
-		// The catalogue must be fetched exactly once across two listings.
-		$client->expects($this->once())->method('get')->willReturn($response);
+		$client->method('get')->willReturnCallback(static function () use (&$gets, $response): IResponse {
+			$gets++;
+
+			return $response;
+		});
 		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
-		// An in-memory app-config double so the second call sees the first write.
-		$store = [];
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturn('28.0.0');
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('setValueString')->willReturnCallback(
-			function (string $app, string $key, string $value) use (&$store): bool {
-				$store[$key] = $value;
-
-				return true;
-			},
-		);
-		$appConfig->method('getValueString')->willReturnCallback(
-			function (string $app, string $key, string $default = '') use (&$store): string {
-				return $store[$key] ?? $default;
-			},
-		);
-
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getEnabledApps')->willReturn($installed);
 		$l10nFactory = $this->createMock(IFactory::class);
 		$l10nFactory->method('findLanguage')->willReturn('en');
 
-		$source = $this->buildByName(AppStoreSource::class, [
+		return $this->buildByName(AppStoreSource::class, [
 			'clientService' => $clientService,
 			'config' => $config,
-			'appConfig' => $appConfig,
 			'l10nFactory' => $l10nFactory,
+			'catalogueCache' => $this->memoryCatalogueCache($files),
+			'appManager' => $appManager,
 		]);
+	}
 
-		$first = $source->listVersions('openregister', $this->binding());
-		$second = $source->listVersions('openregister', $this->binding());
+	/**
+	 * The App Store catalogue endpoint ignores its `filter` parameter and returns
+	 * ~30 MB for every call, so a resolved payload must be reused rather than
+	 * refetched on the next listing, also by a new process.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
+	 */
+	public function testResolvedPayloadIsCachedAndNotRefetched(): void {
+		$body = json_encode([['id' => 'openregister', 'releases' => [['version' => '2.3.0']]]], JSON_THROW_ON_ERROR);
+		$files = [];
+		$gets = 0;
 
+		$first = $this->cachedSource($body, $files, $gets)->listVersions('openregister', $this->binding());
+		// A second source reads the files the first one wrote, as the next request would.
+		$second = $this->cachedSource($body, $files, $gets)->listVersions('openregister', $this->binding());
+
+		$this->assertSame(1, $gets, 'the catalogue must be fetched exactly once across two listings');
 		$this->assertSame('2.3.0', $first['versions'][0]['version']);
 		$this->assertSame($first['versions'], $second['versions'], 'cached listing must match the fetched one');
 	}
 
 	/**
-	 * The payload cache must be LAZY app config, on write and on read.
+	 * The payload cache stays out of app config. Lazy app config is loaded
+	 * whole by the first read of any lazy key, so ~18 MB of payloads rode
+	 * along with every such read (a 512 MB cron OOM, 24 Dec 2026).
 	 *
-	 * Nextcloud preloads every eager app-config row of every app on every
-	 * request. Written eagerly, this cache put 36 MB into that preload and
-	 * ~300 ms onto every request of the instance (measured 2026-10-06). A
-	 * test that only checks the round trip passes either way, so this one
-	 * records the flag each call carries.
-	 *
-	 * @spec exclude Storage flag of an internal cache; the version-management
-	 *  spec says the payload is cached, not how the row is stored.
+	 * @spec exclude Storage of an internal cache; the version-management spec
+	 *  says the payload is cached, not where.
 	 */
-	public function testPayloadCacheIsReadAndWrittenLazy(): void {
-		$body = json_encode([
-			'data' => [[
-				'id' => 'openregister',
-				'releases' => [['version' => '2.3.0']],
-			]],
-		], JSON_THROW_ON_ERROR);
-
+	public function testThePayloadCacheIsNotWrittenToAppConfig(): void {
+		$body = json_encode([['id' => 'openregister', 'releases' => [['version' => '2.3.0']]]], JSON_THROW_ON_ERROR);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->never())->method('setValueString');
 		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn($body);
-
 		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($response);
 		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
-
-		$store = [];
-		$writes = [];
-		$reads = [];
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->willReturn('28.0.0');
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('setValueString')->willReturnCallback(
-			function (string $app, string $key, string $value, bool $lazy = false) use (&$store, &$writes): bool {
-				$store[$key] = $value;
-				$writes[$key] = $lazy;
-
-				return true;
-			},
-		);
-		$appConfig->method('getValueString')->willReturnCallback(
-			function (string $app, string $key, string $default = '', bool $lazy = false) use (&$store, &$reads): string {
-				$reads[$key] = $lazy;
-
-				return $store[$key] ?? $default;
-			},
-		);
-
-		$l10nFactory = $this->createMock(IFactory::class);
-		$l10nFactory->method('findLanguage')->willReturn('en');
+		$files = [];
 
 		$source = $this->buildByName(AppStoreSource::class, [
 			'clientService' => $clientService,
-			'config' => $config,
 			'appConfig' => $appConfig,
-			'l10nFactory' => $l10nFactory,
+			'catalogueCache' => $this->memoryCatalogueCache($files),
 		]);
 		$source->listVersions('openregister', $this->binding());
-		$source->listVersions('openregister', $this->binding());
 
-		foreach (['appstore.payload.openregister', 'appstore.payload_ts.openregister'] as $key) {
-			$this->assertTrue($writes[$key] ?? false, $key . ' must be written lazy');
-			$this->assertTrue($reads[$key] ?? false, $key . ' must be read lazy');
-		}
+		$this->assertArrayHasKey('app-openregister.json', $files);
 	}
 
 	public function testExpiredCacheIsRefetched(): void {
-		$body = json_encode([
-			'data' => [['id' => 'openregister', 'releases' => [['version' => '2.3.0']]]],
-		], JSON_THROW_ON_ERROR);
+		$body = json_encode([['id' => 'openregister', 'releases' => [['version' => '2.4.0']]]], JSON_THROW_ON_ERROR);
+		$files = ['app-openregister.json' => json_encode(['ts' => 1, 'payload' => ['id' => 'openregister', 'releases' => [['version' => '2.3.0']]]], JSON_THROW_ON_ERROR)];
+		$gets = 0;
 
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn($body);
+		$result = $this->cachedSource($body, $files, $gets)->listVersions('openregister', $this->binding());
 
-		$client = $this->createMock(IClient::class);
-		// Stale timestamp ⇒ both listings must hit the network.
-		$client->expects($this->exactly(2))->method('get')->willReturn($response);
-		$clientService = $this->createMock(IClientService::class);
-		$clientService->method('newClient')->willReturn($client);
-
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->willReturn('28.0.0');
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			function (string $app, string $key, string $default = '') use ($body): string {
-				// Payload present but cached long ago.
-				if (str_starts_with($key, 'appstore.payload_ts.')) {
-					return '1';
-				}
-				if (str_starts_with($key, 'appstore.payload.')) {
-					return $body;
-				}
-				return $default;
-			},
-		);
-
-		$l10nFactory = $this->createMock(IFactory::class);
-		$l10nFactory->method('findLanguage')->willReturn('en');
-
-		$source = $this->buildByName(AppStoreSource::class, [
-			'clientService' => $clientService,
-			'config' => $config,
-			'appConfig' => $appConfig,
-			'l10nFactory' => $l10nFactory,
-		]);
-		$source->listVersions('openregister', $this->binding());
-		$source->listVersions('openregister', $this->binding());
+		$this->assertSame(1, $gets, 'a payload cached long ago must be fetched again');
+		$this->assertSame('2.4.0', $result['versions'][0]['version']);
 	}
 
 	public function testStaleCacheServedWhenRefetchFails(): void {
 		// A good payload was cached long ago (TTL lapsed), and the live App Store
-		// is having an outage — here a 200 with an empty body, the exact episode
+		// is having an outage, here a 200 with an empty body, the exact episode
 		// observed against garm3. The listing must serve the stale copy rather
 		// than blank out; a flaky upstream is why the cache exists.
-		//
-		// THE CACHED SHAPE IS THE EXTRACTED APP PAYLOAD, NOT THE API ENVELOPE.
-		// `fetchAppPayload()` caches whatever `extractAppPayload()` returned —
-		// the inner `{id, releases}` object — so seeding the outer
-		// `{"data": [...]}` envelope here fixtured a shape this app never
-		// writes. `readCachedPayload()` handed the envelope straight back, the
-		// version mapping found no `releases` at the top level, and the
-		// assertion read null. The stale-if-error path in the code is correct;
-		// the fixture was describing a different cache.
-		$body = json_encode(
-			['id' => 'openregister', 'releases' => [['version' => '2.3.0']]],
-			JSON_THROW_ON_ERROR,
-		);
+		$files = ['app-openregister.json' => json_encode(['ts' => 1, 'payload' => ['id' => 'openregister', 'releases' => [['version' => '2.3.0']]]], JSON_THROW_ON_ERROR)];
+		$gets = 0;
 
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn(''); // upstream returns nothing
-
-		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturn($response);
-		$clientService = $this->createMock(IClientService::class);
-		$clientService->method('newClient')->willReturn($client);
-
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->willReturn('28.0.0');
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			function (string $app, string $key, string $default = '') use ($body): string {
-				if (str_starts_with($key, 'appstore.payload_ts.')) {
-					return '1'; // cached at epoch 1 ⇒ TTL long lapsed
-				}
-				if (str_starts_with($key, 'appstore.payload.')) {
-					return $body;
-				}
-				return $default;
-			},
-		);
-
-		$l10nFactory = $this->createMock(IFactory::class);
-		$l10nFactory->method('findLanguage')->willReturn('en');
-
-		$source = $this->buildByName(AppStoreSource::class, [
-			'clientService' => $clientService,
-			'config' => $config,
-			'appConfig' => $appConfig,
-			'l10nFactory' => $l10nFactory,
-		]);
-		$result = $source->listVersions('openregister', $this->binding());
+		$result = $this->cachedSource('', $files, $gets)->listVersions('openregister', $this->binding());
 
 		$this->assertSame('2.3.0', $result['versions'][0]['version'], 'stale cache must serve during an upstream outage');
 	}
@@ -534,70 +421,58 @@ final class AppStoreSourceTest extends TestCase {
 	 * ONE DOWNLOAD SERVES THE WHOLE SWEEP.
 	 *
 	 * The App Store ignores `?filter=`, so a lookup for one app already
-	 * downloads every app (measured: 755 entries, 31.7 MB). Before this, the
-	 * other 754 were discarded, so an advisory sweep over 88 enabled apps
-	 * re-downloaded the catalogue per app.
+	 * downloads every app (measured: 755 entries, 31.7 MB). Every installed
+	 * app it carries is kept, so a sweep over them downloads it once; apps
+	 * that are not installed are not kept.
 	 *
 	 * The assertion is on HTTP calls, not on elapsed time: the second app must
 	 * be answered without touching the network at all.
 	 */
-	public function testCachesEveryAppInTheCatalogueSoASweepDownloadsItOnce(): void {
-		$catalogue = ['data' => [
-			['id' => 'notes', 'releases' => [['version' => '4.13.0']]],
-			['id' => 'calendar', 'releases' => [['version' => '5.4.0']]],
-			['id' => 'deck', 'releases' => [['version' => '1.14.0']]],
-		]];
+	public function testCachesEveryInstalledAppInTheCatalogueSoASweepDownloadsItOnce(): void {
+		foreach (['list' => static fn (array $apps): array => $apps, 'data envelope' => static fn (array $apps): array => ['data' => $apps]] as $shape => $wrap) {
+			$body = json_encode($wrap([
+				['id' => 'notes', 'releases' => [['version' => '4.13.0']]],
+				['id' => 'calendar', 'releases' => [['version' => '5.4.0']]],
+				['id' => 'deck', 'releases' => [['version' => '1.14.0']]],
+				['id' => 'spreed', 'releases' => [['version' => '21.0.0']]],
+			]), JSON_THROW_ON_ERROR);
+			$files = [];
+			$gets = 0;
+			$source = $this->cachedSource($body, $files, $gets, ['notes', 'calendar', 'deck']);
 
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn(json_encode($catalogue, JSON_THROW_ON_ERROR));
+			$first = $source->listVersions('notes', $this->binding());
+			$second = $source->listVersions('calendar', $this->binding());
+			$third = $source->listVersions('deck', $this->binding());
 
-		$client = $this->createMock(IClient::class);
-		// THE ASSERTION: exactly one GET for three apps.
-		$client->expects($this->once())->method('get')->willReturn($response);
+			$this->assertSame(1, $gets, $shape . ': exactly one GET for three apps');
+			// Each app must still get ITS OWN payload.
+			$this->assertSame('4.13.0', $first['versions'][0]['version'], $shape);
+			$this->assertSame('5.4.0', $second['versions'][0]['version'], $shape);
+			$this->assertSame('1.14.0', $third['versions'][0]['version'], $shape);
+			$this->assertArrayNotHasKey('app-spreed.json', $files, $shape . ': an app not installed here is not cached');
+		}
+	}
 
-		$clientService = $this->createMock(IClientService::class);
-		$clientService->method('newClient')->willReturn($client);
+	/**
+	 * An app the full catalogue does not list is answered from the cached
+	 * index, not by downloading the catalogue again. Before, each such app
+	 * downloaded and decoded the whole catalogue on every sweep, which took a
+	 * 512 MB cron process down on a 16-app install (24 Dec 2026).
+	 *
+	 * @spec openspec/specs/version-management/spec.md
+	 */
+	public function testAnAppTheCatalogueDoesNotListIsNotFetchedAgain(): void {
+		$body = json_encode([['id' => 'notes', 'releases' => [['version' => '4.13.0']]]], JSON_THROW_ON_ERROR);
+		$files = [];
+		$gets = 0;
 
-		// An in-memory app config, so a cache write by one lookup is visible to
-		// the next — which is the whole mechanism under test.
-		$store = [];
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->willReturn('28.0.0');
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('setValueString')->willReturnCallback(
-			static function (string $app, string $key, string $value) use (&$store): bool {
-				$store[$key] = $value;
+		$first = $this->cachedSource($body, $files, $gets, ['notes', 'mycustomapp'])->listVersions('mycustomapp', $this->binding());
+		$fetchesForTheFirstLookup = $gets;
+		$second = $this->cachedSource($body, $files, $gets, ['notes', 'mycustomapp'])->listVersions('mycustomapp', $this->binding());
 
-				return true;
-			},
-		);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = '') use (&$store): string {
-				return $store[$key] ?? $default;
-			},
-		);
-
-		$l10nFactory = $this->createMock(IFactory::class);
-		$l10nFactory->method('findLanguage')->willReturn('en');
-
-		$source = $this->buildByName(AppStoreSource::class, [
-			'clientService' => $clientService,
-			'config' => $config,
-			'appConfig' => $appConfig,
-			'l10nFactory' => $l10nFactory,
-		]);
-
-		$first = $source->listVersions('notes', $this->binding());
-		$second = $source->listVersions('calendar', $this->binding());
-		$third = $source->listVersions('deck', $this->binding());
-
-		// Each app must still get ITS OWN payload — a shared cache that returned
-		// the first app's data for every lookup would also satisfy the call
-		// count above, so assert the versions differ.
-		$this->assertSame('4.13.0', $first['versions'][0]['version']);
-		$this->assertSame('5.4.0', $second['versions'][0]['version'], 'the second app must be served from cache, with its own payload');
-		$this->assertSame('1.14.0', $third['versions'][0]['version'], 'the third app must be served from cache, with its own payload');
+		$this->assertSame(AppStoreSource::NOT_IN_STORE, $first['error']);
+		$this->assertSame(AppStoreSource::NOT_IN_STORE, $second['error']);
+		$this->assertSame($fetchesForTheFirstLookup, $gets, 'the second lookup must not touch the network');
 	}
 
 	/**
@@ -685,18 +560,64 @@ final class AppStoreSourceTest extends TestCase {
 		);
 	}
 
-	public function testAMalformedFreshCacheIsIgnoredAndAFailedCacheWriteIsHarmless(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => match ($key) {
-				'appstore.payload_ts.deck' => (string)time(),
-				'appstore.payload.deck' => '{not json',
-				default => $default,
-			},
-		);
-		$appConfig->expects($this->atLeastOnce())->method('setValueString')->willThrowException(new \RuntimeException('read-only'));
-		$source = $this->buildSource(['id' => 'deck', 'releases' => [['version' => '1.0.0']]], 'en', $appConfig);
+	/**
+	 * Were the store to honour `filter`, its answer would carry only the app
+	 * asked for. That says nothing about other apps, so it must not mark them
+	 * absent.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
+	 */
+	public function testAnAnswerCarryingOnlyTheAskedForAppMarksNoOtherAbsent(): void {
+		$files = [];
+		$gets = 0;
+		$notes = json_encode([['id' => 'notes', 'releases' => [['version' => '4.13.0']]]], JSON_THROW_ON_ERROR);
+		$this->cachedSource($notes, $files, $gets)->listVersions('notes', $this->binding());
 
+		$this->assertArrayNotHasKey('index.json', $files);
+		$deck = json_encode([['id' => 'deck', 'releases' => [['version' => '1.14.0']]]], JSON_THROW_ON_ERROR);
+		$result = $this->cachedSource($deck, $files, $gets)->listVersions('deck', $this->binding());
+		$this->assertSame('1.14.0', $result['versions'][0]['version']);
+	}
+
+	/**
+	 * When the whole catalogue came back without the app, the platform
+	 * catalogue (a part of it) is not downloaded as well.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
+	 */
+	public function testAnAppTheWholeCatalogueLacksSkipsThePlatformCatalogue(): void {
+		$files = [];
+		$gets = 0;
+		$body = json_encode([['id' => 'notes'], ['id' => 'deck']], JSON_THROW_ON_ERROR);
+
+		$result = $this->cachedSource($body, $files, $gets)->listVersions('mycustomapp', $this->binding());
+
+		$this->assertSame(AppStoreSource::NOT_IN_STORE, $result['error']);
+		$this->assertSame(1, $gets);
+	}
+
+	public function testAMalformedFreshCacheIsIgnoredAndAFailedCacheWriteIsHarmless(): void {
+		$body = json_encode([['id' => 'deck', 'releases' => [['version' => '1.0.0']]]], JSON_THROW_ON_ERROR);
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getBody')->willReturn($body);
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturn($response);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+		$file = $this->createMock(\OCP\Files\SimpleFS\ISimpleFile::class);
+		$file->method('getContent')->willReturn('{not json');
+		$file->expects($this->atLeastOnce())->method('putContent')->willThrowException(new \RuntimeException('read-only'));
+		$folder = $this->createMock(\OCP\Files\SimpleFS\ISimpleFolder::class);
+		$folder->method('getFile')->willReturn($file);
+		$folder->method('fileExists')->willReturn(true);
+		$appData = $this->createMock(\OCP\Files\IAppData::class);
+		$appData->method('getFolder')->willReturn($folder);
+
+		$source = $this->buildByName(AppStoreSource::class, [
+			'clientService' => $clientService,
+			'catalogueCache' => new \OCA\Versioniq\Service\Source\CatalogueCache($appData),
+		]);
 		$result = $source->listVersions('deck', $this->binding());
 
 		$this->assertNull($result['error']);

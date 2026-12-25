@@ -18,7 +18,7 @@ namespace OCA\Versioniq\Service\Installer;
  * installs it (the exact package, not just the version).
  *
  * @spec openspec/specs/version-management/spec.md
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
  */
 final class InstallTarget {
 	public function __construct(

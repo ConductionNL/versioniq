@@ -286,7 +286,7 @@ watch([sourceFilter, installedOnly], scheduleSearch)
  * the switch; see "Public GitHub search is switched on and off on the page".
  *
  * @param enabled the requested state
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
  */
 async function toggleGithubSearch (enabled: boolean): Promise<void> {
 	githubSearchSaving.value = true

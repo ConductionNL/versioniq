@@ -124,7 +124,7 @@ final class AvailabilityServiceTest extends TestCase {
 	/**
 	 * releases-channel-and-prereleases task 4.2: the sweep counts the versions on the app's channel.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
 	 */
 	public function testABetaChannelAppCountsItsNewestPreRelease(): void {
 		$listing = self::envelope([['3.0.0-beta.2', true], ['2.4.0', true], ['2.3.0', true]]);
@@ -144,7 +144,7 @@ final class AvailabilityServiceTest extends TestCase {
 	/**
 	 * A version the listing marks off the app's channel is not counted, though it looks like a plain release.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
 	 */
 	public function testAVersionOffTheChannelIsNotCounted(): void {
 		$listing = self::envelope([['3.0.0', true], ['2.3.5', true], ['2.3.0', true], ['2.4.0-rc1', true]]);
@@ -276,7 +276,7 @@ final class AvailabilityServiceTest extends TestCase {
 	 * newest versions from the followed source and no installed version; an installed followed app
 	 * keeps its normal entry, and a followed app whose source fails carries the error.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 */
 	public function testAFollowedAppThatIsNotInstalledJoinsTheSweep(): void {
 		$followed = [
@@ -320,7 +320,7 @@ final class AvailabilityServiceTest extends TestCase {
 	 * A followed app whose source answers with an error carries that error
 	 * and no versions; without a message it says the source did not answer.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 */
 	public function testAFollowedAppWhoseSourceReportsAnErrorCarriesIt(): void {
 		$service = $this->service([], [

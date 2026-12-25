@@ -2,16 +2,21 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { NC_ADMIN_USER } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	chooseApp,
+	execInInstance,
 	FIXTURE_APP,
 	fixtureAvailable,
 	fixtureControl,
 	installFixture,
 	openSettings,
+	openTab,
 	resetFixture,
 	resetFixtureApp,
+	sqlExec,
 	versionsLoaded,
 } from "./helpers.ts";
 
@@ -173,5 +178,149 @@ test.describe("release notes in the picker", () => {
 
 		expect(await rangeVersions(page)).toEqual(["1.1.0", "1.0.1"]);
 		await expect(page.getByText("Downgrade path detected.")).toBeVisible();
+	});
+
+	test("a breaking release between the installed and the chosen version is named in the range summary", async ({
+		page,
+	}) => {
+		// @e2e changelog-visibility::a-breaking-minor-release-is-named-before-the-upgrade
+		await fixtureControl(page, "repo", {
+			repo: "fixtureowner/fixtureapp",
+			releases: [
+				{ tag: "v1.2.0", asset: "fixtureapp-1.2.0.tar.gz", sha: true, body: "Adds the export." },
+				{
+					tag: "v1.1.0",
+					asset: "fixtureapp-1.1.0.tar.gz",
+					sha: true,
+					body: "## \u26a0 BREAKING CHANGES\n\n- The export endpoint moved.",
+				},
+				{ tag: "v1.0.0", asset: "fixtureapp-1.0.0.tar.gz", sha: true, body: "The baseline" },
+			],
+		});
+		const installed = await installFixture(page, "1.0.0");
+		expect(installed.status, JSON.stringify(installed.body)).toBe(0);
+
+		await openSettings(page);
+		await chooseApp(page, FIXTURE_APP);
+		await versionsLoaded(page);
+		await page.getByRole("checkbox", { name: /Safe mode/ }).uncheck();
+
+		await expect(
+			versionRow(page, "1.1.0").getByTestId("fact-breaking"),
+		).toBeVisible();
+		await expect(
+			versionRow(page, "1.2.0").getByTestId("fact-breaking"),
+		).toHaveCount(0);
+
+		await page.getByRole("button", { name: "Select version 1.2.0" }).click();
+		await expect(page.getByTestId("range-breaking")).toHaveText(
+			"Includes releases marked as breaking: 1.1.0.",
+		);
+	});
+
+	test("a breaking marker at the end of notes longer than the cap still flags the release", async ({
+		page,
+	}) => {
+		// @e2e changelog-visibility::a-marker-at-the-end-of-long-notes-still-counts
+		const filler = "Routine maintenance entry.\n".repeat(400);
+		expect(filler.length).toBeGreaterThan(8192);
+		await fixtureControl(page, "repo", {
+			repo: "fixtureowner/fixtureapp",
+			releases: [
+				{
+					tag: "v1.1.0",
+					asset: "fixtureapp-1.1.0.tar.gz",
+					sha: true,
+					body: `${filler}\nBREAKING CHANGE: the export endpoint moved`,
+				},
+				{ tag: "v1.0.0", asset: "fixtureapp-1.0.0.tar.gz", sha: true, body: "The baseline" },
+			],
+		});
+
+		await openSettings(page);
+		await chooseApp(page, FIXTURE_APP);
+		await versionsLoaded(page);
+		await expect(
+			versionRow(page, "1.1.0").getByTestId("fact-breaking"),
+		).toBeVisible();
+		await expect(
+			versionRow(page, "1.0.0").getByTestId("fact-breaking"),
+		).toHaveCount(0);
+	});
+
+	test("an admin records a known issue on a version, and the installed app says so", async ({
+		page,
+	}) => {
+		// @e2e changelog-visibility::an-admin-records-a-problem-found-in-testing
+		// A run that died before its cleanup must not leave an issue behind.
+		await execInInstance(["php", "occ", "config:app:delete", "versioniq", `known_issues.${FIXTURE_APP}`]);
+		// Earlier runs leave `settings` rows for the fixture app; only this test's write may satisfy the audit check.
+		await sqlExec(
+			`DELETE FROM oc_app_versions_audit WHERE app_id='${FIXTURE_APP}' AND operation='settings'`,
+		);
+		const installed = await installFixture(page, "1.1.0");
+		expect(installed.status, JSON.stringify(installed.body)).toBe(0);
+
+		await openPicker(page);
+		const row = versionRow(page, "1.1.0");
+		await row.getByTestId("fact-add-issue").click();
+
+		const dialog = page.getByRole("dialog");
+		await dialog
+			.getByLabel("Issue", { exact: true })
+			.fill("Export to CSV times out on large registers");
+		await dialog.getByLabel("Workaround (optional)").fill("Export per schema");
+		await dialog.getByRole("button", { name: "Save" }).click();
+
+		// The write is password-confirmed; a session older than the window asks.
+		const field = page.locator(
+			'.dialog input[type="password"], [role="dialog"] input[type="password"]',
+		);
+		try {
+			await field.first().waitFor({ state: "visible", timeout: 3_000 });
+			await field.first().fill(process.env.NC_ADMIN_PASS ?? "adminadmin123");
+			await field.first().press("Enter");
+			await expect(field.first()).toBeHidden();
+		} catch {
+			// no confirmation asked
+		}
+
+		const issue = versionRow(page, "1.1.0").getByTestId("fact-admin-issue");
+		await expect(issue).toContainText("Export to CSV times out on large registers");
+		await expect(issue).toContainText("Workaround: Export per schema");
+
+		// The installed app's card, in the app list, says so too.
+		await openSettings(page);
+		await expect(page.getByTestId("app-known-issue").first()).toHaveText(
+			"Known issue in the installed version",
+		);
+
+		// The audit trail holds a `settings` row by the admin that names the app.
+		const history = await openTab(page, "History");
+		const auditRow = history
+			.locator(
+				`[data-testid="history-row"][data-operation="settings"][data-app-id="${FIXTURE_APP}"]`,
+			)
+			.first();
+		await expect(auditRow).toBeVisible();
+		await expect(auditRow).toContainText(NC_ADMIN_USER);
+		await expect(auditRow).toContainText("1.1.0");
+
+		await chooseApp(page, FIXTURE_APP);
+		await versionsLoaded(page);
+		await page.getByRole("checkbox", { name: /Safe mode/ }).uncheck();
+
+		// Leave nothing behind for the next spec.
+		await issue.getByTestId("fact-remove-issue").click();
+		try {
+			await field.first().waitFor({ state: "visible", timeout: 3_000 });
+			await field.first().fill(process.env.NC_ADMIN_PASS ?? "adminadmin123");
+			await field.first().press("Enter");
+		} catch {
+			// no confirmation asked
+		}
+		await expect(
+			versionRow(page, "1.1.0").getByTestId("fact-admin-issue"),
+		).toHaveCount(0);
 	});
 });

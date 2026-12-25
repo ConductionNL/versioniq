@@ -51,7 +51,10 @@ final class InstallExitCode {
 	 */
 	public static function for(int $statusCode, array $payload): int {
 		if ($statusCode === Http::STATUS_OK) {
-			return CheckRunner::firstFailure(is_array($payload['checks'] ?? null) ? $payload['checks'] : []) === null
+			/** @var mixed $checks */
+			$checks = $payload['checks'] ?? null;
+
+			return CheckRunner::firstFailure(is_array($checks) ? $checks : []) === null
 				? self::OK
 				: self::CHECKS_FAILED;
 		}

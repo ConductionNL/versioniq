@@ -103,7 +103,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
 	 * @spec openspec/specs/external-sources/spec.md
-	 * @return array{auditRetentionDays: int, auditRetentionMinDays: int, auditRetentionMaxDays: int, artifactCacheKeep: int, artifactCacheKeepMax: int, appStoreApiBase: string, appStoreApiDefault: string, githubApiBase: string, githubApiDefault: string, githubWebBase: string, githubWebDefault: string, advisoryFeedUrl: string, advisoryFeedDefault: string, eolFeedUrl: string, eolFeedOff: bool, eolFeedDefault: string, ncscFeedUrl: string, ncscFeedDefault: string, osvApiBase: string, osvApiDefault: string, maxLinesBehind: ?int, maxLinesBehindMax: int, reactivateAuto: bool, githubSearchEnabled: bool, advisoryFeedSource: string, advisoryFeedCopiedAt: ?int, advisoryFeedCopyMaxAgeDays: int, notifyUsersOnUpdate: bool, allowUnsignedUpload: bool, crlUrl: string, crlUrlDefault: string, disableRevoked: bool}
+	 * @return array{auditRetentionDays: int, auditRetentionMinDays: int, auditRetentionMaxDays: int, artifactCacheKeep: int, artifactCacheKeepMax: int, appStoreApiBase: string, appStoreApiDefault: string, githubApiBase: string, githubApiDefault: string, githubWebBase: string, githubWebDefault: string, advisoryFeedUrl: string, advisoryFeedDefault: string, eolFeedUrl: string, eolFeedOff: bool, eolFeedDefault: string, ncscFeedUrl: string, ncscFeedDefault: string, osvApiBase: string, osvApiDefault: string, maxLinesBehind: ?int, maxLinesBehindMax: int, reactivateAuto: bool, githubSearchEnabled: bool, advisoryFeedSource: string, advisoryFeedCopiedAt: ?int, advisoryFeedCopyMaxAgeDays: int, notifyUsersOnUpdate: bool, promotionMinDays: int, promotionMinDaysMax: int, allowUnsignedUpload: bool, crlUrl: string, crlUrlDefault: string, disableRevoked: bool}
 	 */
 	public function read(): array {
 		return [
@@ -212,7 +212,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * default, and whether apps with a revoked certificate are disabled.
 	 *
 	 * @return array{crlUrl: string, crlUrlDefault: string, disableRevoked: bool}
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function safety(): array {
 		return [
@@ -229,7 +229,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * @param array<string, string> $fields
 	 * @return array{crlUrl?: string, disableRevoked?: bool}
 	 * @throws InvalidArgumentException when the address or the switch is not acceptable
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function validatedSafety(array $fields): array {
 		$safety = [];
@@ -249,7 +249,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * it switches fetching off instead of falling back to the default.
 	 *
 	 * @param array{crlUrl?: string, disableRevoked?: bool} $safety
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function storeSafety(array $safety): void {
 		if (isset($safety['crlUrl']) && $safety['crlUrl'] === RevocationList::DEFAULT_URL) {
@@ -269,8 +269,8 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
 	 * @spec openspec/specs/external-sources/spec.md
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 * @param array<string, string> $fields
 	 * @return list<string> The names of the fields that were applied
 	 * @throws InvalidArgumentException when any field is out of range or not an acceptable URL
@@ -372,7 +372,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 *
 	 * @param array<string, string> $fields The sent fields.
 	 * @throws InvalidArgumentException When the value is not on or off.
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
 	 */
 	private static function validatedSwitch(array $fields, string $field, string $label): ?string {
 		if (!isset($fields[$field])) {
@@ -391,7 +391,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * it was imported and the age past which the page warns about it.
 	 *
 	 * @return array{advisoryFeedSource: string, advisoryFeedCopiedAt: ?int, advisoryFeedCopyMaxAgeDays: int}
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 	 */
 	private function feedSource(): array {
 		$copiedAt = $this->config->getValueInt(Application::APP_ID, LocalFeedCopy::CONFIG_COPIED_AT, 0);
@@ -410,7 +410,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 *
 	 * @param array<string, string> $fields The sent fields.
 	 * @throws InvalidArgumentException When the value is neither.
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 	 */
 	private static function validatedFeedSource(array $fields): ?string {
 		if (!isset($fields['advisoryFeedSource'])) {
@@ -460,7 +460,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	/**
 	 * Whether an admin allowed installing an archive upload the App Store does not sign.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.3
 	 */
 	public function allowsUnsignedUpload(): bool {
 		return $this->config->getValueBool(Application::APP_ID, self::KEY_ALLOW_UNSIGNED_UPLOAD, false);
@@ -486,7 +486,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	/**
 	 * The waiting period among $fields, by config key; '' (for 0) switches it off.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 * @param array<string, string> $fields
 	 * @return array<string, string>
 	 * @throws InvalidArgumentException when the value is outside 0 to 90
@@ -548,7 +548,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * How many days a version must run on the earlier stage before it may be
 	 * promoted, 0 to 90; 0 (also for an unset or damaged value) is off.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 */
 	public function promotionMinDays(): int {
 		$raw = $this->stored(self::KEY_PROMOTION_MIN_DAYS);
@@ -562,7 +562,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	/**
 	 * Store the waiting period; 0 switches it off.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 * @throws InvalidArgumentException when the value is outside 0 to 90
 	 */
 	public function setPromotionMinDays(int $days): void {

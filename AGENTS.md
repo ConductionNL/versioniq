@@ -54,7 +54,7 @@ npm run stylelint       # Stylelint on src/**/*.{vue,scss,css}
 npm run check:l10n-js   # fails when l10n/*.js is stale against l10n/*.json
 ```
 
-The pull request lint check (`.github/workflows/pull-request-lint-check.yaml`) runs `npm ci` and `npm run lint`. The PHP quality suite runs in `.github/workflows/code-quality.yml`.
+The pull request lint check (`.github/workflows/pull-request-lint-check.yaml`) runs `npm ci` and `npm run lint`. The PHP quality suite runs in `.github/workflow-sync.yml`.
 
 ## OpenSpec flow
 

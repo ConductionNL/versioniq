@@ -45,6 +45,9 @@ final class InstallerServiceAppListTest extends TestCase {
 
 	private IAppManager&MockObject $appManager;
 	private SourceBindingStore&MockObject $bindingStore;
+	/** @var array<string, string> app folders by id; an app without one has no path */
+	private array $appPaths = [];
+	private ?EnvironmentCheck $environmentCheck = null;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -64,7 +67,9 @@ final class InstallerServiceAppListTest extends TestCase {
 			['calendar', false, '5.0.1'],
 			['hermiq', false, ''],
 		]);
-		$this->appManager->method('getAppPath')->willThrowException(new \OCP\App\AppPathNotFoundException('no path'));
+		$this->appManager->method('getAppPath')->willReturnCallback(function (string $appId): string {
+			return $this->appPaths[$appId] ?? throw new \OCP\App\AppPathNotFoundException('no path');
+		});
 
 		// `hermiq` is bound to a forge source but not installed.
 		$this->bindingStore->method('listBoundAppIds')->willReturn(['hermiq', 'deck']);
@@ -84,7 +89,7 @@ final class InstallerServiceAppListTest extends TestCase {
 			'signedInstaller' => $this->createMock(SelectedReleaseInstallerService::class),
 			'externalInstaller' => $this->createMock(ExternalReleaseInstallerService::class),
 			'failureClassifier' => new FailureClassifier($this->createMock(IFactory::class)),
-			'environmentCheck' => $this->createMock(EnvironmentCheck::class),
+			'environmentCheck' => $this->environmentCheck ?? $this->createMock(EnvironmentCheck::class),
 			'pinStore' => $this->createMock(PinStore::class),
 			'userSession' => $this->createMock(IUserSession::class),
 			'timeFactory' => $this->createMock(ITimeFactory::class),
@@ -116,6 +121,25 @@ final class InstallerServiceAppListTest extends TestCase {
 		self::assertSame('notInstalled', $apps['hermiq']['state']);
 	}
 
+	/**
+	 * version-management "Non-manageable app is flagged on its card": an app
+	 * folder the web server cannot write is listed with manageable false and
+	 * the reason, and the card is still there.
+	 */
+	public function testAnAppWhoseFolderIsNotWritableIsFlaggedAndStillListed(): void {
+		$this->appPaths = ['deck' => '/srv/apps/deck'];
+		$check = $this->createMock(EnvironmentCheck::class);
+		$check->method('inspect')->with('/srv/apps/deck')->willReturn(['manageable' => false, 'warning' => 'The app folder is not writable, installs will fail.']);
+		$this->environmentCheck = $check;
+
+		$apps = $this->appsById();
+
+		self::assertArrayHasKey('deck', $apps);
+		self::assertFalse($apps['deck']['manageable']);
+		self::assertSame('The app folder is not writable, installs will fail.', $apps['deck']['warning']);
+		self::assertSame('enabled', $apps['deck']['state']);
+	}
+
 	public function testDisabledAppKeepsItsInstalledVersionAndANotInstalledAppHasNone(): void {
 		$apps = $this->appsById();
 
@@ -128,9 +152,10 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * Each card names the info.xml authors and carries the marks a named
 	 * source backs for its binding.
 	 *
-	 * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+	 * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
 	 */
 	public function testACardNamesThePublisherAndItsTrustMarks(): void {
+		self::requireScriptedAppList();
 		\OC_App::$allApps = [
 			['id' => 'deck', 'name' => 'Deck', 'author' => [['@value' => 'Julius Härtl', '@attributes' => ['mail' => 'x@example.org']], 'Nextcloud GmbH']],
 			['id' => 'hermiq', 'name' => 'Hermiq', 'author' => 'Conduction'],
@@ -173,6 +198,7 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * link as null, and only http or https links (inventory-app-details-card).
 	 */
 	public function testTheCardCarriesPublisherLicenceAndSafeLinks(): void {
+		self::requireScriptedAppList();
 		\OC_App::$allApps = [
 			[
 				'id' => 'deck',
@@ -219,9 +245,9 @@ final class InstallerServiceAppListTest extends TestCase {
 		self::assertSame('agpl, mit', $apps['calendar']['licence']);
 		self::assertSame(['website' => null, 'repository' => null, 'bugs' => null], $apps['calendar']['links']);
 
-		// An app the server does not know (bound, not installed) has an empty card.
-		self::assertSame('', $apps['hermiq']['author']);
-		self::assertSame('', $apps['hermiq']['licence']);
+		// An app the server does not know (bound, not installed) declares nothing: null, not ''.
+		self::assertNull($apps['hermiq']['author']);
+		self::assertNull($apps['hermiq']['licence']);
 		self::assertSame(['website' => null, 'repository' => null, 'bugs' => null], $apps['hermiq']['links']);
 	}
 
@@ -229,9 +255,10 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * An author element with only attributes names nobody: its mail address
 	 * is never read as a name (inventory-app-details-card D2).
 	 *
-	 * @spec openspec/changes/inventory-app-details-card/tasks.md#1-payload
+	 * @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/tasks.md#1-payload
 	 */
 	public function testAnAuthorWithOnlyAttributesNamesNobody(): void {
+		self::requireScriptedAppList();
 		\OC_App::$allApps = [
 			['id' => 'deck', 'name' => 'Deck', 'author' => ['@attributes' => ['mail' => 'julius@example.org']]],
 		];
@@ -242,7 +269,7 @@ final class InstallerServiceAppListTest extends TestCase {
 			\OC_App::$allApps = [];
 		}
 
-		self::assertSame('', $apps['deck']['author']);
+		self::assertNull($apps['deck']['author']);
 	}
 
 	/**
@@ -252,6 +279,7 @@ final class InstallerServiceAppListTest extends TestCase {
 	 * (install-force-incompatible D5).
 	 */
 	public function testTheCardShowsTheOverridesAndWhatMayBeEnabledAnyway(): void {
+		self::requireScriptedAppList();
 		$overrides = $this->createMock(\OCA\Versioniq\Service\Installer\ForceOverrideStore::class);
 		$overrides->method('get')->willReturnCallback(
 			static fn (string $appId): ?\OCA\Versioniq\Service\Installer\ForceOverride => $appId === 'deck'
@@ -319,5 +347,15 @@ final class InstallerServiceAppListTest extends TestCase {
 
 		self::assertSame(['kind' => 'outside', 'sourceId' => null, 'version' => '1.14.0'], $apps['deck']['provenance']);
 		self::assertNull($apps['hermiq']['provenance']);
+	}
+
+	/**
+	 * The card tests script the app list through the unit-only bootstrap's
+	 * OC_App stub; the server's OC_App has no such seam.
+	 */
+	private static function requireScriptedAppList(): void {
+		if (!property_exists(\OC_App::class, 'allApps')) {
+			self::markTestSkipped('Runs on the unit-only bootstrap, whose OC_App::listAllApps() it scripts.');
+		}
 	}
 }

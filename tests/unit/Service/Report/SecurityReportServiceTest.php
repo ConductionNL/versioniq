@@ -158,13 +158,13 @@ final class SecurityReportServiceTest extends TestCase {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$first = AuditRows::entry(1, '2026-03-01 00:00:00', 'advisory_open', self::advisory('X', 'low'));
 		$mapper->expects($this->exactly(2))->method('findBetween')->willReturnCallback(
-			function (string $from, ?string $to, ?string $app, ?string $operation, int $limit) use ($first): array {
-				if ($operation === 'advisory_open') {
-					$this->assertSame(['1970-01-01 00:00:00', null, null, 1], [$from, $to, $app, $limit]);
+			function (AuditPeriod $period, array $options) use ($first): array {
+				if (($options['operation'] ?? null) === 'advisory_open') {
+					$this->assertSame(['1970-01-01 00:00:00', null, 1], [$period->fromUtc, $period->toUtc, $options['limit']]);
 					return [$first];
 				}
 
-				$this->assertSame(['2026-10-15 12:00:00', null, null, null], [$from, $to, $app, $operation]);
+				$this->assertSame(['2026-10-15 12:00:00', null, null], [$period->fromUtc, $period->toUtc, $options['operation'] ?? null]);
 				return $this->history();
 			}
 		);

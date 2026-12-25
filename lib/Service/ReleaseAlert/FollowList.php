@@ -22,9 +22,11 @@ use OCP\IAppConfig;
  * `{appId, sourceId, addedBy, addedAt}` (releases-new-release-alerts, design
  * D3). ReleaseAlertSettings audits every change as `settings`.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
  *
  * @psalm-type FollowEntry = array{appId: string, sourceId: ?string, addedBy: string, addedAt: string}
+ *
+ * @psalm-api
  */
 class FollowList {
 	public const KEY = 'release_alerts.follow';
@@ -133,13 +135,20 @@ class FollowList {
 	 * @return FollowEntry|null
 	 */
 	private static function entry(mixed $entry): ?array {
-		if (!is_array($entry) || !is_string($entry['appId'] ?? null) || $entry['appId'] === '') {
+		if (!is_array($entry)) {
 			return null;
 		}
+		$appId = $entry['appId'] ?? null;
+		if (!is_string($appId) || $appId === '') {
+			return null;
+		}
+		/** @psalm-suppress MixedAssignment A stored entry is untrusted JSON; the next line checks the type. */
+		$rawSource = $entry['sourceId'] ?? null;
+		$sourceId = is_string($rawSource) ? $rawSource : null;
 
 		return [
-			'appId' => $entry['appId'],
-			'sourceId' => is_string($entry['sourceId'] ?? null) ? $entry['sourceId'] : null,
+			'appId' => $appId,
+			'sourceId' => $sourceId,
 			'addedBy' => (string)($entry['addedBy'] ?? ''),
 			'addedAt' => (string)($entry['addedAt'] ?? ''),
 		];

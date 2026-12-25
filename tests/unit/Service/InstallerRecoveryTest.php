@@ -25,6 +25,7 @@ use OCA\Versioniq\Service\Installer\StagedRelease;
 use OCA\Versioniq\Service\SelectedReleaseInstallerService;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\TrustedSourceList;
+use OCA\Versioniq\Tests\Unit\Service\Installer\InstallerGoldenSupport;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -127,6 +128,10 @@ final class InstallerRecoveryTest extends TestCase {
 	 * @spec openspec/specs/migration-safety/spec.md#requirement-a-real-install-keeps-a-restorable-backup-of-the-app-folder-and-its-tables
 	 */
 	public function testTheSignedInstallerKeepsABackupAndTheResultNamesIt(): void {
+		if (!InstallerGoldenSupport::isUnitOnly()) {
+			$this->markTestSkipped('Runs on the unit-only bootstrap, whose server container it replaces.');
+		}
+
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppVersion')->with('notes')->willReturn('1.0.0');
 		$appConfig = $this->createMock(IAppConfig::class);

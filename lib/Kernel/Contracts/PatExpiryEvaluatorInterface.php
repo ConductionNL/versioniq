@@ -32,7 +32,7 @@ interface PatExpiryEvaluatorInterface {
 	 * "PAT expiry warnings" ("Escalation at 3 days and at expiry").
 	 *
 	 * @spec openspec/specs/pat-management/spec.md
-	 * @return self::THRESHOLD_*|null
+	 * @return '14d'|'3d'|'expired'|null The PatExpiryEvaluator::THRESHOLD_* values.
 	 */
 	public function highestCrossedThreshold(?string $expiresAt): ?string;
 }

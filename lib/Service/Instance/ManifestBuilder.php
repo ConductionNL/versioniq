@@ -24,10 +24,12 @@ use OCP\IURLGenerator;
  * (install-multi-instance-promotion design D3). It makes no outbound call and
  * carries no secrets, tokens or file paths.
  *
- * @spec openspec/changes/install-multi-instance-promotion/design.md
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md
  *
  * @psalm-type ManifestApp = array{appId:string,installedVersion:?string,state:string,sourceId:?string,sha256:?string,runningSince:?string}
  * @psalm-type InstanceManifest = array{instanceName:string,stage:string,serverVersion:string,versioniqVersion:string,apps:list<ManifestApp>}
+ *
+ * @psalm-api
  */
 class ManifestBuilder implements ManifestBuilderInterface {
 	public function __construct(
@@ -43,7 +45,7 @@ class ManifestBuilder implements ManifestBuilderInterface {
 	/**
 	 * The manifest of this instance.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/design.md
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md
 	 * @return InstanceManifest
 	 */
 	public function build(): array {
@@ -65,7 +67,7 @@ class ManifestBuilder implements ManifestBuilderInterface {
 	/**
 	 * One app's manifest entry.
 	 *
-	 * @param array{id:string,boundSourceId:?string,installedVersion:?string,state:string,lkg:?array{version:string,recordedAt:string,sourceId:?string}} $card
+	 * @param array{id:string,boundSourceId:?string,installedVersion:?string,state:string,lkg:?array{version:string,recordedAt:string,sourceId:?string,...},...} $card
 	 * @return ManifestApp
 	 */
 	private function appEntry(array $card): array {
@@ -90,7 +92,7 @@ class ManifestBuilder implements ManifestBuilderInterface {
 	 * when it is for this version, else the newest successful audit row that
 	 * brought the app to it, else null. It never guesses.
 	 *
-	 * @param ?array{version:string,recordedAt:string,sourceId:?string} $lkg
+	 * @param ?array{version:string,recordedAt:string,sourceId:?string,...} $lkg
 	 */
 	private function runningSince(string $appId, ?string $version, ?array $lkg): ?string {
 		if ($version === null || $version === '') {

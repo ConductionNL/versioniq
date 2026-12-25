@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+// @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
 import { describe, expect, it } from 'vitest'
 import { canPromoteFrom, daysSince, instanceColumns, instanceRows } from './instanceMatrix.ts'
 

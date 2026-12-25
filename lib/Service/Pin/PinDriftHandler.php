@@ -60,7 +60,7 @@ class PinDriftHandler implements PinDriftHandlerInterface {
 	/**
 	 * The drift check itself, under the listener's audit origin.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
 	 */
 	private function handleDrift(string $appId, string $installedVersion): void {
 		$pin = $this->pinStore->get($appId);

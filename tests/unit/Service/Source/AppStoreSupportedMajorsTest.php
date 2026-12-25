@@ -10,10 +10,12 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 require_once __DIR__ . '/../../Support/BuildsByParameterName.php';
+require_once __DIR__ . '/../../Support/FakesAppData.php';
 
 use OCA\Versioniq\Service\Source\AppStoreSource;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
+use OCA\Versioniq\Tests\Unit\Support\FakesAppData;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -27,14 +29,18 @@ use PHPUnit\Framework\TestCase;
  * The server majors an App Store app's releases support, read from the cached
  * catalogue entry for the end-of-support signal.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
  */
 #[CoversClass(AppStoreSource::class)]
 final class AppStoreSupportedMajorsTest extends TestCase {
 	use BuildsByParameterName;
+	use FakesAppData;
 
 	/** @var array<string, string> */
 	private array $store = [];
+
+	/** @var array<string, string> The catalogue cache's files. */
+	private array $files = [];
 
 	private IClient $client;
 
@@ -72,6 +78,7 @@ final class AppStoreSupportedMajorsTest extends TestCase {
 			'config' => $config,
 			'appConfig' => $appConfig,
 			'l10nFactory' => $l10nFactory,
+			'catalogueCache' => $this->memoryCatalogueCache($this->files),
 		]);
 	}
 

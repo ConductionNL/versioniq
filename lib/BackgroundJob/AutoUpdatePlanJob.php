@@ -26,7 +26,7 @@ use Psr\Log\LoggerInterface;
  * switched on, so an admin can see what waits before turning them on. It
  * never installs anything; the update job always plans afresh.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  *
  * @psalm-api
  */
@@ -56,7 +56,7 @@ class AutoUpdatePlanJob extends TimedJob {
 	/**
 	 * @param mixed $argument
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	protected function run($argument): void {
 		$started = microtime(true);
@@ -72,9 +72,9 @@ class AutoUpdatePlanJob extends TimedJob {
 				$this->logger->warning('AutoUpdatePlanJob: the time budget ran out; the remaining apps were not planned', ['next' => $appId]);
 				break;
 			}
-			$entry = $this->planIsolated(new PlanTarget((string)$appId, $policy->level, $policy->minAgeDays ?? $instanceMinAge, $now));
+			$entry = $this->planIsolated(new PlanTarget($appId, $policy->level, $policy->minAgeDays ?? $instanceMinAge, $now));
 			if ($entry !== null) {
-				$plans[(string)$appId] = $entry;
+				$plans[$appId] = $entry;
 			}
 		}
 
@@ -87,7 +87,7 @@ class AutoUpdatePlanJob extends TimedJob {
 	 *
 	 * @return array<string, mixed>|null Null for an app that is not managed or not installed.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	private function planIsolated(PlanTarget $target): ?array {
 		try {

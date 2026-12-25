@@ -23,7 +23,9 @@ use Throwable;
  * `app_install_overwrite` first. A failed enable removes the entry again when
  * Versioniq added it; a success records the override and writes its audit row.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
+ *
+ * @psalm-api
  */
 class ForceEnabler {
 	public function __construct(
@@ -38,7 +40,7 @@ class ForceEnabler {
 	 *
 	 * @return array{statusCode: int, payload: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function enable(string $appId, string $actorUid): array {
 		$refusal = $this->refusal($appId);
@@ -58,7 +60,7 @@ class ForceEnabler {
 		}
 
 		$major = $this->serverVersion->getMajorVersion();
-		$this->overrides->record($appId, $this->appManager->getAppVersion($appId, false), $major, $actorUid, $added);
+		$this->overrides->record($appId, ['version' => $this->appManager->getAppVersion($appId, false), 'serverMajor' => $major, 'actorUid' => $actorUid, 'addedByVersioniq' => $added]);
 
 		return self::answer(Http::STATUS_OK, ['appId' => $appId, 'enabled' => true, 'forcedOn' => $major]);
 	}
@@ -67,6 +69,8 @@ class ForceEnabler {
 	 * Why the app cannot be force-enabled, or null when it can: it must be
 	 * installed, disabled, not shipped with the server, and kept out by its
 	 * maximum only.
+	 *
+	 * @psalm-suppress DeprecatedMethod isInstalled() is the check the refusal tests pin; its replacement isEnabledForAnyone() is already the next check.
 	 *
 	 * @return array{statusCode: int, payload: array<string, mixed>}|null
 	 */

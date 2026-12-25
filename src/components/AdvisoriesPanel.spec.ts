@@ -2,8 +2,8 @@
 // Covers "Advisories view" (#438 items 2 and 3):
 // @spec openspec/specs/security-advisory-correlation/spec.md
 // and "An admin dismisses an advisory" / "An admin assigns an advisory" (advisories-triage):
-// @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
-// @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+// @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+// @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AdvisoriesPanel from './AdvisoriesPanel.vue'
@@ -209,7 +209,7 @@ describe('AdvisoriesPanel', () => {
 })
 
 // advisories-per-app-detail 4.1: the history per app, newest first, five at a time.
-// @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+// @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
 describe('AdvisoriesPanel history', () => {
 	const entry = (id: string, publishedAt: string | null, affectsInstalled: boolean, cveIds: string[] = []) => ({
 		id, severity: 'medium', summary: 'Summary ' + id, cveIds, publishedAt, url: null, affectsInstalled,
@@ -280,7 +280,7 @@ describe('AdvisoriesPanel history', () => {
 })
 
 describe('AdvisoriesPanel with NCSC-NL records (advisories-ncsc-feed)', () => {
-	// @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	// @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	const ncsc = {
 		id: 'NCSC-2026-0901',
 		severity: 'high',

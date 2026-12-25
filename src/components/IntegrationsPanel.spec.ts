@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // The Integrations tab reads integriq's rows for this app and shows their
 // status (adopt-connection-registry).
-// @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+// @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
 import { flushPromises, shallowMount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import IntegrationsPanel from './IntegrationsPanel.vue'

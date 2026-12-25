@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // "Install anyway" / "Enable anyway" explains the risk and the password step,
 // and resolves true only on the explicit button.
-// @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+// @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import ForceIncompatibleDialog from './ForceIncompatibleDialog.vue'

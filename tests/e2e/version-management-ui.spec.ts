@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	chooseApp,
 	FIXTURE_APP,
@@ -238,8 +239,7 @@ test.describe("version management in the page", () => {
 		const installed = await occ("app:list");
 		test.skip(!/- notes: /.test(installed), "notes is not installed (auth.setup installs it from the App Store)");
 		// Read the store afresh rather than an hour-old cached payload.
-		await occ("config:app:delete", "versioniq", "appstore.payload.notes");
-		await occ("config:app:delete", "versioniq", "appstore.payload_ts.notes");
+		await occ("versioniq:appstore:clear-cache");
 		await occ("user:setting", "admin", "core", "locale", "en_GB");
 		try {
 			await openSettings(page);
@@ -271,8 +271,7 @@ test.describe("version management in the page", () => {
 	test("a store version that needs a newer server or another PHP says so on its row, without Install anyway", async ({ page }) => {
 		const installed = await occ("app:list");
 		test.skip(!/- notes: /.test(installed), "notes is not installed (auth.setup installs it from the App Store)");
-		await occ("config:app:delete", "versioniq", "appstore.payload.notes");
-		await occ("config:app:delete", "versioniq", "appstore.payload_ts.notes");
+		await occ("versioniq:appstore:clear-cache");
 		await openSettings(page);
 		const safeMode = page.getByRole("checkbox", { name: /Safe mode/ });
 		if (await safeMode.isChecked()) {

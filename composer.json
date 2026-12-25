@@ -37,7 +37,7 @@
     "check:strict": "E=0; for CMD in lint cs:check psalm; do echo; echo \"=== $CMD ===\"; composer $CMD || E=1; done; echo; if [ $E -eq 0 ]; then echo \"ALL CHECKS PASSED\"; else echo \"SOME CHECKS FAILED (see above)\"; fi; exit $E"
   },
   "require": {
-    "php": "^8.3",
+    "php": "^8.4",
     "bamarni/composer-bin-plugin": "^1.8"
   },
   "require-dev": {
@@ -57,7 +57,7 @@
     "optimize-autoloader": true,
     "sort-packages": true,
     "platform": {
-      "php": "8.3"
+      "php": "8.4.28"
     }
   }
 }

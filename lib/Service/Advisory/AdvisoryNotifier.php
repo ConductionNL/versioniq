@@ -86,7 +86,7 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 	/**
 	 * The stored triage, judged at the current time (advisories-triage, design D2).
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	private function triage(): AdvisoryTriage {
 		$store = new AdvisoryTriageStore($this->appConfig, $this->logger);

@@ -18,7 +18,7 @@ use InvalidArgumentException;
  * An update group (autoupdate-run-batching D2): apps that update together, in
  * the listed order. A group holds 2 to 20 distinct app ids.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 final class UpdateGroup {
 	public const MIN_APPS = 2;
@@ -44,8 +44,8 @@ final class UpdateGroup {
 		public readonly array $apps,
 		array $saved,
 	) {
-		$this->setBy = (string)($saved['by'] ?? '');
-		$this->setAt = (string)($saved['at'] ?? '');
+		$this->setBy = $saved['by'] ?? '';
+		$this->setAt = $saved['at'] ?? '';
 		if (in_array('', [$id, $name, $this->setBy, $this->setAt], true)) {
 			throw new InvalidArgumentException('Update group requires a non-empty id, name, setBy and setAt');
 		}
@@ -70,7 +70,7 @@ final class UpdateGroup {
 	/**
 	 * @return array{id: string, name: string, apps: list<string>, setBy: string, setAt: string}
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public function toArray(): array {
 		return [
@@ -87,7 +87,7 @@ final class UpdateGroup {
 	 *
 	 * @throws InvalidArgumentException when the payload is not a valid group
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public static function fromArray(array $payload): self {
 		foreach (['id', 'name', 'setBy', 'setAt'] as $field) {

@@ -150,7 +150,7 @@ final class ForceOverrideStoreTest extends TestCase {
 		);
 		$store = $this->store($audit);
 
-		$store->record('hermiq', '1.4.0', 33, 'alice', true);
+		$store->record('hermiq', ['version' => '1.4.0', 'serverMajor' => 33, 'actorUid' => 'alice', 'addedByVersioniq' => true]);
 
 		$override = $store->get('hermiq');
 		$this->assertInstanceOf(ForceOverride::class, $override);

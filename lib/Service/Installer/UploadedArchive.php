@@ -27,7 +27,9 @@ use OCP\Security\ISecureRandom;
  * archive and what was read from it are kept in the app data folder `uploads`
  * under a random token, for one hour. Nothing is installed here.
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
+ *
+ * @psalm-api
  */
 class UploadedArchive {
 	/** The app data folder that holds the uploads. */
@@ -59,7 +61,7 @@ class UploadedArchive {
 	 * @return array{token: string, appId: string, version: string, sha256: string}
 	 * @throws InvalidArgumentException when the file is too large, not a `.tar.gz`, or has no usable `appinfo/info.xml`
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
 	 */
 	public function store(string $path): array {
 		$this->purgeExpired();
@@ -77,7 +79,7 @@ class UploadedArchive {
 		$token = $this->random->generate(32, ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS);
 
 		$folder = $this->folder();
-		self::copyInto($folder, $token . '.tar.gz', $path);
+		self::writeArchive($folder, ['token' => $token, 'path' => $path]);
 
 		$record = ['appId' => $appId, 'version' => $version, 'sha256' => $sha256, 'created' => $this->time->getTime()];
 		$folder->newFile($token . '.json', (string)json_encode($record));
@@ -86,28 +88,11 @@ class UploadedArchive {
 	}
 
 	/**
-	 * Copies the file at `$path` into the folder under `$name`.
-	 *
-	 * @throws InvalidArgumentException when the file cannot be opened
-	 */
-	private static function copyInto(ISimpleFolder $folder, string $name, string $path): void {
-		$handle = fopen($path, 'rb');
-		if ($handle === false) {
-			throw new InvalidArgumentException('The upload is empty or could not be read.');
-		}
-		try {
-			$folder->newFile($name, $handle);
-		} finally {
-			fclose($handle);
-		}
-	}
-
-	/**
 	 * What was read from an upload that has not expired; null for an unknown or expired token.
 	 *
 	 * @return array{appId: string, version: string, sha256: string, created: int}|null
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
 	 */
 	public function inspected(string $token): ?array {
 		if (preg_match(self::TOKEN_PATTERN, $token) !== 1) {
@@ -131,7 +116,7 @@ class UploadedArchive {
 	 *
 	 * @throws InvalidArgumentException when the token is unknown or the archive cannot be written
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	public function copyTo(string $token, string $path): void {
 		$folder = $this->folder();
@@ -168,7 +153,7 @@ class UploadedArchive {
 	/**
 	 * Drop an upload and what was read from it.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
 	 */
 	public function remove(string $token): void {
 		if (preg_match(self::TOKEN_PATTERN, $token) !== 1) {
@@ -186,7 +171,7 @@ class UploadedArchive {
 	/**
 	 * Drop every upload older than an hour.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
 	 */
 	public function purgeExpired(): void {
 		$folder = $this->folder();
@@ -244,6 +229,30 @@ class UploadedArchive {
 		return ['appId' => $appId, 'version' => $version, 'sha256' => $sha256, 'created' => $created];
 	}
 
+	/**
+	 * Writes the uploaded file into the folder as `<token>.tar.gz`.
+	 *
+	 * @param array{token: string, path: string} $upload The token that names the stored file, and the uploaded file's path.
+	 *
+	 * @throws InvalidArgumentException when the file cannot be opened
+	 */
+	private static function writeArchive(ISimpleFolder $folder, array $upload): void {
+		$handle = fopen($upload['path'], 'rb');
+		if ($handle === false) {
+			throw new InvalidArgumentException('The upload is empty or could not be read.');
+		}
+		try {
+			$folder->newFile($upload['token'] . '.tar.gz', $handle);
+		} finally {
+			// Nextcloud 34 closes a stream it was given to write; closing it
+			// again is a TypeError, which failed every upload with a 500.
+			/** @psalm-suppress RedundantCondition The server may already have closed the stream. */
+			if (is_resource($handle)) {
+				fclose($handle);
+			}
+		}
+	}
+
 	private function folder(): ISimpleFolder {
 		try {
 			return $this->appData->getFolder(self::FOLDER);
@@ -281,7 +290,7 @@ class UploadedArchive {
 			[$size, $type] = self::entryOf($header);
 			$name = $longName ?? self::headerName($header);
 			$longName = null;
-			$padded = (int)(ceil($size / 512) * 512);
+			$padded = intdiv($size + 511, 512) * 512;
 
 			if ($type === 'L') {
 				$longName = rtrim((string)self::readBlock($stream, $padded), "\0");
@@ -345,7 +354,7 @@ class UploadedArchive {
 			throw new InvalidArgumentException('appinfo/info.xml in the archive is too large.');
 		}
 
-		return substr((string)self::readBlock($stream, (int)(ceil($size / 512) * 512)), 0, $size);
+		return substr((string)self::readBlock($stream, intdiv($size + 511, 512) * 512), 0, $size);
 	}
 
 	/**

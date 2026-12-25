@@ -62,7 +62,7 @@ describe('AutoUpdateOverview', () => {
 	})
 
 	// autoupdate-default-and-config-file: the default and how many apps follow it.
-	// @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	it('says which default level the apps without a policy follow, and how many there are', () => {
 		const wrapper = mount(AutoUpdateOverview, {
 			props: { policies, labels: {}, autoUpdateEnabled: true, window: '01:00-05:00', timeZone: 'UTC', defaultLevel: 'patch', followingDefault: 12 },
@@ -122,7 +122,7 @@ describe('AutoUpdateOverview', () => {
 	})
 })
 
-// @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+// @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
 describe('AutoUpdateOverview security holds', () => {
 	const securityPolicies = {
 		deck: { appId: 'deck', level: 'security', setBy: 'admin', setAt: '', blockedVersions: [] },
@@ -227,7 +227,7 @@ describe('AutoUpdateOverview security holds', () => {
 	})
 
 	// autoupdate-schedules task 3.3: days and next run per kind.
-	// @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	it('shows the days and next run of each kind a policy reaches, and never for a kind with no days', () => {
 		const schedule = {
 			patch: { days: [1, 2, 3, 4, 5], monthly: false },
@@ -277,7 +277,7 @@ describe('AutoUpdateOverview security holds', () => {
 	})
 })
 
-// @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+// @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 describe('AutoUpdateOverview minimum age', () => {
 	const plan = (overrides: Record<string, unknown> = {}) => ({
 		state: 'planned',

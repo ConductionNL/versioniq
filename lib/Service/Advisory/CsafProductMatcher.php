@@ -21,7 +21,7 @@ namespace OCA\Versioniq\Service\Advisory;
  * counts only when a vulnerability lists one of its product ids under
  * `product_status.known_affected`.
  *
- * @spec openspec/changes/advisories-ncsc-feed/design.md
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
  * @psalm-api
  */
 class CsafProductMatcher {
@@ -41,7 +41,7 @@ class CsafProductMatcher {
 	 *
 	 * @return list<array{target: string, range: ?string, productIds: list<string>}> The targets.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 */
 	public function targets(array $document): array {
 		$affected = $this->knownAffected(document: $document);
@@ -64,7 +64,7 @@ class CsafProductMatcher {
 	/**
 	 * The `product_name` branches under every Nextcloud vendor branch.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array<array-key, mixed> $document The CSAF document.
 	 * @return list<array<array-key, mixed>>
 	 */
@@ -82,7 +82,7 @@ class CsafProductMatcher {
 	/**
 	 * Whether a branch is the vendor Nextcloud (or Nextcloud GmbH).
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array<array-key, mixed> $branch The branch.
 	 */
 	private function isNextcloudVendor(array $branch): bool {
@@ -93,7 +93,7 @@ class CsafProductMatcher {
 	 * The known-affected products of one product branch, as target, range and
 	 * product id; none when the name resolves to nothing or to a client.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array<array-key, mixed> $product The product_name branch.
 	 * @param array<string, true> $affected The known-affected product ids.
 	 * @return list<array{0: string, 1: ?string, 2: string}>
@@ -117,12 +117,13 @@ class CsafProductMatcher {
 	/**
 	 * The product ids any vulnerability lists as known affected.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array<array-key, mixed> $document The CSAF document.
 	 * @return array<string, true> The ids.
 	 */
 	private function knownAffected(array $document): array {
 		$ids = [];
+		/** @var mixed $vulnerability */
 		foreach ((array)($document['vulnerabilities'] ?? []) as $vulnerability) {
 			foreach (self::affectedIdsOf(vulnerability: $vulnerability) as $id) {
 				$ids[$id] = true;
@@ -134,7 +135,7 @@ class CsafProductMatcher {
 	/**
 	 * One vulnerability's known-affected product ids.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @return list<string>
 	 */
 	private static function affectedIdsOf(mixed $vulnerability): array {
@@ -155,6 +156,7 @@ class CsafProductMatcher {
 			return [];
 		}
 		$all = [];
+		/** @var mixed $branch */
 		foreach ((array)($node['branches'] ?? []) as $branch) {
 			if (is_array($branch)) {
 				$all[] = $branch;
@@ -204,7 +206,7 @@ class CsafProductMatcher {
 	/**
 	 * A child branch's range and product id, or null when it names no product.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array<array-key, mixed> $child The branch.
 	 * @return array{0: ?string, 1: string}|null
 	 */
@@ -218,7 +220,7 @@ class CsafProductMatcher {
 	 * The range a branch covers: its `vers:` name for a version range, an
 	 * exact version as `vers:generic/=<version>`, otherwise unstated (null).
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/design.md
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/design.md
 	 * @param array<array-key, mixed> $child The branch.
 	 */
 	private static function rangeOf(array $child): ?string {

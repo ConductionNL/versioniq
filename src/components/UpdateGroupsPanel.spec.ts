@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Covers "Apps in an update group are updated together or not at all" and
 // "An admin limits how many automatic updates run" (the page):
-// @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+// @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import UpdateGroupsPanel from './UpdateGroupsPanel.vue'

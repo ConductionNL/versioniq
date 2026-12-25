@@ -11,10 +11,10 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Instance;
 
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
-use OCA\Versioniq\Service\InstallerService;
 use OCP\AppFramework\Http;
 use OCP\IUserSession;
 
@@ -45,7 +45,7 @@ class PromotionService {
 
 	public function __construct(
 		private PromotionPlanner $planner,
-		private InstallerService $installer,
+		private InstallerServiceInterface $installer,
 		private AuditLogger $auditLogger,
 		private IUserSession $userSession,
 	) {
@@ -56,7 +56,7 @@ class PromotionService {
 	 * manifest, or from a fresh read when $fresh is true; a refusal when it
 	 * cannot be planned.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	 * @return PromotionPlan|PromotionRefusal
 	 */
 	public function plan(string $connectionId, string $appId, bool $fresh = false): array|PromotionRefusal {
@@ -68,8 +68,8 @@ class PromotionService {
 	 * planned version still runs there and the waiting period, install
 	 * through the standard installer and audit the attempt.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 * @return array{statusCode: int, payload: array<string, mixed>}
 	 */
 	public function promote(string $connectionId, string $appId, PromotionOptions $options = new PromotionOptions()): array {

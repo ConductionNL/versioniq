@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Versioniq\Service\AutoUpdate\ProposedUpdate
  * @uses \OCA\Versioniq\Service\Policy\Policy
  * @uses \OCA\Versioniq\Service\Pin\Pin
- * @spec openspec/changes/autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
  */
 final class AutoUpdateDryRunPlannerTest extends TestCase {
 	private const AT = '2026-07-24T01:00:00+00:00';

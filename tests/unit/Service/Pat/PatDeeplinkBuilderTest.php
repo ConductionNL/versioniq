@@ -98,7 +98,7 @@ final class PatDeeplinkBuilderTest extends TestCase {
 	/**
 	 * GitLab opens its token page with the name and read_api filled in, on gitlab.com by default.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	public function testGitlabDeeplinkPrefillsNameAndReadApi(): void {
 		$result = $this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
@@ -112,7 +112,7 @@ final class PatDeeplinkBuilderTest extends TestCase {
 	/**
 	 * A self-managed GitLab host gets its own token page.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	public function testGitlabDeeplinkPointsAtTheSelfManagedHost(): void {
 		$appConfig = $this->createMock(\OCP\IAppConfig::class);
@@ -124,5 +124,31 @@ final class PatDeeplinkBuilderTest extends TestCase {
 		$result = $builder->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
 
 		$this->assertStringStartsWith('https://gitlab.example.org/-/user_settings/personal_access_tokens?', $result['url']);
+	}
+
+	/**
+	 * Classic GitHub PAT deeplink: a url of the form tokens/new?scopes=repo&description=Nextcloud...
+	 * plus an instructions array (pat-management, "Deeplink for classic GitHub PAT").
+	 */
+	public function testAClassicDeeplinkIsAPrefilledTokensNewUrlWithInstructions(): void {
+		$result = $this->buildBuilder('cloud.example.com')->build(Pat::KIND_CLASSIC);
+
+		$this->assertStringStartsWith('https://github.com/settings/tokens/new?scopes=repo&description=Nextcloud', $result['url']);
+		$this->assertIsArray($result['instructions']);
+		$this->assertGreaterThanOrEqual(2, count($result['instructions']));
+		$this->assertContainsOnly('string', $result['instructions']);
+	}
+
+	/**
+	 * Codeberg token deeplink: the applications page plus a least-privilege instructions array
+	 * (pat-management, "Deeplink for Codeberg token").
+	 */
+	public function testACodebergDeeplinkIsTheApplicationsPageWithLeastPrivilegeInstructions(): void {
+		$result = $this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_CODEBERG);
+
+		$this->assertSame('https://codeberg.org/user/settings/applications', $result['url']);
+		$text = implode(' ', $result['instructions']);
+		$this->assertStringContainsString('read-only', $text);
+		$this->assertStringContainsString('paste the resulting value back into Versioniq', $text);
 	}
 }
