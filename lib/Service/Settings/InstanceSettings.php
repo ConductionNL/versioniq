@@ -104,6 +104,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * @spec openspec/specs/audit-trail/spec.md
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @return array{auditRetentionDays: int, auditRetentionMinDays: int, auditRetentionMaxDays: int, artifactCacheKeep: int, artifactCacheKeepMax: int, appStoreApiBase: string, appStoreApiDefault: string, githubApiBase: string, githubApiDefault: string, githubWebBase: string, githubWebDefault: string, advisoryFeedUrl: string, advisoryFeedDefault: string, eolFeedUrl: string, eolFeedOff: bool, eolFeedDefault: string, ncscFeedUrl: string, ncscFeedDefault: string, osvApiBase: string, osvApiDefault: string, maxLinesBehind: ?int, maxLinesBehindMax: int, reactivateAuto: bool, githubSearchEnabled: bool, advisoryFeedSource: string, advisoryFeedCopiedAt: ?int, advisoryFeedCopyMaxAgeDays: int, notifyUsersOnUpdate: bool, promotionMinDays: int, promotionMinDaysMax: int, allowUnsignedUpload: bool, crlUrl: string, crlUrlDefault: string, disableRevoked: bool}
+	 * @psalm-suppress MoreSpecificReturnType, LessSpecificReturnStatement the parts come from helpers typed array<string, mixed>
 	 */
 	public function read(): array {
 		return [
@@ -278,6 +279,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	public function update(array $fields): array {
 		// Every field is validated before anything is written, so a refusal
 		// leaves the stored settings as they were.
+		/** @var array{ints: array<string, int>, safety: array{crlUrl?: string, disableRevoked?: bool}, cleared: array<string, string>} $valid */
 		$valid = $this->validatedFields($fields);
 
 		$this->storeInts($valid['ints']);
@@ -323,13 +325,13 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 */
 	private function storeChoices(array $valid): void {
 		if ($valid['githubSearch'] !== null) {
-			$this->config->setValueString(Application::APP_ID, self::KEY_GITHUB_SEARCH, $valid['githubSearch']);
+			$this->config->setValueString(Application::APP_ID, self::KEY_GITHUB_SEARCH, (string)$valid['githubSearch']);
 		}
 		if ($valid['notify'] !== null) {
 			$this->config->setValueBool(Application::APP_ID, self::KEY_NOTIFY_USERS_ON_UPDATE, $valid['notify'] === 'true');
 		}
 		if ($valid['feedSource'] !== null) {
-			$this->config->setValueString(Application::APP_ID, NextcloudAdvisoryFeed::CONFIG_FEED_SOURCE, $valid['feedSource']);
+			$this->config->setValueString(Application::APP_ID, NextcloudAdvisoryFeed::CONFIG_FEED_SOURCE, (string)$valid['feedSource']);
 		}
 		if ($valid['unsigned'] !== null) {
 			$this->config->setValueBool(Application::APP_ID, self::KEY_ALLOW_UNSIGNED_UPLOAD, $valid['unsigned'] === 'true');
@@ -350,7 +352,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 		if ($valid['eolFeed'] !== null) {
 			// Unlike the other addresses, an empty end-of-life feed is kept:
 			// it switches the warnings off instead of falling back to the default.
-			$this->config->setValueString(Application::APP_ID, ServerEolFeed::KEY_FEED, $valid['eolFeed']);
+			$this->config->setValueString(Application::APP_ID, ServerEolFeed::KEY_FEED, (string)$valid['eolFeed']);
 		}
 	}
 

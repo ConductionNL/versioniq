@@ -146,6 +146,7 @@ class AutoUpdatePlanJob extends TimedJob {
 	private static function listedEntries(array $available): array {
 		$entries = [];
 		foreach ($available as $listed) {
+			/** @var mixed $released */
 			$released = $listed['releasedAt'] ?? null;
 			$entries[] = ['version' => (string)$listed['version'], 'releasedAt' => is_string($released) ? $released : null];
 		}

@@ -91,7 +91,7 @@ class SkipList {
 	 */
 	private static function entryFrom(array $entry): array {
 		return [
-			'version' => $entry['version'],
+			'version' => (string)$entry['version'],
 			'skippedBy' => self::text($entry, 'skippedBy'),
 			'skippedAt' => self::text($entry, 'skippedAt'),
 			'reason' => self::text($entry, 'reason'),

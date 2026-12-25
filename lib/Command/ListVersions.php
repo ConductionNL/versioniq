@@ -112,7 +112,7 @@ class ListVersions extends Command {
 	 * Writes the lines above the version table: the app, its source, the
 	 * installed version and, when set, the release channel.
 	 *
-	 * @param array{installedVersion:?string, sourceId?:string, channel?:string} $result
+	 * @param array{installedVersion:?string, sourceId?:string, channel?:string, source?:string, error?:string, availableVersions?:list<array<string, mixed>>, versions?:list<array<string, mixed>>} $result
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
@@ -128,7 +128,7 @@ class ListVersions extends Command {
 	/**
 	 * One table row for a listed version.
 	 *
-	 * @param array{version:string,recordedSha?:?string,serverCompatible?:?bool,preRelease?:bool,onChannel?:bool,releasedAt?:?string} $entry
+	 * @param array{version:string,recordedSha?:?string,serverCompatible?:?bool,preRelease?:bool,onChannel?:bool,releasedAt?:?string, changelog?:?string} $entry
 	 *
 	 * @return list<string>
 	 *

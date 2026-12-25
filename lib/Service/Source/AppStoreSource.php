@@ -1009,7 +1009,12 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 			$spec === '*' ? [] : (preg_split('/\s+/', $spec) ?: []),
 		);
 
-		return in_array(null, $outcomes, true) ? null : $outcomes;
+		if (in_array(null, $outcomes, true)) {
+			return null;
+		}
+
+		/** @var list<array{bool, bool}> $outcomes */
+		return $outcomes;
 	}
 
 	/**
