@@ -165,6 +165,20 @@ final class AutoUpdateJobSecurityTest extends TestCase {
 		$this->runJob();
 	}
 
+	/**
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	public function testAnAffectedAppWithoutAPolicyIsNeverInstalled(): void {
+		$this->mocks['pinStore']->method('get')->willReturn(null);
+		// `calendar` has no policy (only `openregister` does) and the snapshot finds it affected.
+		$this->snapshot(['calendar' => ['appId' => 'calendar', 'installedVersion' => '5.0.0', 'recommendedVersion' => '5.0.2'] + self::affected()]);
+		$this->source(['5.0.2']);
+		$this->mocks['installerService']->expects($this->never())->method('installAppVersion');
+		$this->mocks['notifier']->expects($this->never())->method('notifySuccess');
+
+		$this->runJob();
+	}
+
 	public function testAStaleSnapshotInstallsNothingAndSaysWhy(): void {
 		$this->mocks['pinStore']->method('get')->willReturn(null);
 		$this->snapshot(['openregister' => self::affected()], 2 * self::INTERVAL + 1);

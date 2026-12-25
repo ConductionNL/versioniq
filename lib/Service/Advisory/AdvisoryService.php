@@ -217,14 +217,25 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * Every advisory in the central feed, by app id; a feed read only in part
 	 * is logged and used as far as it goes.
 	 *
+	 * A feed that answered with an error before yielding a single record was
+	 * not read at all. Correlating against that empty map would report every
+	 * app and the server as clean and store the sweep as `ok`, so it throws
+	 * instead: the refresh job then records the sweep as `failed` with its
+	 * time and keeps the previous snapshot.
+	 *
 	 * ONE fetch for the whole sweep. The advisories that actually exist are
 	 * published centrally, not per app, so asking each app's own source was
 	 * asking 87 of 88 apps a question their source cannot answer (#166).
 	 *
 	 * @return array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>
+	 * @throws \RuntimeException when the feed answered with an error and no record at all
+	 * @spec openspec/specs/security-advisory-correlation/spec.md#requirement-the-check-line-says-whether-the-last-sweep-succeeded
 	 */
 	private function feedAdvisories(): array {
 		$feed = $this->matching->advisoryFeed->fetchAll();
+		if ($feed['error'] !== null && $feed['advisories'] === []) {
+			throw new \RuntimeException('The Nextcloud advisory feed could not be read: ' . $feed['error']);
+		}
 		if ($feed['error'] !== null) {
 			$this->logger->warning('AdvisoryService: the Nextcloud advisory feed could not be read in full', [
 				'message' => $feed['error'],

@@ -127,7 +127,7 @@ The system MUST detect when a pinned app's installed version no longer matches i
 
 #### Scenario: Reconciliation job catches missed drift
 
-@e2e tests/e2e/jobs.spec.ts
+@e2e exclude covered by tests/unit/BackgroundJob/PinReconcileJobTest.php::testDelegatesEveryPinToTheDriftHandlerWithTheLiveVersion and tests/unit/Service/Pin/PinDriftHandlerTest.php::testNewDriftNotifiesEveryAdmin (phpunit)
 
 - GIVEN `openregister` is pinned at 2.3.0 and was updated to 2.5.0 while Versioniq was disabled
 - WHEN the daily reconciliation job runs
