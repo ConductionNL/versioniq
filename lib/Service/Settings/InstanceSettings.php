@@ -138,6 +138,15 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * @return array<string, mixed>
 	 */
 	private function endpoints(): array {
+		return $this->apiEndpoints() + $this->feedEndpoints();
+	}
+
+	/**
+	 * The stored app store, GitHub and OSV API overrides and their defaults.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function apiEndpoints(): array {
 		return [
 			'appStoreApiBase' => $this->stored(self::KEY_APPSTORE_API_BASE),
 			'appStoreApiDefault' => AppStoreSource::DEFAULT_API_BASE,
@@ -145,6 +154,18 @@ class InstanceSettings implements InstanceSettingsInterface {
 			'githubApiDefault' => ForgeRegistry::GITHUB_API_DEFAULT,
 			'githubWebBase' => $this->stored(self::KEY_GITHUB_WEB_BASE),
 			'githubWebDefault' => ForgeRegistry::GITHUB_WEB_DEFAULT,
+			'osvApiBase' => $this->stored(self::KEY_OSV_API_BASE),
+			'osvApiDefault' => OsvClient::DEFAULT_API_BASE,
+		];
+	}
+
+	/**
+	 * The stored advisory, end-of-life and NCSC feed overrides and their defaults.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function feedEndpoints(): array {
+		return [
 			'advisoryFeedUrl' => $this->stored(self::KEY_ADVISORY_FEED),
 			'advisoryFeedDefault' => NextcloudAdvisoryFeed::DEFAULT_FEED_URL,
 			// '' with the key present means the admin switched the feed off.
@@ -153,8 +174,6 @@ class InstanceSettings implements InstanceSettingsInterface {
 			'eolFeedDefault' => ServerEolFeed::DEFAULT_FEED_URL,
 			'ncscFeedUrl' => $this->stored(NcscAdvisoryFeed::CONFIG_BASE),
 			'ncscFeedDefault' => NcscAdvisoryFeed::DEFAULT_BASE,
-			'osvApiBase' => $this->stored(self::KEY_OSV_API_BASE),
-			'osvApiDefault' => OsvClient::DEFAULT_API_BASE,
 		];
 	}
 

@@ -87,13 +87,28 @@ class AuditEntryMapper extends QBMapper {
 		if ($appId !== null && $appId !== '') {
 			$conditions[] = $qb->expr()->eq('app_id', $qb->createNamedParameter($appId, IQueryBuilder::PARAM_STR));
 		}
-		if ($origin === self::ORIGIN_UNKNOWN) {
-			$conditions[] = $qb->expr()->isNull('origin');
-		} elseif ($origin !== null && $origin !== '') {
-			$conditions[] = $qb->expr()->eq('origin', $qb->createNamedParameter($origin, IQueryBuilder::PARAM_STR));
+
+		$originCondition = $this->originCondition($qb, $origin);
+		if ($originCondition !== null) {
+			$conditions[] = $originCondition;
 		}
 
 		return $conditions;
+	}
+
+	/**
+	 * The origin condition of a findPage() filter, or null when it filters nothing.
+	 */
+	private function originCondition(IQueryBuilder $qb, ?string $origin): ?string {
+		if ($origin === self::ORIGIN_UNKNOWN) {
+			return $qb->expr()->isNull('origin');
+		}
+
+		if ($origin === null || $origin === '') {
+			return null;
+		}
+
+		return $qb->expr()->eq('origin', $qb->createNamedParameter($origin, IQueryBuilder::PARAM_STR));
 	}
 
 	/**
