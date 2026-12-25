@@ -87,6 +87,21 @@ class AuditEntry extends Entity implements JsonSerializable {
 	 * @return array<string, mixed>
 	 */
 	public function jsonSerialize(): array {
+		return $this->changeFields() + [
+			'status' => $this->status,
+			'message' => $this->message,
+			'createdAt' => $this->createdAt,
+			'origin' => $this->origin,
+			'advisories' => $this->decodedAdvisories(),
+		];
+	}
+
+	/**
+	 * Who changed which app, and between which versions.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function changeFields(): array {
 		return [
 			'id' => $this->getId(),
 			'actorUid' => $this->actorUid,
@@ -95,11 +110,6 @@ class AuditEntry extends Entity implements JsonSerializable {
 			'fromVersion' => $this->fromVersion,
 			'toVersion' => $this->toVersion,
 			'sourceId' => $this->sourceId,
-			'status' => $this->status,
-			'message' => $this->message,
-			'createdAt' => $this->createdAt,
-			'origin' => $this->origin,
-			'advisories' => $this->decodedAdvisories(),
 		];
 	}
 

@@ -107,10 +107,9 @@ class PatDeeplinkBuilder {
 	 * @return array{kind:string, url:string, instructions:list<string>}
 	 */
 	private function buildClassic(): array {
-		$description = 'Nextcloud Versioniq - ' . $this->describeHost();
 		$query = http_build_query([
 			'scopes' => 'repo',
-			'description' => $description,
+			'description' => 'Nextcloud Versioniq - ' . $this->describeHost(),
 		]);
 
 		return [
