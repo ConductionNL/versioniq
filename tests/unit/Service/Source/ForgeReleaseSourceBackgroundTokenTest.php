@@ -40,7 +40,7 @@ final class ForgeReleaseSourceBackgroundTokenTest extends TestCase {
 	/** @var list<array<string, string>> */
 	private array $sentHeaders = [];
 
-	private function buildSource(): ForgeReleaseSource {
+	private function buildSource(bool $shared = true): ForgeReleaseSource {
 		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn('[]');
@@ -53,16 +53,16 @@ final class ForgeReleaseSourceBackgroundTokenTest extends TestCase {
 		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
-		$shared = new Pat();
-		$shared->setId(7);
-		$shared->setOwnerUid('admin');
-		$shared->setTargetPattern('ConductionNL/*');
-		$shared->setForge('github');
-		$shared->setSharedWithAdmins(true);
+		$token = new Pat();
+		$token->setId(7);
+		$token->setOwnerUid('admin');
+		$token->setTargetPattern('ConductionNL/*');
+		$token->setForge('github');
+		$token->setSharedWithAdmins($shared);
 
 		$mapper = $this->createMock(PatMapper::class);
-		$mapper->method('findAll')->willReturn([$shared]);
-		$mapper->method('findVisibleTo')->willReturn([$shared]);
+		$mapper->method('findAll')->willReturn([$token]);
+		$mapper->method('findVisibleTo')->willReturn([$token]);
 
 		$patManager = $this->createMock(PatManager::class);
 		$patManager->method('useToken')->willReturnCallback(
@@ -95,6 +95,20 @@ final class ForgeReleaseSourceBackgroundTokenTest extends TestCase {
 
 		$this->assertNotEmpty($this->sentHeaders);
 		$this->assertSame('Bearer shared-secret', $this->sentHeaders[0]['Authorization'] ?? null);
+	}
+
+	/**
+	 * The only token for the repository is one admin's private token: a job
+	 * with no session user MUST NOT send it, for advisories nor for releases.
+	 */
+	public function testAPrivateTokenIsNeverSentWithoutASessionUser(): void {
+		$source = $this->buildSource(shared: false);
+		$source->listAdvisories('private-app', SourceBinding::github('ConductionNL', 'private-app'));
+		$source->listVersions('private-app', SourceBinding::github('ConductionNL', 'private-app'));
+
+		$this->assertCount(2, $this->sentHeaders);
+		$this->assertArrayNotHasKey('Authorization', $this->sentHeaders[0]);
+		$this->assertArrayNotHasKey('Authorization', $this->sentHeaders[1]);
 	}
 
 	/**

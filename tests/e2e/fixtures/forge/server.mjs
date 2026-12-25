@@ -586,7 +586,28 @@ function forgeApi(req, res, path) {
 
 // GitLab `/api/v4/projects/{url-encoded path}/releases`: `description` for the
 // notes, `released_at` for the date, and `assets.links[]` for the files.
-function gitlabApi(res, path) {
+function gitlabApi(req, res, path) {
+	// `personal_access_tokens/self` describes the calling token. The scopes
+	// follow the token text: "scope-api" is a full-access token, anything else
+	// is read-only; "expires" adds an expiry date.
+	if (path === "/api/v4/personal_access_tokens/self") {
+		const auth = req.headers.authorization ?? "";
+		if (auth.includes("revoked")) {
+			json(res, 401, { message: "401 Unauthorized" });
+			return true;
+		}
+		json(res, 200, {
+			id: 1,
+			name: "fixture-token",
+			active: true,
+			revoked: false,
+			scopes: auth.includes("scope-api")
+				? ["api", "read_repository"]
+				: ["read_api"],
+			expires_at: auth.includes("expires") ? "2026-08-15" : null,
+		});
+		return true;
+	}
 	const m = path.match(/^\/api\/v4\/projects\/([^/]+)\/releases$/);
 	if (!m) return false;
 	const repo = state.repos[decodeURIComponent(m[1])];
@@ -751,7 +772,7 @@ async function route(req, res) {
 	if (csafApi(res, path)) return;
 	if (verdictApi(res, path)) return;
 	if (await osvApi(req, res, path)) return;
-	if (gitlabApi(res, path)) return;
+	if (gitlabApi(req, res, path)) return;
 	if (forgeApi(req, res, path)) return;
 
 	const hook = path.match(/^\/hooks\/([A-Za-z0-9_-]+)$/);
