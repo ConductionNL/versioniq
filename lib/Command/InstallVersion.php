@@ -114,19 +114,7 @@ class InstallVersion extends Command {
 			return self::EXIT_BAD_ARGUMENTS;
 		}
 
-		/** @var mixed $sourceOption */
-		$sourceOption = $input->getOption('source');
-		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
-		$dryRun = (bool)$input->getOption('dry-run');
-		$allowDowngrade = (bool)$input->getOption('allow-downgrade');
-		$acceptNewSha = (bool)$input->getOption('accept-new-sha');
-		$forceIncompatible = (bool)$input->getOption('force-incompatible');
-
-		$result = $this->installWithProgress(new InstallRequest(
-			new InstallTarget($appId, $version, $sourceOverride),
-			new InstallOptions(false, $dryRun, $acceptNewSha, $allowDowngrade, $forceIncompatible, CheckRunner::CONTEXT_CLI),
-			new PinChoice(null, false),
-		), $output, $json);
+		$result = $this->installWithProgress($this->requestFrom($input, $appId, $version), $output, $json);
 
 		/** @var mixed $statusCode */
 		$statusCode = $result['statusCode'] ?? null;
@@ -135,18 +123,57 @@ class InstallVersion extends Command {
 		$payload = $result['payload'] ?? [];
 		$exitCode = self::exitCodeFor($statusCode, $payload);
 
+		$this->report($input, $output, $json, $exitCode, $payload);
+
+		return $exitCode;
+	}
+
+	/**
+	 * The install request the command's options describe.
+	 *
+	 * @param InputInterface $input The command input.
+	 * @param string $appId The app to install.
+	 * @param string $version The version to install.
+	 *
+	 * @return InstallRequest The request for the installer.
+	 */
+	private function requestFrom(InputInterface $input, string $appId, string $version): InstallRequest {
+		/** @var mixed $sourceOption */
+		$sourceOption = $input->getOption('source');
+		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
+		$dryRun = (bool)$input->getOption('dry-run');
+		$allowDowngrade = (bool)$input->getOption('allow-downgrade');
+		$acceptNewSha = (bool)$input->getOption('accept-new-sha');
+		$forceIncompatible = (bool)$input->getOption('force-incompatible');
+
+		return new InstallRequest(
+			new InstallTarget($appId, $version, $sourceOverride),
+			new InstallOptions(false, $dryRun, $acceptNewSha, $allowDowngrade, $forceIncompatible, CheckRunner::CONTEXT_CLI),
+			new PinChoice(null, false),
+		);
+	}
+
+	/**
+	 * Print the outcome: the payload as JSON, or the human summary plus the
+	 * note that an override cannot help an incompatible version.
+	 *
+	 * @param InputInterface $input The command input.
+	 * @param OutputInterface $output The command output.
+	 * @param bool $json Whether the output is JSON.
+	 * @param int $exitCode The command's exit code.
+	 * @param array<string, mixed> $payload The installer's payload.
+	 */
+	private function report(InputInterface $input, OutputInterface $output, bool $json, int $exitCode, array $payload): void {
 		if ($json) {
 			$output->writeln(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 
-			return $exitCode;
+			return;
 		}
 
 		$this->renderHuman($output, $exitCode, $payload);
-		if ($forceIncompatible && $exitCode === self::EXIT_INCOMPATIBLE) {
+		if ((bool)$input->getOption('force-incompatible') && $exitCode === self::EXIT_INCOMPATIBLE) {
 			$this->errorOutput($output)->writeln('An override only lifts the declared maximum, so it cannot help this version: it still does not fit this server, for example because it needs a newer Nextcloud.');
 		}
-
-		return $exitCode;
 	}
 
 	/**
