@@ -93,7 +93,8 @@ class ListVersions extends Command {
 	 */
 	private function renderTable(OutputInterface $output, string $appId, array $result): void {
 		$installedVersion = $result['installedVersion'] ?? null;
-		$this->renderSummary($output, $appId, $result);
+		$output->writeln(sprintf('App: %s', $appId));
+		$this->renderSummary($output, $result);
 
 		$availableVersions = $result['availableVersions'] ?? [];
 		if ($availableVersions === []) {
@@ -109,15 +110,14 @@ class ListVersions extends Command {
 	}
 
 	/**
-	 * Writes the lines above the version table: the app, its source, the
+	 * Writes the lines above the version table, after the app: its source, the
 	 * installed version and, when set, the release channel.
 	 *
 	 * @param array{installedVersion:?string, sourceId?:string, channel?:string, source?:string, error?:string, availableVersions?:list<array<string, mixed>>, versions?:list<array<string, mixed>>} $result
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
-	private function renderSummary(OutputInterface $output, string $appId, array $result): void {
-		$output->writeln(sprintf('App: %s', $appId));
+	private function renderSummary(OutputInterface $output, array $result): void {
 		$output->writeln(sprintf('Source: %s', $result['sourceId'] ?? 'none'));
 		$output->writeln(sprintf('Installed version: %s', $result['installedVersion'] ?? '(not installed)'));
 		if (isset($result['channel'])) {
