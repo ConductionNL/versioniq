@@ -20,6 +20,8 @@ use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Pat\PatDeeplinkBuilder;
 use OCA\Versioniq\Service\Pin\Pin;
 use OCA\Versioniq\Service\Pin\PinStore;
+use OCA\Versioniq\Service\Source\AppStoreSource;
+use OCA\Versioniq\Service\Source\ForgeReleaseSource;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\SourceRegistry;
 use OCA\Versioniq\Service\Source\TrustedSourceList;
@@ -103,6 +105,24 @@ final class ApiRequestValidationTest extends TestCase {
 			'sources' => [['id' => 'appstore'], ['id' => 'github']],
 			'trustedPatterns' => ['github:conduction/*'],
 		], $response->getData());
+	}
+
+	public function testSourcesListsEveryForgeAndLeaksNoSecret(): void {
+		$registry = new SourceRegistry($this->createMock(AppStoreSource::class), $this->createMock(ForgeReleaseSource::class));
+		$trusted = $this->createMock(TrustedSourceList::class);
+		$trusted->method('getPatterns')->willReturn(['github:ConductionNL/*', 'codeberg:Conduction/*']);
+		$installer = $this->createMock(InstallerService::class);
+		$installer->method('getSourceRegistry')->willReturn($registry);
+		$installer->method('getTrustedSources')->willReturn($trusted);
+
+		$data = $this->controller([], ['installerService' => $installer])->sources()->getData();
+
+		$this->assertSame(['appstore', 'github', 'forgejo'], array_column($data['sources'], 'id'));
+		foreach ($data['sources'] as $source) {
+			$this->assertSame(['id', 'kind', 'label'], array_keys($source));
+		}
+		$this->assertSame(['github:ConductionNL/*', 'codeberg:Conduction/*'], $data['trustedPatterns']);
+		$this->assertSame(['sources', 'trustedPatterns'], array_keys($data));
 	}
 
 	public function testGetBindingOfABoundApp(): void {
