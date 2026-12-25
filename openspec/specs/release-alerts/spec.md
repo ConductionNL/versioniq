@@ -42,6 +42,8 @@ For every logged release inside the scope, the system MUST send every admin a Ne
 
 #### Scenario: An App Store release is left to Nextcloud by default
 
+@e2e exclude covered by tests/unit/Service/ReleaseAlert/ReleaseNotifierTest.php::testForgeNotifiesEveryAdminOfForgeAppsOnly and testAllNotifiesEveryApp (phpunit)
+
 - **GIVEN** the scope is `forge` and `calendar` 5.2.0 from the App Store was just logged
 - **WHEN** the notifications are sent
 - **THEN** Versioniq MUST NOT notify about `calendar`
@@ -52,6 +54,8 @@ For every logged release inside the scope, the system MUST send every admin a Ne
 An admin MUST be able to follow an app that is not installed, with its source, from the Discover tab or by app id, and to stop following it, through admin-only, password-confirmed endpoints recorded in the audit trail. The availability sweep MUST include every followed app that is not installed, and its new releases MUST be logged and notified like those of an installed app.
 
 #### Scenario: An admin watches an app before adopting it
+
+@e2e exclude covered by tests/unit/Service/ReleaseAlert/FollowListTest.php::testAFollowedAppIsStoredWithItsSourceAndWhoAddedIt and testTheForgeScopeAnnouncesAFollowedAppStoreApp (phpunit)
 
 - **GIVEN** `forms` is not installed and the Discover tab shows it from the App Store
 - **WHEN** alice picks "Follow releases" and confirms her password

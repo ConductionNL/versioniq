@@ -20,6 +20,8 @@ An admin MUST be able to add, edit, remove and test webhook targets, each with a
 
 #### Scenario: An admin connects a Mattermost channel
 
+@e2e exclude covered by tests/unit/Service/Alert/WebhookTargetsTest.php::testTheTestMessageIsSentRecordedAndTheTargetReturned and tests/unit/Service/Alert/WebhookSenderTest.php::testAChatTargetGetsOnlyTheTextAndNoSignatureWithoutASecret (phpunit)
+
 - **GIVEN** a Mattermost incoming webhook address
 - **WHEN** admin `alice` adds it as a `chat` target for `security` and `auto_update`, confirms her password, and clicks Send test
 - **THEN** the channel MUST receive a test message
@@ -36,12 +38,16 @@ Every alert Versioniq raises as a notification, for security advisories, automat
 
 #### Scenario: A failed automatic update reaches the monitoring system
 
+@e2e exclude covered by tests/unit/Service/Alert/AlertDeliveryTest.php::testDispatchQueuesOneJobPerMatchingTargetAndSendsNothing and tests/unit/Service/Alert/WebhookSenderTest.php::testAJsonTargetGetsTheWholeAlertSignedWithTheSecret (phpunit)
+
 - **GIVEN** a signed `json` target for `auto_update`
 - **WHEN** the nightly job fails to update `openregister` to 2.3.4
 - **THEN** a delivery job MUST be queued, and when it runs the target MUST receive the `auto_update_failure` subject with app, version and hint
 - **AND** the request MUST carry a signature the target can check with the shared secret
 
 #### Scenario: A dead endpoint does not slow the nightly job
+
+@e2e exclude covered by tests/unit/Service/Alert/AlertDeliveryTest.php::testDispatchQueuesOneJobPerMatchingTargetAndSendsNothing and testTheThirdFailedAttemptIsRecordedAndNotRetried (phpunit)
 
 - **GIVEN** a target whose address does not answer
 - **WHEN** the nightly job raises three alerts

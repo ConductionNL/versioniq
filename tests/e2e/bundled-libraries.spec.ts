@@ -110,6 +110,7 @@ test.describe("bundled libraries", () => {
 		await setLibraryCheck(page, previousEnabled);
 	});
 
+	// @e2e security-advisory-correlation::a-vulnerable-library-inside-an-app-is-shown
 	test("a bundled library with an advisory is listed with its fixed version under its app", async ({
 		page,
 	}) => {

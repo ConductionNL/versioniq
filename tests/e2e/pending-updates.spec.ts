@@ -176,6 +176,7 @@ test.describe("pending updates", () => {
 
 	// @e2e pending-updates::a-non-admin-cannot-read-the-snapshot
 	test("a non-admin gets 403 and no app data", async ({ baseURL }) => {
+		// @e2e admin-api::a-non-admin-is-refused
 		await occ("user:delete", "updates-e2e-user");
 		await execInInstance(
 			["php", "occ", "user:add", "--password-from-env", "updates-e2e-user"],
@@ -204,5 +205,48 @@ test.describe("pending updates", () => {
 			await context.dispose();
 			await occ("user:delete", "updates-e2e-user");
 		}
+	});
+});
+
+test.describe("a partial update sweep", () => {
+	const KEY = "appstore.api_base";
+	let saved = "";
+
+	test.beforeEach(async ({ page }) => {
+		test.skip(!(await fixtureAvailable(page)), "forge fixture not running");
+		test.setTimeout(180_000);
+		await resetFixtureApp(page);
+		saved = (await occ("config:app:get", "versioniq", KEY).catch(() => "")).trim();
+		// The App Store cannot be reached; the fixture forge still answers.
+		await occ("config:app:set", "versioniq", KEY, "--value=https://127.0.0.1:9");
+	});
+
+	test.afterEach(async () => {
+		if (saved) {
+			await occ("config:app:set", "versioniq", KEY, `--value=${saved}`);
+		} else {
+			await occ("config:app:delete", "versioniq", KEY);
+		}
+	});
+
+	// @e2e security-advisory-correlation::some-apps-could-not-be-checked-for-updates
+	test("the check line says when updates were checked and names the apps whose source did not answer", async ({
+		page,
+	}) => {
+		await updatesCli("--refresh");
+		expect(
+			(await occ("config:app:get", "versioniq", "availability.results.status")).trim(),
+		).toBe("partial");
+
+		await openSettings(page);
+		await openTab(page, "Apps");
+		const line = page.getByTestId("updates-freshness");
+		await expect(line).toContainText("Updates checked");
+		await expect(line).toContainText(", except for ");
+		// The fixture app's forge answered, so it is not among them.
+		await expect(line).not.toContainText(FIXTURE_APP);
+		await expect(fixtureCard(page).getByTestId("update-badge")).toHaveText(
+			"Update available: 1.2.0",
+		);
 	});
 });

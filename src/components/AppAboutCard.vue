@@ -18,8 +18,8 @@ const props = defineProps<{
 		label: string
 		description?: string
 		summary?: string
-		author?: string
-		licence?: string
+		author?: string | null
+		licence?: string | null
 		links?: { website: string | null, repository: string | null, bugs: string | null }
 		installedVersion?: string | null
 		state?: 'enabled' | 'disabled' | 'notInstalled'
