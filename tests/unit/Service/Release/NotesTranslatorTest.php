@@ -27,7 +27,7 @@ use RuntimeException;
  * provider, once: the result is kept and a second request is served from it
  * (releases-notes-reach 2.2).
  *
- * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
  */
 #[CoversClass(NotesTranslator::class)]
 #[CoversClass(NotesTranslationRequest::class)]

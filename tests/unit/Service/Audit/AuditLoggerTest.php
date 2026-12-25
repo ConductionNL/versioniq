@@ -66,6 +66,25 @@ final class AuditLoggerTest extends TestCase {
 		$this->assertSame('2026-07-23 12:00:00', $captured->getCreatedAt());
 	}
 
+	public function testTheOperationTimeIsStoredInUtcWhateverTheServerZone(): void {
+		// A clock that honours the zone it is asked for, as Nextcloud's does.
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturnCallback(
+			static fn (string $when = 'now', ?\DateTimeZone $zone = null): \DateTime => (new \DateTime('2026-07-23T12:00:00+00:00'))->setTimezone($zone ?? new \DateTimeZone('Europe/Amsterdam')),
+		);
+		$mapper = $this->createMock(AuditEntryMapper::class);
+		$captured = null;
+		$mapper->method('insert')->willReturnCallback(function (AuditEntry $entry) use (&$captured): AuditEntry {
+			$captured = $entry;
+
+			return $entry;
+		});
+
+		AuditArgs::call(new AuditLogger($mapper, $time, $this->createMock(LoggerInterface::class)), 'alice', 'openregister', AuditLogger::OPERATION_INSTALL, '2.5.0', '2.3.0', 'appstore', AuditLogger::STATUS_SUCCESS, null);
+
+		$this->assertSame('2026-07-23 12:00:00', $captured->getCreatedAt());
+	}
+
 	/**
 	 * An install row written inside AuditNote::during() carries the note in
 	 * front of its own message, a row with no message the note alone, and a
@@ -262,7 +281,7 @@ final class AuditLoggerTest extends TestCase {
 	 * An entry names the advisories it is about as a JSON list, read back as
 	 * a list; an entry without them stores null (audit-security-reports D2).
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
 	 */
 	public function testAdvisoriesAreStoredAsAJsonListAndReadBack(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);

@@ -1242,6 +1242,10 @@
         "Apply patches automatically when all checks pass": "Apply patches automatically when all checks pass",
         "A patch then skips the rule above, never an app's own approval, and installs only when its dry run, signature and checksum pass.": "A patch then skips the rule above, never an app's own approval, and installs only when its dry run, signature and checksum pass.",
         "Approval saved.": "Approval saved.",
-        "Could not save the approval settings.": "Could not save the approval settings."
+        "Could not save the approval settings.": "Could not save the approval settings.",
+        "Approved by {user} on {date}": "Approved by {user} on {date}",
+        "a patch update": "a patch update",
+        "a minor update": "a minor update",
+        "a major update": "a major update"
     }
 }

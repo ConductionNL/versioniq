@@ -47,7 +47,7 @@ The system MUST let an admin pin an app to its **currently installed** version v
 
 #### Scenario: Non-admin is blocked
 
-@e2e tests/e2e/shell.spec.ts
+@e2e tests/e2e/pin-review.spec.ts
 
 - GIVEN a non-admin authenticated user
 - WHEN they call any pin endpoint
@@ -127,7 +127,7 @@ The system MUST detect when a pinned app's installed version no longer matches i
 
 #### Scenario: Reconciliation job catches missed drift
 
-@e2e tests/e2e/jobs.spec.ts
+@e2e exclude covered by tests/unit/BackgroundJob/PinReconcileJobTest.php::testDelegatesEveryPinToTheDriftHandlerWithTheLiveVersion and tests/unit/Service/Pin/PinDriftHandlerTest.php::testNewDriftNotifiesEveryAdmin (phpunit)
 
 - GIVEN `openregister` is pinned at 2.3.0 and was updated to 2.5.0 while Versioniq was disabled
 - WHEN the daily reconciliation job runs
@@ -237,6 +237,8 @@ Pinned apps MUST be visibly badged in the app list and version picker (pinned ve
 The status bar of the Apps tab MUST show how many apps are pinned. Choosing it MUST filter the list to the pinned apps, each showing its pinned version, who pinned it and the reason. The filter MUST combine with the other filters and MUST be listed under "Active" with a way to clear it.
 
 #### Scenario: An admin reviews every pin
+
+@e2e tests/e2e/pin-review.spec.ts
 
 - **GIVEN** three of 42 apps are pinned
 - **WHEN** the admin chooses "Pinned 3"

@@ -4,7 +4,7 @@ Dismiss one advisory of one app (or of the server) with a reason, an
 optional comment and an optional end date, which "A fix is planned" needs.
 Owns its write call; the parent opens it and takes the triage map from the
 `dismissed` event.
-@spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+@spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 -->
 <script setup lang="ts">
 import type { AdvisoryTriageMap } from '../utils/advisories.ts'
@@ -70,7 +70,9 @@ const canSave = computed(() => reason.value !== ''
 /**
  * Sends the dismissal and hands the triage map after it to the parent.
  */
-async function confirmDismiss (): Promise<void> {
+// NcDialog closes itself after a callback that does not return false, so a
+// refusal returns false to keep the dialog open with the error shown.
+async function confirmDismiss (): Promise<boolean | void> {
 	saving.value = true
 	error.value = ''
 	try {
@@ -81,12 +83,13 @@ async function confirmDismiss (): Promise<void> {
 		)
 		if (apiError) {
 			error.value = apiError
-			return
+			return false
 		}
 		emit('dismissed', payload.triage ?? {})
 		emit('update:open', false)
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : t('versioniq', 'Could not dismiss this advisory.')
+		return false
 	} finally {
 		saving.value = false
 	}

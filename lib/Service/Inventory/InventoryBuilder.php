@@ -11,8 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Inventory;
 
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCA\Versioniq\Service\Advisory\ServerVersionProvider;
-use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\SourceBindingStore;
 use OCP\App\IAppManager;
@@ -27,11 +27,13 @@ use Throwable;
  * @psalm-type InventoryApp = array{id:string,name:string,version:string,licence:?string,shipped:bool,source:string,sha256:?string,purl:string}
  * @psalm-type Inventory = array{server:array{name:string,version:string,purl:string},apps:list<InventoryApp>}
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ *
+ * @psalm-api
  */
 class InventoryBuilder {
 	public function __construct(
-		private readonly InstallerService $installer,
+		private readonly InstallerServiceInterface $installer,
 		private readonly SourceBindingStore $bindings,
 		private readonly IAppManager $appManager,
 		private readonly ServerVersionProvider $serverVersion,
@@ -43,7 +45,7 @@ class InventoryBuilder {
 	 *
 	 * @return Inventory
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
 	 */
 	public function build(): array {
 		$serverVersion = $this->serverVersion->current();
@@ -79,7 +81,7 @@ class InventoryBuilder {
 	/**
 	 * One app's inventory entry.
 	 *
-	 * @param array{id:string,label:string,isShipped:bool,installedVersion:?string} $card The Apps-tab card.
+	 * @param array{id:string,label:string,isShipped:bool,installedVersion:?string,...} $card The Apps-tab card.
 	 *
 	 * @return InventoryApp
 	 */
@@ -168,7 +170,9 @@ class InventoryBuilder {
 	private static function purl(string $appId, string $version, ?SourceBinding $binding): string {
 		$ownerRepo = $binding?->getOwnerRepo();
 		if ($binding !== null && $ownerRepo !== null && $binding->getForge() === SourceBinding::FORGE_GITHUB) {
-			[$owner, $repo] = explode('/', $ownerRepo, 2);
+			$parts = explode('/', $ownerRepo, 2);
+			$owner = $parts[0];
+			$repo = $parts[1] ?? '';
 
 			return 'pkg:github/' . rawurlencode(strtolower($owner)) . '/' . rawurlencode(strtolower($repo)) . '@' . rawurlencode($version);
 		}

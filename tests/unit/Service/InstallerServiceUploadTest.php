@@ -66,7 +66,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Versioniq\Service\Pin\Pin
  * @uses \OCA\Versioniq\Service\Source\SourceBinding
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
  */
 final class InstallerServiceUploadTest extends TestCase {
 	use BuildsByParameterName;

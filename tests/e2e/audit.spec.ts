@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	execInInstance,
 	FIXTURE_APP,
@@ -26,8 +27,8 @@ import {
  * check records the resolution, and both the History tab's "Security updates
  * only" filter and the security report then name that fix.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
  */
 
 /** The fixture advisory: affects every fixtureapp before 1.0.1. */
@@ -90,7 +91,7 @@ test.describe("security updates in the history and the report", () => {
 		}).catch(() => undefined);
 	});
 
-	// @e2e audit::the-security-filter-and-report-name-the-fix
+	// @e2e audit-trail::an-update-resolves-an-advisory
 	test("an update that fixes an advisory is named in the history and counted in the report", async ({
 		page,
 	}) => {
@@ -139,7 +140,7 @@ test.describe("security updates in the history and the report", () => {
 		);
 	});
 
-	// @e2e audit::a-non-admin-cannot-read-the-security-report
+	// @e2e audit-trail::a-non-admin-cannot-read-the-security-report
 	test("a non-admin gets 403 from the security report", async ({ baseURL }) => {
 		await occ("user:delete", "report-e2e-user");
 		await execInInstance(
@@ -153,6 +154,9 @@ test.describe("security updates in the history and the report", () => {
 			httpCredentials: {
 				username: "report-e2e-user",
 				password: "reportUserPass123",
+				// Nextcloud answers an unauthenticated OCS call with a 401 that
+				// carries no Basic challenge, so the credentials must go up front.
+				send: "always",
 			},
 		});
 		try {

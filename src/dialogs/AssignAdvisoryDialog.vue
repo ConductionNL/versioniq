@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 Assign one advisory to an admin or a group, or remove the assignment. Owns
 its write call; the parent opens it and takes the triage map from the
 `assigned` event.
-@spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+@spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 -->
 <script setup lang="ts">
 import type { AdvisoryAssignee, AdvisoryTriageMap } from '../utils/advisories.ts'
@@ -46,7 +46,7 @@ watch(() => props.open, (isOpen) => {
  *
  * @param assignee `user:{uid}`, `group:{gid}` or ''.
  */
-async function send (assignee: string): Promise<void> {
+async function send (assignee: string): Promise<boolean | void> {
 	saving.value = true
 	error.value = ''
 	try {
@@ -57,12 +57,13 @@ async function send (assignee: string): Promise<void> {
 		)
 		if (apiError) {
 			error.value = apiError
-			return
+			return false
 		}
 		emit('assigned', payload.triage ?? {})
 		emit('update:open', false)
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : t('versioniq', 'Could not assign this advisory.')
+		return false
 	} finally {
 		saving.value = false
 	}

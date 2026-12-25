@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_USER } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import { execInInstance, occ } from "./helpers.ts";
 
 /**
@@ -14,7 +15,7 @@ import { execInInstance, occ } from "./helpers.ts";
  * an admin and as nobody. Versioniq's five tools are read-only and for admins
  * only, so the second list must hold none of them.
  *
- * @spec openspec/changes/admin-mcp-assistant/specs/assistant-tools/spec.md
+ * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/specs/assistant-tools/spec.md
  */
 const EXPECTED = [
 	"versioniq.explainAdvisory",
@@ -49,7 +50,7 @@ test.describe("MCP tools through OpenRegister", () => {
 		test.skip(!/"openregister"\s*:/.test(enabled), "OpenRegister is not enabled on this instance");
 	});
 
-	// @e2e admin-mcp-assistant::openregister-discovers-the-provider
+	// @e2e assistant-tools::openregister-discovers-the-provider
 	test("OpenRegister's McpToolsService resolves the provider and lists five read-only tools for an admin", async () => {
 		const asAdmin = await discovered(NC_ADMIN_USER);
 		expect(asAdmin.provider, "VersioniqToolProvider among the providers").toBe(1);
@@ -57,7 +58,7 @@ test.describe("MCP tools through OpenRegister", () => {
 		expect(asAdmin.readOnly).toBe(true);
 	});
 
-	// @e2e admin-mcp-assistant::no-tools-without-an-admin
+	// @e2e assistant-tools::a-non-admin-gets-nothing
 	test("without an admin session the provider lists no tools", async () => {
 		const asNobody = await discovered("");
 		expect(asNobody.ids).toEqual([]);

@@ -20,6 +20,8 @@ Every day the system MUST check the signing certificate of every installed App S
 
 #### Scenario: A certificate revoked after install is caught
 
+@e2e exclude covered by tests/unit/BackgroundJob/CertificateRecheckJobTest.php::testEveryAdminIsNotifiedOncePerAppAndSerial (phpunit)
+
 - **GIVEN** `badapp` was installed from the App Store last month, and Nextcloud has since revoked its certificate in a newer, validly signed revocation list
 - **WHEN** the daily certificate recheck runs
 - **THEN** every admin MUST receive one notification naming `badapp`
@@ -27,6 +29,8 @@ Every day the system MUST check the signing certificate of every installed App S
 - **AND** `badapp` MUST stay enabled while automatic disabling is off
 
 #### Scenario: A list with a bad signature is ignored
+
+@e2e exclude covered by tests/unit/Service/Safety/RevocationListTest.php::testAListWithABadSignatureIsIgnored (phpunit)
 
 - **GIVEN** the configured address serves a revocation list whose signature does not validate against Nextcloud's root certificate
 - **WHEN** the recheck runs
@@ -47,3 +51,8 @@ When a source listing succeeds and no longer contains the installed version, the
 - **GIVEN** the App Store withdrew `openregister` 2.4.0, and the store is unreachable so the stale cached catalogue still lists 2.4.0
 - **WHEN** an admin tries to install `openregister` 2.4.0
 - **THEN** the install MUST be refused with category `withdrawn` and a hint to pick another version
+
+#### Scenario: A listing that fails marks nothing withdrawn
+- GIVEN the app's source cannot be listed
+- WHEN Versioniq rechecks the installed version
+- THEN the version is not marked withdrawn

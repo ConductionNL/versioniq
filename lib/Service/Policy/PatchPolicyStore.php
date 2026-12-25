@@ -20,7 +20,9 @@ use Psr\Log\LoggerInterface;
  * (autoupdate-security-first D3). A missing or malformed value reads as no
  * policy, so the job keeps today's behaviour; a malformed one is logged.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ *
+ * @psalm-api
  */
 class PatchPolicyStore {
 	private const JSON_DEPTH = 8;
@@ -36,7 +38,7 @@ class PatchPolicyStore {
 	/**
 	 * The stored policy, or null when none is stored or it cannot be read.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function read(): ?PatchPolicy {
 		$raw = $this->config->getValueString(Application::APP_ID, self::CONFIG_KEY, '');
@@ -61,14 +63,14 @@ class PatchPolicyStore {
 	/**
 	 * The stored policy, or the no-policy reading.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function effective(): PatchPolicy {
 		return $this->read() ?? PatchPolicy::none();
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function write(PatchPolicy $policy): void {
 		$this->config->setValueString(

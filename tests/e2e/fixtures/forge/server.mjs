@@ -18,6 +18,7 @@ import { createServer } from "node:http";
 import { createServer as createTlsServer } from "node:https";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ARTIFACTS = join(HERE, "artifacts");
@@ -36,7 +37,8 @@ const PUBLIC_BASE = process.env.PUBLIC_BASE || `http://forge-fixture:${PORT}`;
 // make those assertions pass while proving nothing.
 //
 // `notes` carries several releases because versions.spec walks the list,
-// selects an older release and asserts the downgrade guard refuses it.
+// selects an older release and asserts the downgrade guard refuses it; two of
+// them carry the store's `created` date.
 const APPSTORE_CATALOG = [
 	{
 		id: "notes",
@@ -44,9 +46,19 @@ const APPSTORE_CATALOG = [
 		summary: { en: "Take notes, sync them with your devices" },
 		website: "https://github.com/nextcloud/notes",
 		releases: [
-			{ version: "4.13.0", isNightly: false },
-			{ version: "4.12.0", isNightly: false },
-			{ version: "4.11.0", isNightly: false },
+			// 4.13.0 declares a PHP no server runs, 4.12.0 a Nextcloud no server
+			// runs yet (a minimum, which an override cannot lift); both only
+			// change the marks on their rows.
+			{ version: "4.13.0", isNightly: false, phpVersionSpec: ">=99.0.0" },
+			// Release dates either side of a summer, for the rollback-by-date
+			// scenario of version-management.
+			{
+				version: "4.12.0",
+				isNightly: false,
+				created: "2026-07-20T09:00:00+00:00",
+				platformVersionSpec: ">=99.0.0 <100.0.0",
+			},
+			{ version: "4.11.0", isNightly: false, created: "2026-05-12T09:00:00+00:00" },
 			{ version: "4.10.1", isNightly: false },
 		],
 	},
@@ -69,6 +81,25 @@ const APPSTORE_CATALOG = [
 			{ version: "5.4.0", isNightly: false },
 			{ version: "5.3.0", isNightly: false },
 		],
+	},
+	// discovery-publisher.spec: two apps whose names differ only in the dash,
+	// from different publishers, so each hit carries a similar-name hint.
+	{
+		id: "whiteboard",
+		name: { en: "Whiteboard" },
+		summary: { en: "A collaborative whiteboard" },
+		website: "https://github.com/nextcloud/whiteboard",
+		authors: [{ name: "Nextcloud GmbH", mail: "", homepage: "" }],
+		isFeatured: true,
+		releases: [{ version: "1.0.0", isNightly: false }],
+	},
+	{
+		id: "white-board",
+		name: { en: "White-board" },
+		summary: { en: "Another whiteboard" },
+		website: "https://example.test/white-board",
+		authors: [{ name: "Other Author", mail: "", homepage: "" }],
+		releases: [{ version: "0.3.0", isNightly: false }],
 	},
 	{
 		id: "notifications",
@@ -483,6 +514,41 @@ const REPO_ROUTES = [
 	},
 ];
 
+// One file of a release archive (`<appid>/<path>` inside the .tar.gz), or null.
+// Ustar headers are 512 bytes: the name at 0 (100 bytes), the octal size at 124.
+async function fileInArchive(asset, path) {
+	const bytes = await readFile(join(ARTIFACTS, asset)).catch(() => null);
+	if (!bytes) return null;
+	const tar = gunzipSync(bytes);
+	for (let at = 0; at + 512 <= tar.length; ) {
+		const name = tar.toString("utf8", at, at + 100).replace(/\0.*$/s, "");
+		if (name === "") return null;
+		const size = parseInt(tar.toString("utf8", at + 124, at + 136).trim() || "0", 8);
+		if (name.endsWith(`/${path}`) && name.split("/").length === path.split("/").length + 1) {
+			return tar.subarray(at + 512, at + 512 + size);
+		}
+		at += 512 + Math.ceil(size / 512) * 512;
+	}
+	return null;
+}
+
+// GitHub and Forgejo `contents/{path}?ref={tag}`: the file as the release's own
+// archive holds it, base64 like the real API. Versioniq reads
+// `appinfo/info.xml` there for a forge version's Nextcloud and PHP range
+// (inventory-upgrade-readiness D2); without it every forge version's range was
+// unknown, so nothing could be offered as a successor that runs here.
+async function forgeContents(res, repo, path, ref) {
+	const release = (repo?.releases ?? []).find((r) => r.tag === ref);
+	const file = release ? await fileInArchive(release.asset, path) : null;
+	if (!file) return json(res, 404, { message: "Not Found" });
+	return json(res, 200, {
+		type: "file",
+		path,
+		encoding: "base64",
+		content: file.toString("base64"),
+	});
+}
+
 // GitHub base is `https://api.github.com` (no `/api/v1`); a Forgejo host is
 // `https://<host>/api/v1`. Accept an optional `/api/v1` prefix so one fixture
 // serves both when the github and forgejo base URLs point here. Returns false
@@ -492,6 +558,18 @@ function forgeApi(req, res, path) {
 	const auth = req.headers.authorization ?? "";
 	if (api === "/user") {
 		forgeUser(res, auth);
+		return true;
+	}
+	const contents = api.match(/^\/repos\/([^/]+)\/([^/]+)\/contents\/(.+)$/);
+	if (contents) {
+		const repo = state.repos[`${contents[1]}/${contents[2]}`];
+		const error = repoError(repo, { checkAuth: true, auth });
+		if (error) {
+			json(res, ...error);
+			return true;
+		}
+		const ref = new URL(req.url, "http://fixture").searchParams.get("ref") ?? "";
+		forgeContents(res, repo, decodeURIComponent(contents[3]), ref);
 		return true;
 	}
 	for (const route of REPO_ROUTES) {
@@ -508,7 +586,28 @@ function forgeApi(req, res, path) {
 
 // GitLab `/api/v4/projects/{url-encoded path}/releases`: `description` for the
 // notes, `released_at` for the date, and `assets.links[]` for the files.
-function gitlabApi(res, path) {
+function gitlabApi(req, res, path) {
+	// `personal_access_tokens/self` describes the calling token. The scopes
+	// follow the token text: "scope-api" is a full-access token, anything else
+	// is read-only; "expires" adds an expiry date.
+	if (path === "/api/v4/personal_access_tokens/self") {
+		const auth = req.headers.authorization ?? "";
+		if (auth.includes("revoked")) {
+			json(res, 401, { message: "401 Unauthorized" });
+			return true;
+		}
+		json(res, 200, {
+			id: 1,
+			name: "fixture-token",
+			active: true,
+			revoked: false,
+			scopes: auth.includes("scope-api")
+				? ["api", "read_repository"]
+				: ["read_api"],
+			expires_at: auth.includes("expires") ? "2026-08-15" : null,
+		});
+		return true;
+	}
 	const m = path.match(/^\/api\/v4\/projects\/([^/]+)\/releases$/);
 	if (!m) return false;
 	const repo = state.repos[decodeURIComponent(m[1])];
@@ -673,7 +772,7 @@ async function route(req, res) {
 	if (csafApi(res, path)) return;
 	if (verdictApi(res, path)) return;
 	if (await osvApi(req, res, path)) return;
-	if (gitlabApi(res, path)) return;
+	if (gitlabApi(req, res, path)) return;
 	if (forgeApi(req, res, path)) return;
 
 	const hook = path.match(/^\/hooks\/([A-Za-z0-9_-]+)$/);

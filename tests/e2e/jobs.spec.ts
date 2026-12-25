@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	execInInstance,
@@ -116,7 +117,7 @@ test.describe("background jobs", () => {
 		expect(subj).toContain("auto_update_success");
 	});
 
-	// @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md
+	// @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md
 	test("an install the job made is recorded with origin job, and the origin filter finds it", async ({
 		page,
 	}) => {
@@ -154,7 +155,9 @@ test.describe("background jobs", () => {
 		).toBe(false);
 	});
 
-	// @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
+	// @e2e auto-update-policies::the-window-runs-only-on-chosen-weekdays
+	// @e2e auto-update-policies::patches-go-in-on-a-patch-night-while-the-minor-waits
 	test("a schedule installs only on its days, and per kind", async ({
 		page,
 	}) => {
@@ -180,6 +183,24 @@ test.describe("background jobs", () => {
 			await occ("config:app:set", "versioniq", "auto_update_schedule", "--value", schedule(today, otherDay, otherDay));
 			await runJob("AutoUpdateJob");
 			expect(await installed(), "patches due today, minors not").toBe("1.0.1");
+		} finally {
+			await occ("config:app:delete", "versioniq", "auto_update_schedule");
+		}
+	});
+
+	// @e2e auto-update-policies::an-instance-without-a-schedule-runs-every-day
+	test("without any schedule the job treats every kind as due and installs the newest minor update", async ({
+		page,
+	}) => {
+		try {
+			await occ("config:app:delete", "versioniq", "auto_update_schedule");
+			await setPolicy(page, "minor");
+			await occ("config:app:set", "versioniq", "auto_update_enabled", "--value", "1");
+			await occ("config:app:set", "versioniq", "auto_update_window", "--value", "00:00-23:59");
+			expect(await occ("config:app:get", "versioniq", "auto_update_schedule", "--default-value=unset")).toContain("unset");
+			await runJob("AutoUpdateJob");
+			// 1.2.0 is the newest minor step from 1.0.0: it only goes in when minors are due.
+			expect(await installed(), "a minor update goes in without a schedule").toBe("1.2.0");
 		} finally {
 			await occ("config:app:delete", "versioniq", "auto_update_schedule");
 		}
@@ -284,6 +305,7 @@ test.describe("background jobs", () => {
 	test("the expiry job warns once for a token nearing expiry", async ({
 		page,
 	}) => {
+		// @e2e pat-management::14-day-warning-fires-once
 		// Create a Forgejo PAT, then age its expiry to 10 days out (crosses 14d).
 		await page.request.post(
 			"/ocs/v2.php/apps/versioniq/api/pats?format=json",
@@ -341,6 +363,7 @@ test.describe("background jobs", () => {
 	test("the expiry job leaves a token with no known expiry alone", async ({
 		page,
 	}) => {
+		// @e2e pat-management::unknown-expiry-is-left-alone
 		await page.request.post(
 			"/ocs/v2.php/apps/versioniq/api/pats?format=json",
 			{
@@ -524,6 +547,7 @@ test.describe("background jobs", () => {
 	test("the reconcile job records no drift while the installed version matches the pin", async ({
 		page,
 	}) => {
+		// @e2e version-pinning::no-drift-while-versions-match
 		// Installed 1.0.0 and pinned at 1.0.0 — reconcile must leave the pin clean.
 		await occ(
 			"config:app:set",
@@ -554,7 +578,7 @@ test.describe("background jobs", () => {
  * never changes a version; the auto-update job installs the fix only where a
  * policy and the patch policy allow it.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 test.describe("security fixes in the auto-update job", () => {
 	const OCS = { "OCS-APIRequest": "true", "Content-Type": "application/json" };
@@ -645,7 +669,7 @@ test.describe("security fixes in the auto-update job", () => {
 		await runJob("AdvisoryRefreshJob").catch(() => undefined);
 	});
 
-	// @e2e autoupdate-security-first::the-advisory-check-changes-no-version
+	// @e2e auto-update-policies::the-advisory-check-alone-changes-no-version
 	test("the advisory check alone changes no version, nor does the job without a policy", async ({
 		page,
 	}) => {
@@ -657,7 +681,7 @@ test.describe("security fixes in the auto-update job", () => {
 		expect(await installed(), "no policy: nothing installs").toBe("1.0.0");
 	});
 
-	// @e2e autoupdate-security-first::security-level-installs-the-fix
+	// @e2e auto-update-policies::an-affected-app-gets-its-fix
 	test("on level security the job installs the fix", async ({ page }) => {
 		await advisories(page, [advisory("high")]);
 		await setLevel(page, "security");
@@ -667,7 +691,7 @@ test.describe("security fixes in the auto-update job", () => {
 		expect(await installed()).toBe("1.0.1");
 	});
 
-	// @e2e autoupdate-security-first::security-level-without-an-advisory-installs-nothing
+	// @e2e auto-update-policies::an-unaffected-app-is-left-alone
 	test("on level security without an advisory the job installs nothing", async ({ page }) => {
 		await advisories(page, []);
 		await setLevel(page, "security");
@@ -677,7 +701,7 @@ test.describe("security fixes in the auto-update job", () => {
 		expect(await installed()).toBe("1.0.0");
 	});
 
-	// @e2e autoupdate-security-first::patch-updates-by-hand-hold-the-fix
+	// @e2e auto-update-policies::a-by-hand-kind-is-never-automatic
 	test("with patch updates set to by hand, level patch installs nothing", async ({ page }) => {
 		await advisories(page, [advisory("high")]);
 		await patchPolicy(page, { regular: { patch: "manual" } });
@@ -688,7 +712,7 @@ test.describe("security fixes in the auto-update job", () => {
 		expect(await installed()).toBe("1.0.0");
 	});
 
-	// @e2e autoupdate-security-first::a-critical-fix-goes-at-the-next-window
+	// @e2e auto-update-policies::a-critical-fix-does-not-wait-for-its-kinds-day
 	test("a critical fix set to the next window installs on level minor while minors are not due today", async ({
 		page,
 	}) => {
@@ -715,7 +739,7 @@ test.describe("security fixes in the auto-update job", () => {
  * The hourly reconcile job records version changes and disables that no
  * Versioniq event reported.
  *
- * @spec openspec/changes/audit-external-changes/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-17-audit-external-changes/specs/audit-trail/spec.md
  */
 test.describe("external changes", () => {
 	const HOURLY_TRIGGER =
@@ -741,6 +765,7 @@ test.describe("external changes", () => {
 			.filter((line) => line.trim() !== "");
 	}
 
+	// @e2e version-management::a-deliberate-disable-is-left-alone
 	test("an unreported update and a disable are recorded, and the app stays disabled", async ({
 		page,
 	}) => {
@@ -787,7 +812,7 @@ test.describe("external changes", () => {
  * notice period announces the update to the admin and the notice group and
  * holds it until its planned opening.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 test.describe("background jobs: proposed updates", () => {
 	const OCS = { "OCS-APIRequest": "true", "Content-Type": "application/json" };
@@ -845,7 +870,7 @@ test.describe("background jobs: proposed updates", () => {
 	});
 
 	test("an approved 1.0.1 installs", async ({ page }) => {
-		// @e2e auto-update-policies::an-approved-version-installs
+		// @e2e auto-update-policies::an-approved-version-installs-a-newer-one-waits
 		await policy(page, true);
 		await runJob("AvailabilityRefreshJob");
 		await decide(page, "approve", "1.0.1");
@@ -857,7 +882,7 @@ test.describe("background jobs: proposed updates", () => {
 	});
 
 	test("after approving 1.0.1 a newer 1.0.2 installs nothing", async ({ page }) => {
-		// @e2e auto-update-policies::approval-is-for-the-exact-version
+		// @e2e auto-update-policies::an-approved-version-installs-a-newer-one-waits
 		await policy(page, true);
 		await runJob("AvailabilityRefreshJob");
 		await decide(page, "approve", "1.0.1");
@@ -888,7 +913,7 @@ test.describe("background jobs: proposed updates", () => {
 	test("a notice period announces the update to the admin and the notice group, and holds it", async ({
 		page,
 	}) => {
-		// @e2e auto-update-policies::a-notice-period-announces-and-holds-the-update
+		// @e2e auto-update-policies::functional-administrators-hear-two-weeks-ahead
 		await occ("user:delete", NOTICE_USER);
 		await execInInstance(
 			["php", "occ", "user:add", "--password-from-env", NOTICE_USER],
@@ -904,7 +929,8 @@ test.describe("background jobs: proposed updates", () => {
 		await runJob("AvailabilityRefreshJob");
 
 		const planned = await sql(
-			"SELECT user FROM oc_notifications WHERE app='versioniq' AND subject='auto_update_planned'",
+			// `n.user`: a bare `user` is the current_user keyword on PostgreSQL.
+			"SELECT n.user FROM oc_notifications n WHERE n.app='versioniq' AND n.subject='auto_update_planned'",
 		);
 		expect(planned).toContain("admin");
 		expect(planned).toContain(NOTICE_USER);
@@ -921,7 +947,7 @@ test.describe("background jobs: proposed updates", () => {
  * (autoupdate-run-batching 4.5), with both fixture apps on 1.0.0 and a patch
  * policy, so each has 1.0.1 as its candidate.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 test.describe("update groups and run limits in the auto-update job", () => {
 	const OCS = { "OCS-APIRequest": "true", "Content-Type": "application/json" };
@@ -1002,7 +1028,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
 		}
 	});
 
-	// @e2e auto-update-policies::a-group-installs-in-order
+	// @e2e auto-update-policies::a-group-updates-in-order
 	test("a group installs both members, in the group's order", async ({ page }) => {
 		// fixtureapp2 first: not the alphabetical order, so the order is the group's.
 		await setGroups(page, [{ name: "Fixture pair", apps: [FIXTURE_APP2, FIXTURE_APP] }]);
@@ -1015,7 +1041,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
 		expect(await installedAfter(before)).toEqual([FIXTURE_APP2, FIXTURE_APP]);
 	});
 
-	// @e2e auto-update-policies::a-failed-member-stops-the-group
+	// @e2e auto-update-policies::a-failure-stops-the-group
 	test("a failed first member leaves the second untouched", async ({ page }) => {
 		await setGroups(page, [{ name: "Fixture pair", apps: [FIXTURE_APP2, FIXTURE_APP] }]);
 		await fixtureControl(page, "asset", { asset: "fixtureapp2-1.0.1.tar.gz", status: 404 });
@@ -1026,7 +1052,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
 		expect(await installedOf(FIXTURE_APP), "the member after it is not attempted").toBe("1.0.0");
 	});
 
-	// @e2e auto-update-policies::a-pinned-member-holds-the-group
+	// @e2e auto-update-policies::a-pin-on-one-member-holds-the-group
 	test("a pin on one member holds the whole group", async ({ page }) => {
 		await setGroups(page, [{ name: "Fixture pair", apps: [FIXTURE_APP, FIXTURE_APP2] }]);
 		const pin = await page.request.put(
@@ -1041,7 +1067,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
 		expect(await installedOf(FIXTURE_APP2), "pinned").toBe("1.0.0");
 	});
 
-	// @e2e auto-update-policies::a-run-limit-defers-the-rest
+	// @e2e auto-update-policies::a-per-run-limit-holds-the-rest-back
 	test("with a per-run limit of 1 and no group, one app installs and the next run installs the other", async () => {
 		await occ("config:app:set", "versioniq", "auto_update.max_per_run", "--value", "1");
 
@@ -1064,7 +1090,7 @@ test.describe("update groups and run limits in the auto-update job", () => {
  * test, so the default reaches fixtureapp alone; those policies are removed
  * again afterwards.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
  */
 test.describe("the instance default level in the auto-update job", () => {
 	const SHIELD = JSON.stringify({ level: "none", setBy: "e2e", setAt: "2026-01-01T00:00:00+00:00" });

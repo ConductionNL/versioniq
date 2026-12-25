@@ -20,7 +20,9 @@ use OCP\IAppConfig;
  * a map of app id to reason, replaced by every run, so "no install" is never
  * silent on the Automatic updates overview.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+ *
+ * @psalm-api
  */
 class SecurityHoldStore {
 	public const CONFIG_KEY = 'auto_update_security_holds';
@@ -40,7 +42,7 @@ class SecurityHoldStore {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
 	 */
 	public function read(): array {
 		$decoded = self::decode(raw: $this->config->getValueString(Application::APP_ID, self::CONFIG_KEY, ''));
@@ -77,7 +79,7 @@ class SecurityHoldStore {
 	 *
 	 * @param array<string, string> $holds Reason by app id.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
 	 */
 	public function replace(array $holds): void {
 		ksort($holds);

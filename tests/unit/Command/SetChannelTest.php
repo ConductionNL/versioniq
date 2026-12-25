@@ -6,7 +6,7 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
  */
 
 namespace OCA\Versioniq\Tests\Unit\Command;
@@ -82,6 +82,7 @@ final class SetChannelTest extends TestCase {
 
 		self::assertSame(1, $tester->execute(['appId' => 'hermiq', 'channel' => 'nightly']));
 		self::assertStringContainsString('Unknown release channel: nightly', $tester->getDisplay());
+		self::assertStringContainsString('Valid channels: server, stable, beta, lts.', $tester->getDisplay());
 		self::assertSame(1, $tester->execute(['appId' => 'default', 'channel' => 'default']));
 		self::assertSame(['channel.hermiq' => 'beta'], $this->config);
 	}

@@ -95,7 +95,7 @@ final class AvailabilityRefreshJobTest extends TestCase {
 	/**
 	 * releases-new-release-alerts D3: the followed apps reach the sweep.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 */
 	public function testTheFollowedAppsReachTheSweep(): void {
 		$followed = [['appId' => 'forms', 'sourceId' => 'appstore', 'addedBy' => 'alice', 'addedAt' => '2026-11-14T10:00:00+00:00']];

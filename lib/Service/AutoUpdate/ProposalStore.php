@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
  * per app for one exact version, and any number of declined versions per app
  * until each is withdrawn.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  *
  * @psalm-api
  */
@@ -47,7 +47,7 @@ class ProposalStore {
 	 * time they were computed. Keeps the previous snapshot when this one
 	 * cannot be encoded.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @param array<string, ProposedUpdate> $proposals keyed by app id
 	 * @param array<string, string> $reasons keyed by app id
 	 */
@@ -69,7 +69,7 @@ class ProposalStore {
 	 * The stored proposals, the reasons for apps without one, and when they
 	 * were computed (null when no proposal step has run yet).
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @return array{proposals: array<string, ProposedUpdate>, reasons: array<string, string>, computedAt: ?int}
 	 */
 	public function read(): array {
@@ -93,7 +93,7 @@ class ProposalStore {
 	/**
 	 * The stored proposal for one app, or null.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function proposalFor(string $appId): ?ProposedUpdate {
 		return $this->read()['proposals'][$appId] ?? null;
@@ -103,7 +103,7 @@ class ProposalStore {
 	 * Replaces one app's stored proposal, keeping the rest and the time the
 	 * snapshot was computed; used when an admin decides on it.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function replace(ProposedUpdate $proposal): void {
 		$stored = $this->read();
@@ -115,7 +115,7 @@ class ProposalStore {
 	 * Records that an admin approved exactly this version for this app; it
 	 * replaces an earlier approval of another version.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function approve(string $appId, string $version, string $by, string $at): void {
 		$decisions = $this->decisions();
@@ -126,7 +126,7 @@ class ProposalStore {
 	/**
 	 * The approval on record for an app: the version, who approved it and when.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @return array{version: string, by: string, at: string}|null
 	 */
 	public function approval(string $appId): ?array {
@@ -136,7 +136,7 @@ class ProposalStore {
 	/**
 	 * Whether this exact version is approved for this app.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function isApproved(string $appId, string $version): bool {
 		return ($this->approval($appId)['version'] ?? null) === $version;
@@ -145,7 +145,7 @@ class ProposalStore {
 	/**
 	 * Records that an admin declined this version for this app, with a reason.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function decline(string $appId, string $version, string $by, string $at, string $reason): void {
 		$decisions = $this->decisions();
@@ -158,7 +158,7 @@ class ProposalStore {
 	/**
 	 * The decline on record for this version of this app, or null.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @return array{by: string, at: string, reason: string}|null
 	 */
 	public function declineOf(string $appId, string $version): ?array {
@@ -168,7 +168,7 @@ class ProposalStore {
 	/**
 	 * Withdraws the decline of this version; false when none was on record.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public function withdrawDecline(string $appId, string $version): bool {
 		$decisions = $this->decisions();

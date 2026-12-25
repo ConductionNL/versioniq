@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Covers "An instance without internet imports a local copy of the advisory
 // feed" on the settings page (sources-trust-audit-and-offline-feed 3.3).
-// @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+// @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import InstanceSettingsPanel from './InstanceSettingsPanel.vue'

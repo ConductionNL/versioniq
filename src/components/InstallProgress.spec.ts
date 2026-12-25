@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // install-live-progress task 3.1: the checklist for a running, a finished and a failed install.
-// @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+// @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import InstallProgress from './InstallProgress.vue'

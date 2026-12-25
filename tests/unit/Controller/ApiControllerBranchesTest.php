@@ -201,7 +201,7 @@ final class ApiControllerBranchesTest extends TestCase {
 	#[DataProvider('auditPages')]
 	public function testTheAuditPageBounds(array $params, ?string $appId, int $limit, int $offset): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
-		$mapper->expects($this->once())->method('findPage')->with($appId, $limit, $offset)->willReturn([]);
+		$mapper->expects($this->once())->method('findPage')->with(['appId' => $appId, 'origin' => null], ['limit' => $limit, 'offset' => $offset])->willReturn([]);
 
 		$response = $this->controller($params, ['auditEntryMapper' => $mapper])->auditLog();
 
@@ -212,13 +212,13 @@ final class ApiControllerBranchesTest extends TestCase {
 	 * A known origin narrows the audit page; an unknown value lists every row
 	 * (audit-attribution-and-forwarding task 1.3).
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
 	 */
 	#[DataProvider('auditOrigins')]
 	public function testTheAuditPageFiltersOnAKnownOrigin(string $origin, ?string $passed): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
-		$mapper->expects($this->once())->method('findPage')->willReturnCallback(function (mixed ...$args) use ($passed): array {
-			$this->assertSame($passed, $args[3] ?? null);
+		$mapper->expects($this->once())->method('findPage')->willReturnCallback(function (array $filter) use ($passed): array {
+			$this->assertSame($passed, $filter['origin'] ?? null);
 
 			return [];
 		});

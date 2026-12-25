@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	dropQueuedJobs,
@@ -36,8 +37,8 @@ import {
  * it. It posts to the fixture's `/hooks/fixture` route, which records the
  * delivery for the test to read back through `/control/webhooks`.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md
  */
 
 /** The RSS feed of the release log (design D4: a FrontpageRoute, not OCS). */
@@ -197,7 +198,7 @@ test.describe("new release alerts", () => {
 		}
 	});
 
-	// @e2e alert-webhooks::every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+	// @e2e alert-webhooks::a-webhook-target-receives-a-new-release-alert
 	test("a webhook target receives the new_release delivery", async ({
 		page,
 	}) => {

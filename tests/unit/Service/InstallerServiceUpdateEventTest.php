@@ -49,7 +49,7 @@ use PHPUnit\Framework\TestCase;
  * platform's AppUpdateEvent, so the app's users were not told and no other
  * listener heard of it.
  *
- * @spec openspec/changes/releases-notes-reach/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/tasks.md#task-1.1
  */
 final class InstallerServiceUpdateEventTest extends TestCase {
 	use BuildsByParameterName;

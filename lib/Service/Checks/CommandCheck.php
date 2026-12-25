@@ -23,7 +23,7 @@ namespace OCA\Versioniq\Service\Checks;
  * an Authorization header redacted, as the audit logger does.
  *
  * @psalm-api
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 class CommandCheck {
 	/** The output kept for the report: the last 2 KiB. */
@@ -34,7 +34,7 @@ class CommandCheck {
 
 	/**
 	 * @return array{passed: bool, detail: string, exitCode: ?int}
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function run(UpdateCheck $check, CheckSubject $subject): array {
 		$argv = self::argumentsFor($check, $subject);
@@ -63,7 +63,7 @@ class CommandCheck {
 	 * argument kept whole: a `;` or a space stays text inside its argument.
 	 *
 	 * @return list<string>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public static function argumentsFor(UpdateCheck $check, CheckSubject $subject): array {
 		$values = $subject->placeholders(static fn (string $value): string => $value, true);
@@ -76,15 +76,13 @@ class CommandCheck {
 	 * only the tail, then closes the process.
 	 *
 	 * @param resource $process
-	 * @param array<int, resource> $pipes
+	 * @param array<array-key, resource> $pipes
 	 * @return array{0: ?int, 1: string, 2: bool} exit code, output tail, timed out
 	 */
 	private function collect($process, array $pipes, int $timeout): array {
 		$streams = [$pipes[1], $pipes[2]];
-		foreach ($streams as $stream) {
-			stream_set_blocking($stream, false);
-		}
-		$deadline = microtime(true) + $timeout;
+		array_map(static fn ($stream): bool => stream_set_blocking($stream, false), $streams);
+		$deadline = microtime(true) + (float)$timeout;
 		$output = '';
 		$exitCode = null;
 		$timedOut = false;
@@ -104,9 +102,7 @@ class CommandCheck {
 		}
 		// Whatever the program wrote just before it exited.
 		$output = self::keepTail($output . $this->drain($streams));
-		foreach ($streams as $stream) {
-			fclose($stream);
-		}
+		array_map(static fn ($stream): bool => fclose($stream), $streams);
 		proc_close($process);
 
 		return [$exitCode, $output, $timedOut];

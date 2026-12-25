@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A force override always names the server major it was set on.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  * @covers \OCA\Versioniq\Service\Installer\ForceOverride
  */
 final class ForceOverrideTest extends TestCase {

@@ -75,7 +75,7 @@ final class InstallRun {
 	 * @param array<array-key, mixed> $log The breadcrumb log of the installer that ran.
 	 * @return array{statusCode:int, payload:array<string, mixed>}
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	public function withDebugLog(array $outcome, array $log): array {
 		$outcome['payload'] += $this->debugSuffix($log);

@@ -223,7 +223,7 @@ export function normalizeInstallResult (payload: InstallPayload): InstallResult 
  * The update checks of a dry run, kept only when the payload carried a list.
  *
  * @param payload The install endpoint's payload.
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 function checkFields (payload: InstallPayload): Pick<InstallResult, 'checks'> {
 	if (!Array.isArray(payload.checks)) {

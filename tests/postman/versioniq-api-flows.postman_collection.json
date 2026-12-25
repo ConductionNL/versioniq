@@ -4197,6 +4197,704 @@
 			]
 		},
 		{
+			"name": "40 default release channel: set, refuse, restore",
+			"item": [
+				{
+					"name": "GET channels names the default channel",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channels",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channels"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with a default from the channel list\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.channels).to.include.members([\"server\", \"stable\", \"beta\", \"lts\"]);",
+									"    pm.expect(d.channels).to.include(d.default);",
+									"    pm.collectionVariables.set(\"default_channel\", d.default);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT channel makes beta the default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"beta\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with beta as the default\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.default).to.equal(\"beta\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET channels shows beta as the default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channels",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channels"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"the stored default is beta\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.default).to.equal(\"beta\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT channel refuses an unknown channel and keeps the default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"newman-bogus\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400 naming the channel\", function () {",
+									"    pm.response.to.have.status(400);",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"newman-bogus\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT v1/channel makes stable the default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/v1/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"v1",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"stable\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with stable as the default\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.default).to.equal(\"stable\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT channel restores the original default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/channel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"channel"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"channel\": \"{{default_channel}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with the original default\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.default).to.equal(pm.collectionVariables.get(\"default_channel\"));",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "50 update checks: store, list, refuse, clear",
+			"item": [
+				{
+					"name": "PUT update-checks stores a verdict check without echoing its token",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/update-checks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"update-checks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"checks\": [{\"name\": \"Newman CI\", \"url\": \"https://ci.example.org/verdict?app={app}&version={version}\", \"token\": \"newman-s3cret\"}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with the one check, token hidden\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    const d = pm.response.json().ocs.data;",
+									"    pm.expect(d.verdict).to.have.lengthOf(1);",
+									"    pm.expect(d.verdict[0]).to.include({ name: \"Newman CI\", hasToken: true });",
+									"    pm.expect(d.verdict[0].url).to.equal(\"https://ci.example.org/verdict?app={app}&version={version}\");",
+									"    pm.expect(d.verdict[0].id).to.be.a(\"string\").and.not.empty;",
+									"    pm.expect(pm.response.text()).to.not.include(\"newman-s3cret\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET instance-settings lists the check",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/instance-settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"instance-settings"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"the stored check is listed, token hidden\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    const checks = pm.response.json().ocs.data.updateChecks.verdict;",
+									"    pm.expect(checks.map(function (c) { return c.name; })).to.include(\"Newman CI\");",
+									"    pm.expect(pm.response.text()).to.not.include(\"newman-s3cret\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT update-checks refuses a check without a name",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/update-checks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"update-checks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"checks\": [{\"name\": \"\", \"url\": \"https://ci.example.org/v\"}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400 saying which check\", function () {",
+									"    pm.response.to.have.status(400);",
+									"    pm.expect(pm.response.json().ocs.data.message).to.include(\"Check 1\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT v1/update-checks with an empty list clears them",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/apps/versioniq/api/v1/update-checks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"apps",
+								"versioniq",
+								"api",
+								"v1",
+								"update-checks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"checks\": []}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200 with no verdict checks\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.verdict).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "99 teardown",
 			"item": [
 				{
@@ -4397,6 +5095,10 @@
 		},
 		{
 			"key": "pinned_version",
+			"value": ""
+		},
+		{
+			"key": "default_channel",
 			"value": ""
 		}
 	]

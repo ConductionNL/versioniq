@@ -24,7 +24,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * CLI has the time (inventory-upgrade-readiness D4). It reports, it does not
  * judge: the exit code is 0 whatever the verdicts, 1 only for bad targets.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ *
+ * @psalm-api
  */
 class CheckReadiness extends Command {
 	private const VERDICT_LABELS = [
@@ -51,7 +53,7 @@ class CheckReadiness extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$server = trim((string)$input->getOption('server'));
@@ -83,7 +85,7 @@ class CheckReadiness extends Command {
 			static fn (array $app): array => [
 				$app['id'],
 				$app['installedVersion'],
-				self::VERDICT_LABELS[$app['verdict']] ?? $app['verdict'],
+				self::VERDICT_LABELS[(string)$app['verdict']] ?? (string)$app['verdict'],
 				$app['version'] ?? '',
 			],
 			$report['apps'],

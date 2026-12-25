@@ -13,7 +13,7 @@ import { ocsGet, ocsWrite } from '../ocs.ts'
  * Decline for exactly the proposed version. The list is the stored proposal
  * of the last update check; the time it was computed is shown with it.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 export type Proposal = {
 	appId: string
@@ -54,7 +54,7 @@ const declineReasons = ref<Record<string, string>>({})
 
 /**
  * @param appId The app id.
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 function labelFor (appId: string): string {
 	return props.labels?.[appId] ?? appId
@@ -62,7 +62,7 @@ function labelFor (appId: string): string {
 
 /**
  * @param iso An ISO time.
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 function formatTime (iso: string | null): string {
 	if (!iso) {
@@ -73,17 +73,37 @@ function formatTime (iso: string | null): string {
 }
 
 /**
- * @param proposal The proposal.
+ * @param proposal An approved proposal.
  * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ */
+function approvedText (proposal: Proposal): string {
+	const user = proposal.approvedBy ?? ''
+	return proposal.approvedAt
+		? t('versioniq', 'Approved by {user} on {date}', { user, date: formatTime(proposal.approvedAt) })
+		: t('versioniq', 'Approved by {user}', { user })
+}
+
+/**
+ * @param proposal A declined proposal.
+ * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ */
+function declinedText (proposal: Proposal): string {
+	const user = proposal.declinedBy ?? ''
+	return proposal.declineReason
+		? t('versioniq', 'Declined by {user}: {reason}', { user, reason: proposal.declineReason })
+		: t('versioniq', 'Declined by {user}', { user })
+}
+
+/**
+ * @param proposal The proposal.
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 function statusText (proposal: Proposal): string {
 	switch (proposal.status) {
 	case 'approved':
-		return t('versioniq', 'Approved by {user}', { user: proposal.approvedBy ?? '' })
+		return approvedText(proposal)
 	case 'declined':
-		return proposal.declineReason
-			? t('versioniq', 'Declined by {user}: {reason}', { user: proposal.declinedBy ?? '', reason: proposal.declineReason })
-			: t('versioniq', 'Declined by {user}', { user: proposal.declinedBy ?? '' })
+		return declinedText(proposal)
 	case 'awaiting_approval':
 		return t('versioniq', 'Awaiting approval since {date}', { date: formatTime(proposal.proposedAt) })
 	case 'in_notice':
@@ -94,8 +114,20 @@ function statusText (proposal: Proposal): string {
 }
 
 /**
+ * @param kind The kind of update the proposal is (patch, minor or major).
+ * @spec openspec/specs/auto-update-policies/spec.md
+ */
+function kindText (kind: string): string {
+	return {
+		patch: t('versioniq', 'a patch update'),
+		minor: t('versioniq', 'a minor update'),
+		major: t('versioniq', 'a major update'),
+	}[kind] ?? ''
+}
+
+/**
  * @param reason The planner's reason for an app without a proposal.
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 function reasonText (reason: string): string {
 	return {
@@ -109,7 +141,7 @@ function reasonText (reason: string): string {
 }
 
 /**
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 async function load (): Promise<void> {
 	error.value = ''
@@ -133,7 +165,7 @@ async function load (): Promise<void> {
 /**
  * @param proposal The proposal to decide on.
  * @param decision Approve or decline exactly its version.
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  */
 async function decide (proposal: Proposal, decision: 'approve' | 'decline'): Promise<void> {
 	busy.value = proposal.appId
@@ -182,6 +214,7 @@ onMounted(load)
 					<div>
 						<strong>{{ labelFor(proposal.appId) }}</strong>
 						{{ t('versioniq', '{from} to {to}', { from: proposal.fromVersion, to: proposal.toVersion }) }}
+						<span v-if="kindText(proposal.kind)" data-testid="proposal-kind">· {{ kindText(proposal.kind) }}</span>
 					</div>
 					<div :class="$style.hint" data-testid="proposal-status">
 						{{ statusText(proposal) }}

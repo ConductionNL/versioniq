@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Service;
 
 use Exception;
+use OC\App\DependencyAnalyzer;
 use OC\Archive\TAR;
 use OC\Archive\ZIP;
 use OCA\Versioniq\Service\Audit\AuditedVersions;
@@ -126,30 +127,22 @@ class ExternalReleaseInstallerService {
 	 *
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @spec openspec/specs/migration-safety/spec.md
-	 * @param array<string, mixed> $release
-	 * @param bool $acceptNewSha Single-request bypass of the recorded-SHA-256
-	 *                           check; on success the recorded digest is replaced (password-confirmed
-	 *                           at the API layer, warning-logged and audited here).
-	 * @param string $checkContext Where the request runs, {@see CheckRunner::CONTEXT_WEB} or
-	 *                             {@see CheckRunner::CONTEXT_CLI}; a dry run runs the update checks
-	 *                             that match the app on the unpacked package and returns them as `checks`.
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>}
+	 * @param ExternalInstallRequest $request The app, version, resolved release and the flags: `acceptNewSha`
+	 *                                        is the single-request bypass of the recorded-SHA-256 check (on success the
+	 *                                        recorded digest is replaced; password-confirmed at the API layer,
+	 *                                        warning-logged and audited here); `checkContext` is where the request
+	 *                                        runs, {@see CheckRunner::CONTEXT_WEB} or {@see CheckRunner::CONTEXT_CLI},
+	 *                                        so a dry run runs the update checks that match the app on the unpacked
+	 *                                        package and returns them as `checks`.
+	 * @param SourceBinding          $binding The source the release comes from.
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>, backup?: array<string, mixed>}
 	 * @throws Exception
 	 * @throws ShaMismatchException
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
-	public function installFromExternalRelease(
-		string $appId,
-		string $version,
-		array $release,
-		SourceBinding $binding,
-		bool $dryRun = false,
-		bool $acceptNewSha = false,
-		string $checkContext = CheckRunner::CONTEXT_WEB,
-	): array {
-		$request = new ExternalInstallRequest($appId, $version, $release, new ExternalInstallOptions($dryRun, $acceptNewSha, $checkContext));
+	public function installFromExternalRelease(ExternalInstallRequest $request, SourceBinding $binding): array {
 		$this->beginRun($request, $binding);
-		$run = new ExternalInstallRun($request, $binding, $this->installedVersionOf($appId));
+		$run = new ExternalInstallRun($request, $binding, $this->installedVersionOf($request->appId));
 
 		try {
 			return $this->runInstall($run);
@@ -168,15 +161,15 @@ class ExternalReleaseInstallerService {
 	 * recorded digests do not apply to an upload, and the binding is returned
 	 * unchanged. The install is audited and cached under source id `upload`.
 	 *
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null}
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning?: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, passed: bool, outcome: string, detail: string}>, backup?: array<string, mixed>}
 	 * @throws Exception
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	public function installLocalArchive(string $appId, string $version, LocalArchive $archive, SourceBinding $binding): array {
 		$this->localArchive = $archive;
 		try {
-			return $this->installFromExternalRelease($appId, $version, [], $binding);
+			return $this->installFromExternalRelease(new ExternalInstallRequest($appId, $version, [], new ExternalInstallOptions(false, false)), $binding);
 		} finally {
 			$this->localArchive = null;
 		}
@@ -226,7 +219,7 @@ class ExternalReleaseInstallerService {
 	 * Runs the install steps in order: guards, download and integrity checks,
 	 * staging, then either the dry-run report or the file swap and finalize.
 	 *
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>}
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, checks?: list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>, backup?: array<string, mixed>}
 	 */
 	private function runInstall(ExternalInstallRun $run): array {
 		$this->assertInstallable($run);
@@ -250,7 +243,7 @@ class ExternalReleaseInstallerService {
 	 * dry run, while it is still in the temporary folder.
 	 *
 	 * @return list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	private function runChecks(ExternalInstallRun $run, StagedRelease $staged): array {
 		if ($this->checkRunner === null) {
@@ -501,7 +494,7 @@ class ExternalReleaseInstallerService {
 	 * just-extracted target will make, read before any file swap and without
 	 * loading its classes. A real install never builds it.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 * @return array<string, mixed>|null
 	 */
 	private function migrationPreview(ExternalInstallRun $run, StagedRelease $staged): ?array {
@@ -522,7 +515,7 @@ class ExternalReleaseInstallerService {
 	/**
 	 * Swaps the app files, finalizes, drops the backup, persists the archive and records the success.
 	 *
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null}
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, backup?: array<string, mixed>}
 	 */
 	private function swapAndFinalize(ExternalInstall $install): array {
 		$this->keepBackup($install);
@@ -653,7 +646,7 @@ class ExternalReleaseInstallerService {
 	 * The envelope returned for a dry run (no `installedApp`) or a completed install.
 	 *
 	 * @param array{binding: SourceBinding, installedApp?: string} $outcome
-	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null}
+	 * @return array{status: string, installedVersionBefore: ?string, installedApp?: string, integrityWarning: ?string, dryRun: bool, debug: list<array{stage: string, data: mixed}>, binding: SourceBinding, recordedShaMatched: bool, servedFromCache: bool, orphanedMigrations?: list<string>|null, migrationPreview?: array<string, mixed>|null, backup?: array<string, mixed>}
 	 */
 	private function resultEnvelope(ExternalInstall $install, array $outcome): array {
 		$dryRun = !isset($outcome['installedApp']);
@@ -735,7 +728,7 @@ class ExternalReleaseInstallerService {
 	 * anonymously. The HTTP client's own redirect handling
 	 * already drops the header when a redirect changes host.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.3
 	 */
 	private function patForUrl(string $url, SourceBinding $binding, ?\OCA\Versioniq\Db\Pat $pat): ?\OCA\Versioniq\Db\Pat {
 		if ($pat === null) {
@@ -951,9 +944,54 @@ class ExternalReleaseInstallerService {
 		/** @var array<string, mixed> $info */
 
 		$ignoreMax = $this->assertCompatible($info, $request->appId);
-		\OC_App::checkAppDependencies($this->configs->config, $l, $info, $ignoreMax);
+		$this->assertDependenciesMet($info, $request->appId, $ignoreMax);
 
 		return $info;
+	}
+
+	/**
+	 * Refuses an archive whose own info.xml declares a dependency this server
+	 * does not meet (PHP version or extension, database, command, library,
+	 * Nextcloud range).
+	 *
+	 * The archive's info is analysed, not the installed copy's. On Nextcloud
+	 * 34 `OC_App::checkAppDependencies()` ignores the info it is given and
+	 * checks the app as installed, so an app on a forced version past its
+	 * maximum could never move to any other version (every attempt was
+	 * refused with the installed copy's "Server version 30 or lower"), and an
+	 * archive with a dependency the server lacks passed whenever the installed
+	 * copy had none. The message stays the platform's own, so
+	 * FailureClassifier still reads it as incompatible.
+	 *
+	 * @param array<string, mixed> $info
+	 */
+	private function assertDependenciesMet(array $info, string $appId, bool $ignoreMax): void {
+		$missing = $this->dependencyAnalyzer()->analyze($info, $ignoreMax);
+		if ($missing === []) {
+			return;
+		}
+
+		$appName = isset($info['name']) && is_string($info['name']) ? $info['name'] : $appId;
+		throw new Exception(sprintf(
+			'App "%s" cannot be installed because the following dependencies are not fulfilled: %s',
+			$appName,
+			implode(PHP_EOL, $missing)
+		));
+	}
+
+	/**
+	 * The platform's analyzer. From Nextcloud 33 the container builds it (its
+	 * only argument is the Platform); where the container cannot build it (an
+	 * older constructor that also takes an IL10N), it is built by hand.
+	 */
+	private function dependencyAnalyzer(): DependencyAnalyzer {
+		try {
+			return Server::get(DependencyAnalyzer::class);
+		} catch (\Throwable) {
+			$l = Server::get(IFactory::class)->get('lib');
+			/** @psalm-suppress TooManyArguments The Nextcloud 32 signature. */
+			return new DependencyAnalyzer(new \OC\App\Platform($this->configs->config), $l);
+		}
 	}
 
 	/**

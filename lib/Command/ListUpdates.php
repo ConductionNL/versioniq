@@ -65,7 +65,7 @@ class ListUpdates extends Command {
 			return $this->neverChecked($output);
 		}
 
-		$view = $this->view($snapshot, (bool)$input->getOption('outside-policy'));
+		$view = $this->view(['updates' => $snapshot['updates'], 'checkedAt' => $snapshot['checkedAt']], (bool)$input->getOption('outside-policy'));
 		if ((bool)$input->getOption('json')) {
 			$output->writeln(json_encode($view, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 		} else {

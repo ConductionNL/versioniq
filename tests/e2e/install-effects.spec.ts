@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	chooseApp,
@@ -68,6 +69,7 @@ test.describe("install effects", () => {
 	test("a failed install preserves the last-known-good record", async ({
 		page,
 	}) => {
+		// @e2e migration-safety::failure-preserves-the-record
 		await installFixture(page, "1.0.1"); // lkg = 1.0.1
 		await fixtureControl(page, "repo", {
 			repo: "fixtureowner/fixtureapp",
@@ -87,6 +89,7 @@ test.describe("install effects", () => {
 	});
 
 	// --- artifact-cache ----------------------------------------------------
+	// @e2e artifact-cache::successful-install-populates-the-cache
 	test("a successful install populates the artifact cache", async ({
 		page,
 	}) => {
@@ -130,6 +133,7 @@ test.describe("install effects", () => {
 
 	// --- auto-update-policies ----------------------------------------------
 	test("an invalid policy level is rejected", async ({ page }) => {
+		// @e2e auto-update-policies::invalid-level-rejected
 		const res = await page.request.put(
 			`/ocs/v2.php/apps/versioniq/api/app/${FIXTURE_APP}/policy?format=json`,
 			{
@@ -171,7 +175,7 @@ test.describe("install effects", () => {
  * swaps the files, so it cannot hit the opcache problem `installFixture`
  * documents for installs over HTTP.
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
  */
 test.describe("live install progress", () => {
 	test.beforeEach(async ({ page }) => {
@@ -184,7 +188,7 @@ test.describe("live install progress", () => {
 		});
 	});
 
-	// @e2e install-live-progress::an-admin-watches-an-update
+	// @e2e version-management::an-admin-watches-an-update
 	test("during a fixture install the page shows the download and extraction stages before the result", async ({
 		page,
 	}) => {

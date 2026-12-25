@@ -75,14 +75,20 @@ final class ForgeReleaseSourceTest extends TestCase {
 			['tag_name' => 'v2.5.0'], // duplicate
 		], JSON_THROW_ON_ERROR);
 
+		$capturedUrl = null;
 		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturn($this->mockResponse(200, $body));
+		$client->method('get')->willReturnCallback(function (string $url) use (&$capturedUrl, $body): IResponse {
+			$capturedUrl = $url;
+
+			return $this->mockResponse(200, $body);
+		});
 
 		$result = $this->buildSource($client)->listVersions(
 			'openregister',
 			SourceBinding::github('ConductionNL', 'openregister')
 		);
 
+		$this->assertStringStartsWith('https://api.github.com/repos/ConductionNL/openregister/releases', (string)$capturedUrl);
 		$this->assertNull($result['error']);
 		$this->assertCount(3, $result['versions']);
 		$this->assertSame('2.6.0', $result['versions'][0]['version']);
@@ -95,7 +101,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * none when no asset matches, when two do, or when the count is not a
 	 * non-negative integer (releases-version-facts design D2).
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md
 	 */
 	public function testListVersionsReadsTheMatchingAssetsDownloadCount(): void {
 		$asset = static fn (string $name, mixed $count): array => ['name' => $name, 'browser_download_url' => 'https://example.org/' . $name, 'download_count' => $count];
@@ -121,7 +127,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	/**
 	 * The binding's own asset pattern decides which asset counts.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md
 	 */
 	public function testListVersionsCountsDownloadsWithTheBindingsPattern(): void {
 		$body = json_encode([
@@ -317,6 +323,48 @@ final class ForgeReleaseSourceTest extends TestCase {
 		$this->assertSame('1.2.0', $result['versions'][0]['version']);
 	}
 
+	public function testAPrivateCodebergRepoIsReadWithTheCodebergTokenAndMarksItUsed(): void {
+		$options = [];
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturnCallback(function (string $url, array $requestOptions) use (&$options): IResponse {
+			$options = $requestOptions;
+
+			return $this->mockResponse(200, json_encode([['tag_name' => 'v2.0.0']], JSON_THROW_ON_ERROR));
+		});
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$pat = new Pat();
+		$pat->setEncryptedToken('blob');
+		$patResolver = $this->createMock(PatResolver::class);
+		$patResolver->expects($this->once())->method('findFor')->with('codeberg', 'Conduction/private-build', 'admin-a')->willReturn($pat);
+		$crypto = $this->createMock(\OCP\Security\ICrypto::class);
+		$crypto->method('decrypt')->with('blob')->willReturn('cb-secret');
+		$patManager = new PatManager($this->createMock(\OCA\Versioniq\Db\PatMapper::class), $crypto);
+
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('admin-a');
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+
+		$source = $this->buildByName(ForgeReleaseSource::class, [
+			'clientService' => $clientService,
+			'logger' => $this->createMock(LoggerInterface::class),
+			'patResolver' => $patResolver,
+			'patManager' => $patManager,
+			'userSession' => $userSession,
+			'forgeRegistry' => new ForgeRegistry($this->createMock(\OCP\IAppConfig::class)),
+			'config' => $this->createMock(\OCP\IConfig::class),
+		]);
+
+		$result = $source->listVersions('private-build', SourceBinding::codeberg('Conduction', 'private-build'));
+
+		$this->assertSame('token cb-secret', $options['headers']['Authorization'] ?? null);
+		$this->assertNull($result['error']);
+		$this->assertSame('2.0.0', $result['versions'][0]['version']);
+		$this->assertNotNull($pat->getLastUsedAt());
+	}
+
 	public function testCodebergRepoNotFoundUsesCodebergWording(): void {
 		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockResponse(404, ''));
@@ -337,7 +385,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * Versioniq#480: every forge version carries its release date from
 	 * `published_at`; a draft (no date) and an unreadable date stay null.
 	 *
-	 * @spec openspec/changes/releases-version-facts/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/tasks.md#task-1.1
 	 */
 	public function testListVersionsCarriesThePublishedDate(): void {
 		$body = json_encode([
@@ -369,8 +417,8 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * The publisher's own pre-release mark and an LTS name or tag are copied
 	 * onto the entry; an unmarked release carries neither.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
 	 */
 	public function testListVersionsCarriesThePublishersMarks(): void {
 		$body = json_encode([
@@ -503,7 +551,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * CVE ids, publication date and web link; one without them leaves them
 	 * empty.
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.1
 	 */
 	public function testAnAdvisoryKeepsItsCveIdsDateAndLink(): void {
 		$body = json_encode([
@@ -540,7 +588,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 	 * each advisory's id, severity, summary, affected range and first patched
 	 * version.
 	 *
-	 * @spec openspec/changes/advisories-name-their-feeds/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-advisories-name-their-feeds/specs/security-advisory-correlation/spec.md
 	 */
 	public function testAGitHubBoundAppReadsItsRepositorysAdvisories(): void {
 		$body = json_encode([

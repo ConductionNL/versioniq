@@ -35,7 +35,9 @@ name: OpenAPI
 # With the fatal gone the extractor reaches this app's controllers for the
 # first time and reports real findings about them. Those are ours, and the
 # trigger is back on so they stay visible.
-on: pull_request
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -50,7 +52,7 @@ jobs:
     # Observed fleet-wide: max 1.0 min (n=5). Deliberately loose.
     timeout-minutes: 20
 
-    if: ${{ github.repository_owner != 'nextcloud-gmbh' }}
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.repository_owner != 'nextcloud-gmbh')
 
     steps:
       - name: Checkout
@@ -60,10 +62,10 @@ jobs:
 
       - name: Get php version
         id: php_versions
-        uses: icewind1991/nextcloud-version-matrix@8a7bac6300b2f0f3100088b297995a229558ddba # v1.3.2
+        uses: icewind1991/nextcloud-version-matrix@d96fc6d3fd6cb9fc67f92d72aed808e802a5e65b # v1.3.6
 
       - name: Set up php
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # v2.36.0
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
         with:
           php-version: ${{ steps.php_versions.outputs.php-available }}
           extensions: xml
@@ -74,7 +76,7 @@ jobs:
 
       - name: Check Typescript OpenApi types
         id: check_typescript_openapi
-        uses: andstor/file-existence-action@076e0072799f4942c8bc574a82233e1e4d13e9d6 # v3.0.0
+        uses: andstor/file-existence-action@558493d6c74bf472d87c84eab196434afc2fa029 # v3.1.0
         with:
           files: "src/types/openapi/openapi*.ts"
 

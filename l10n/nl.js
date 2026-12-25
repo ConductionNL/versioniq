@@ -1158,7 +1158,11 @@ OC.L10N.register(
         "Apply patches automatically when all checks pass": "Patches automatisch toepassen als alle controles slagen",
         "A patch then skips the rule above, never an app's own approval, and installs only when its dry run, signature and checksum pass.": "Een patch slaat dan de regel hierboven over, nooit de eigen goedkeuring van een app, en wordt alleen geïnstalleerd als de proefrun, de handtekening en de checksum slagen.",
         "Approval saved.": "Goedkeuring opgeslagen.",
-        "Could not save the approval settings.": "De goedkeuringsinstellingen konden niet worden opgeslagen."
+        "Could not save the approval settings.": "De goedkeuringsinstellingen konden niet worden opgeslagen.",
+        "Approved by {user} on {date}": "Goedgekeurd door {user} op {date}",
+        "a patch update": "een patch-update",
+        "a minor update": "een kleine update",
+        "a major update": "een grote update"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -13,8 +13,8 @@ namespace OCA\Versioniq\Service\Lifecycle;
 
 use InvalidArgumentException;
 use OCA\Versioniq\AppInfo\Application;
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCA\Versioniq\Service\Installer\AppIdFormat;
-use OCA\Versioniq\Service\InstallerService;
 use OCP\IAppConfig;
 
 /**
@@ -27,7 +27,7 @@ use OCP\IAppConfig;
  *
  * @psalm-type Successor = array{from: string, to: string, source: string, custom: bool}
  * @psalm-api
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  */
 class SuccessorList {
 	/** App config key of the admin's own entries (a JSON list). */
@@ -38,14 +38,14 @@ class SuccessorList {
 
 	public function __construct(
 		private IAppConfig $config,
-		private InstallerService $installer,
+		private InstallerServiceInterface $installer,
 	) {
 	}
 
 	/**
 	 * Every entry: the shipped ones, then the admin's.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @return list<Successor>
 	 */
 	public function entries(): array {
@@ -55,7 +55,7 @@ class SuccessorList {
 	/**
 	 * Adds an admin entry.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @return Successor
 	 * @throws InvalidArgumentException For a malformed entry, an app that would succeed itself, or one already listed.
 	 */
@@ -82,7 +82,7 @@ class SuccessorList {
 	/**
 	 * Removes an admin entry; a shipped entry cannot be removed.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @return bool Whether an entry was removed.
 	 */
 	public function remove(string $from, string $to): bool {
@@ -99,7 +99,7 @@ class SuccessorList {
 	 * The successor to offer for an app, with the newest version of it this
 	 * server can run, or null when no listed successor has one.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @return array{from: string, to: string, source: string, custom: bool, version: string}|null
 	 */
 	public function offerFor(string $appId): ?array {
@@ -154,6 +154,7 @@ class SuccessorList {
 	 * The version string of a listing entry marked compatible with this server, else null.
 	 */
 	private static function compatibleVersion(mixed $version): ?string {
+		/** @var mixed $candidate */
 		$candidate = is_array($version) && ($version['serverCompatible'] ?? null) === true ? ($version['version'] ?? null) : null;
 
 		return is_string($candidate) ? $candidate : null;

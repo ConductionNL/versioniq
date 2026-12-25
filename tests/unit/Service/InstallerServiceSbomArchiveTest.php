@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Versioniq\Service\InstallerService
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
  */
 final class InstallerServiceSbomArchiveTest extends TestCase {
 	use BuildsByParameterName;

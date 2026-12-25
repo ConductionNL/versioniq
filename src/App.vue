@@ -118,8 +118,8 @@ type AppOption = {
 	description: string
 	summary: string
 	preview: string
-	author?: string
-	licence?: string
+	author?: string | null
+	licence?: string | null
 	links?: { website: string | null, repository: string | null, bugs: string | null }
 	isCore: boolean
 	isShipped?: boolean
@@ -223,7 +223,7 @@ let downgradeResolve: ((value: boolean) => void) | null = null
 const downgradeOrphanedMigrations = ref<string[] | null>(null)
 // The database changes of the selected upgrade: undefined until "Preview
 // database changes" is picked, null when the target could not be read.
-// @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+// @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 const migrationPreview = ref<MigrationPreview | null | undefined>(undefined)
 const isPreviewingMigrations = ref(false)
 watch([() => selectedApp.value, () => selectedVersion.value], () => {
@@ -539,7 +539,7 @@ function onTabChange (id: string): void {
  * it. The Integrations rows link to `#section-sources` and
  * `#section-advisories`, and a hidden tab's anchor scrolls nowhere.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
  */
 function openSectionFromHash (): void {
 	const fragment = window.location.hash.replace(/^#/, '')
@@ -969,6 +969,10 @@ const outsidePolicyFor = (appId: string): boolean => isOutsidePolicy(pendingUpda
 // a client that pins its own bounds drifts from the server the first time the
 // range changes, and then rejects values the server would have accepted.
 const advisoryIntervalInput = ref('6')
+// A number field's v-model holds a number once the admin types in it, so the
+// interval is always read as text: `.trim()` on that number threw while
+// rendering and took the whole advisory settings card off the page.
+const advisoryIntervalText = (): string => String(advisoryIntervalInput.value).trim()
 const advisoryDigestEnabled = ref(true)
 const advisoryLibrariesEnabled = ref(false)
 const advisorySavedLibraries = ref(false)
@@ -986,7 +990,7 @@ const advisorySettingsError = ref('')
 const advisorySettingsNotice = ref('')
 
 const isAdvisoryIntervalValid = computed((): boolean => {
-	const raw = advisoryIntervalInput.value.trim()
+	const raw = advisoryIntervalText()
 	if (!/^\d+$/.test(raw)) {
 		return false
 	}
@@ -995,7 +999,7 @@ const isAdvisoryIntervalValid = computed((): boolean => {
 })
 
 const isAdvisorySettingsDirty = computed((): boolean =>
-	advisoryIntervalInput.value.trim() !== advisorySavedInterval.value
+	advisoryIntervalText() !== advisorySavedInterval.value
 	|| advisoryDigestEnabled.value !== advisorySavedDigest.value
 	|| advisoryLibrariesEnabled.value !== advisorySavedLibraries.value
 	|| advisoryNcscEnabled.value !== advisorySavedNcsc.value)
@@ -1008,7 +1012,7 @@ const isAdvisorySettingsDirty = computed((): boolean =>
  * @param payload.ncscStatus How far the NCSC-NL read got.
  * @param payload.ncscStatus.readUpTo The newest change read, or null.
  * @param payload.ncscStatus.caughtUp Whether the last sweep reached the present.
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
  */
 function applyNcscSettings (payload: { ncscEnabled?: boolean, ncscStatus?: { readUpTo: string | null, caughtUp: boolean } }): void {
 	advisoryNcscEnabled.value = payload.ncscEnabled === true
@@ -1063,7 +1067,7 @@ async function saveAdvisorySettings (): Promise<void> {
 			method: 'PUT',
 			headers: { ...ocsHeaders, 'Content-Type': 'application/json', Accept: 'application/json' },
 			body: JSON.stringify({
-				intervalHours: advisoryIntervalInput.value.trim(),
+				intervalHours: advisoryIntervalText(),
 				// '1'/'0' rather than a JSON boolean: PHP casts a JSON `false`
 				// to '' and the server would read that as "unspecified".
 				digestEnabled: advisoryDigestEnabled.value ? '1' : '0',
@@ -1101,7 +1105,7 @@ const advisoryFreshnessLabel = computed((): string => advisoryFreshnessLabelFor(
  * severity count active advisories only (advisories-triage, design D2).
  *
  * @param appId The app the card is for.
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 function advisoryFor (appId: string): AdvisoryCorrelation | null {
 	const row = advisories.value[appId]
@@ -1130,13 +1134,17 @@ function recordedShaBadgeLabel (version: string): string {
 
 /**
  * The advisory badge text for an app card, with the highest severity (#438).
+ * Only an installed version an advisory affects carries a badge: once it is
+ * safe (`advisory-available`) the card shows none, and the app's advisory
+ * history stays in the Advisories tab ('An admin fixes an advisory in one
+ * action': after the next sweep the card no longer shows the advisory).
  *
  * @param appId The app the card is for.
- * @spec openspec/specs/security-advisory-correlation/spec.md
+ * @spec openspec/specs/security-advisory-correlation/spec.md#requirement-an-admin-updates-to-the-safe-version-straight-from-the-advisory
  */
 function advisoryBadgeLabel (appId: string): string {
 	const row = advisoryFor(appId)
-	return row === null || row.state === 'none' ? '' : advisoryBadgeText(row)
+	return row === null || row.state !== 'pinned-to-vulnerable' ? '' : advisoryBadgeText(row)
 }
 
 // Pins, like advisories, are fetched separately from the app list and never
@@ -1262,7 +1270,7 @@ async function loadPolicies (): Promise<void> {
  * @param payload.waiting The held units, by key, with the time each was first held.
  * @param payload.maxPerRun The per-run cap, or null for no limit.
  * @param payload.maxPerWeek The weekly cap, or null for no limit.
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function applyRunBatching (payload: { groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null }): void {
 	updateGroups.value = payload.groups ?? []
@@ -1338,7 +1346,7 @@ const holdManualFor = (appId: string): boolean => policies.value[appId]?.holdMan
  *
  * @param appId The app.
  * @param hold Whether Versioniq's own installs are held to the policy's level.
- * @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
  */
 async function onHoldManualChange (appId: string, hold: boolean): Promise<void> {
 	const level = policyLevelFor(appId)
@@ -1360,7 +1368,7 @@ async function onHoldManualChange (appId: string, hold: boolean): Promise<void> 
 /**
  * Reads the selected app's skip list again after a skip or unskip.
  *
- * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
  */
 async function reloadSkips (): Promise<void> {
 	if (selectedApp.value) {
@@ -1373,7 +1381,7 @@ async function reloadSkips (): Promise<void> {
  * version picker's marks when it shows that app.
  *
  * @param appId The app whose skip list changed.
- * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
  */
 async function onCardSkipChanged (appId: string): Promise<void> {
 	if (selectedApp.value === appId) {
@@ -1415,13 +1423,7 @@ function onInstallConfirmResolve (accept: boolean): void {
  * @spec openspec/specs/auto-update-policies/spec.md
  */
 async function onRetryAttempt (appId: string, version: string): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
+	await savePolicyChange(t('versioniq', 'Could not clear the failed attempt.'), async () => {
 		const response = await fetch(apiUrl(withOcsJson(`/ocs/v2.php/apps/versioniq/api/app/${encodeURIComponent(appId)}/attempts/${encodeURIComponent(version)}`)), {
 			method: 'DELETE',
 			headers: { ...ocsHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -1434,11 +1436,7 @@ async function onRetryAttempt (appId: string, version: string): Promise<void> {
 				[appId]: { ...current, blockedVersions: (current.blockedVersions ?? []).filter((entry) => entry.version !== version) },
 			}
 		}
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not clear the failed attempt.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+	})
 }
 
 /**
@@ -1489,27 +1487,41 @@ async function setPolicy (appId: string, level: PolicyLevel, requireApproval?: b
 }
 
 /**
- * Sets an app's own minimum age, keeping its level (releases-minimum-age D1).
+ * Runs one policy change behind the password confirmation, once at a time,
+ * and shows the fallback text when it fails without a message of its own.
  *
- * @param appId The app.
- * @param minAgeDays The days, or null to use the instance value.
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @param fallback The text shown when the failure carries no message.
+ * @param change The change to run.
  */
-async function onPolicyMinAge (appId: string, minAgeDays: number | null): Promise<void> {
-	const level = policyLevelFor(appId)
-	if (isSavingPolicy.value || level === 'none') {
+async function savePolicyChange (fallback: string, change: () => Promise<unknown>): Promise<void> {
+	if (isSavingPolicy.value) {
 		return
 	}
 	isSavingPolicy.value = true
 	errorMessage.value = ''
 	try {
 		await ensurePasswordConfirmation()
-		await setPolicy(appId, level, undefined, undefined, minAgeDays)
+		await change()
 	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not update the auto-update policy.')
+		errorMessage.value = e instanceof Error ? e.message : fallback
 	} finally {
 		isSavingPolicy.value = false
 	}
+}
+
+/**
+ * Sets an app's own minimum age, keeping its level (releases-minimum-age D1).
+ *
+ * @param appId The app.
+ * @param minAgeDays The days, or null to use the instance value.
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
+ */
+async function onPolicyMinAge (appId: string, minAgeDays: number | null): Promise<void> {
+	const level = policyLevelFor(appId)
+	if (level === 'none') {
+		return
+	}
+	await savePolicyChange(t('versioniq', 'Could not update the auto-update policy.'), () => setPolicy(appId, level, undefined, undefined, minAgeDays))
 }
 
 /**
@@ -1519,16 +1531,10 @@ async function onPolicyMinAge (appId: string, minAgeDays: number | null): Promis
  * @param appId The app.
  * @param version The held version.
  * @param release True to release it now, false to withdraw the release.
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 async function onMinAgeException (appId: string, version: string, release: boolean): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
+	await savePolicyChange(t('versioniq', 'Could not change the early release.'), async () => {
 		const response = await fetch(apiUrl(withOcsJson(`/ocs/v2.php/apps/versioniq/api/app/${encodeURIComponent(appId)}/min-age-exception/${encodeURIComponent(version)}`)), {
 			method: release ? 'POST' : 'DELETE',
 			headers: { ...ocsHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -1538,11 +1544,7 @@ async function onMinAgeException (appId: string, version: string, release: boole
 		if (current) {
 			policies.value = { ...policies.value, [appId]: { ...current, minAgeException: release ? (payload.exception ?? null) : null } }
 		}
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not change the early release.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+	})
 }
 
 /**
@@ -1551,47 +1553,21 @@ async function onMinAgeException (appId: string, version: string, release: boole
  * @param level
  */
 async function onPolicyChange (appId: string, level: PolicyLevel): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
+	await savePolicyChange(t('versioniq', 'Could not update the auto-update policy.'), () => {
 		// Off is the absence of a policy only while the default is off too;
 		// with another default it is a policy of its own.
-		if (level === 'none' && savedAutoUpdateDefaultLevel.value === 'none') {
-			await clearPolicy(appId)
-		} else {
-			await setPolicy(appId, level)
-		}
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not update the auto-update policy.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+		return level === 'none' && savedAutoUpdateDefaultLevel.value === 'none' ? clearPolicy(appId) : setPolicy(appId, level)
+	})
 }
 
 /**
  * Drop an app's own policy so it follows the default level again.
  *
  * @param appId The app to reset.
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
  */
 async function onPolicyReset (appId: string): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
-		await clearPolicy(appId)
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not update the auto-update policy.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+	await savePolicyChange(t('versioniq', 'Could not update the auto-update policy.'), () => clearPolicy(appId))
 }
 
 /**
@@ -1601,19 +1577,7 @@ async function onPolicyReset (appId: string): Promise<void> {
  * @param requireApproval Whether its automatic updates wait for an admin's approval.
  */
 async function onApprovalChange (appId: string, requireApproval: boolean): Promise<void> {
-	if (isSavingPolicy.value) {
-		return
-	}
-	isSavingPolicy.value = true
-	errorMessage.value = ''
-	try {
-		await ensurePasswordConfirmation()
-		await setPolicy(appId, policyLevelFor(appId), requireApproval)
-	} catch (e) {
-		errorMessage.value = e instanceof Error ? e.message : t('versioniq', 'Could not update the auto-update policy.')
-	} finally {
-		isSavingPolicy.value = false
-	}
+	await savePolicyChange(t('versioniq', 'Could not update the auto-update policy.'), () => setPolicy(appId, policyLevelFor(appId), requireApproval))
 }
 
 const isAutoUpdateWindowValid = computed(() => isValidAutoUpdateWindow(autoUpdateWindowInput.value))
@@ -1853,7 +1817,7 @@ async function checkVersions (preserveInstallResult = false): Promise<void> {
  * app no longer selected leaves the outcomes of this instance alone.
  *
  * @param appId the app whose versions are listed
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
  */
 async function loadInstanceOutcomes (appId: string): Promise<void> {
 	await nextTick()
@@ -2533,7 +2497,7 @@ const downgradeBreakingText = computed(() => breakingSentence(breakingBetween(ve
  * Open the dialog that records a known issue against a version.
  *
  * @param version The version.
- * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
  */
 function openKnownIssueDialog (version: string): void {
 	knownIssueDialogVersion.value = version
@@ -2546,7 +2510,7 @@ function openKnownIssueDialog (version: string): void {
  *
  * @param version The version.
  * @param issues The version's notes after the change.
- * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
  */
 function onKnownIssuesChanged (version: string, issues: AdminKnownIssue[]): void {
 	versions.value = versions.value.map((entry) => (entry.version === version ? { ...entry, adminKnownIssues: issues } : entry))
@@ -2560,7 +2524,7 @@ function onKnownIssuesChanged (version: string, issues: AdminKnownIssue[]): void
  *
  * @param version The version.
  * @param index The note's position.
- * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
  */
 async function removeKnownIssue (version: string, index: number): Promise<void> {
 	isRemovingKnownIssue.value = true
@@ -2619,7 +2583,7 @@ function versionRangeText (summary: VersionRangeInfo | null): string {
  * Runs an upgrade dry run and keeps its database changes for the panel;
  * nothing is installed (safety-upgrade-migration-preview, design D5).
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 async function previewMigrations (): Promise<void> {
 	const appId = selectedApp.value
@@ -2972,7 +2936,7 @@ function selectedInstallTarget (): InstallTarget {
 /**
  * A random token for one install's progress record (install-live-progress).
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
  */
 function newProgressToken (): string {
 	const bytes = new Uint8Array(16)
@@ -3059,7 +3023,7 @@ async function requestInstallWithRetries (request: InstallRequest): Promise<Inst
  * @param request The install request that was refused.
  * @param response The installer's answer to it.
  * @return The final answer, or null when the admin cancelled.
- * @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
  */
 async function retryOutOfRangeInstall (request: InstallRequest, response: InstallResponse): Promise<InstallResponse | null> {
 	if (!response.metaMessage || response.payload?.category !== 'outOfRange') {
@@ -3137,7 +3101,7 @@ function showInstallFailure (result: InstallResult, metaMessage: string): void {
  * versions, the pins and the app list, keeping the app selected so its
  * History shows the new row.
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-3.1
  */
 async function onUploadInstalled (): Promise<void> {
 	await checkVersions()
@@ -3261,7 +3225,7 @@ let forceResolve: ((accept: boolean) => void) | null = null
  * @param appId The app to force.
  * @param version The version to force.
  * @param mode Install a version, or enable the installed one.
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  */
 function confirmForce (appId: string, version: string, mode: 'install' | 'enable'): Promise<boolean> {
 	forceResolve?.(false)
@@ -3290,7 +3254,7 @@ function onForceResolved (accept: boolean): void {
  * override and, for a downgrade, the downgrade.
  *
  * @param version The version only its maximum keeps off this server.
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  */
 async function installAnyway (version: string): Promise<void> {
 	if (!selectedApp.value || isInstallingVersion.value) {
@@ -3311,7 +3275,7 @@ async function installAnyway (version: string): Promise<void> {
  * Enables a disabled app only its declared maximum keeps off this server.
  *
  * @param app The app's card.
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  */
 async function enableAnyway (app: AppOption): Promise<void> {
 	if (isEnablingApp.value || !(await confirmForce(app.id, app.installedVersion ?? '', 'enable'))) {
@@ -3338,7 +3302,7 @@ async function enableAnyway (app: AppOption): Promise<void> {
  * The card's override notice, or '' when the app runs under none.
  *
  * @param app The app's card.
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  */
 function overrideNotice (app: AppOption): string {
 	if (app.forcedOn) {
@@ -3386,7 +3350,7 @@ async function rollbackToLastKnownGood (appId: string, version: string): Promise
  * @param target The app and the version it ran before the promotion.
  * @param target.appId The app.
  * @param target.version The version it ran before.
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
  */
 async function rollbackFromPromotion (target: { appId: string, version: string }): Promise<void> {
 	openTab('apps')
@@ -3409,7 +3373,7 @@ const quickUpdateTargetFor = (appId: string): string | null => quickUpdateTarget
  * @param app The card's app.
  * @param app.id The app id.
  * @param app.installedVersion The installed version, if any.
- * @spec openspec/changes/install-one-click-updates/specs/security-advisory-correlation/spec.md#requirement-an-admin-updates-to-the-safe-version-straight-from-the-advisory
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/security-advisory-correlation/spec.md#requirement-an-admin-updates-to-the-safe-version-straight-from-the-advisory
  */
 function safeVersionFor (app: { id: string, installedVersion?: string | null }): string | null {
 	const recommended = advisoryRecommendation(app.id)
@@ -3423,7 +3387,7 @@ function safeVersionFor (app: { id: string, installedVersion?: string | null }):
  * The version an app's open advisory recommends, or null when there is none.
  *
  * @param appId The app id.
- * @spec openspec/changes/install-one-click-updates/specs/security-advisory-correlation/spec.md#requirement-an-admin-updates-to-the-safe-version-straight-from-the-advisory
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/security-advisory-correlation/spec.md#requirement-an-admin-updates-to-the-safe-version-straight-from-the-advisory
  */
 function advisoryRecommendation (appId: string): string | null {
 	const advisory = advisoryFor(appId)
@@ -3440,7 +3404,7 @@ function advisoryRecommendation (appId: string): string | null {
  * @param appId The app to update.
  * @param toVersion The version to install.
  * @param advisoryId The advisory the version resolves, for the safe-version button.
- * @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
  */
 async function openQuickUpdate (appId: string, toVersion: string, advisoryId: string | null = null): Promise<void> {
 	if (isVersionWorkRunning()) {
@@ -3469,7 +3433,7 @@ function isVersionWorkRunning (): boolean {
  * installed version they report, and preselects the target version.
  *
  * @param toVersion The version to install.
- * @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
  */
 async function loadQuickUpdateVersions (toVersion: string): Promise<void> {
 	await checkVersions()
@@ -3483,7 +3447,7 @@ async function loadQuickUpdateVersions (toVersion: string): Promise<void> {
 /**
  * Installs the confirmed version through the normal install path.
  *
- * @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
  */
 async function confirmQuickUpdate (): Promise<void> {
 	const target = quickUpdate.value
@@ -3516,7 +3480,7 @@ function openUpdateAll (): void {
  * most once up front; a failure never stops the run.
  *
  * @param selected The ticked apps.
- * @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
  */
 async function startUpdateAll (selected: BatchCandidate[]): Promise<void> {
 	if (isUpdateAllRunning.value || isInstallingVersion.value || selected.length === 0) {
@@ -3947,7 +3911,7 @@ watch(dryRunEnabled, () => {
 																		📌 {{ t('versioniq', 'Pinned {version}', { version: pinFor(app.id)?.version ?? '' }) }}
 																	</span>
 																	<a
-																		v-if="advisoryFor(app.id)?.state && advisoryFor(app.id)?.state !== 'none'"
+																		v-if="advisoryFor(app.id)?.state === 'pinned-to-vulnerable'"
 																		:href="'#' + advisoryAnchor(app.id)"
 																		:class="[$style.advisoryBadge, { [$style.advisoryBadgeVulnerable]: advisoryFor(app.id)?.state === 'pinned-to-vulnerable' }]"
 																		data-testid="advisory-badge"

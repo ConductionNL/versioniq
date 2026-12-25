@@ -75,7 +75,7 @@ When the admin selects a target version different from the installed one, the UI
 
 #### Scenario: Upgrade range aggregation
 
-@e2e exclude the installed->target range aggregation is covered by ChangelogRangePanel vitest.
+@e2e tests/e2e/changelog.spec.ts
 
 - GIVEN `openregister` installed at 2.3.0 and target 2.5.0 selected, with releases 2.4.0 and 2.5.0 in between
 - WHEN the aggregate panel renders
@@ -83,7 +83,7 @@ When the admin selects a target version different from the installed one, the UI
 
 #### Scenario: Downgrade shows what is being undone
 
-@e2e exclude the downgrade range ordering is covered by ChangelogRangePanel vitest.
+@e2e tests/e2e/changelog.spec.ts
 
 - GIVEN installed 2.5.0 and target 2.3.0
 - WHEN the aggregate panel renders
@@ -139,15 +139,24 @@ After a successful real install that changes an app's version, the system MUST d
 
 #### Scenario: A re-pin does not read as drift
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceUpdateEventTest.php::testTheEventIsDispatchedAfterTheRepinSoItDoesNotReadAsDrift (phpunit)
+
 - **GIVEN** `openregister` is pinned to 2.3.0 and an admin installs 2.4.0 with override re-pin
 - **WHEN** the install completes and the event is dispatched
 - **THEN** the pin MUST read 2.4.0 with no drift, and no drift notification MUST be sent
+
+#### Scenario: With the switch off no user is told
+- GIVEN the switch to tell users about updates is off
+- WHEN an admin updates an app through Versioniq
+- THEN no user gets a notification about it
 
 ### Requirement: An admin translates release notes into their language
 
 Each version entry MUST say which language its release notes are in, or that the language is unknown. When the notes are not in the admin's language and the instance has a translation provider, the release notes disclosure MUST offer "Translate to {language}". The translated text MUST be labelled as a machine translation, MUST be stored so the same notes are translated once, and the original MUST stay reachable. Without a provider the button MUST NOT show.
 
 #### Scenario: A Dutch admin reads English notes in Dutch
+
+@e2e exclude covered by tests/unit/Service/Release/NotesTranslatorTest.php::testTheTaskCarriesTheNotesAndBothLanguages and testTranslatesOnceAndServesTheSecondRequestFromTheStore (phpunit)
 
 - **GIVEN** the admin's language is Dutch, the instance has a translation provider, and `openregister` 2.4.1 has English release notes only
 - **WHEN** the admin opens the 2.4.1 release notes and clicks "Translate to Dutch"

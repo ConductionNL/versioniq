@@ -17,6 +17,8 @@ use OCA\Versioniq\Db\PatMapper;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
+use OCA\Versioniq\Service\Installer\ExternalInstallOptions;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
 use OCA\Versioniq\Service\Installer\InstallProgress;
 use OCA\Versioniq\Service\Installer\MigrationDiffer;
@@ -43,7 +45,7 @@ use Throwable;
  * asset or checksum URL named. The token belongs to one forge; a release that
  * links an asset elsewhere must not hand that host the token.
  *
- * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.3
  */
 final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 	use BuildsByParameterName;
@@ -136,7 +138,7 @@ final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 		]);
 
 		try {
-			$installer->installFromExternalRelease('privateapp', '1.2.0', $release, SourceBinding::release($forge, 'ConductionNL', 'privateapp'));
+			$installer->installFromExternalRelease(new ExternalInstallRequest('privateapp', '1.2.0', $release, new ExternalInstallOptions(false, false)), SourceBinding::release($forge, 'ConductionNL', 'privateapp'));
 		} catch (Throwable) {
 			// Expected: the install stops after the requests under test.
 		}

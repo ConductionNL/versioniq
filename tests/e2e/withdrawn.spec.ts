@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	execInInstance,
@@ -31,7 +32,7 @@ import {
  * the forge lists it again without a sweep in between — the stand-in for the
  * stale cached catalogue of the spec's scenario.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md
  */
 
 /** The forge's default release set (server.mjs DEFAULT_RELEASES). */
@@ -120,7 +121,7 @@ test.describe("withdrawn versions", () => {
 		expect((await occ("config:app:get", FIXTURE_APP, "installed_version")).trim()).toBe("1.0.0");
 	});
 
-	// @e2e withdrawn-and-revoked::a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	// @e2e withdrawn-and-revoked::a-listing-that-fails-marks-nothing-withdrawn
 	test("a listing that fails marks nothing withdrawn", async ({ page }) => {
 		await fixtureControl(page, "repo", {
 			repo: "fixtureowner/fixtureapp",

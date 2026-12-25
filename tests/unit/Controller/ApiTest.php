@@ -23,6 +23,7 @@ use OCA\Versioniq\Db\PatMapper;
 use OCA\Versioniq\Service\Advisory\AdvisoryResultStore;
 use OCA\Versioniq\Service\Advisory\AdvisorySettingsStore;
 use OCA\Versioniq\Service\Advisory\AdvisoryTriageStore;
+use OCA\Versioniq\Service\Audit\AuditPeriod;
 use OCA\Versioniq\Service\AutoUpdate\AttemptLedger;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSchedule;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
@@ -290,7 +291,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	public function testAppOutcomesForbiddenForNonAdmin(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
@@ -303,7 +304,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	public function testAppOutcomesAsAdminReturnsTheCountsPerVersion(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
@@ -317,7 +318,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	public function testKnownIssueEndpointsAreAdminOnly(): void {
 		$controller = $this->buildController();
@@ -335,7 +336,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	public function testKnownIssueEndpointsChangeTheStoreAsTheAdmin(): void {
 		$store = $this->createMock(KnownIssueStore::class);
@@ -371,7 +372,7 @@ final class ApiTest extends TestCase {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->expects($this->once())
 			->method('findPage')
-			->with(null, 50, 0)
+			->with(['appId' => null, 'origin' => null], ['limit' => 50, 'offset' => 0])
 			->willReturn([]);
 
 		$installer = $this->createMock(InstallerService::class);
@@ -398,7 +399,7 @@ final class ApiTest extends TestCase {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->expects($this->once())
 			->method('findPage')
-			->with('openregister', 200, 50)
+			->with(['appId' => 'openregister', 'origin' => null], ['limit' => 200, 'offset' => 50])
 			->willReturn([]);
 
 		$installer = $this->createMock(InstallerService::class);
@@ -692,7 +693,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-security-first/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/tasks.md#task-1.1
 	 */
 	public function testSetPolicyStoresTheSecurityLevel(): void {
 		$request = $this->createMock(IRequest::class);
@@ -997,6 +998,32 @@ final class ApiTest extends TestCase {
 		$this->assertStringStartsWith('schedule', $response->getData()['message']);
 	}
 
+	/**
+	 * A bad schedule is refused whole: day 8 for minors sent together with a
+	 * new window is a 400 naming the minor days, and neither is written.
+	 */
+	public function testABadMinorScheduleWithANewWindowIsRefusedWhole(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default = null): mixed => match ($name) {
+				'window' => '02:00-04:00',
+				'schedule' => ['minor' => ['days' => [8]]],
+				default => $default,
+			}
+		);
+
+		$settingsStore = $this->settingsStoreMock();
+		$settingsStore->expects($this->never())->method('setWindow');
+		$settingsStore->expects($this->never())->method('setSchedule');
+		$settingsStore->expects($this->never())->method('setEnabled');
+
+		$response = $this->buildAdminController($this->createMock(InstallerService::class), $request, null, null, null, 'admin', null, $settingsStore)
+			->updateAutoUpdateSettings('1');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertStringContainsString('minor', $response->getData()['message']);
+	}
+
 	public function testUpdateAutoUpdateSettingsStoresAValidSchedule(): void {
 		$schedule = ['major' => ['days' => [6], 'monthly' => true]];
 		$request = $this->createMock(IRequest::class);
@@ -1118,7 +1145,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function testInFileModeThePoliciesComeFromTheFileAndNameIt(): void {
 		$source = $this->policyFileSource('{"schemaVersion":1,"autoUpdate":{"enabled":true,"defaultLevel":"patch"},"policies":{"openregister":"minor"}}');
@@ -1137,7 +1164,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function testABrokenPolicyFileIsShownWithItsErrorAndNothingOn(): void {
 		$source = $this->policyFileSource('{"schemaVersion":1,"policies":{"openregister":"weekly"}}');
@@ -1151,7 +1178,7 @@ final class ApiTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function testPolicyAndSettingsWritesAnswer409NamingTheFileInFileMode(): void {
 		$source = $this->policyFileSource('{"schemaVersion":1,"policies":{}}');
@@ -1533,7 +1560,7 @@ final class ApiTest extends TestCase {
 		$mapper->expects($this->never())->method('findPage');
 		$mapper->expects($this->once())
 			->method('findBetween')
-			->with('2026-10-31 23:00:00', '2026-11-30 22:59:59', 'fixtureapp', 'install', 50, 0, true)
+			->with(new AuditPeriod('2026-10-31 23:00:00', '2026-11-30 22:59:59'), ['appId' => 'fixtureapp', 'operation' => 'install', 'limit' => 50, 'offset' => 0, 'newestFirst' => true])
 			->willReturn([AuditRows::entry(2, '2026-11-02 09:00:00', 'install', ['to' => '1.0.1'])]);
 
 		$request = $this->auditRequest(['from' => '2026-11-01', 'to' => '2026-11-30', 'timeZone' => 'Europe/Amsterdam', 'appId' => 'fixtureapp', 'operation' => 'install']);
@@ -1550,7 +1577,7 @@ final class ApiTest extends TestCase {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->expects($this->once())
 			->method('findBetween')
-			->with('2026-11-14 00:00:00', null, null, null, 20000)
+			->with(new AuditPeriod('2026-11-14 00:00:00', null), ['appId' => null, 'limit' => 20000])
 			->willReturn([
 				AuditRows::entry(1, '2026-11-14 08:00:00', 'install', ['appId' => 'other', 'to' => '2.0.0']),
 				AuditRows::entry(2, '2026-11-14 09:00:00', 'install', ['from' => '1.0.0', 'to' => '1.0.1']),

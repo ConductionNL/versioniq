@@ -21,7 +21,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: Successful App Store install is recorded
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerAuditHookTest.php::testSelectedInstallerRecordsSuccessAgainstAppStore (the row carries actor alice, openregister, install, 2.5.0 to 2.3.0, appstore, success) and tests/unit/Service/Audit/AuditLoggerTest.php::testTheOperationTimeIsStoredInUtcWhateverTheServerZone (created_at in UTC) (phpunit)
 
 - GIVEN admin `alice` has `openregister@2.5.0` installed
 - WHEN she installs `openregister@2.3.0` from the App Store via Versioniq and the install succeeds
@@ -113,7 +113,7 @@ The system MUST expose audit entries through `GET /api/audit` — admin-only, pa
 
 #### Scenario: Non-admin is blocked
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused (auditLog) (phpunit)
 
 - GIVEN a non-admin authenticated user
 - WHEN they call `GET /api/audit`
@@ -264,11 +264,15 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: An update on Nextcloud's Apps page is recorded
 
+@e2e exclude covered by tests/unit/Listener/AppUpdatedListenerTest.php::testAnUnpinnedAppUpdateIsRecordedWithItsActorAndTrigger (phpunit)
+
 - **GIVEN** `calendar` is not pinned and Versioniq last saw it at 5.1.0
 - **WHEN** admin `bob` updates it to 5.2.0 on Nextcloud's own Apps page
 - **THEN** the History tab MUST show an `external_update` entry by bob from 5.1.0 to 5.2.0 with the web request path as the trigger
 
 #### Scenario: A command-line update names the command
+
+@e2e exclude covered by tests/unit/Service/Audit/TriggerDescriberTest.php::testAnOccCommandIsNamedWithItsArguments and testTheOriginIsTheSignedInUserOrSystem (phpunit)
 
 - **GIVEN** Versioniq last saw `openregister` at 2.3.0
 - **WHEN** an operator runs `occ app:update openregister`
@@ -276,7 +280,7 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: Files replaced by hand are found within the hour
 
-@e2e tests/e2e/jobs.spec.ts
+@e2e exclude covered by tests/unit/BackgroundJob/ExternalChangeReconcileJobTest.php::testAVersionChangedWithoutAnEventIsRecordedAsFoundByTheHourlyCheck (forms seen at 4.3.0, installed 4.2.1, no event: the hourly run records 4.3.0 to 4.2.1 with the hourly-check trigger; mutation-checked) (phpunit)
 
 - **GIVEN** Versioniq last saw `forms` at 4.3.0, and an operator restored a backup holding 4.2.1 without any update event
 - **WHEN** the hourly check runs
@@ -314,11 +318,15 @@ After recording an audit row, the system MUST dispatch the platform's critical a
 
 #### Scenario: The security team's log collector sees an update
 
+@e2e exclude covered by tests/unit/Service/Audit/AuditOriginAndForwardingTest.php::testEachRowIsForwardedAsACriticalActionWithTheRedactedMessage (phpunit)
+
 - **GIVEN** `admin_audit` is enabled with `log_type_audit` set to syslog
 - **WHEN** an admin updates `openregister` through Versioniq
 - **THEN** a syslog line MUST name Versioniq, the app, both versions, the actor and the origin
 
 #### Scenario: An admin reads the update in their activity stream
+
+@e2e exclude covered by tests/unit/Service/Audit/ActivityPublisherTest.php::testAPinReachesEachAdminOnce and tests/unit/Activity/ProviderTest.php::testAPinNamesTheAdminTheAppAndTheVersion (phpunit)
 
 - **GIVEN** the activity app is enabled and admin `bob` keeps the Versioniq activity setting on
 - **WHEN** admin `alice` pins `openregister` to 2.3.0
@@ -337,6 +345,8 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 - **THEN** the history MUST hold an `advisory_open` entry for 1.0.0 and an `advisory_resolved` entry from 1.0.0 to 1.0.1 stating it was resolved by an update
 
 #### Scenario: An unreached app keeps its advisory open
+
+@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryExposureTrackerTest.php::testAnUnreachedAppKeepsItsPairsOpen (phpunit)
 
 - **GIVEN** an advisory affects `deck` and the next check cannot reach the source of `deck`
 - **WHEN** the check completes
@@ -388,3 +398,7 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 - Operation vocabulary is an open string set (`[a-z_]{1,32}`); this spec defines `install` and `bind_source`, extended by the "Pin lifecycle operations are audited" requirement above with `pin`, `unpin`, `pin_drift` (no schema change — same table, same `GET /api/audit` read path).
 - Downgrade vs upgrade is derived from comparing `from_version`/`to_version`; no separate operation value is needed.
 - This app deliberately stores audit state locally (no OpenRegister) — it wraps NC installer internals and keeps its DB surface minimal (`pats` + `audit`).
+
+#### Scenario: A non-admin cannot read the security report
+- WHEN a user who is not an admin requests the security report
+- THEN the answer is 403

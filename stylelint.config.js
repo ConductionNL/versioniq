@@ -17,6 +17,22 @@
 // This package is `"type": "module"`, so a `.js` config file IS an ES module
 // and `module.exports` throws `ReferenceError: module is not defined in ES
 // module scope`. Export syntax, not CommonJS.
+//
+// stylelint 18 resolves a bare directory extend ('stylelint-config-recommended-vue/scss')
+// as an ES module specifier and fails with "Could not find ...", which is how
+// @nextcloud/stylelint-config 3.2.2 names it. Keep the shared rules, but point
+// the extend at the file itself.
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
+const nextcloud = require('@nextcloud/stylelint-config')
+const ncRequire = createRequire(require.resolve('@nextcloud/stylelint-config'))
+
 export default {
-	extends: '@nextcloud/stylelint-config',
+	...nextcloud,
+	plugins: nextcloud.plugins.map((plugin) => ncRequire.resolve(plugin)),
+	extends: [
+		'stylelint-config-recommended-scss',
+		'stylelint-config-recommended-vue/scss/index.js',
+	],
 }

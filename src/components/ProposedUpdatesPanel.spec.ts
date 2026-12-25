@@ -2,7 +2,7 @@ import type { Proposal } from './ProposedUpdatesPanel.vue'
 
 // SPDX-License-Identifier: EUPL-1.2
 // Covers the proposed updates list with approval and decline:
-// @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+// @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ProposedUpdatesPanel from './ProposedUpdatesPanel.vue'

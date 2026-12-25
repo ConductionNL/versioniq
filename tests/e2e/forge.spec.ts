@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	chooseApp,
@@ -192,6 +193,7 @@ test.describe("forge installs (fixture-backed)", () => {
 	test("offline cache badge shows in the version picker after an install", async ({
 		page,
 	}) => {
+		// @e2e artifact-cache::offline-badge
 		await installFixture(page, "1.0.1");
 		await openSettings(page);
 		const card = page
@@ -226,7 +228,7 @@ test.describe("forge installs (fixture-backed)", () => {
  * seeds the cache with one forced install from occ and moves back to 1.0.0
  * before driving the page.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  */
 test.describe("installing past the declared maximum", () => {
 	const RELEASES = [
@@ -256,11 +258,15 @@ test.describe("installing past the declared maximum", () => {
 	});
 
 	test.afterEach(async ({ page }) => {
-		await clearOverride();
+		// Move back to 1.0.0 while the override still holds: with it cleared
+		// first, the installer refuses to replace the forced 1.0.2 and the app
+		// stays on it for every later test.
 		await resetFixtureApp(page);
+		await clearOverride();
 	});
 
-	// @e2e install-force-incompatible::install-anyway-past-the-maximum
+	// @e2e version-management::install-anyway-past-the-declared-maximum
+	// @e2e version-management::an-admin-runs-an-app-on-a-major-its-publisher-has-not-declared-yet
 	test("a version past its declared maximum is refused, installs with Install anyway, and the card says so", async ({
 		page,
 	}) => {
@@ -304,7 +310,9 @@ test.describe("installing past the declared maximum", () => {
 			.locator("article")
 			.filter({ has: page.getByText(FIXTURE_APP, { exact: true }) })
 			.first();
-		await expect(card.getByTestId("app-override-notice")).toContainText("Forced to run on Nextcloud");
+		await expect(card.getByTestId("app-override-notice")).toContainText(
+			/Forced to run on Nextcloud \d+\. Lifted at the next major upgrade\./,
+		);
 	});
 });
 

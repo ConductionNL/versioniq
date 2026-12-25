@@ -29,7 +29,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * version and the recent ones, from the stored advisory snapshot. It never
  * calls a source (design D5 of advisories-per-app-detail).
  *
- * @spec openspec/changes/advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
  * @psalm-api
  */
 class ListAdvisories extends Command {
@@ -51,7 +51,7 @@ class ListAdvisories extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	protected function configure(): void {
 		$this
@@ -63,7 +63,7 @@ class ListAdvisories extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$snapshot = $this->resultStore->read();
@@ -97,7 +97,7 @@ class ListAdvisories extends Command {
 	 * @param array<array-key, mixed> $rows
 	 * @return array<array-key, mixed>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	private static function onlyApp(array $rows, mixed $app): array {
 		if (!is_string($app) || $app === '') {
@@ -112,7 +112,7 @@ class ListAdvisories extends Command {
 	 *
 	 * @param array{status: string, reason: ?string, affected: int, bySeverity: array<string, int>, affectedIds?: list<string>, unreached: int, checkedAt?: ?int} $compliance
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	public static function statusLine(array $compliance): string {
 		if ($compliance['status'] === ComplianceStatus::COMPLIANT) {
@@ -132,7 +132,7 @@ class ListAdvisories extends Command {
 	/**
 	 * The exit code of --check for a status.
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
 	 */
 	private static function exitCode(string $status): int {
 		return match ($status) {
@@ -145,7 +145,7 @@ class ListAdvisories extends Command {
 	/**
 	 * @param array<array-key, mixed> $rows
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	private function printTable(OutputInterface $output, array $rows): void {
 		$table = new Table($output);
@@ -160,7 +160,7 @@ class ListAdvisories extends Command {
 	 * @param array<array-key, mixed> $rows
 	 * @return list<list<string>>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	private function tableRows(array $rows): array {
 		$lines = [];
@@ -181,7 +181,7 @@ class ListAdvisories extends Command {
 	 * @param array<array-key, mixed> $row
 	 * @return list<list<string>>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	private function targetLines(string $target, array $row): array {
 		/** @var mixed $history */
@@ -205,7 +205,7 @@ class ListAdvisories extends Command {
 	 * @param array<array-key, mixed> $history
 	 * @return list<array<array-key, mixed>>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	private static function shownAdvisories(array $history): array {
 		$shown = [];
@@ -229,7 +229,7 @@ class ListAdvisories extends Command {
 	 * @param array<array-key, mixed> $advisory
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	private function advisoryLine(array $head, array $advisory): array {
 		/** @var mixed $cves */
@@ -254,7 +254,7 @@ class ListAdvisories extends Command {
 	 *
 	 * @param array<array-key, mixed> $row
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	private static function fixNote(array $row): string {
 		if (($row['heldByPin'] ?? false) === true) {
@@ -275,7 +275,7 @@ class ListAdvisories extends Command {
 	 *
 	 * @param array<string, int> $bySeverity
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	private static function notCompliantLine(int $affected, array $bySeverity): string {
 		$counts = [];

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Lifecycle;
 
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
@@ -18,7 +19,6 @@ use OCA\Versioniq\Service\Installer\InstallOptions;
 use OCA\Versioniq\Service\Installer\InstallRequest;
 use OCA\Versioniq\Service\Installer\InstallTarget;
 use OCA\Versioniq\Service\Installer\PinChoice;
-use OCA\Versioniq\Service\InstallerService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 
@@ -32,7 +32,7 @@ use OCP\AppFramework\Http;
  * never touched: moving it is the successor's own migration.
  *
  * @psalm-api
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  */
 class AppReplacer {
 	/** The audit operation of the old app's step. */
@@ -40,7 +40,7 @@ class AppReplacer {
 
 	public function __construct(
 		private SuccessorList $successors,
-		private InstallerService $installer,
+		private InstallerServiceInterface $installer,
 		private IAppManager $appManager,
 		private AuditLogger $audit,
 	) {
@@ -49,7 +49,7 @@ class AppReplacer {
 	/**
 	 * Replaces an app with the successor the list offers for it.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 * @param AuditSubject $subject The admin who asked (`actorUid`) and the app to replace (`appId`).
 	 * @param string $to The successor the admin confirmed; it must be the one offered.
 	 * @return array{statusCode: int, payload: array<string, mixed>}

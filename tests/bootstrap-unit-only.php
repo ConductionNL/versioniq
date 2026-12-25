@@ -27,7 +27,6 @@ require_once __DIR__ . '/../vendor/autoload.php';
 // That stayed invisible because tests/unit/Repair was missing from the
 // testsuite list in phpunit-unit-only.xml: the tests never ran, so the
 // breakage never reported. Adding the directory surfaced seven errors at once.
-require_once __DIR__ . '/stubs/server-internals.php';
 
 // nextcloud/ocp ships interface stubs without composer autoload — register
 // them manually so PHPUnit can build mocks for OCP\* interfaces.
@@ -39,6 +38,10 @@ spl_autoload_register(static function (string $class): void {
 		}
 	}
 });
+
+// The server-internals stubs load after the OCP autoloader: some of
+// them implement OCP interfaces (OC\DB\SchemaWrapper implements ISchemaWrapper).
+require_once __DIR__ . '/stubs/server-internals.php';
 
 // Integriq's connection-registry events (adopt-connection-registry).
 // ConnectionReportService sends them by string class name behind class_exists

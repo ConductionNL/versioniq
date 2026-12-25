@@ -35,11 +35,12 @@ class SnapshotPlans {
 	 * The plan to move the instance back to a snapshot.
 	 *
 	 * @return list<RollbackStep>
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function planFor(InstanceSnapshot $snapshot): array {
 		$installed = $this->installer->installedApps();
 		$pins = [];
+		/** @var array-key $appId PHP turns a numeric key into an int, so the cast stays. */
 		foreach ($this->pinStore->all() as $appId => $pin) {
 			$pins[(string)$appId] = $pin->version;
 		}
@@ -72,7 +73,7 @@ class SnapshotPlans {
 	 * than the snapshot, else null.
 	 */
 	private function newestChangeAfter(string $appId, string $takenAt): ?string {
-		$newest = $this->auditMapper->findPage($appId, 1, 0)[0] ?? null;
+		$newest = $this->auditMapper->findPage(['appId' => $appId], ['limit' => 1, 'offset' => 0])[0] ?? null;
 		if ($newest === null) {
 			return null;
 		}

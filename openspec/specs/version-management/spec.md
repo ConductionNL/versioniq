@@ -45,8 +45,6 @@ The system MUST display all currently installed Nextcloud apps with their name, 
 
 #### Scenario: One-click enable through Nextcloud's own endpoint
 
-@e2e exclude enabling needs a disabled app and the admin's password typed into a dialog on the test instance; covered by src/utils/enableApp.spec.ts and src/dialogs/EnableAppDialog.spec.ts.
-
 - GIVEN `calendar` is installed and disabled, or was just installed and Nextcloud has not enabled it
 - WHEN the admin clicks Enable on its card or in the install result, and enters their password
 - THEN the page MUST call Nextcloud's own `POST /ocs/v2.php/cloud/apps/calendar` (provisioning API, admin-only) with the password as the Basic credentials its strict password confirmation requires
@@ -253,6 +251,12 @@ The system MUST allow an admin to install any available version of an app, repla
 - WHEN the admin installs another version of it
 - THEN the app MUST be enabled only for the group `finance` afterwards
 
+#### Scenario: Install anyway past the declared maximum
+- GIVEN a version whose declared maximum server version is below the running one
+- WHEN an admin installs it
+- THEN the install is refused as incompatible and the card offers "Install anyway"
+- AND with "Install anyway" the version installs and the card says it was forced past its maximum
+
 ### Requirement: Debug Mode [MVP]
 
 The system MUST provide a debug mode that returns detailed installation logs for troubleshooting. Debug mode controls diagnostic verbosity only. The install endpoint MUST accept an independent boolean `dryRun` parameter that triggers the dry-run path regardless of `debug`. For backward compatibility, `debug=1` **without** an explicit `dryRun` parameter MUST keep implying a dry-run (deprecated, documented); `debug=1&dryRun=0` MUST perform a real install with verbose diagnostics.
@@ -293,7 +297,7 @@ The system MUST detect environment conditions that prevent a successful install 
 
 #### Scenario: Non-manageable app is flagged on its card
 
-@e2e tests/e2e/version-management.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceAppListTest.php::testAnAppWhoseFolderIsNotWritableIsFlaggedAndStillListed (card carries manageable false plus the warning and is still listed; mutation-checked) and tests/unit/Service/Installer/EnvironmentCheckTest.php::testAnAppFolderWithoutAParentDirectoryIsNotManageable (the warning comes from l10n t()) (phpunit)
 
 - GIVEN an app folder whose parent directory is not writable by the web-server user (e.g. a bind-mounted dev checkout)
 - WHEN the installed-apps list loads
@@ -346,7 +350,7 @@ The install result MUST report one of three outcomes via `installStatus`: `insta
 
 #### Scenario: Pre-finalize failure reports reverted
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testPreFinalizeFailureReportsReverted (phpunit)
 
 - GIVEN the file copy fails before `finalize()` runs
 - WHEN the failure is handled
@@ -466,7 +470,7 @@ The admin UI MUST present a tab/section switcher with at least the sections Apps
 - **WHEN** the admin selects an app and views its versions
 - **THEN** the existing version list and install flow MUST behave as before this change
 
-#### Scenario: Non-admin user is blocked
+#### Scenario: Non-admin user is blocked (tabbed admin UI in the settings context [MVP])
 
 @e2e tests/e2e/shell.spec.ts
 
@@ -501,8 +505,6 @@ the browser over lists already loaded; no request is sent. Code: `src/App.vue` (
 `filteredVersions`, the `app-filter` input and the "Filter versions" input).
 
 #### Scenario: Filtering the app list by name or id
-
-@e2e exclude the filters are pure computed properties over the loaded list; an e2e run would need a fixed set of installed apps the shared CI instance does not guarantee.
 
 - **GIVEN** the Apps tab lists `calendar`, `contacts` and `openregister`
 - **WHEN** the admin types `REG` in the app search field
@@ -540,7 +542,6 @@ accessible name, and every data table MUST mark its column headers with `scope="
 
 #### Scenario: The skip link reaches the content
 
-
 - **GIVEN** a keyboard user lands on the settings page
 - **WHEN** they press Tab once and then Enter
 - **THEN** the "Skip to main content" link MUST have been visible
@@ -551,6 +552,8 @@ accessible name, and every data table MUST mark its column headers with `scope="
 Before downloading, the pre-flight check MUST measure the free space in the apps folder and in the temp folder. It MUST require at least three times the package size in the apps folder and two times in the temp folder, assuming 50 MB when the size is unknown. A refusal MUST be classified `preflight_space`, MUST NOT be HTTP 500, and its hint MUST name the free and the needed space. The install progress MUST show the free space that was found.
 
 #### Scenario: Not enough space
+
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testSpacePreflightAbortsBeforeDownloadWhenTheInstallDoesNotFit and tests/unit/Service/Installer/EnvironmentCheckTest.php::testSpaceIsThreeTimesThePackageNextToTheAppAndTwiceInTemp (phpunit)
 
 - **GIVEN** the apps folder has 40 MB free and the package is 20 MB
 - **WHEN** an admin installs the version
@@ -623,6 +626,8 @@ When an admin opens an app's versions, the page MUST show an "About <app>" card 
 
 #### Scenario: The list payload carries the metadata
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceAppListTest.php::testTheCardCarriesPublisherLicenceAndSafeLinks and tests/unit/Service/InstallerServiceAppListGoldenTest.php::testMatchesTheGolden (phpunit)
+
 - **WHEN** an admin calls `GET /api/apps`
 - **THEN** every installed app MUST carry `author`, `licence` and `links`
 - **AND** a value the app does not declare MUST be `null`
@@ -652,6 +657,8 @@ When an app that was enabled is found disabled while its own version or the serv
 
 #### Scenario: A server upgrade leaves an app off, and it runs
 
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testAServerUpgradeLeavingARunnableAppOffNotifiesWhileTheSwitchIsOff (phpunit)
+
 - **GIVEN** `forms` 4.3.0 was enabled and declares support for Nextcloud 32 to 34, the server was upgraded from 33 to 34, and `forms` is disabled afterwards
 - **WHEN** the hourly check runs with automatic re-enabling off
 - **THEN** admins MUST be notified that `forms` was left disabled and runs on this server
@@ -659,11 +666,15 @@ When an app that was enabled is found disabled while its own version or the serv
 
 #### Scenario: With the switch on, Versioniq enables it
 
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testWithTheSwitchOnARunnableAppIsEnabledAgainAndRecorded (phpunit)
+
 - **GIVEN** the same situation and automatic re-enabling is on
 - **WHEN** the hourly check runs
 - **THEN** `forms` MUST be enabled and the audit trail MUST hold a `reactivate` entry with status success
 
 #### Scenario: An app that does not run stays off
+
+@e2e exclude covered by tests/unit/Service/Reactivation/ReactivationServiceTest.php::testAnAppThatDoesNotRunStaysOffWithTheSwitchOnAndNamesTheVersionThatDoes (phpunit)
 
 - **GIVEN** `hermiq` 1.4.0 declares at most Nextcloud 33, the server moved to 34, and `hermiq` was disabled by the upgrade
 - **WHEN** the hourly check runs, with the switch on or off
@@ -713,6 +724,8 @@ Every forge version entry MUST carry `downloads`: the download count of the rele
 
 #### Scenario: Installs on other instances are counted
 
+@e2e exclude covered by src/utils/versionFacts.spec.ts::adds two readable instances and names the unreadable one (test 1 ok + 1 failed, acceptance 1 ok, this instance none: 'Installed 2 times on 2 instances, 1 failure'; the same text the version list renders from VersionFacts.spec.ts; mutation-checked) (vitest)
+
 - **GIVEN** production is connected to test and acceptance, 2.4.1 installed once on each of them and failed once on test, and never on production
 - **WHEN** an admin on production opens the version list of `openregister`
 - **THEN** 2.4.1 MUST read "Installed 2 times on 2 instances, 1 failure"
@@ -748,12 +761,16 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 
 #### Scenario: The override is lifted after the upgrade to the next major
 
+@e2e exclude covered by tests/unit/Service/Installer/ForceOverrideReconcilerTest.php::testAnUnsupportedAppIsLiftedAndDisabledAfterTheUpgrade (phpunit)
+
 - **GIVEN** Versioniq forced `hermiq` 1.4.0 on Nextcloud 33, and the server was upgraded to 34 without clearing the list
 - **WHEN** the reconcile job runs
 - **THEN** `hermiq` MUST be removed from `app_install_overwrite` and disabled, because 1.4.0 does not declare support for 34
 - **AND** admins MUST get a notification naming `hermiq`, and the audit trail MUST record the lift
 
 #### Scenario: An override set by someone else is left alone
+
+@e2e exclude covered by tests/unit/Service/Installer/ForceOverrideReconcilerTest.php::testAnOverrideWithoutARecordIsNeverTouched and testAnEntryVersioniqDidNotAddIsNotRemoved (phpunit)
 
 - **GIVEN** `calendar` was forced through Nextcloud's own force enable, with no Versioniq record
 - **WHEN** the server moves to the next major and the reconcile job runs
@@ -775,7 +792,6 @@ While an install runs, the Apps tab MUST show its stages as they start and end: 
 - **GIVEN** an admin installs a forge release whose checksum does not match
 - **WHEN** the checksum stage fails
 - **THEN** the checklist MUST mark "Checking the checksum" as failed and show no later stage as done
-
 
 ## User Stories
 

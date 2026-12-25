@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	FIXTURE_APP,
 	fixtureAvailable,
@@ -23,7 +24,7 @@ import {
  * the app back to 1.0.1. The run is logged as two `bulk_rollback` rows, one
  * when it starts and one when it ends, which the History tab shows.
  *
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
 
 const SNAPSHOT_NAME = "e2e before 1.1.0";
@@ -64,10 +65,12 @@ test.describe("roll back to a snapshot", () => {
 		}
 	});
 
-	// @e2e install-bulk-rollback::an-admin-rolls-back-to-a-snapshot
+	// @e2e migration-safety::an-admin-rolls-back-to-a-snapshot
 	test("an admin takes a snapshot between two installs and rolls back to it", async ({
 		page,
 	}) => {
+		// Two installs and a rollback run; the result alone may take 120 s.
+		test.setTimeout(240_000);
 		const first = await installFixture(page, "1.0.1");
 		expect(first.status, JSON.stringify(first.body)).toBe(0);
 		expect(await installed()).toBe("1.0.1");

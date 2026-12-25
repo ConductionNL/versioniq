@@ -121,7 +121,7 @@ describe('TokensPanel list and actions', () => {
 		await button(wrapper, 'Share with admins').trigger('click')
 		await flushPromises()
 
-		expect(mockedOcsWrite).toHaveBeenCalledWith('PATCH', `${PATS}/4`, { sharedWithAdmins: true })
+		expect(mockedOcsWrite).toHaveBeenCalledWith('PATCH', `${PATS}/4`, { sharedWithAdmins: '1' })
 		expect(mockedOcsGet).toHaveBeenCalledTimes(2)
 		expect(button(wrapper, 'Unshare')).toBeDefined()
 	})
@@ -133,7 +133,7 @@ describe('TokensPanel list and actions', () => {
 		await button(wrapper, 'Unshare').trigger('click')
 		await flushPromises()
 
-		expect(mockedOcsWrite).toHaveBeenCalledWith('PATCH', `${PATS}/3`, { sharedWithAdmins: false })
+		expect(mockedOcsWrite).toHaveBeenCalledWith('PATCH', `${PATS}/3`, { sharedWithAdmins: '0' })
 	})
 
 	it('shows a share refusal without reloading', async () => {

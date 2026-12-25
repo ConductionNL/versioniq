@@ -38,7 +38,7 @@ class RollbackRunner {
 	 * Whether a step installs anything in a run.
 	 *
 	 * @param RollbackStep $step
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public static function isRunnable(array $step, bool $movePins): bool {
 		return $step['kind'] === 'downgrade'
@@ -50,7 +50,7 @@ class RollbackRunner {
 	 * Whether a step moves an app to a lower version.
 	 *
 	 * @param RollbackStep $step
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public static function isDowngrade(array $step): bool {
 		return $step['from'] !== null && $step['to'] !== null && version_compare($step['to'], $step['from'], '<');
@@ -70,7 +70,7 @@ class RollbackRunner {
 	 *
 	 * @param list<RollbackStep> $steps
 	 * @return list<StepOutcome> One outcome per move and per pinned step, in order.
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public function run(array $steps, RunMode $mode): array {
 		$outcomes = [];
@@ -91,19 +91,24 @@ class RollbackRunner {
 	/**
 	 * Counts of a run's outcomes.
 	 *
-	 * @param list<array{outcome: string}> $outcomes
+	 * @param list<array{outcome: string, ...<string, mixed>}> $outcomes
 	 * @return array{succeeded: int, failed: int, skipped: int}
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public static function counts(array $outcomes): array {
-		$counts = ['succeeded' => 0, 'failed' => 0, 'skipped' => 0];
+		$succeeded = 0;
+		$failed = 0;
+		$skipped = 0;
 		foreach ($outcomes as $outcome) {
-			if (isset($counts[$outcome['outcome']])) {
-				$counts[$outcome['outcome']]++;
-			}
+			match ($outcome['outcome']) {
+				'succeeded' => $succeeded++,
+				'failed' => $failed++,
+				'skipped' => $skipped++,
+				default => null,
+			};
 		}
 
-		return $counts;
+		return ['succeeded' => $succeeded, 'failed' => $failed, 'skipped' => $skipped];
 	}
 
 	/**
