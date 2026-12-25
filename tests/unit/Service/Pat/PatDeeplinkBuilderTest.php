@@ -125,4 +125,30 @@ final class PatDeeplinkBuilderTest extends TestCase {
 
 		$this->assertStringStartsWith('https://gitlab.example.org/-/user_settings/personal_access_tokens?', $result['url']);
 	}
+
+	/**
+	 * Classic GitHub PAT deeplink: a url of the form tokens/new?scopes=repo&description=Nextcloud...
+	 * plus an instructions array (pat-management, "Deeplink for classic GitHub PAT").
+	 */
+	public function testAClassicDeeplinkIsAPrefilledTokensNewUrlWithInstructions(): void {
+		$result = $this->buildBuilder('cloud.example.com')->build(Pat::KIND_CLASSIC);
+
+		$this->assertStringStartsWith('https://github.com/settings/tokens/new?scopes=repo&description=Nextcloud', $result['url']);
+		$this->assertIsArray($result['instructions']);
+		$this->assertGreaterThanOrEqual(2, count($result['instructions']));
+		$this->assertContainsOnly('string', $result['instructions']);
+	}
+
+	/**
+	 * Codeberg token deeplink: the applications page plus a least-privilege instructions array
+	 * (pat-management, "Deeplink for Codeberg token").
+	 */
+	public function testACodebergDeeplinkIsTheApplicationsPageWithLeastPrivilegeInstructions(): void {
+		$result = $this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_CODEBERG);
+
+		$this->assertSame('https://codeberg.org/user/settings/applications', $result['url']);
+		$text = implode(' ', $result['instructions']);
+		$this->assertStringContainsString('read-only', $text);
+		$this->assertStringContainsString('paste the resulting value back into Versioniq', $text);
+	}
 }

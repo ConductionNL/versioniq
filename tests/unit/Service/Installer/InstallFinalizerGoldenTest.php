@@ -219,6 +219,25 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	}
 
 	/**
+	 * migration-safety "Success updates the record": a finalize that completes
+	 * records the installed version with the time and the source it came from.
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md
+	 */
+	public function testASuccessfulFinalizeRecordsTheVersionTheTimeAndTheSource(): void {
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.5.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => 'github:acme/someapp', 'previous' => '2.4.0', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => null, 'noChild' => true,
+		]);
+
+		self::assertSame('someapp', $outcome['returned']);
+		self::assertSame('2.5.0', $this->writtenLkg?->version);
+		self::assertSame('2026-11-03T12:34:56+00:00', $this->writtenLkg?->recordedAt);
+		self::assertSame('github:acme/someapp', $this->writtenLkg?->sourceId);
+	}
+
+	/**
 	 * An install over a disabled app, or over an app enabled for one group,
 	 * writes back exactly the `enabled` value it was handed — the previous one
 	 * the installers read before the install (retro-enabled-state-and-unattended-tokens
