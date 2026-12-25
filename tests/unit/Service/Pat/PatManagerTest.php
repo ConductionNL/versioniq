@@ -192,4 +192,37 @@ final class PatManagerTest extends TestCase {
 
 		$this->assertSame(['14d'], $updated->getWarnedThresholdsList());
 	}
+
+	/**
+	 * @spec openspec/specs/pat-management/spec.md
+	 */
+	public function testPlaintextNeverReachesAPropertyOrCrossesAMethodBoundary(): void {
+		$plaintext = 'ghp_plaintextmustnotleak1234567890abcd';
+		$pat = new Pat();
+		$pat->setEncryptedToken('encrypted-blob');
+
+		$mapper = $this->createMock(PatMapper::class);
+		$mapper->method('update')->willReturnArgument(0);
+		$crypto = $this->createMock(ICrypto::class);
+		$crypto->method('decrypt')->willReturn($plaintext);
+
+		$manager = new PatManager($mapper, $crypto);
+		$result = $manager->useToken($pat, static fn (string $token): int => strlen($token));
+
+		// Only what the callback returns crosses the boundary, never the token itself.
+		$this->assertSame(strlen($plaintext), $result);
+
+		// No property of the manager holds the token, and none is a logger.
+		foreach ((new \ReflectionObject($manager))->getProperties() as $property) {
+			$value = $property->getValue($manager);
+			$this->assertNotSame($plaintext, $value, $property->getName());
+			$this->assertNotInstanceOf(\Psr\Log\LoggerInterface::class, $value, $property->getName());
+		}
+
+		// Nothing persisted on the row carries it either.
+		foreach (array_keys($pat->getFieldTypes()) as $field) {
+			$this->assertStringNotContainsString($plaintext, (string)json_encode($pat->{'get' . ucfirst($field)}()), $field);
+		}
+		$this->assertStringNotContainsString($plaintext, (string)$pat->getEncryptedToken());
+	}
 }

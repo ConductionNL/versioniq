@@ -142,6 +142,11 @@ final class DiscoveryAggregatorTest extends TestCase {
 
 		$this->assertCount(1, $result['results']);
 		$this->assertSame('openregister', $result['results'][0]['appId']);
+		// The provider list still reports every provider's enabled state.
+		$this->assertSame(
+			[[AppStoreDiscovery::ID, true], [GithubPrivateDiscovery::ID, true], [GithubSearchDiscovery::ID, false]],
+			array_map(static fn (array $provider): array => [$provider['id'], $provider['enabled']], $result['providers']),
+		);
 	}
 
 	public function testInstalledAppsSortedFirst(): void {

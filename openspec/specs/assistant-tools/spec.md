@@ -20,6 +20,8 @@ When OpenRegister is installed, Versioniq MUST publish an MCP tool provider that
 
 #### Scenario: An admin asks which apps are affected
 
+@e2e exclude covered by tests/unit/Mcp/VersioniqToolProviderTest.php::testExplainAdvisoryGivesTheRecommendedVersion (phpunit)
+
 - **GIVEN** OpenRegister is installed and the last advisory sweep stored an advisory for `openregister` 2.3.0 with 2.3.4 recommended
 - **WHEN** an admin asks the assistant which installed apps are affected and the assistant calls `versioniq.explainAdvisory` for `openregister`
 - **THEN** the tool MUST return the advisory id, its severity, 2.3.4 as the recommended version, and the time of the sweep

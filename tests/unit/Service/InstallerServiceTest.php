@@ -323,6 +323,7 @@ final class InstallerServiceTest extends TestCase {
 
 		self::assertSame(InstallFailure::OUTCOME_REVERTED, $result['payload']['installStatus']);
 		self::assertNotSame('', $result['payload']['hint']);
+		self::assertStringContainsString('intact', $result['payload']['hint']);
 	}
 
 	// --- Pin guard matrix (see "Pins are enforced on Versioniq's own install path") ---

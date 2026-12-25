@@ -69,6 +69,7 @@ test.describe("install effects", () => {
 	test("a failed install preserves the last-known-good record", async ({
 		page,
 	}) => {
+		// @e2e migration-safety::failure-preserves-the-record
 		await installFixture(page, "1.0.1"); // lkg = 1.0.1
 		await fixtureControl(page, "repo", {
 			repo: "fixtureowner/fixtureapp",
@@ -88,6 +89,7 @@ test.describe("install effects", () => {
 	});
 
 	// --- artifact-cache ----------------------------------------------------
+	// @e2e artifact-cache::successful-install-populates-the-cache
 	test("a successful install populates the artifact cache", async ({
 		page,
 	}) => {
@@ -131,6 +133,7 @@ test.describe("install effects", () => {
 
 	// --- auto-update-policies ----------------------------------------------
 	test("an invalid policy level is rejected", async ({ page }) => {
+		// @e2e auto-update-policies::invalid-level-rejected
 		const res = await page.request.put(
 			`/ocs/v2.php/apps/versioniq/api/app/${FIXTURE_APP}/policy?format=json`,
 			{

@@ -163,6 +163,26 @@ describe('App card', () => {
 		expect((wrapper.vm as unknown as Record<string, unknown>).librariesCheckedAt).toBe(1700000000)
 	})
 
+	// @spec openspec/specs/security-advisory-correlation/spec.md#requirement-an-admin-updates-to-the-safe-version-straight-from-the-advisory
+	it('badges only an app whose installed version an advisory affects; a safe install carries no advisory badge', async () => {
+		const advisory = { id: 'GHSA-xxxx', severity: 'high', summary: 's', cveIds: [], publishedAt: null, url: null }
+		advisoriesAnswer = {
+			advisories: {
+				calendar: { appId: 'calendar', installedVersion: '5.2.1', state: 'pinned-to-vulnerable', advisories: [advisory], recommendedVersion: '5.2.2', error: null },
+				dossiq: { appId: 'dossiq', installedVersion: '0.4.46', state: 'advisory-available', advisories: [advisory], recommendedVersion: null, error: null },
+			},
+			checkedAt: 1700000000,
+			libraries: [],
+			librariesCheckedAt: null,
+		}
+		vi.stubGlobal('fetch', vi.fn(ocsFetch))
+		const wrapper = mount(App, { global: { stubs: { CachePanel: true, SourcesPanel: true, TokensPanel: true, IntegrationsPanel: true, InstanceSettingsPanel: true, HistoryPanel: true, DiscoverPanel: true, AdvisoriesPanel: true, TrustedSourcesPanel: true, AutoUpdateOverview: true } } })
+		await flushPromises()
+
+		expect(wrapper.find('[data-app-id="calendar"] [data-testid="advisory-badge"]').text()).toContain('Vulnerable version, High')
+		expect(wrapper.find('[data-app-id="dossiq"] [data-testid="advisory-badge"]').exists()).toBe(false)
+	})
+
 	it('reads an empty library snapshot, sent as a list, as no checks', async () => {
 		advisoriesAnswer = { advisories: {}, checkedAt: null, libraries: [], librariesCheckedAt: null }
 		vi.stubGlobal('fetch', vi.fn(ocsFetch))
