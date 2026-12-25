@@ -55,7 +55,7 @@ PATs MUST be encrypted via `\OCP\Security\ICrypto::encrypt()` before persistence
 
 #### Scenario: Plaintext never reaches a property
 
-@e2e tests/e2e/pat-validation.spec.ts
+@e2e exclude covered by tests/unit/Service/Pat/PatManagerTest.php::testPlaintextNeverReachesAPropertyOrCrossesAMethodBoundary (no manager property holds the token, only the callback result crosses the boundary, the manager has no logger, no row field carries it) (phpunit)
 
 - **GIVEN** a PAT is being used to authenticate a GitHub fetch
 - **WHEN** the request runs
@@ -94,7 +94,7 @@ The system MUST probe a PAT against `GET {forge.apiBaseUrl}/user` (using the for
 
 #### Scenario: Codeberg token — validated via Forgejo, accepted unverifiable-scope
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e exclude covered by tests/unit/Service/Pat/PatValidatorTest.php::testCodebergProbeUsesTheTokenAuthHeaderAndWarnsAboutScope (probe URL, `token` auth header, accepted with the Codeberg unverifiable_scope warning) (phpunit)
 
 - **GIVEN** the admin uploads a Codeberg access token for `forge = codeberg`
 - **WHEN** the system probes `https://codeberg.org/api/v1/user` with `Authorization: token <token>` and the endpoint returns 200
@@ -133,7 +133,7 @@ When a PAT visible to the current admin matches the source binding's forge AND `
 
 #### Scenario: Private Codeberg repo accessible via Codeberg PAT
 
-@e2e tests/e2e/pat-validation.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceTest.php::testAPrivateCodebergRepoIsReadWithTheCodebergTokenAndMarksItUsed (the Codeberg request carries `Authorization: token <token>`, the releases come back, last_used_at is set) (phpunit)
 
 - **GIVEN** admin A is bound to source `codeberg:Conduction/private-build` and has uploaded a Codeberg token with `forge = codeberg`, `target_pattern = Conduction/*`
 - **WHEN** the version list runs
@@ -143,7 +143,7 @@ When a PAT visible to the current admin matches the source binding's forge AND `
 
 #### Scenario: No matching PAT — unauthenticated path
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Pat/PatResolverTest.php::testACodebergBindingWithOnlyGithubTokensResolvesNothing (resolver returns null for a Codeberg binding, so the caller sends no token) (phpunit)
 
 - **GIVEN** there is no PAT covering `codeberg:Conduction/openregister`
 - **WHEN** the version list runs
@@ -172,10 +172,10 @@ The system MUST expose endpoints for listing, creating, updating, deleting, and 
 
 #### Scenario: Deeplink for classic GitHub PAT
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e exclude covered by tests/unit/Service/Pat/PatDeeplinkBuilderTest.php::testAClassicDeeplinkIsAPrefilledTokensNewUrlWithInstructions (phpunit)
 
 - **GIVEN** an admin calls `GET /api/pats/deeplink?kind=classic`
-- **THEN** the response MUST contain a `url` of the form `https://github.com/settings/tokens/new?scopes=repo&description=Nextcloud%20App%20Versions...`
+- **THEN** the response MUST contain a `url` of the form `https://github.com/settings/tokens/new?scopes=repo&description=Nextcloud+Versioniq...`
 - **AND** the response MUST contain an `instructions` array
 
 #### Scenario: Deeplink for fine-grained GitHub PAT
@@ -188,7 +188,7 @@ The system MUST expose endpoints for listing, creating, updating, deleting, and 
 
 #### Scenario: Deeplink for Codeberg token
 
-@e2e tests/e2e/pat-management.spec.ts
+@e2e exclude covered by tests/unit/Service/Pat/PatDeeplinkBuilderTest.php::testACodebergDeeplinkIsTheApplicationsPageWithLeastPrivilegeInstructions (phpunit)
 
 - **GIVEN** an admin requests a Codeberg token-creation deeplink
 - **THEN** the response MUST contain `url = https://codeberg.org/user/settings/applications`
@@ -333,17 +333,23 @@ A background job runs with no signed-in user: the advisory refresh, the automati
 
 #### Scenario: The nightly update reaches a private repository through a shared token
 
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceBackgroundTokenTest.php::testReleasesUseTheSharedTokenWithoutASessionUser (phpunit)
+
 - **GIVEN** an app is bound to the private repository `acme/tool` and an admin shared a GitHub token for `acme/*` with all admins
 - **WHEN** the automatic update job checks `acme/tool` for a newer version
 - **THEN** the request MUST carry the shared token
 
 #### Scenario: A private token is never used by a background job
 
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceBackgroundTokenTest.php::testAPrivateTokenIsNeverSentWithoutASessionUser (phpunit)
+
 - **GIVEN** the only token matching `acme/tool` belongs to one admin and is not shared
 - **WHEN** the advisory refresh job reads `acme/tool`
 - **THEN** the request MUST NOT carry that token
 
 #### Scenario: A signed-in admin still uses their own private token
+
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceBackgroundTokenTest.php::testASessionUserGetsTheirOwnToken (phpunit)
 
 - **GIVEN** an admin owns a private token for `acme/tool`
 - **WHEN** that admin opens the version list of the app bound to `acme/tool`

@@ -34,7 +34,7 @@ The system MUST support querying public releases from any registered forge throu
 
 #### Scenario: Public releases available
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceTest.php::testListVersionsReturnsSortedTags (GitHub releases URL, leading v stripped, newest first, duplicates dropped) (phpunit)
 
 - **GIVEN** an admin has bound app `openregister` to source `github:ConductionNL/openregister`
 - **WHEN** the version picker loads
@@ -84,7 +84,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Untrusted Codeberg source rejected
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testAnUntrustedCodebergSourceIsRejectedAndNamed (the throw and the named source) and tests/unit/Controller/ApiBindSourceTest.php::testEveryOutcome (untrusted: HTTP 403 with the message, only bindSource called, nothing downloaded) (phpunit)
 
 - **GIVEN** trusted_sources is `["github:ConductionNL/*", "codeberg:Conduction/*"]`
 - **WHEN** an admin tries to install from `codeberg:randomuser/randomapp`
@@ -141,7 +141,7 @@ The system MUST verify the integrity of an externally-sourced artifact before in
 
 #### Scenario: SHA-256 verification when provided
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testTheSha256SiblingIsFetchedAndAMismatchFailsTheInstall (phpunit)
 
 - **GIVEN** the GitHub release has both `openregister-2.5.0.tar.gz` and `openregister-2.5.0.tar.gz.sha256` assets
 - **WHEN** the system downloads the archive
@@ -201,7 +201,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: Matching digest proceeds
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceShaPinningTest.php::testMatchingRecordedShaSurfacesInTheResponsePayload (200 and the response says the artifact matched the first-install checksum) (phpunit)
 
 - GIVEN the binding records `sha256["2.3.0"]` for `openregister`
 - WHEN the admin rolls back to 2.3.0 and the downloaded artifact hashes to the recorded digest
@@ -209,8 +209,6 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 - AND the install response MUST indicate the artifact matched the first-install checksum
 
 #### Scenario: Rewritten release fails closed
-
-@e2e tests/e2e/forge.spec.ts
 
 - GIVEN the binding records `sha256["2.3.0"]` and the upstream release asset has since been replaced with different bytes
 - WHEN the admin attempts to reinstall 2.3.0 without `acceptNewSha`
@@ -230,7 +228,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: acceptNewSha without a recorded digest is harmless
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testAcceptNewShaWithoutARecordedDigestBehavesLikeAFirstInstall (phpunit)
 
 - GIVEN no digest is recorded for the requested version
 - WHEN the admin installs with `acceptNewSha: true`
@@ -242,7 +240,7 @@ Recorded digests MUST live inside the source binding payload so their lifecycle 
 
 #### Scenario: Rebinding to a different source discards digests
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testSetOnDifferentSourceDiscardsPreviouslyRecordedDigests (phpunit)
 
 - GIVEN `openregister` is bound to `github:ConductionNL/openregister` with recorded digests
 - WHEN the admin rebinds it to `github:myorg/openregister-fork`
@@ -263,15 +261,15 @@ The system MUST provide HTTP endpoints for listing registered sources and the tr
 
 #### Scenario: List sources
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiRequestValidationTest.php::testSourcesListsEveryForgeAndLeaksNoSecret (phpunit)
 
 - **GIVEN** an admin calls `GET /api/sources`
-- **THEN** the response MUST contain the registered source ids (including both github and codeberg forges) and the trusted-source patterns
+- **THEN** the response MUST contain the registered source ids (the App Store, github and forgejo, which serves Codeberg: Codeberg is not a source of its own since issue #437) and the trusted-source patterns
 - **AND** the response MUST NOT contain any secrets
 
 #### Scenario: Bind a source
 
-@e2e tests/e2e/version-management.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiBindSourceTest.php::testEveryOutcome (github release, default forge and pattern) (phpunit)
 
 - **GIVEN** an admin calls `POST /api/source/openregister/bind` with body `{forge: "github", kind: "github-release", owner: "ConductionNL", repo: "openregister"}`
 - **THEN** the system MUST validate the source against the trusted-source allowlist
@@ -364,7 +362,7 @@ The system MUST provide admin-only, password-confirmed endpoints to curate the t
 
 #### Scenario: Non-admin forbidden
 
-@e2e tests/e2e/shell.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused (addTrustedSource, removeTrustedSource) (phpunit)
 
 - **GIVEN** a non-admin user calls `POST /api/trusted-sources` or `DELETE /api/trusted-sources?pattern=…`
 - **THEN** the system MUST return HTTP 403 Forbidden
@@ -512,11 +510,15 @@ An admin MUST be able to bind an app to `gitlab:{path}`, where the path is a Git
 
 #### Scenario: A token never leaves the forge's host
 
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerTokenHostTest.php::testAnAssetOnAnotherHostIsFetchedWithoutTheToken (phpunit)
+
 - **GIVEN** a GitLab release whose asset link points at `https://downloads.example.org`, and a stored GitLab token
 - **WHEN** an admin installs that release
 - **THEN** the download request to `downloads.example.org` MUST carry no `Authorization` header
 
 #### Scenario: A token only travels over https to the forge's own port
+
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerTokenHostTest.php::testTheForgeHostAloneDoesNotGetTheToken (phpunit)
 
 - **GIVEN** a release whose asset link is `http://github.com/...` or `https://github.com:8443/...`, and a stored GitHub token
 - **WHEN** an admin installs that release
@@ -536,6 +538,8 @@ The system MUST NOT offer a retired forge (`codeberg`) for a new binding, a new 
 - **AND** installing one MUST go through the standard installer with the recorded-digest check
 
 #### Scenario: No new Codeberg binding
+
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testBindSourceOnTheRetiredCodebergForgeIsRefused and tests/unit/Service/InstallerServiceTrustedPatternTest.php::testANewCodebergBindingIsRefusedAndStoresNothing (phpunit)
 
 - **WHEN** an admin calls `POST /api/source/{appId}/bind` with forge `codeberg`
 - **THEN** the binding MUST be refused with 400 and nothing MUST be stored
