@@ -20,6 +20,8 @@ use OCA\Versioniq\Db\Pat;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
+use OCA\Versioniq\Service\Installer\ExternalInstallOptions;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\InstallFailure;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
 use OCA\Versioniq\Service\Installer\MigrationDiffer;
@@ -315,12 +317,8 @@ final class ExternalReleaseInstallGoldenTest extends TestCase {
 
 			try {
 				$result = $installer->installFromExternalRelease(
-					(string)$s['appId'],
-					(string)$s['version'],
-					(array)$s['release'],
+					new ExternalInstallRequest((string)$s['appId'], (string)$s['version'], (array)$s['release'], new ExternalInstallOptions((bool)$s['dryRun'], (bool)$s['acceptNewSha'])),
 					$binding,
-					(bool)$s['dryRun'],
-					(bool)$s['acceptNewSha'],
 				);
 				$outcome = ['result' => $this->normalize($result)];
 			} catch (Throwable $error) {
@@ -356,7 +354,7 @@ final class ExternalReleaseInstallGoldenTest extends TestCase {
 	 */
 	private function installTwiceFirst(ExternalReleaseInstallerService $installer, array $s, SourceBinding $binding): void {
 		try {
-			$installer->installFromExternalRelease('someapp', (string)$s['version'], (array)$s['release'], $binding, true, false);
+			$installer->installFromExternalRelease(new ExternalInstallRequest('someapp', (string)$s['version'], (array)$s['release'], new ExternalInstallOptions(true, false)), $binding);
 		} catch (Throwable) {
 		}
 		$this->calls = [];

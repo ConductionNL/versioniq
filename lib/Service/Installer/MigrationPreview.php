@@ -20,7 +20,7 @@ namespace OCA\Versioniq\Service\Installer;
  * target class and never writes. See design.md D4 of the
  * `safety-upgrade-migration-preview` change.
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  * @psalm-api
  *
  * @psalm-type PreviewTable = array{name: string, rows: int|null, sizeClass: string}
@@ -39,7 +39,7 @@ class MigrationPreview {
 	 * The preview of an upgrade to the target at `$targetAppPath`, or null
 	 * when the target cannot be read.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 * @return Preview|null
 	 */
 	public function build(string $appId, ?string $installedAppPath, ?string $targetAppPath): ?array {
@@ -59,7 +59,7 @@ class MigrationPreview {
 	 * One preview entry per described step, each table with its rows and size class.
 	 *
 	 * @param array<string, array{actions: list<array{attribute: string, table: string, name: string, description: string}>, tables: list<string>, dataStep: bool, describes: bool}> $described
-	 * @return list<array<string, mixed>>
+	 * @return list<PreviewStep>
 	 */
 	private function stepEntries(array $described): array {
 		$sizes = $this->sizes($described);

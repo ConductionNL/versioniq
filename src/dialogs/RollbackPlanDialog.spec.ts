@@ -3,7 +3,7 @@
 // The rollback plan dialog: the plan table, the check results, a run that
 // takes a snapshot first and records start and end, a stop on failure with
 // "Continue with the rest", and the pinned tick.
-// @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+// @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 import type { RollbackStep, StepOutcome } from '../utils/rollbackRun.ts'
 
 import { flushPromises, mount } from '@vue/test-utils'

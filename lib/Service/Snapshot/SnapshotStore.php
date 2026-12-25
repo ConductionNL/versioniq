@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
  * a named snapshot stays until an admin deletes it. A missing or malformed
  * value reads as absent, never fatal.
  *
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  * @psalm-api
  */
 class SnapshotStore {
@@ -41,7 +41,7 @@ class SnapshotStore {
 	 * Store a snapshot and prune the oldest unnamed ones past the cap.
 	 *
 	 * @throws \OverflowException when a named snapshot would pass the named cap
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function save(InstanceSnapshot $snapshot): void {
 		$index = array_values(array_filter($this->index(), fn (array $line): bool => $line['id'] !== $snapshot->id));
@@ -59,7 +59,7 @@ class SnapshotStore {
 	/**
 	 * A snapshot by id, or null when absent or malformed.
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function get(string $id): ?InstanceSnapshot {
 		if ($id === '' || $id === 'index') {
@@ -78,6 +78,7 @@ class SnapshotStore {
 	 */
 	private function decoded(string $id, string $raw): ?InstanceSnapshot {
 		try {
+			/** @var mixed $payload */
 			$payload = json_decode($raw, true, self::JSON_DEPTH, JSON_THROW_ON_ERROR);
 
 			return is_array($payload) ? InstanceSnapshot::fromArray($payload) : null;
@@ -92,7 +93,7 @@ class SnapshotStore {
 	 * The index, newest first.
 	 *
 	 * @return list<array{id: string, takenAt: string, reason: string, name: ?string, appCount: int}>
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function index(): array {
 		$raw = $this->config->getValueString(Application::APP_ID, self::INDEX_KEY, '', lazy: true);
@@ -100,6 +101,7 @@ class SnapshotStore {
 			return [];
 		}
 		try {
+			/** @var mixed $lines */
 			$lines = json_decode($raw, true, self::JSON_DEPTH, JSON_THROW_ON_ERROR);
 		} catch (\JsonException $error) {
 			$this->logger->warning('SnapshotStore: malformed snapshot index, treating as empty', ['exception' => $error]);
@@ -113,7 +115,7 @@ class SnapshotStore {
 	/**
 	 * The newest snapshot taken on or before a moment, or null.
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function latestAtOrBefore(\DateTimeImmutable $moment): ?InstanceSnapshot {
 		foreach ($this->index() as $line) {
@@ -129,7 +131,7 @@ class SnapshotStore {
 	/**
 	 * The last second of a YYYY-MM-DD date in UTC, or null for anything else.
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public static function endOfDay(string $date): ?\DateTimeImmutable {
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
@@ -146,7 +148,7 @@ class SnapshotStore {
 	/**
 	 * Delete a snapshot; true when it existed.
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function delete(string $id): bool {
 		$index = $this->index();
@@ -191,13 +193,20 @@ class SnapshotStore {
 	 * @return array{id: string, takenAt: string, reason: string, name: ?string, appCount: int}|null
 	 */
 	private static function indexLine(mixed $line): ?array {
-		if (!is_array($line) || !is_string($line['id'] ?? null) || !is_string($line['takenAt'] ?? null)) {
+		if (!is_array($line)) {
+			return null;
+		}
+		/** @var mixed $id */
+		$id = $line['id'] ?? null;
+		/** @var mixed $takenAt */
+		$takenAt = $line['takenAt'] ?? null;
+		if (!is_string($id) || !is_string($takenAt)) {
 			return null;
 		}
 
 		return [
-			'id' => $line['id'],
-			'takenAt' => $line['takenAt'],
+			'id' => $id,
+			'takenAt' => $takenAt,
 			'reason' => (string)($line['reason'] ?? ''),
 			'name' => InstanceSnapshot::stringOrNull($line['name'] ?? null),
 			'appCount' => (int)($line['appCount'] ?? 0),

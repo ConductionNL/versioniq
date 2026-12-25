@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Report;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Versioniq\AppInfo\Application;
@@ -33,7 +34,12 @@ use OCP\IAppConfig;
  * totals but not in the time figures, because their real start is unknown.
  * Without a deadline for a severity the deadline figures are null.
  *
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
+ *
+ * @psalm-api
+ *
+ * @psalm-type ExposurePair = array{severity: string, openedAt: string|null, resolvedAt: string|null, how: string|null, timed: bool}
+ * @psalm-type ReportContext = array{deadlines: array<string, int|null>, retentionDays: int, retentionCut: string, trackingSince: string|null}
  */
 class SecurityReportService {
 	/** The severities the report lists, in order. */
@@ -51,9 +57,9 @@ class SecurityReportService {
 	private const DAY_SECONDS = 86400;
 
 	/**
-	 * @param AuditEntryMapper      $mapper    Reads the audit table.
-	 * @param IAppConfig            $appConfig Reads the retention window.
-	 * @param SecurityUpdateMatcher $matcher   The D4 join.
+	 * @param AuditEntryMapper $mapper Reads the audit table.
+	 * @param IAppConfig $appConfig Reads the retention window.
+	 * @param SecurityUpdateMatcher $matcher The D4 join.
 	 */
 	public function __construct(
 		private readonly AuditEntryMapper $mapper,
@@ -65,18 +71,18 @@ class SecurityReportService {
 	/**
 	 * The report for a period, read from the audit history.
 	 *
-	 * @param AuditPeriod       $period The period; its upper bound is required.
-	 * @param DateTimeImmutable $now    The moment the report is made.
+	 * @param AuditPeriod $period The period; its upper bound is required.
+	 * @param DateTimeImmutable $now The moment the report is made.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 	 */
 	public function report(AuditPeriod $period, DateTimeImmutable $now): array {
 		$retentionDays = $this->retentionDays();
-		$retentionCut  = $now->setTimezone(new DateTimeZone('UTC'))->modify('-' . $retentionDays . ' days')->format(AuditPeriod::FORMAT);
-		$first         = $this->mapper->findBetween('1970-01-01 00:00:00', null, null, AdvisoryExposureTracker::OPERATION_OPEN, 1);
-		$entries       = $this->mapper->findBetween($retentionCut, null, null, null, self::MAX_SCAN);
+		$retentionCut = $now->setTimezone(new DateTimeZone('UTC'))->sub(new DateInterval('P' . $retentionDays . 'D'))->format(AuditPeriod::FORMAT);
+		$first = $this->mapper->findBetween(new AuditPeriod(fromUtc: '1970-01-01 00:00:00', toUtc: null), ['operation' => AdvisoryExposureTracker::OPERATION_OPEN, 'limit' => 1]);
+		$entries = $this->mapper->findBetween(new AuditPeriod(fromUtc: $retentionCut, toUtc: null), ['limit' => self::MAX_SCAN]);
 
 		return $this->compute(
 			entries: $entries,
@@ -99,7 +105,7 @@ class SecurityReportService {
 	 *
 	 * @return array<string, int|null>
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 	 */
 	public function deadlines(): array {
 		return array_fill_keys(self::SEVERITIES, null);
@@ -108,24 +114,24 @@ class SecurityReportService {
 	/**
 	 * The report over loaded entries.
 	 *
-	 * @param list<AuditEntry>     $entries The entries from the retention cut on.
-	 * @param AuditPeriod          $period  The period.
-	 * @param array<string, mixed> $context deadlines, retentionDays, retentionCut, trackingSince.
+	 * @param list<AuditEntry> $entries The entries from the retention cut on.
+	 * @param AuditPeriod $period The period.
+	 * @param ReportContext $context deadlines, retentionDays, retentionCut, trackingSince.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 	 */
 	public function compute(array $entries, AuditPeriod $period, array $context): array {
-		$sorted    = SecurityUpdateMatcher::sorted(entries: $entries);
-		$pairs     = $this->pairs(sorted: $sorted);
+		$sorted = SecurityUpdateMatcher::sorted(entries: $entries);
+		$pairs = $this->pairs(sorted: $sorted);
 		$deadlines = $context['deadlines'];
-		$toUtc     = (string)$period->toUtc;
+		$toUtc = (string)$period->toUtc;
 
 		$severities = [];
 		foreach (self::SEVERITIES as $severity) {
 			$own = array_filter($pairs, static fn (array $pair): bool => $pair['severity'] === $severity);
-			$severities[$severity] = $this->figures(pairs: $own, period: $period, deadline: $deadlines[$severity] ?? null);
+			$severities[$severity] = $this->figures(pairs: $own, frame: ['period' => $period, 'deadline' => $deadlines[$severity] ?? null]);
 		}
 
 		return [
@@ -134,7 +140,7 @@ class SecurityReportService {
 			'securityUpdates' => $this->securityUpdates(sorted: $sorted, period: $period),
 			'installs' => $this->installs(sorted: $sorted, period: $period),
 			'severities' => $severities,
-			'trend' => $this->trend(pairs: $pairs, toUtc: $toUtc, context: $context),
+			'trend' => $this->trend(pairs: $pairs, frame: ['toUtc' => $toUtc, 'context' => $context]),
 			'deadlines' => $deadlines,
 			'trackingSince' => $context['trackingSince'],
 			'retentionDays' => $context['retentionDays'],
@@ -146,172 +152,93 @@ class SecurityReportService {
 	 *
 	 * @param list<AuditEntry> $sorted The entries, oldest first.
 	 *
-	 * @return list<array{severity: string, openedAt: string|null, resolvedAt: string|null, how: string|null, timed: bool}>
+	 * @return list<ExposurePair>
 	 */
 	private function pairs(array $sorted): array {
-		$state = ['pairs' => [], 'open' => []];
+		/** @var array<int, ExposurePair> $pairs */
+		$pairs = [];
+		$open = [];
 		foreach ($sorted as $entry) {
-			self::pairEntry($state, $entry);
-		}
-
-		return $state['pairs'];
-	}
-
-	/**
-	 * Open or resolve a pair for every advisory an exposure entry names;
-	 * other entries are skipped.
-	 *
-	 * @param array{pairs: list<array<string, mixed>>, open: array<string, int>} $state The pairs so far and the open ones by key.
-	 * @param AuditEntry $entry The entry.
-	 */
-	private static function pairEntry(array &$state, AuditEntry $entry): void {
-		$operation = $entry->getOperation();
-		if (!in_array($operation, [AdvisoryExposureTracker::OPERATION_OPEN, AdvisoryExposureTracker::OPERATION_RESOLVED], true)) {
-			return;
-		}
-
-		foreach ($entry->decodedAdvisories() ?? [] as $advisory) {
-			$row = self::advisoryRow($entry, $advisory);
-			if ($operation === AdvisoryExposureTracker::OPERATION_OPEN) {
-				self::openPair($state, $row);
+			$operation = $entry->getOperation();
+			if ($operation !== AdvisoryExposureTracker::OPERATION_OPEN && $operation !== AdvisoryExposureTracker::OPERATION_RESOLVED) {
 				continue;
 			}
-			self::resolvePair($state, $row);
+
+			foreach ($entry->decodedAdvisories() ?? [] as $advisory) {
+				$key = $entry->getAppId() . '|' . ($advisory['id'] ?? '');
+				if ($operation === AdvisoryExposureTracker::OPERATION_OPEN) {
+					if (isset($open[$key]) === false) {
+						$open[$key] = count($pairs);
+						$pairs[] = [
+							'severity' => self::severity(value: $advisory['severity'] ?? null),
+							'openedAt' => $entry->getCreatedAt(),
+							'resolvedAt' => null,
+							'how' => null,
+							'timed' => $entry->getMessage() !== AdvisoryExposureTracker::TRACKING_STARTED,
+						];
+					}
+
+					continue;
+				}
+
+				if (isset($open[$key]) === true) {
+					$pairs[$open[$key]] = self::resolved(pair: $pairs[$open[$key]], entry: $entry);
+					unset($open[$key]);
+					continue;
+				}
+
+				// Opened before the retention cut: a resolution with no known start.
+				$pairs[] = [
+					'severity' => self::severity(value: $advisory['severity'] ?? null),
+					'openedAt' => null,
+					'resolvedAt' => $entry->getCreatedAt(),
+					'how' => $entry->getMessage(),
+					'timed' => false,
+				];
+			}
 		}
+
+		return array_values($pairs);
 	}
 
 	/**
-	 * One advisory of an exposure entry: its pair key (app and advisory id),
-	 * the entry and the advisory's severity.
+	 * The pair, ended by the entry that resolved it.
 	 *
-	 * @param array<string, mixed> $advisory The advisory as the entry stores it.
+	 * @param ExposurePair $pair The open pair.
+	 * @param AuditEntry $entry The resolution entry.
 	 *
-	 * @return array{key: string, entry: AuditEntry, severity: string}
+	 * @return ExposurePair
 	 */
-	private static function advisoryRow(AuditEntry $entry, array $advisory): array {
-		return [
-			'key' => $entry->getAppId() . '|' . (string)($advisory['id'] ?? ''),
-			'entry' => $entry,
-			'severity' => self::severity(value: $advisory['severity'] ?? null),
-		];
-	}
+	private static function resolved(array $pair, AuditEntry $entry): array {
+		$pair['resolvedAt'] = $entry->getCreatedAt();
+		$pair['how'] = $entry->getMessage();
 
-	/**
-	 * Start a pair for an opened exposure unless one is already open.
-	 *
-	 * @param array{pairs: list<array<string, mixed>>, open: array<string, int>} $state The pairs so far and the open ones by key.
-	 * @param array{key: string, entry: AuditEntry, severity: string} $row The advisory of the entry.
-	 */
-	private static function openPair(array &$state, array $row): void {
-		if (isset($state['open'][$row['key']]) === true) {
-			return;
-		}
-
-		$state['open'][$row['key']] = count($state['pairs']);
-		$state['pairs'][] = [
-			'severity' => $row['severity'],
-			'openedAt' => $row['entry']->getCreatedAt(),
-			'resolvedAt' => null,
-			'how' => null,
-			'timed' => $row['entry']->getMessage() !== AdvisoryExposureTracker::TRACKING_STARTED,
-		];
-	}
-
-	/**
-	 * End the open pair of a resolved exposure; one opened before the
-	 * retention cut becomes a resolution with no known start.
-	 *
-	 * @param array{pairs: list<array<string, mixed>>, open: array<string, int>} $state The pairs so far and the open ones by key.
-	 * @param array{key: string, entry: AuditEntry, severity: string} $row The advisory of the entry.
-	 */
-	private static function resolvePair(array &$state, array $row): void {
-		$entry = $row['entry'];
-		if (isset($state['open'][$row['key']]) === true) {
-			$index = $state['open'][$row['key']];
-			$state['pairs'][$index]['resolvedAt'] = $entry->getCreatedAt();
-			$state['pairs'][$index]['how'] = $entry->getMessage();
-			unset($state['open'][$row['key']]);
-			return;
-		}
-
-		$state['pairs'][] = ['severity' => $row['severity'], 'openedAt' => null, 'resolvedAt' => $entry->getCreatedAt(), 'how' => $entry->getMessage(), 'timed' => false];
+		return $pair;
 	}
 
 	/**
 	 * The figures of one severity's pairs for a period.
 	 *
-	 * @param array<int, array<string, mixed>> $pairs    The pairs.
-	 * @param AuditPeriod                      $period   The period.
-	 * @param int|null                         $deadline Days, or null when none is set.
+	 * @param array<int, ExposurePair> $pairs The pairs.
+	 * @param array{period: AuditPeriod, deadline: int|null} $frame The period, and the deadline in days (null when none is set).
 	 *
 	 * @return array<string, int|float|null>
 	 */
-	private function figures(array $pairs, AuditPeriod $period, ?int $deadline): array {
-		$tally = ['opened' => 0, 'byUpdate' => 0, 'byDismissal' => 0, 'within' => 0, 'timed' => 0, 'openPast' => 0, 'days' => []];
-		$end = (string)$period->toUtc;
+	private function figures(array $pairs, array $frame): array {
+		['deadline' => $deadline] = $frame;
+		$tally = ['opened' => 0, 'byUpdate' => 0, 'byDismissal' => 0, 'within' => 0, 'timedResolved' => 0, 'openPast' => 0, 'days' => []];
 		foreach ($pairs as $pair) {
-			$tally['opened'] += (int)($pair['openedAt'] !== null && $period->contains(createdAt: $pair['openedAt']) === true);
-			if (self::isFixed(pair: $pair) === true && $period->contains(createdAt: (string)$pair['resolvedAt']) === true) {
-				$tally = self::tallyResolved(tally: $tally, pair: $pair, deadline: $deadline);
-			}
-
-			$tally['openPast'] += (int)self::isOpenPastDeadline(pair: $pair, deadline: $deadline, end: $end);
+			$tally = $this->tally($tally, ['pair' => $pair, 'frame' => $frame]);
 		}
 
-		return self::figureRows(tally: $tally, deadline: $deadline);
-	}
+		['within' => $within, 'timedResolved' => $timedResolved] = $tally;
 
-	/**
-	 * Add one pair resolved inside the period to the running tally.
-	 *
-	 * @param array<string, mixed> $tally    The running counters.
-	 * @param array<string, mixed> $pair     The resolved pair.
-	 * @param int|null             $deadline The deadline in days, or null.
-	 *
-	 * @return array<string, mixed> The updated counters.
-	 */
-	private static function tallyResolved(array $tally, array $pair, ?int $deadline): array {
-		$tally['byUpdate'] += (int)($pair['how'] === AdvisoryExposureTracker::HOW_UPDATE);
-		$tally['byDismissal'] += (int)($pair['how'] === self::HOW_DISMISSED);
-		if ($pair['timed'] === true) {
-			$tally['timed']++;
-			$tally['days'][] = self::daysBetween(from: (string)$pair['openedAt'], to: (string)$pair['resolvedAt']);
-			$tally['within'] += (int)($deadline !== null && self::byDeadline(pair: $pair, deadline: $deadline, moment: (string)$pair['resolvedAt']) === true);
-		}
-
-		return $tally;
-	}
-
-	/**
-	 * Whether a timed pair was still open at the end of the period and past its deadline.
-	 *
-	 * @param array<string, mixed> $pair     The pair.
-	 * @param int|null             $deadline The deadline in days, or null.
-	 * @param string               $end      The period end (UTC).
-	 *
-	 * @return bool True when open past the deadline.
-	 */
-	private static function isOpenPastDeadline(array $pair, ?int $deadline, string $end): bool {
-		return $deadline !== null && $pair['timed'] === true && $pair['openedAt'] <= $end
-			&& ($pair['resolvedAt'] === null || $pair['resolvedAt'] > $end)
-			&& self::byDeadline(pair: $pair, deadline: $deadline, moment: $end) === false;
-	}
-
-	/**
-	 * Turn the tally into the figures row.
-	 *
-	 * @param array<string, mixed> $tally    The counters.
-	 * @param int|null             $deadline The deadline in days, or null.
-	 *
-	 * @return array<string, mixed> The figures.
-	 */
-	private static function figureRows(array $tally, ?int $deadline): array {
 		return [
 			'opened' => $tally['opened'],
 			'resolvedByUpdate' => $tally['byUpdate'],
 			'resolvedByDismissal' => $tally['byDismissal'],
-			'resolvedWithinDeadline' => $deadline === null ? null : $tally['within'],
-			'withinDeadlineShare' => ($deadline === null || $tally['timed'] === 0) ? null : round($tally['within'] / $tally['timed'], 4),
+			'resolvedWithinDeadline' => $deadline === null ? null : $within,
+			'withinDeadlineShare' => ($deadline === null || $timedResolved === 0) ? null : round($within / $timedResolved, 4),
 			'openPastDeadline' => $deadline === null ? null : $tally['openPast'],
 			// Dismissals arrive with advisories-triage; until then none is active.
 			'openExceptions' => 0,
@@ -320,31 +247,97 @@ class SecurityReportService {
 	}
 
 	/**
+	 * One pair added to the running counts of a severity.
+	 *
+	 * @param array{opened: int, byUpdate: int, byDismissal: int, within: int, timedResolved: int, openPast: int, days: list<float>} $tally The counts so far.
+	 * @param array{pair: ExposurePair, frame: array{period: AuditPeriod, deadline: int|null}} $item The pair, and the period and deadline.
+	 *
+	 * @return array{opened: int, byUpdate: int, byDismissal: int, within: int, timedResolved: int, openPast: int, days: list<float>}
+	 */
+	private function tally(array $tally, array $item): array {
+		['pair' => $pair, 'frame' => $frame] = $item;
+		$period = $frame['period'];
+		$tally['opened'] += (int)($pair['openedAt'] !== null && $period->contains(createdAt: $pair['openedAt']) === true);
+		if (self::isFixed(pair: $pair) === true && $period->contains(createdAt: (string)$pair['resolvedAt']) === true) {
+			$tally = $this->tallyResolved($tally, ['pair' => $pair, 'deadline' => $frame['deadline']]);
+		}
+
+		if ($this->isOpenPastDeadline($pair, $frame)) {
+			$tally['openPast']++;
+		}
+
+		return $tally;
+	}
+
+	/**
+	 * A pair resolved inside the period added to the counts.
+	 *
+	 * @param array{opened: int, byUpdate: int, byDismissal: int, within: int, timedResolved: int, openPast: int, days: list<float>} $tally The counts so far.
+	 * @param array{pair: ExposurePair, deadline: int|null} $item The pair, and the deadline in days (null when none is set).
+	 *
+	 * @return array{opened: int, byUpdate: int, byDismissal: int, within: int, timedResolved: int, openPast: int, days: list<float>}
+	 */
+	private function tallyResolved(array $tally, array $item): array {
+		['pair' => $pair, 'deadline' => $deadline] = $item;
+		$tally['byUpdate'] += (int)($pair['how'] === AdvisoryExposureTracker::HOW_UPDATE);
+		$tally['byDismissal'] += (int)($pair['how'] === self::HOW_DISMISSED);
+		if ($pair['timed'] === true) {
+			$tally['timedResolved']++;
+			$tally['days'][] = self::daysBetween(from: (string)$pair['openedAt'], to: (string)$pair['resolvedAt']);
+			$tally['within'] += (int)($deadline !== null && self::byDeadline(pair: $pair, deadline: $deadline, moment: (string)$pair['resolvedAt']) === true);
+		}
+
+		return $tally;
+	}
+
+	/**
+	 * Whether a timed pair was still open at the period's end and already past its deadline.
+	 *
+	 * @param ExposurePair $pair The pair.
+	 * @param array{period: AuditPeriod, deadline: int|null} $frame The period and the deadline.
+	 */
+	private function isOpenPastDeadline(array $pair, array $frame): bool {
+		$end = (string)$frame['period']->toUtc;
+		if ($frame['deadline'] === null || $pair['timed'] !== true) {
+			return false;
+		}
+
+		return $this->isOpenAt($pair, $end) && self::byDeadline(pair: $pair, deadline: $frame['deadline'], moment: $end) === false;
+	}
+
+	/**
+	 * @param ExposurePair $pair The pair.
+	 * @param string $moment A UTC moment.
+	 */
+	private function isOpenAt(array $pair, string $moment): bool {
+		return $pair['openedAt'] <= $moment && ($pair['resolvedAt'] === null || $pair['resolvedAt'] > $moment);
+	}
+
+	/**
 	 * The share within the deadline and the median days per calendar month
 	 * (UTC), for the twelve months ending with the period's month, cut to the
 	 * retention window.
 	 *
-	 * @param list<array<string, mixed>> $pairs   The pairs.
-	 * @param string                     $toUtc   The period's end.
-	 * @param array<string, mixed>       $context deadlines and retentionCut.
+	 * @param list<ExposurePair> $pairs The pairs.
+	 * @param array{toUtc: string, context: ReportContext} $frame The period's end, and the context (deadlines and retentionCut).
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function trend(array $pairs, string $toUtc, array $context): array {
-		$utc   = new DateTimeZone('UTC');
+	private function trend(array $pairs, array $frame): array {
+		['toUtc' => $toUtc, 'context' => $context] = $frame;
+		$utc = new DateTimeZone('UTC');
 		$month = (new DateTimeImmutable(substr($toUtc, 0, 7) . '-01 00:00:00', $utc));
 		$trend = [];
 		for ($i = self::TREND_MONTHS - 1; $i >= 0; $i--) {
-			$start = $month->modify('-' . $i . ' months');
-			$end   = $start->modify('+1 month')->modify('-1 second');
+			$start = $month->sub(new DateInterval('P' . $i . 'M'));
+			$end = $start->add(new DateInterval('P1M'))->sub(new DateInterval('PT1S'));
 			if ($end->format(AuditPeriod::FORMAT) < $context['retentionCut']) {
 				continue;
 			}
 
 			$trend[] = ['month' => $start->format('Y-m')] + $this->monthFigures(
 				pairs: $pairs,
-				period: new AuditPeriod(fromUtc: $start->format(AuditPeriod::FORMAT), toUtc: $end->format(AuditPeriod::FORMAT)),
-				deadlines: $context['deadlines'],
+				frame: ['period' => new AuditPeriod(fromUtc: $start->format(AuditPeriod::FORMAT), toUtc: $end->format(AuditPeriod::FORMAT)), 'deadlines' => $context['deadlines']],
 			);
 		}
 
@@ -354,21 +347,20 @@ class SecurityReportService {
 	/**
 	 * One month of the trend over all severities.
 	 *
-	 * @param list<array<string, mixed>> $pairs     The pairs.
-	 * @param AuditPeriod                $period    The month.
-	 * @param array<string, int|null>    $deadlines Days per severity.
+	 * @param list<ExposurePair> $pairs The pairs.
+	 * @param array{period: AuditPeriod, deadlines: array<string, int|null>} $frame The month, and the days per severity.
 	 *
 	 * @return array{opened: int, resolved: int, withinDeadlineShare: float|null, medianDays: float|null}
 	 */
-	private function monthFigures(array $pairs, AuditPeriod $period, array $deadlines): array {
+	private function monthFigures(array $pairs, array $frame): array {
 		$opened = 0;
 		$resolved = 0;
 		$counted = 0;
 		$within = 0;
 		$days = [];
 		foreach ($pairs as $pair) {
-			$opened += (int)($pair['openedAt'] !== null && $period->contains(createdAt: $pair['openedAt']) === true);
-			if (self::isFixed(pair: $pair) === false || $period->contains(createdAt: (string)$pair['resolvedAt']) === false) {
+			$opened += (int)($pair['openedAt'] !== null && $frame['period']->contains(createdAt: $pair['openedAt']) === true);
+			if (self::isFixed(pair: $pair) === false || $frame['period']->contains(createdAt: (string)$pair['resolvedAt']) === false) {
 				continue;
 			}
 
@@ -378,7 +370,7 @@ class SecurityReportService {
 			}
 
 			$days[] = self::daysBetween(from: (string)$pair['openedAt'], to: (string)$pair['resolvedAt']);
-			$deadline = $deadlines[$pair['severity']] ?? null;
+			$deadline = $frame['deadlines'][$pair['severity']] ?? null;
 			if ($deadline !== null) {
 				$counted++;
 				$within += (int)self::byDeadline(pair: $pair, deadline: $deadline, moment: (string)$pair['resolvedAt']);
@@ -397,7 +389,7 @@ class SecurityReportService {
 	 * The period's security updates, serialized with their fixed advisories.
 	 *
 	 * @param list<AuditEntry> $sorted The entries, oldest first.
-	 * @param AuditPeriod      $period The period.
+	 * @param AuditPeriod $period The period.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
@@ -416,7 +408,7 @@ class SecurityReportService {
 	 * The period's install entries counted by status.
 	 *
 	 * @param list<AuditEntry> $sorted The entries.
-	 * @param AuditPeriod      $period The period.
+	 * @param AuditPeriod $period The period.
 	 *
 	 * @return array<string, int>
 	 */
@@ -457,9 +449,9 @@ class SecurityReportService {
 	/**
 	 * Whether a moment is no later than the pair's opening plus the deadline.
 	 *
-	 * @param array<string, mixed> $pair     The pair.
-	 * @param int                  $deadline Days.
-	 * @param string               $moment   `Y-m-d H:i:s` UTC.
+	 * @param array<string, mixed> $pair The pair.
+	 * @param int $deadline Days.
+	 * @param string $moment `Y-m-d H:i:s` UTC.
 	 *
 	 * @return bool
 	 */
@@ -471,7 +463,7 @@ class SecurityReportService {
 	 * Days between two stored timestamps.
 	 *
 	 * @param string $from `Y-m-d H:i:s` UTC.
-	 * @param string $to   `Y-m-d H:i:s` UTC.
+	 * @param string $to `Y-m-d H:i:s` UTC.
 	 *
 	 * @return float
 	 */
@@ -496,7 +488,7 @@ class SecurityReportService {
 		sort($values);
 		$count = count($values);
 		$middle = intdiv($count, 2);
-		$median = ($count % 2 === 1) ? $values[$middle] : (($values[$middle - 1] + $values[$middle]) / 2);
+		$median = ($count % 2 === 1) ? $values[$middle] : (($values[$middle - 1] + $values[$middle]) / 2.0);
 		return round($median, 1);
 	}
 

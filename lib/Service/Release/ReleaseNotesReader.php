@@ -37,7 +37,7 @@ final class ReleaseNotesReader {
 	 * "Breaking changes" (or "Breaking change") at any level, or a
 	 * `BREAKING CHANGE:` / `BREAKING-CHANGE:` footer line.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
 	 */
 	public function isBreaking(string $notes): bool {
 		foreach (self::lines($notes) as [$line, $fenced]) {
@@ -63,7 +63,7 @@ final class ReleaseNotesReader {
 	 * next heading of the same or a higher level; null when there is none or
 	 * it is empty.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	public function knownIssues(string $notes): ?string {
 		$level = null;

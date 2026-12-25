@@ -23,7 +23,7 @@ use Throwable;
  * every Versioniq endpoint is admin-only, so an owner who is not an admin
  * could not open what they own.
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
  *
  * @psalm-api
  */
@@ -37,7 +37,7 @@ class AdvisoryOwners {
 	/**
 	 * The assignee a request names, or null for none (unassign).
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 	 * @return ?array{type: string, id: string}
 	 * @throws TriageRefusal When it names no admin user and no existing group.
 	 */
@@ -61,7 +61,7 @@ class AdvisoryOwners {
 	/**
 	 * The uids that own an advisory: the user, or the admin members of the group.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 	 * @param array{type: string, id: string} $assignee
 	 * @return list<string>
 	 */
@@ -85,7 +85,7 @@ class AdvisoryOwners {
 	 * and the admin who assigned it; a failure for one owner is logged and
 	 * does not stop the others.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 	 * @param array{type: string, id: string} $assignee
 	 * @return int How many owners were notified.
 	 */
@@ -101,7 +101,7 @@ class AdvisoryOwners {
 	/**
 	 * Sends the notification to one owner.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 	 */
 	private function notifyOne(string $uid, TriageTarget $target): bool {
 		try {

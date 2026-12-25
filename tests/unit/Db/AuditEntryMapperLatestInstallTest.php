@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Db\AuditEntryMapper
  * @uses \OCA\Versioniq\Db\AuditEntry
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
  */
 final class AuditEntryMapperLatestInstallTest extends TestCase {
 	/** @var list<list<mixed>> */
@@ -58,7 +58,13 @@ final class AuditEntryMapperLatestInstallTest extends TestCase {
 		$expr->method('eq')->willReturnCallback(static fn (string $column, string $value): string => "$column = $value");
 		$qb->method('expr')->willReturn($expr);
 		$result = $this->createMock(IResult::class);
-		$result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+		if (method_exists(IResult::class, 'fetchAssociative')) {
+			// IResult has fetchAssociative() only from Nextcloud 33.
+			$result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+		}
+		// QBMapper reads rows with fetch() before Nextcloud 35 and fetchAssociative()
+		// from 35 (info.xml supports 32-35); each gets the same rows.
+		$result->method('fetch')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
 		$qb->method('executeQuery')->willReturn($result);
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);

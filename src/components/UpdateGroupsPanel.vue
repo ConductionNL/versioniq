@@ -16,7 +16,7 @@ import { ocsWrite } from '../ocs.ts'
  * order, and a Save that sends the whole list. The per-run and weekly limits
  * are two number fields with their own Save.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 export type UpdateGroupView = { id?: string, name: string, apps: string[] }
 type Settings = { groups?: UpdateGroupView[], maxPerRun?: number | null, maxPerWeek?: number | null }
@@ -50,7 +50,7 @@ const notice = ref('')
 
 /**
  * @param appId The app id.
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function labelFor (appId: string): string {
 	return props.labels[appId] ?? appId
@@ -67,7 +67,7 @@ const options = computed<Option[]>(() => {
 
 /**
  * @param value A limit from the server.
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function limitText (value: number | null | undefined): string {
 	return value === null || value === undefined ? '' : String(value)
@@ -75,7 +75,7 @@ function limitText (value: number | null | undefined): string {
 
 /**
  * @param data What the server returned.
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function fill (data: Settings): void {
 	if (data.groups) {
@@ -92,7 +92,7 @@ function fill (data: Settings): void {
 /**
  * Adds the group in the form to the list; Save sends it.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function addGroup (): void {
 	error.value = ''
@@ -111,7 +111,7 @@ function addGroup (): void {
  * @param groupIndex The group.
  * @param appIndex The app's place in it.
  * @param delta -1 to move up, 1 to move down.
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function move (groupIndex: number, appIndex: number, delta: number): void {
 	const apps = draftGroups.value[groupIndex].apps
@@ -124,7 +124,7 @@ function move (groupIndex: number, appIndex: number, delta: number): void {
 
 /**
  * @param groupIndex The group to remove.
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function removeGroup (groupIndex: number): void {
 	draftGroups.value.splice(groupIndex, 1)
@@ -133,7 +133,7 @@ function removeGroup (groupIndex: number): void {
 /**
  * The body PUT /api/auto-update/groups receives: the whole list, in order.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function groupsPayload (): Record<string, unknown> {
 	return {
@@ -144,7 +144,7 @@ function groupsPayload (): Record<string, unknown> {
 /**
  * @param work The request to send.
  * @param done The message when it succeeded.
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 async function send (work: () => Promise<OcsResult<Settings>>, done: string): Promise<void> {
 	saving.value = true
@@ -167,14 +167,14 @@ async function send (work: () => Promise<OcsResult<Settings>>, done: string): Pr
 }
 
 /**
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function saveGroups (): Promise<void> {
 	return send(() => ocsWrite<Settings>('PUT', GROUPS, groupsPayload()), t('versioniq', 'Update groups saved.'))
 }
 
 /**
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function saveLimits (): Promise<void> {
 	return send(

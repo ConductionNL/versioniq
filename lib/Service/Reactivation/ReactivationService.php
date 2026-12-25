@@ -51,7 +51,7 @@ class ReactivationService {
 	/**
 	 * Whether the admin let Versioniq re-enable apps an update left off. Off by default.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function isAutomatic(): bool {
 		return $this->services->config->getValueBool(Application::APP_ID, InstanceSettings::KEY_REACTIVATE_AUTO, false);
@@ -61,7 +61,7 @@ class ReactivationService {
 	 * Handles a disable Nextcloud reported for the current process; null
 	 * before the first hourly check wrote a baseline.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @return string|null One of the outcome constants, or null without a baseline.
 	 */
 	public function disabledNow(string $appId): ?string {
@@ -76,7 +76,7 @@ class ReactivationService {
 	/**
 	 * Handles an app found disabled.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @param DisabledApp $app The app, with what was last seen of it and of the server.
 	 * @param ChangeOrigin $origin Who disabled it, as far as known, and what triggered it.
 	 * @return string One of the outcome constants.
@@ -91,7 +91,7 @@ class ReactivationService {
 		$server = $this->services->serverVersion->current();
 		$this->seenState->rememberApp($app->appId, ['version' => $version, 'enabled' => false]);
 
-		if ($version === $app->seen['version'] && ($app->seenServer === '' || $server === $app->seenServer)) {
+		if ($version === ($app->seen['version'] ?? null) && ($app->seenServer === '' || $server === $app->seenServer)) {
 			$this->recorder->recordDisable(new AppVersionChange($app->appId, $version, $version), $origin);
 
 			return self::DELIBERATE;
@@ -113,13 +113,13 @@ class ReactivationService {
 			return self::REACTIVATED;
 		}
 
-		$appChanged = $version !== $app->seen['version'];
+		$appChanged = $version !== ($app->seen['version'] ?? null);
 		$toVersion = $appChanged ? $version : 'Nextcloud ' . self::major($server);
 		$compatibleVersion = $compatible ? null : $this->newestCompatibleVersion($app->appId);
 		$this->seenState->markDisabledByUpdate($app->appId, ['toVersion' => $toVersion, 'compatible' => $compatible, 'compatibleVersion' => $compatibleVersion]);
 		$this->reporter->leftDisabled($app->appId, [
 			'app' => $app->appId,
-			'fromVersion' => $appChanged ? (string)$app->seen['version'] : 'Nextcloud ' . self::major($app->seenServer),
+			'fromVersion' => $appChanged ? (string)($app->seen['version'] ?? null) : 'Nextcloud ' . self::major($app->seenServer),
 			'toVersion' => $toVersion,
 			'compatible' => $compatible ? '1' : '0',
 			'serverMajor' => self::major($server),

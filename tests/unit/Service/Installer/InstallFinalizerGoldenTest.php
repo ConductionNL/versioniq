@@ -219,13 +219,32 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	}
 
 	/**
+	 * migration-safety "Success updates the record": a finalize that completes
+	 * records the installed version with the time and the source it came from.
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md
+	 */
+	public function testASuccessfulFinalizeRecordsTheVersionTheTimeAndTheSource(): void {
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.5.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => 'github:acme/someapp', 'previous' => '2.4.0', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => null, 'noChild' => true,
+		]);
+
+		self::assertSame('someapp', $outcome['returned']);
+		self::assertSame('2.5.0', $this->writtenLkg?->version);
+		self::assertSame('2026-11-03T12:34:56+00:00', $this->writtenLkg?->recordedAt);
+		self::assertSame('github:acme/someapp', $this->writtenLkg?->sourceId);
+	}
+
+	/**
 	 * An install over a disabled app, or over an app enabled for one group,
 	 * writes back exactly the `enabled` value it was handed — the previous one
 	 * the installers read before the install (retro-enabled-state-and-unattended-tokens
 	 * task 2.1; version-management "Install Specific Version").
 	 *
 	 * @dataProvider previousEnabledValues
-	 * @spec openspec/changes/retro-enabled-state-and-unattended-tokens/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-retro-enabled-state-and-unattended-tokens/specs/version-management/spec.md
 	 */
 	public function testTheFinalizeWritesThePreviousEnabledValue(string $previousEnabled): void {
 		$outcome = $this->runCase([
@@ -270,7 +289,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	 * Versioniq's own install updates what it last saw, so the hourly check
 	 * never records it again (audit-external-changes).
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testASuccessfulInstallIsRememberedAsSeen(): void {
 		$seen = $this->createMock(SeenStateStore::class);
@@ -289,7 +308,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	 * A seen state that cannot be written does not fail the install that
 	 * already succeeded; it is logged.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testASeenStateThatCannotBeWrittenIsLoggedNotFatal(): void {
 		$seen = $this->createMock(SeenStateStore::class);
@@ -309,7 +328,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAFailedInstallIsNotRememberedAsSeen(): void {
 		$seen = $this->createMock(SeenStateStore::class);

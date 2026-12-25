@@ -4,7 +4,7 @@ Dismiss one advisory of one app (or of the server) with a reason, an
 optional comment and an optional end date, which "A fix is planned" needs.
 Owns its write call; the parent opens it and takes the triage map from the
 `dismissed` event.
-@spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+@spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 -->
 <script setup lang="ts">
 import type { AdvisoryTriageMap } from '../utils/advisories.ts'

@@ -24,7 +24,9 @@ use OCP\Migration\SimpleMigrationStep;
  * advisories an entry is about. Old rows read as null; nothing is
  * back-filled. Guarded by hasColumn, so a re-run changes nothing.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+ *
+ * @psalm-api
  */
 class Version1005Date20261114090000 extends SimpleMigrationStep {
 	/**
@@ -33,10 +35,9 @@ class Version1005Date20261114090000 extends SimpleMigrationStep {
 	public const TABLE = 'app_versions_audit';
 
 	/**
-	 * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
 	 */
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/** @var ISchemaWrapper $schema */
 		$schema = $schemaClosure();
 		if (!$schema->hasTable(self::TABLE)) {
 			return null;

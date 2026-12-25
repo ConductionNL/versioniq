@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	awaitWebInstanceSettled,
 	execInInstance,
@@ -232,16 +233,7 @@ test.describe("faults, diffs and cache integrity", () => {
 			"http://forge-fixture:9099/no-such-appstore",
 		);
 		try {
-		await occ(
-			"config:app:delete",
-			"versioniq",
-			"appstore.payload.activity",
-		);
-		await occ(
-			"config:app:delete",
-			"versioniq",
-			"appstore.payload_ts.activity",
-		);
+		await occ("versioniq:appstore:clear-cache");
 		const res = await page.request.get(
 			"/ocs/v2.php/apps/versioniq/api/app/activity/versions?format=json",
 			{

@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
 /**
  * releases-minimum-age task 2.3: the six-hourly plan snapshot.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 final class AutoUpdatePlanJobTest extends TestCase {
 	private PolicyStore&MockObject $policies;

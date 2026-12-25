@@ -20,12 +20,16 @@ The system MUST let an admin check every installed app against a target Nextclou
 
 #### Scenario: An admin sees what blocks the next server major
 
+@e2e exclude covered by tests/unit/Service/Readiness/UpgradeReadinessServiceTest.php::testOneVerdictPerApp (target 33 on PHP 8.2: openregister 2.3.0 is updateFirst with 2.5.0, oldapp is blocked; the report the tab renders; mutation-checked) (phpunit)
+
 - **GIVEN** the server runs Nextcloud 32 on PHP 8.2, `openregister` 2.3.0 supports up to 32 and 2.5.0 supports 33, and `oldapp` has no release that supports 33
 - **WHEN** an admin opens the Upgrade readiness tab, keeps the target 33 and PHP 8.2, clicks Check, and the job completes
 - **THEN** the report MUST list `openregister` under "Update first" with 2.5.0
 - **AND** it MUST list `oldapp` under "Blocked"
 
 #### Scenario: A PHP upgrade is checked the same way
+
+@e2e exclude covered by tests/unit/Service/Readiness/UpgradeReadinessServiceTest.php::testAPhpUpgradeIsCheckedTheSameWay and tests/unit/Command/CheckReadinessTest.php::testJsonOutputAndExitCodeZero (phpunit)
 
 - **GIVEN** `calendar` 5.0.0 is installed and declares PHP up to 8.3
 - **WHEN** an admin runs `occ versioniq:readiness --server=32 --php=8.4 --json`
@@ -48,6 +52,8 @@ The system MUST let an admin check every installed app against a target Nextclou
 For a forge-bound app, the system MUST read the server and PHP range of a listed release from `appinfo/info.xml` at the release tag on the forge, when neither a stored range nor a cached archive exists, and MUST store the answer so the same release is not read again. A release without a readable `info.xml` MUST be stored as having no range and MUST read unknown, never incompatible.
 
 #### Scenario: An uncached forge release shows whether it runs here
+
+@e2e exclude covered by tests/unit/Service/Source/ForgeRangeStamperTest.php::testAnUncachedReleaseShowsWhetherItRunsHereAndIsReadOnce (phpunit)
 
 - **GIVEN** `hermiq` is bound to a GitHub repository, release 1.4.0 is not in the artifact cache, and its `appinfo/info.xml` declares Nextcloud 31 to 33
 - **WHEN** an admin opens the `hermiq` version list on a Nextcloud 32 server

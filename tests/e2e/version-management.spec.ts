@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	chooseApp,
@@ -57,6 +58,7 @@ test.describe("version management", () => {
 			);
 		});
 
+		// @e2e version-management::install-from-github-binds-to-that-source
 		test("installing from a forge binds the app to that source", async ({
 			page,
 		}) => {
@@ -74,6 +76,7 @@ test.describe("version management", () => {
 			expect(binding.repo).toBe("fixtureapp");
 		});
 
+		// @e2e version-management::re-binding-overwrites-previous-binding
 		test("re-binding overwrites the previous binding", async ({ page }) => {
 			// Bind to a different (allowlisted) repo, then back — the stored
 			// binding reflects the most recent bind, not an accumulation.
@@ -109,6 +112,7 @@ test.describe("version management", () => {
 			).toBe("fixtureapp");
 		});
 
+		// @e2e admin-api::a-script-lists-the-installed-apps
 		test("a manageable app reports manageable with no blocking warning", async ({
 			page,
 		}) => {
@@ -124,6 +128,7 @@ test.describe("version management", () => {
 			expect(app?.isCore).toBe(false);
 		});
 
+		// @e2e version-management::one-off-query-without-binding-change
 		test("a one-off source query does not change the stored binding", async ({
 			page,
 		}) => {
@@ -133,6 +138,7 @@ test.describe("version management", () => {
 			expect(after).toBe(before);
 		});
 
+		// @e2e version-management::silent-dry-run
 		test("a silent dry run reports its outcome without changing the version", async ({
 			page,
 		}) => {
@@ -176,6 +182,7 @@ test.describe("version management", () => {
 	});
 
 	test.describe("read-only surfaces", () => {
+		// @e2e version-management::failure-category-drives-http-status
 		test("the failure category drives the HTTP status (409 on a guarded downgrade)", async ({
 			page,
 		}) => {
@@ -195,13 +202,11 @@ test.describe("version management", () => {
 					data: { source: FIXTURE_SOURCE },
 				},
 			);
-			const data = (await res.json())?.ocs?.data;
-			expect(data.category).toBe("downgrade_guard");
-			// The OCS meta carries the category-derived status, never a blanket 500.
-			const meta =
-				(await res.json())?.ocs?.meta ??
-				((await res.request?.()) as never);
-			void meta;
+			const body = await res.json();
+			expect(body?.ocs?.data?.category).toBe("downgrade_guard");
+			// The category-derived status, never a blanket 500.
+			expect(res.status()).not.toBe(500);
+			expect(res.status()).toBe(409);
 		});
 
 		test("a core/shipped app is flagged and not installable on its card", async ({
@@ -222,7 +227,7 @@ test.describe("version management", () => {
 		});
 	});
 
-	// @spec openspec/changes/inventory-app-details-card/specs/version-management/spec.md
+	// @spec openspec/changes/archive/2026-11-17-inventory-app-details-card/specs/version-management/spec.md
 	test.describe("app details", () => {
 		test("opening an app's versions shows its licence and a source link", async ({
 			page,
@@ -282,7 +287,7 @@ test.describe("version management", () => {
  * `fixtureapp_items`. That table does not exist on the test instance, so its
  * size class is `new`.
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 test.describe("upgrade migration preview", () => {
 	const RELEASES = [
@@ -389,7 +394,7 @@ test.describe("upgrade migration preview", () => {
  *
  * The dry runs use the stored dry-run switch, so no files are swapped.
  *
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md
  */
 test.describe("update checks in the dry run", () => {
 	const CHECK = "Staging tests";
@@ -454,6 +459,10 @@ test.describe("update checks in the dry run", () => {
 		await expect(failed).toHaveAttribute("data-outcome", "failed");
 		await expect(failed).toContainText("HTTP 404");
 
+		// A finished install, dry runs included, returns the page to the app
+		// list with its result; choose the app again for the next version.
+		await chooseApp(page, FIXTURE_APP);
+		expect(await versionsLoaded(page), "the fixture versions load").toBe(true);
 		const passed = await dryRunCheck(page, "1.0.1");
 		await expect(passed).toHaveAttribute("data-outcome", "passed");
 		await expect(passed).toContainText("HTTP 200");

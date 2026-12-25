@@ -156,6 +156,33 @@ namespace OC\Archive {
 	}
 }
 
+namespace OC\App {
+	class Platform {
+		public function __construct(mixed ...$args) {
+		}
+	}
+
+	/**
+	 * The platform's dependency analyzer. Unit tests set `$missing` to
+	 * report unmet dependencies for an app info; unset, nothing is missing.
+	 */
+	class DependencyAnalyzer {
+		/** @var ?\Closure(array<string, mixed>, bool): list<string> */
+		public static ?\Closure $missing = null;
+
+		public function __construct(mixed ...$args) {
+		}
+
+		/**
+		 * @param array<string, mixed> $appInfo
+		 * @return list<string>
+		 */
+		public function analyze(array $appInfo, bool $ignoreMax = false): array {
+			return self::$missing === null ? [] : (self::$missing)($appInfo, $ignoreMax);
+		}
+	}
+}
+
 namespace OC\Files {
 	class FilenameValidator {
 		public function isForbidden(string $path): bool {
@@ -173,6 +200,52 @@ namespace OC\AppFramework\Bootstrap {
 
 namespace OC\DB {
 	class Connection {
+	}
+
+	/**
+	 * The server's schema wrapper; AppTableDumper builds one over an empty
+	 * schema to learn which tables an app's migrations create. Only the
+	 * constructor is real here: the unit tests inject their own schema.
+	 */
+	class SchemaWrapper implements \OCP\DB\ISchemaWrapper {
+		public function __construct(Connection $connection, ?\Doctrine\DBAL\Schema\Schema $schema = null) {
+		}
+
+		public function getTable(string $tableName): \OCP\DB\Schema\ITable {
+			throw new \LogicException('stub');
+		}
+
+		public function hasTable(string $tableName): bool {
+			throw new \LogicException('stub');
+		}
+
+		public function createTable(string $tableName): \OCP\DB\Schema\ITable {
+			throw new \LogicException('stub');
+		}
+
+		public function dropTable(string $tableName): self {
+			throw new \LogicException('stub');
+		}
+
+		public function getTables(): array {
+			throw new \LogicException('stub');
+		}
+
+		public function getTableNames(): array {
+			throw new \LogicException('stub');
+		}
+
+		public function getTableNamesWithoutPrefix(): array {
+			throw new \LogicException('stub');
+		}
+
+		public function getDatabasePlatform(): \Doctrine\DBAL\Platforms\AbstractPlatform {
+			throw new \LogicException('stub');
+		}
+
+		public function dropAutoincrementColumn(string $table, string $column): void {
+			throw new \LogicException('stub');
+		}
 	}
 
 	class MigrationService {
@@ -256,6 +329,9 @@ namespace phpseclib3\File {
 }
 
 namespace Doctrine\DBAL\Schema {
+	class Schema {
+	}
+
 	class Table {
 		/**
 		 * @param array<string, mixed> $options

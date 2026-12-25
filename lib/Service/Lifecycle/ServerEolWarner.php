@@ -29,7 +29,9 @@ use Psr\Log\LoggerInterface;
  * The thresholds already sent are kept in app config per major and date, so
  * a feed that moves the date warns again for the new date.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ *
+ * @psalm-api
  */
 class ServerEolWarner implements ServerEolWarnerInterface {
 	use NotifiesAdmins;
@@ -53,7 +55,7 @@ class ServerEolWarner implements ServerEolWarnerInterface {
 	/**
 	 * Send the warning the running major is due, if any, and say which.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 * @return int|null The threshold sent, or null when nothing was due.
 	 */
 	public function warnIfDue(): ?int {
@@ -88,7 +90,7 @@ class ServerEolWarner implements ServerEolWarnerInterface {
 		$this->notifyAdmins((new AdminNotice())
 			->withObject('server_eol', (string)$due['major'])
 			->withSubject('server_eol', ['major' => (string)$due['major'], 'date' => $due['date'], 'daysRemaining' => $due['days']])
-			->loggedAs('ServerEolWarner: failed to notify an admin', ['major' => $due['major']]));
+			->loggedAs('ServerEolWarner: failed to notify an admin', ['major' => (string)$due['major']]));
 
 		$warned[] = $entry;
 		$this->config->setValueString(Application::APP_ID, self::KEY_WARNED, (string)json_encode($warned));

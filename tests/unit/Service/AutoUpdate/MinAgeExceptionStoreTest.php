@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * One minimum-age exception per app, kept as `{version, by, at}` (releases-minimum-age D5).
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 #[CoversClass(MinAgeExceptionStore::class)]
 final class MinAgeExceptionStoreTest extends TestCase {

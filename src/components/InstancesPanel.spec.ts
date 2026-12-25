@@ -2,7 +2,7 @@
 // The Instances tab (install-multi-instance-promotion D5): one column per
 // instance in chain order, a "Differs" mark and filter, a stale remote with
 // its age and error, an older Versioniq, and a promotion from an earlier stage.
-// @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+// @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import InstancesPanel from './InstancesPanel.vue'

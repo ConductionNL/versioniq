@@ -35,7 +35,7 @@ class SnapshotInstaller {
 	 * The app cards of every managed app, as `InstallerService::getInstalledApps()` lists them.
 	 *
 	 * @return list<array<string, mixed>>
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function installedApps(): array {
 		/** @var list<array<string, mixed>> */
@@ -49,7 +49,7 @@ class SnapshotInstaller {
 	 *
 	 * @param RollbackStep $step
 	 * @return array<array-key, mixed> The installer's structured outcome.
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	public function install(array $step, bool $dryRun): array {
 		return $this->installerService->installAppVersion(new InstallRequest(

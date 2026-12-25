@@ -31,6 +31,12 @@
 		<file name="tests/stubs/OpenRegister/Mcp/RegisterMcpToolProvidersEvent.php" />
 	</stubs>
 	<issueHandlers>
+		<!-- psalm 6 asks for #[\Override] on every overriding method and for final
+		     classes. Neither is added: PHP fatals on #[\Override] when the parent
+		     method is missing, and the parents are OCP classes that differ across
+		     the Nextcloud versions this app runs on. Same as the rest of the fleet. -->
+		<MissingOverrideAttribute errorLevel="suppress"/>
+		<ClassMustBeFinal errorLevel="suppress"/>
 		<!-- VersioniqToolProvider is called by OpenRegister through IMcpToolProvider
 		     (registered on RegisterMcpToolProvidersEvent), never from this app, so
 		     psalm cannot follow its private helpers. -->
@@ -44,5 +50,18 @@
 				<file name="lib/Mcp/VersioniqToolProvider.php" />
 			</errorLevel>
 		</UnusedProperty>
+		<!-- Same reason: invokeTool() is reached only through IMcpToolProvider. -->
+		<PossiblyUnusedParam>
+			<errorLevel type="suppress">
+				<file name="lib/Mcp/VersioniqToolProvider.php" />
+			</errorLevel>
+		</PossiblyUnusedParam>
+		<!-- warnIfDue() reports the threshold it sent for callers and tests that
+		     want it; the background job that drives it needs no value. -->
+		<PossiblyUnusedReturnValue>
+			<errorLevel type="suppress">
+				<file name="lib/Kernel/Contracts/ServerEolWarnerInterface.php" />
+			</errorLevel>
+		</PossiblyUnusedReturnValue>
 	</issueHandlers>
 </psalm>

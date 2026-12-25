@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What an admin asked when installing an uploaded archive.
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
  * @covers \OCA\Versioniq\Service\Installer\UploadInstallRequest
  */
 final class UploadInstallRequestTest extends TestCase {

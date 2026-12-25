@@ -37,7 +37,7 @@ When the requested version is lower than the installed version (`version_compare
 
 #### Scenario: Upgrades are unaffected
 
-@e2e tests/e2e/version-management.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testUpgradesAreUnaffectedByTheDowngradeGuard (installed 1.0.0, 2.0.0 requested without allowDowngrade answers 200; its twin testDowngradeWithoutAcknowledgementIsRefusedBeforeAnyDownload shows the guard fires the other way) (phpunit)
 
 - GIVEN installed 2.3.0
 - WHEN 2.5.0 is requested without `allowDowngrade`
@@ -82,7 +82,7 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 
 #### Scenario: Success updates the record
 
-@e2e tests/e2e/install-effects.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/InstallFinalizerGoldenTest.php::testASuccessfulFinalizeRecordsTheVersionTheTimeAndTheSource (finalize 2.5.0 with a source; the stored record carries version, time and source; mutation-checked) (phpunit)
 
 - GIVEN `openregister` finalizes 2.5.0 successfully
 - THEN `lkg.openregister` MUST record version 2.5.0 with timestamp and source
@@ -152,6 +152,8 @@ automatic-update job, which share `InstallerService`. Code: `lib/Service/Install
 
 #### Scenario: A dry run leaves maintenance mode alone
 
+@e2e exclude covered by tests/unit/Service/InstallerDryRunSideEffectsTest.php::testDryRunNeverTakesMaintenanceMode (phpunit)
+
 - **GIVEN** maintenance mode is off
 - **WHEN** the admin runs a dry run of an install
 - **THEN** maintenance mode MUST NOT be switched on at any point
@@ -184,6 +186,8 @@ Before a real install replaces an app, Versioniq MUST keep a backup of the old a
 
 #### Scenario: Expired backups are removed
 
+@e2e exclude covered by tests/unit/Service/Installer/AppBackupStoreTest.php::testAnExpiredBackupIsNotOfferedAndIsPruned (phpunit)
+
 - **GIVEN** a backup older than `backup.keep_days`
 - **WHEN** the daily prune runs
 - **THEN** that backup MUST be removed
@@ -193,6 +197,8 @@ Before a real install replaces an app, Versioniq MUST keep a backup of the old a
 When an install ends installed-but-broken, the result MUST offer "Restore installation". Restoring MUST put back the old app folder and the app's tables from the backup made before that install, then the previous installed version and enabled state. It MUST require password confirmation. Without a backup it MUST refuse and point to a rollback instead.
 
 #### Scenario: A failed migration is undone
+
+@e2e exclude covered by tests/unit/Service/Installer/AppRestorerTest.php::testARestorePutsBackFolderTablesVersionAndEnabledStateInThatOrder (phpunit)
 
 - **GIVEN** an update of Dossiq to 0.4.50 applied one migration and then failed to finalize
 - **WHEN** the admin chooses "Restore installation" and confirms their password
@@ -205,11 +211,15 @@ The system MUST take a snapshot of every app it manages, recording per app the i
 
 #### Scenario: A snapshot precedes the night's updates
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOneSnapshotIsTakenBeforeTheFirstInstallOfASweep (phpunit)
+
 - **GIVEN** the automatic update job is about to install `openregister` 2.3.4 as the first update of tonight's sweep
 - **WHEN** the job runs
 - **THEN** a snapshot with reason `before_auto_update` MUST be stored before the install starts, recording `openregister` 2.3.0
 
 #### Scenario: An admin names a snapshot before a risky change
+
+@e2e exclude covered by tests/unit/Controller/SnapshotControllerTest.php::testANamedSnapshotIsTakenAndAudited (phpunit)
 
 - **WHEN** admin `alice` takes a snapshot named "Before the October upgrade" from the History tab and confirms her password
 - **THEN** it MUST be listed with that name and kept until she deletes it
@@ -220,6 +230,8 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 
 #### Scenario: Last night's updates are undone
 
+@e2e exclude covered by tests/unit/Service/Snapshot/RollbackRunnerTest.php::testEveryMoveIsInstalledInOrderFromTheSnapshotSource and tests/unit/Service/Snapshot/RollbackRunLogTest.php::testTheStartRowNamesTheSnapshotAndTheSteps (phpunit)
+
 - **GIVEN** last night's sweep moved `openregister` from 2.3.0 to 2.3.4 and `opencatalogi` from 1.8.0 to 1.8.2, after a `before_auto_update` snapshot
 - **WHEN** alice picks that snapshot on the History tab, runs the check, and runs the plan
 - **THEN** the page MUST install `opencatalogi` 1.8.0 and then `openregister` 2.3.0 through the standard installer, each with its own audit row
@@ -227,12 +239,16 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 
 #### Scenario: A failure stops the run
 
+@e2e exclude covered by tests/unit/Service/Snapshot/RollbackRunnerTest.php::testTheFirstFailureStopsTheRunAndTheRestAreSkipped and testContinueGoesOnAfterAFailure (phpunit)
+
 - **GIVEN** a plan with three downgrade steps where the second fails its checksum
 - **WHEN** alice runs it
 - **THEN** the first app MUST be rolled back, the second MUST be reverted to what it ran before the step, the third MUST NOT be touched
 - **AND** the dialog MUST offer "Continue with the rest"
 
 #### Scenario: Rolling back to a date
+
+@e2e exclude covered by tests/unit/Controller/SnapshotControllerTest.php::testADatePicksTheNewestSnapshotOnOrBeforeIt (phpunit)
 
 - **GIVEN** snapshots taken on 20 and 25 September
 - **WHEN** alice asks for the state of 23 September
@@ -255,6 +271,8 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 - **AND** no migration MUST have run
 
 #### Scenario: A step that already ran is not listed
+
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testAStepThatRanAndShipsAgainIsNotListed (phpunit)
 
 - **GIVEN** 2.4.0 ships steps A and B, and Nextcloud recorded A as run during an earlier install of 2.4.0 that was later downgraded
 - **WHEN** the preview is built

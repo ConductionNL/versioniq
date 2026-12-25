@@ -27,7 +27,7 @@ use OCP\IRequest;
  * targets (D5). Admin-only; writes are password-confirmed and audited, and no
  * response carries a webhook secret.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
  *
  * @psalm-api
  */
@@ -52,7 +52,7 @@ class AlertController extends OCSController {
 	 * 200: The scope, the release log and the followed apps
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/release-alerts')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/release-alerts', postfix: 'v1')]
@@ -79,7 +79,7 @@ class AlertController extends OCSController {
 	 * 400: The scope is not forge, all or off; nothing was changed
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/release-alerts/scope')]
@@ -111,7 +111,7 @@ class AlertController extends OCSController {
 	 * 400: The app or source id is not valid, or the list is full; nothing was changed
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/follow')]
@@ -140,7 +140,7 @@ class AlertController extends OCSController {
 	 * 404: The app was not followed
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/follow/{appId}')]
@@ -169,7 +169,7 @@ class AlertController extends OCSController {
 	 * 200: The targets
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/webhooks')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/webhooks', postfix: 'v1')]
@@ -190,7 +190,7 @@ class AlertController extends OCSController {
 	 * 400: A field is not valid; nothing was stored
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/webhooks')]
@@ -220,7 +220,7 @@ class AlertController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: No such target
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/webhooks/{id}')]
@@ -251,7 +251,7 @@ class AlertController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: No such target
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/webhooks/{id}')]
@@ -276,7 +276,7 @@ class AlertController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: No such target
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
 	 */
 	#[ApiRoute(verb: 'POST', url: '/api/webhooks/{id}/test')]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/webhooks/{id}/test', postfix: 'v1')]
@@ -296,7 +296,16 @@ class AlertController extends OCSController {
 	 * @return array<string, mixed>
 	 */
 	private function body(): array {
-		return array_intersect_key($this->request->getParams(), array_flip(self::FIELDS));
+		$params = $this->request->getParams();
+		$body = [];
+		foreach (self::FIELDS as $field) {
+			if (array_key_exists($field, $params)) {
+				/** @var mixed */
+				$body[$field] = $params[$field];
+			}
+		}
+
+		return $body;
 	}
 
 	private function adminUid(): ?string {

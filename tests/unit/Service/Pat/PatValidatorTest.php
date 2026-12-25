@@ -171,6 +171,35 @@ final class PatValidatorTest extends TestCase {
 		$this->assertStringContainsString('unverifiable_scope', $result->warnings[0]);
 	}
 
+	/**
+	 * The probe goes to Codeberg's own user endpoint with `Authorization: token <token>`,
+	 * the 200 is accepted, and the response carries the Codeberg-worded unverifiable-scope warning.
+	 */
+	public function testCodebergProbeUsesTheTokenAuthHeaderAndWarnsAboutScope(): void {
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getHeaders')->willReturn([]);
+		$response->method('getBody')->willReturn('{}');
+
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('get')
+			->with(
+				'https://codeberg.org/api/v1/user',
+				$this->callback(static fn (array $options): bool => ($options['headers']['Authorization'] ?? null) === 'token cb-opaque-token-value'),
+			)
+			->willReturn($response);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+		$validator = new PatValidator($clientService, $this->createMock(LoggerInterface::class), new ForgeRegistry($this->createMock(\OCP\IAppConfig::class)), $this->createMock(\OCP\IConfig::class));
+
+		$result = $validator->validate('cb-opaque-token-value', 'codeberg');
+
+		$this->assertTrue($result->ok);
+		$this->assertCount(1, $result->warnings);
+		$this->assertStringStartsWith('unverifiable_scope:', $result->warnings[0]);
+		$this->assertStringContainsString('Codeberg does not expose token permissions', $result->warnings[0]);
+	}
+
 	public function testCodebergInvalidTokenRejected(): void {
 		$validator = $this->buildValidator(401);
 
@@ -191,7 +220,7 @@ final class PatValidatorTest extends TestCase {
 	 * GitLab: a read_api token is accepted with its scopes and expiry, read
 	 * from personal_access_tokens/self.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	public function testGitlabReadApiTokenIsAcceptedWithItsExpiry(): void {
 		$result = $this->buildValidator(200, [], '{"id":7,"scopes":["read_api","read_repository"],"expires_at":"2027-01-31","active":true}')->validate('glpat-abc', 'gitlab');
@@ -205,7 +234,7 @@ final class PatValidatorTest extends TestCase {
 	/**
 	 * GitLab: a token that can write or impersonate is refused, naming the scopes.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	public function testGitlabTokenWithWriteScopesIsRejected(): void {
 		foreach ([['api'], ['read_api', 'write_repository'], ['read_api', 'sudo']] as $scopes) {

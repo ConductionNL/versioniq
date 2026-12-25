@@ -465,7 +465,7 @@ final class InstallVersionTest extends TestCase {
 	/**
 	 * An operator's smoke test fails: its result is printed and the command exits 12.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function testAFailedCheckInADryRunExitsTwelveAndPrintsEachCheck(): void {
 		$installer = $this->createMock(InstallerService::class);
@@ -528,7 +528,7 @@ final class InstallVersionTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-live-progress/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/cli-commands/spec.md
 	 */
 	public function testEachStageIsPrintedInOrderBeforeTheOutcome(): void {
 		$progress = $this->reporter();
@@ -552,7 +552,7 @@ final class InstallVersionTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-live-progress/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/cli-commands/spec.md
 	 */
 	public function testWithJsonNoStageIsPrintedAndTheListenerIsRemoved(): void {
 		$progress = $this->reporter();

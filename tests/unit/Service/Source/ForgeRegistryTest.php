@@ -143,7 +143,7 @@ final class ForgeRegistryTest extends TestCase {
 	/**
 	 * gitlab.com by default: the v4 API, Bearer tokens, the token page, the GitLab dialect.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function testGitlabDefaultsToGitlabCom(): void {
 		$registry = $this->registry();
@@ -160,7 +160,7 @@ final class ForgeRegistryTest extends TestCase {
 	/**
 	 * A self-managed host moves the web, API and token addresses with it.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function testASelfManagedGitlabHostMovesEveryAddress(): void {
 		$forge = $this->registry(['forge.gitlab.web_base' => 'https://gitlab.example.org/'])->get(ForgeRegistry::FORGE_GITLAB);
@@ -174,7 +174,7 @@ final class ForgeRegistryTest extends TestCase {
 	 * setGitlabHost stores an https host, drops the stale API override, and
 	 * an empty value goes back to gitlab.com.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function testSetGitlabHostStoresAnHttpsHostAndClearsTheApiOverride(): void {
 		$stored = ['forge.gitlab.api_base' => 'https://old.example.org/api/v4'];
@@ -209,7 +209,7 @@ final class ForgeRegistryTest extends TestCase {
 	/**
 	 * An http host, or one with credentials or a query, is refused.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function testAnHttpGitlabHostIsRefused(): void {
 		foreach (['http://gitlab.example.org', 'https://user:pass@gitlab.example.org', 'https://gitlab.example.org?x=1', 'gitlab.example.org'] as $host) {

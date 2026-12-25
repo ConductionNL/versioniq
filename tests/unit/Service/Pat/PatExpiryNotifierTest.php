@@ -117,7 +117,7 @@ final class PatExpiryNotifierTest extends TestCase {
 	/**
 	 * releases-new-release-alerts D6: a raised token alert is queued for the webhooks once; a failed one is not.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
 	 */
 	public function testARaisedAlertIsDispatchedOnceToTheWebhooks(): void {
 		$notification = $this->createMock(INotification::class);

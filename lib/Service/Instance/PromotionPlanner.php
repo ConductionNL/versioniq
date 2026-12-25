@@ -47,7 +47,7 @@ class PromotionPlanner {
 	 * manifest, or from a fresh read when $fresh is true; a refusal when it
 	 * cannot be planned.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	 * @return PromotionPlan|PromotionRefusal
 	 */
 	public function plan(string $connectionId, string $appId, bool $fresh = false): array|PromotionRefusal {
@@ -57,11 +57,12 @@ class PromotionPlanner {
 		}
 
 		$read = $fresh ? $this->freshRead($connection) : $this->reader->cached($connection);
-		if (self::unreadable($read, $fresh)) {
+		$manifest = $read['manifest'];
+		if ($manifest === null || self::unreadable($read, $fresh)) {
 			return new PromotionRefusal(PromotionService::REFUSED_UNREADABLE, Http::STATUS_BAD_GATEWAY, $read['error'] ?? RemoteInstanceReader::ERROR_UNREADABLE);
 		}
 
-		$remote = self::remoteApp($read['manifest'], $appId);
+		$remote = self::remoteApp($manifest, $appId);
 
 		return $remote === null
 			? new PromotionRefusal(PromotionService::REFUSED_NOT_ON_REMOTE, Http::STATUS_CONFLICT, sprintf('%s does not run %s.', $connection->name, $appId))
@@ -71,7 +72,7 @@ class PromotionPlanner {
 	/**
 	 * The local install of the planned version, with the earlier stage's source and recorded digest.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	 *
 	 * @param PromotionPlan $plan
 	 */

@@ -56,7 +56,7 @@ use ReflectionMethod;
  * @uses \OCA\Versioniq\Service\Installer\InstallOptions
  * @uses \OCA\Versioniq\Service\Installer\PinChoice
  * @uses \OCA\Versioniq\BackgroundJob\JobRuntime
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 final class AutoUpdateJobSecurityTest extends TestCase {
 	use BuildsByParameterName;
@@ -161,6 +161,20 @@ final class AutoUpdateJobSecurityTest extends TestCase {
 		$this->snapshot(['openregister' => ['state' => AdvisoryService::STATE_NONE, 'recommendedVersion' => null]]);
 		$this->source(['2.3.5', '2.4.0']);
 		$this->mocks['installerService']->expects($this->never())->method('installAppVersion');
+
+		$this->runJob();
+	}
+
+	/**
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	public function testAnAffectedAppWithoutAPolicyIsNeverInstalled(): void {
+		$this->mocks['pinStore']->method('get')->willReturn(null);
+		// `calendar` has no policy (only `openregister` does) and the snapshot finds it affected.
+		$this->snapshot(['calendar' => ['appId' => 'calendar', 'installedVersion' => '5.0.0', 'recommendedVersion' => '5.0.2'] + self::affected()]);
+		$this->source(['5.0.2']);
+		$this->mocks['installerService']->expects($this->never())->method('installAppVersion');
+		$this->mocks['notifier']->expects($this->never())->method('notifySuccess');
 
 		$this->runJob();
 	}

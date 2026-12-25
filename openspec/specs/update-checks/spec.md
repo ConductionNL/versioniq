@@ -20,6 +20,8 @@ A dry run MUST validate the unpacked package's `appinfo/info.xml` with the same 
 
 #### Scenario: A dry run catches a missing PHP extension
 
+@e2e exclude covered by tests/unit/Service/InstallerDryRunSideEffectsTest.php::testASignedDryRunValidatesTheUnpackedPackageAndChangesNothing, data set "a PHP extension is missing" (phpunit)
+
 - **GIVEN** the App Store package of `openregister` 2.4.0 requires a PHP extension the server lacks
 - **WHEN** an admin runs a dry run of 2.4.0 from the picker
 - **THEN** the result MUST report the failed dependency check
@@ -36,6 +38,8 @@ An admin MUST be able to add, edit and remove up to 10 verdict checks on the Set
 - **THEN** the result MUST list "Staging tests" as failed with status 404
 
 #### Scenario: An operator's smoke test runs on the unpacked package
+
+@e2e exclude covered by tests/unit/Service/Checks/CheckRunnerTest.php::testTheCommandRunsInTheUnpackedPackage and tests/unit/Command/InstallVersionTest.php::testAFailedCheckInADryRunExitsTwelveAndPrintsEachCheck (phpunit)
 
 - **GIVEN** `config.php` defines a command check "Lint" running `/opt/checks/lint.sh {path}` with a timeout of 30 s
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.0 --dry-run`

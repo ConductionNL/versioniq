@@ -160,9 +160,9 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 *
 	 * @param array<string, mixed> $evaluated
 	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
-	 * @return list<array{version: string, changelog: ?string, serverCompatible?: ?bool, releasedAt?: ?string}>
+	 * @return list<array{version: string, changelog: ?string, changelogLanguage?: ?string, serverCompatible?: ?bool, serverTooNew?: bool, releasedAt?: ?string, downloads?: ?int, platformSpec?: ?string, phpSpec?: ?string, phpCompatible?: ?bool, sourcePreRelease?: true, sourceLts?: true}>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#2.1
 	 */
 	private function versionsForFix(array $evaluated, array $app): array {
 		if (($evaluated['state'] ?? null) !== self::STATE_VULNERABLE || ($evaluated['recommendedVersion'] ?? null) === null) {
@@ -198,6 +198,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 *                              the work off the request path does not silently shrink what the
 	 *                              feature covers.
 	 * @return array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}>
+	 * @psalm-suppress ArgumentTypeCoercion The feed still holds raw NCSC-NL records here; NcscCorrelation::prepare() normalises them per target before they are matched.
 	 */
 	public function correlateAll(?float $budgetSeconds = null): array {
 		$deadline = microtime(true) + ($budgetSeconds ?? self::CORRELATE_ALL_BUDGET_SECONDS);
@@ -216,14 +217,25 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * Every advisory in the central feed, by app id; a feed read only in part
 	 * is logged and used as far as it goes.
 	 *
+	 * A feed that answered with an error before yielding a single record was
+	 * not read at all. Correlating against that empty map would report every
+	 * app and the server as clean and store the sweep as `ok`, so it throws
+	 * instead: the refresh job then records the sweep as `failed` with its
+	 * time and keeps the previous snapshot.
+	 *
 	 * ONE fetch for the whole sweep. The advisories that actually exist are
 	 * published centrally, not per app, so asking each app's own source was
 	 * asking 87 of 88 apps a question their source cannot answer (#166).
 	 *
 	 * @return array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>
+	 * @throws \RuntimeException when the feed answered with an error and no record at all
+	 * @spec openspec/specs/security-advisory-correlation/spec.md#requirement-the-check-line-says-whether-the-last-sweep-succeeded
 	 */
 	private function feedAdvisories(): array {
 		$feed = $this->matching->advisoryFeed->fetchAll();
+		if ($feed['error'] !== null && $feed['advisories'] === []) {
+			throw new \RuntimeException('The Nextcloud advisory feed could not be read: ' . $feed['error']);
+		}
 		if ($feed['error'] !== null) {
 			$this->logger->warning('AdvisoryService: the Nextcloud advisory feed could not be read in full', [
 				'message' => $feed['error'],
@@ -238,7 +250,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * admin switched NCSC-NL checks on; otherwise the feed as it is, and no
 	 * request goes to NCSC-NL.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<string, list<array<string, mixed>>> $feed The Nextcloud feed's records per target.
 	 * @return array<string, list<array<string, mixed>>>
 	 */
@@ -368,6 +380,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 *                                                                                                                                                                                                                                  of the contract rather than an optional extra.
 	 * @param list<string> $availableVersions
 	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
+	 * @psalm-suppress ArgumentTypeCoercion NcscCorrelation::prepare() returns the normalised records the matching helpers take.
 	 */
 	public function evaluate(string $installedVersion, array $advisories, array $availableVersions): array {
 		if ($advisories === []) {
@@ -458,7 +471,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * Whether one advisory affects the installed version, and its branch
 	 * patch when it carries a patch list.
 	 *
-	 * @param array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string} $advisory
+	 * @param array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string, match?: string} $advisory
 	 * @return array{0: bool, 1: ?string}
 	 */
 	private function assess(string $installedVersion, array $advisory): array {
@@ -499,6 +512,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 *
 	 * @param list<array{id: string, severity: string, summary: string, affected?: list<string>, firstPatchedVersion?: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $advisories
 	 * @return list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string}>
+	 * @psalm-suppress InvalidReturnType, InvalidReturnStatement The summary keeps relatedIds and the NCSC-NL extras (SUMMARY_EXTRAS) on top of the declared keys.
 	 */
 	private function summarise(array $advisories): array {
 		// No array_values(): $advisories is already a list, so mapping it
@@ -525,7 +539,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * @param list<bool> $affects Per advisory, in the same order
 	 * @return list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
 	 */
 	private function history(array $advisories, array $affects): array {
 		$history = [];
@@ -544,7 +558,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * @param array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool} $a
 	 * @param array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool} $b
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.2
 	 */
 	private static function newestFirst(array $a, array $b): int {
 		$byDate = strcmp((string)$b['publishedAt'], (string)$a['publishedAt']);
@@ -718,9 +732,9 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * source of its own, so it never reads as clean (sources-gitlab-forge D6).
 	 *
 	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
-	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $feedAdvisories The feed's advisories for this app.
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $feedAdvisories The feed's advisories for this app.
 	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
-	 * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
 	 */
 	private function withoutAdvisorySource(array $app, array $feedAdvisories): array {
 		$reason = sprintf('No advisory source: %s publishes no repository security advisories.', $app['binding']->getForge());
@@ -733,7 +747,7 @@ class AdvisoryService implements AdvisoryServiceInterface {
 	 * an empty feed gives the empty result. `$error` is carried on either.
 	 *
 	 * @param array{id: string, installed: string, source: SourceInterface, binding: SourceBinding} $app The app, its installed version, source and binding.
-	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>}> $feedAdvisories The feed's advisories for this app.
+	 * @param list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions?: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}> $feedAdvisories The feed's advisories for this app.
 	 * @return array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>, recommendedVersion: ?string, error: ?string, history?: list<array{id: string, severity: string, summary: string, cveIds: list<string>, publishedAt: ?string, url: ?string, affectsInstalled: bool}>, fixStatus?: ?string}
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
 	 */

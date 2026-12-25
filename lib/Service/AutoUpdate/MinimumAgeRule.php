@@ -18,7 +18,9 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * a date is not treated as old: a forge draft published without one is exactly
  * the new release the hold exists for.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
+ *
+ * @psalm-api
  */
 class MinimumAgeRule {
 	public function __construct(
@@ -31,7 +33,7 @@ class MinimumAgeRule {
 	 *
 	 * @param array{version: string, releasedAt?: ?string} $entry A version entry.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function releasedAt(string $appId, array $entry, \DateTimeImmutable $now): \DateTimeImmutable {
 		$released = $entry['releasedAt'] ?? null;
@@ -49,10 +51,10 @@ class MinimumAgeRule {
 	/**
 	 * When the version may be installed: released plus the minimum age.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public static function eligibleAt(\DateTimeImmutable $releasedAt, int $minAgeDays): \DateTimeImmutable {
-		return $releasedAt->modify('+' . max(0, $minAgeDays) . ' days');
+		return $releasedAt->add(new \DateInterval('P' . max(0, $minAgeDays) . 'D'));
 	}
 
 	/**
@@ -60,7 +62,7 @@ class MinimumAgeRule {
 	 *
 	 * @param array{version: string, releasedAt?: ?string} $entry A version entry.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function isHeld(string $appId, array $entry, int $minAgeDays, \DateTimeImmutable $now): bool {
 		if ($minAgeDays <= 0) {

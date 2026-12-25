@@ -32,8 +32,8 @@ use ReflectionMethod;
  * @covers \OCA\Versioniq\Controller\UploadController
  * @uses \OCA\Versioniq\Controller\ChecksAdmin
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
- * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
  */
 final class UploadControllerTest extends TestCase {
 	/** @var IRequest&MockObject */
@@ -152,7 +152,7 @@ final class UploadControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
 	public function testAnUploadTheStoreSignatureVerifiesIsReportedSigned(): void {
 		$inspected = ['token' => 't', 'appId' => 'myapp', 'version' => '2.1.0', 'sha256' => str_repeat('a', 64)];

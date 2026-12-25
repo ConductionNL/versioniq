@@ -25,7 +25,7 @@ use OCA\Versioniq\Service\Policy\Policy;
  * the notice group, and is planned no earlier than the notice period after
  * that announcement.
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  *
  * @psalm-api
  */
@@ -46,7 +46,7 @@ class ProposalService {
 	/**
 	 * Recomputes and stores the proposals for every app with a policy.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @param array<string, array{installedVersion: string, versions: list<array<string, mixed>>|null}> $versionLists per app, from the sweep
 	 */
 	public function refresh(array $versionLists, \DateTimeImmutable $now): void {
@@ -58,7 +58,7 @@ class ProposalService {
 			if ($policy->level === Policy::LEVEL_NONE || !isset($versionLists[$appId])) {
 				continue;
 			}
-			$outcome = $this->proposalFor($appId, $policy, $versionLists[$appId], $previous[$appId] ?? null, $now);
+			$outcome = $this->proposalFor($appId, ['policy' => $policy, 'listing' => $versionLists[$appId], 'previous' => $previous[$appId] ?? null], $now);
 			if ($outcome instanceof ProposedUpdate) {
 				$proposals[$appId] = $outcome;
 			} else {
@@ -72,38 +72,60 @@ class ProposalService {
 	/**
 	 * The proposal for one app, or the reason it has none.
 	 *
-	 * @param array{installedVersion: string, versions: list<array<string, mixed>>|null} $listing
+	 * @param array{policy: Policy, listing: array{installedVersion: string, versions: list<array<string, mixed>>|null}, previous: ProposedUpdate|null} $inputs
 	 */
-	private function proposalFor(string $appId, Policy $policy, array $listing, ?ProposedUpdate $previous, \DateTimeImmutable $now): ProposedUpdate|string {
-		if ($this->stores->pinStore->get($appId) !== null) {
-			return self::REASON_PINNED;
-		}
-		if ($listing['versions'] === null) {
-			return self::REASON_SOURCE_ERROR;
+	private function proposalFor(string $appId, array $inputs, \DateTimeImmutable $now): ProposedUpdate|string {
+		['policy' => $policy, 'listing' => $listing, 'previous' => $previous] = $inputs;
+		$reason = $this->listingReason($appId, $listing);
+		if ($reason !== null) {
+			return $reason;
 		}
 
 		$installed = $listing['installedVersion'];
-		$notes = self::notesByVersion($listing['versions']);
+		$notes = self::notesByVersion($listing['versions'] ?? []);
 		$candidate = $this->selector->select($installed, array_map('strval', array_keys($notes)), $policy->level);
-		if ($candidate === null) {
-			return self::REASON_NO_CANDIDATE;
-		}
-		if ($this->stores->attemptLedger->hasAttempted($appId, $candidate)) {
-			return self::REASON_BLOCKED;
+		$reason = $this->candidateReason($appId, $candidate);
+		if ($reason !== null || $candidate === null) {
+			return $reason ?? self::REASON_NO_CANDIDATE;
 		}
 
-		$target = $this->keptTarget($appId, $previous, $installed, $notes) ?? $candidate;
-		$proposal = self::planned($appId, $installed, $target, $previous, $notes, $now);
+		$facts = ['appId' => $appId, 'previous' => $previous, 'installed' => $installed, 'notes' => $notes];
+		$facts['target'] = $this->keptTarget($facts) ?? $candidate;
 
-		return $this->scheduled($proposal, $policy, $now);
+		return $this->scheduled($this->plannedProposal($facts, $now), $policy, $now);
 	}
 
 	/**
-	 * A planned proposal for the target, carrying over the times of an unchanged previous one.
+	 * Why the app's listing gives no proposal at all (pinned, or the source failed), or null.
 	 *
-	 * @param array<string, string> $notes
+	 * @param array{installedVersion: string, versions: list<array<string, mixed>>|null} $listing
 	 */
-	private static function planned(string $appId, string $installed, string $target, ?ProposedUpdate $previous, array $notes, \DateTimeImmutable $now): ProposedUpdate {
+	private function listingReason(string $appId, array $listing): ?string {
+		if ($this->stores->pinStore->get($appId) !== null) {
+			return self::REASON_PINNED;
+		}
+
+		return $listing['versions'] === null ? self::REASON_SOURCE_ERROR : null;
+	}
+
+	/**
+	 * Why the selected candidate gives no proposal (none, or it was already attempted), or null.
+	 */
+	private function candidateReason(string $appId, ?string $candidate): ?string {
+		if ($candidate === null) {
+			return self::REASON_NO_CANDIDATE;
+		}
+
+		return $this->stores->attemptLedger->hasAttempted($appId, $candidate) ? self::REASON_BLOCKED : null;
+	}
+
+	/**
+	 * The proposal for the target, keeping the earlier proposal's dates when it is the same one.
+	 *
+	 * @param array{appId: string, previous: ProposedUpdate|null, installed: string, notes: array<string, string>, target: string} $facts
+	 */
+	private function plannedProposal(array $facts, \DateTimeImmutable $now): ProposedUpdate {
+		['appId' => $appId, 'previous' => $previous, 'installed' => $installed, 'notes' => $notes, 'target' => $target] = $facts;
 		$same = $previous !== null && $previous->toVersion === $target && $previous->fromVersion === $installed;
 
 		return new ProposedUpdate(
@@ -124,19 +146,29 @@ class ProposalService {
 	 * still listed, still newer than the installed version, not attempted and
 	 * not declined; null otherwise.
 	 *
-	 * @param array<string, string> $notes
+	 * @param array{appId: string, previous: ProposedUpdate|null, installed: string, notes: array<string, string>} $facts
 	 */
-	private function keptTarget(string $appId, ?ProposedUpdate $previous, string $installed, array $notes): ?string {
-		if ($previous === null || ($previous->announcedAt === null && $previous->status !== ProposedUpdate::STATUS_APPROVED)) {
+	private function keptTarget(array $facts): ?string {
+		$previous = $facts['previous'];
+		if ($previous === null || !self::keepsTarget($previous)) {
 			return null;
 		}
-		$kept = $previous->toVersion;
-		$valid = array_key_exists($kept, $notes)
-			&& version_compare($kept, $installed, '>')
-			&& !$this->stores->attemptLedger->hasAttempted($appId, $kept)
-			&& $this->proposals->declineOf($appId, $kept) === null;
 
-		return $valid ? $kept : null;
+		return $this->stillValid($previous->toVersion, $facts) ? $previous->toVersion : null;
+	}
+
+	private static function keepsTarget(ProposedUpdate $previous): bool {
+		return $previous->announcedAt !== null || $previous->status === ProposedUpdate::STATUS_APPROVED;
+	}
+
+	/**
+	 * @param array{appId: string, installed: string, notes: array<string, string>, previous?: ProposedUpdate|null} $facts
+	 */
+	private function stillValid(string $kept, array $facts): bool {
+		return array_key_exists($kept, $facts['notes'])
+			&& version_compare($kept, $facts['installed'], '>')
+			&& !$this->stores->attemptLedger->hasAttempted($facts['appId'], $kept)
+			&& $this->proposals->declineOf($facts['appId'], $kept) === null;
 	}
 
 	/**
@@ -151,23 +183,12 @@ class ProposalService {
 			return $proposal->with(ProposedUpdate::STATUS_DECLINED, null, $proposal->announcedAt, $decline);
 		}
 
-		$noticeDays = $this->stores->settingsStore->getNoticeDays();
-		$announcedAt = $noticeDays > 0 && $proposal->announcedAt === null ? self::iso($now) : $proposal->announcedAt;
-		$earliest = $this->earliestStart($noticeDays, $announcedAt, $now);
-		$plannedFor = $this->nextOpening($earliest);
-
+		$notice = $this->notice($proposal, $now);
 		$approval = $this->proposals->approval($proposal->appId);
-		$status = match (true) {
-			($approval['version'] ?? null) === $proposal->toVersion => ProposedUpdate::STATUS_APPROVED,
-			$policy->requireApproval,
-			$this->stores->settingsStore->instanceRequiresApproval($proposal->fromVersion, $proposal->toVersion) => ProposedUpdate::STATUS_AWAITING_APPROVAL,
-			$earliest > $now => ProposedUpdate::STATUS_IN_NOTICE,
-			default => ProposedUpdate::STATUS_PLANNED,
-		};
-		$decision = $status === ProposedUpdate::STATUS_APPROVED && $approval !== null ? ['by' => $approval['by'], 'at' => $approval['at']] : null;
-		$scheduled = $proposal->with($status, $plannedFor, $announcedAt, $decision);
+		$status = $this->statusFor($proposal, ['policy' => $policy, 'approval' => $approval, 'inNotice' => $notice['earliest'] > $now]);
+		$scheduled = $proposal->with($status, $this->nextOpening($notice['earliest']), $notice['announcedAt'], self::decisionFor($status, $approval));
 
-		if ($announcedAt !== null && $proposal->announcedAt === null) {
+		if ($notice['announcedAt'] !== null && $proposal->announcedAt === null) {
 			$this->notifier->notifyPlanned($scheduled, $this->stores->settingsStore->getNoticeGroup());
 		}
 
@@ -175,15 +196,49 @@ class ProposalService {
 	}
 
 	/**
-	 * The earliest moment the update may start: the end of the notice period, or now.
+	 * When the proposal is announced and the earliest moment it may run: after the notice period, which starts at the announcement.
+	 *
+	 * @return array{announcedAt: ?string, earliest: \DateTimeImmutable}
 	 */
-	private function earliestStart(int $noticeDays, ?string $announcedAt, \DateTimeImmutable $now): \DateTimeImmutable {
-		if ($noticeDays <= 0 || $announcedAt === null) {
-			return $now;
+	private function notice(ProposedUpdate $proposal, \DateTimeImmutable $now): array {
+		$noticeDays = $this->stores->settingsStore->getNoticeDays();
+		$announcedAt = $proposal->announcedAt;
+		if ($noticeDays <= 0) {
+			return ['announcedAt' => $announcedAt, 'earliest' => $now];
 		}
+
+		$announcedAt ??= self::iso($now);
 		$noticeEnds = (new \DateTimeImmutable($announcedAt))->add(new \DateInterval('P' . $noticeDays . 'D'));
 
-		return $noticeEnds > $now ? $noticeEnds : $now;
+		return ['announcedAt' => $announcedAt, 'earliest' => $noticeEnds > $now ? $noticeEnds : $now];
+	}
+
+	/**
+	 * Approved, awaiting approval, in notice or planned.
+	 *
+	 * @param array{policy: Policy, approval: array{version: string, by: string, at: string}|null, inNotice: bool} $facts The app's policy, its stored approval, and whether the notice period still runs.
+	 */
+	private function statusFor(ProposedUpdate $proposal, array $facts): string {
+		$settings = $this->stores->settingsStore;
+
+		return match (true) {
+			($facts['approval']['version'] ?? null) === $proposal->toVersion => ProposedUpdate::STATUS_APPROVED,
+			$facts['policy']->requireApproval,
+			$settings->instanceRequiresApproval($proposal->fromVersion, $proposal->toVersion) => ProposedUpdate::STATUS_AWAITING_APPROVAL,
+			$facts['inNotice'] => ProposedUpdate::STATUS_IN_NOTICE,
+			default => ProposedUpdate::STATUS_PLANNED,
+		};
+	}
+
+	/**
+	 * Who approved and when, for an approved proposal; null otherwise.
+	 *
+	 * @param array{version: string, by: string, at: string}|null $approval
+	 *
+	 * @return array{by: string, at: string}|null
+	 */
+	private static function decisionFor(string $status, ?array $approval): ?array {
+		return $status === ProposedUpdate::STATUS_APPROVED && $approval !== null ? ['by' => $approval['by'], 'at' => $approval['at']] : null;
 	}
 
 	/**

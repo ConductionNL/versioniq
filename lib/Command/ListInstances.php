@@ -26,6 +26,8 @@ use Throwable;
  * `occ versioniq:instances`: per app, the installed version on this instance
  * and on every connection, from the cached manifests or, with `--refresh`,
  * read first (install-multi-instance-promotion design D8).
+ *
+ * @psalm-api
  */
 class ListInstances extends Command {
 	public function __construct(
@@ -37,7 +39,7 @@ class ListInstances extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function configure(): void {
 		$this
@@ -48,7 +50,7 @@ class ListInstances extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$local = $this->manifest->build();
@@ -108,10 +110,12 @@ class ListInstances extends Command {
 		$versions = [];
 		/** @var mixed $app */
 		foreach ($apps as $app) {
-			if (is_array($app) && is_string($app['appId'] ?? null)) {
+			/** @var mixed $appId */
+			$appId = is_array($app) ? ($app['appId'] ?? null) : null;
+			if (is_array($app) && is_string($appId)) {
 				/** @var mixed $version */
 				$version = $app['installedVersion'] ?? null;
-				$versions[$app['appId']] = is_string($version) && $version !== '' ? $version : null;
+				$versions[$appId] = is_string($version) && $version !== '' ? $version : null;
 			}
 		}
 
@@ -148,7 +152,7 @@ class ListInstances extends Command {
 		$rows = [];
 		foreach (array_keys($appIds) as $appId) {
 			$cells = array_map(static fn (array $column): string => $column['apps'][$appId] ?? 'Not installed', $columns);
-			$rows[] = array_merge([(string)$appId], $cells, [count(array_unique($cells)) > 1 ? 'Differs' : '']);
+			$rows[] = array_merge([$appId], $cells, [count(array_unique($cells)) > 1 ? 'Differs' : '']);
 		}
 
 		return $rows;

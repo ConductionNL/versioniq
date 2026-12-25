@@ -16,7 +16,7 @@ import { lastMonth, reportCsv, SEVERITIES } from '../utils/securityReport.ts'
 // The remediation report on the History tab (audit-security-reports D6):
 // per severity what opened and how it was resolved against the deadline,
 // and the monthly trend.
-// @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+// @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 
 const REPORT_ENDPOINT = '/ocs/v2.php/apps/versioniq/api/reports/security'
 
