@@ -160,8 +160,21 @@ class Pat extends Entity {
 	 * @return array<string, mixed>
 	 */
 	public function toRedacted(): array {
-		$validated = $this->validatedScopes();
+		return $this->redactedIdentity() + [
+			'sharedWithAdmins' => $this->sharedWithAdmins,
+			'lastValidatedScopes' => $this->validatedScopes(),
+			'expiresAt' => $this->expiresAt,
+			'lastUsedAt' => $this->lastUsedAt,
+			'createdAt' => $this->createdAt,
+		];
+	}
 
+	/**
+	 * The fields that say which token this is, without the token.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function redactedIdentity(): array {
 		return [
 			'id' => $this->getId(),
 			'ownerUid' => $this->ownerUid,
@@ -170,11 +183,6 @@ class Pat extends Entity {
 			'kind' => $this->kind,
 			'forge' => $this->forge,
 			'tokenHint' => $this->tokenHint,
-			'sharedWithAdmins' => $this->sharedWithAdmins,
-			'lastValidatedScopes' => $validated,
-			'expiresAt' => $this->expiresAt,
-			'lastUsedAt' => $this->lastUsedAt,
-			'createdAt' => $this->createdAt,
 		];
 	}
 }
