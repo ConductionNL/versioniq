@@ -305,6 +305,7 @@ test.describe("background jobs", () => {
 	test("the expiry job warns once for a token nearing expiry", async ({
 		page,
 	}) => {
+		// @e2e pat-management::14-day-warning-fires-once
 		// Create a Forgejo PAT, then age its expiry to 10 days out (crosses 14d).
 		await page.request.post(
 			"/ocs/v2.php/apps/versioniq/api/pats?format=json",
@@ -362,6 +363,7 @@ test.describe("background jobs", () => {
 	test("the expiry job leaves a token with no known expiry alone", async ({
 		page,
 	}) => {
+		// @e2e pat-management::unknown-expiry-is-left-alone
 		await page.request.post(
 			"/ocs/v2.php/apps/versioniq/api/pats?format=json",
 			{

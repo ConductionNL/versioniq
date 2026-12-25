@@ -147,6 +147,8 @@ An advisory without a patched-version list MUST keep the range evaluation. Code:
 
 #### Scenario: Several lower bounds do not hide an affected version
 
+@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryServiceTest.php::testMultipleLowerBoundsDoNotClearAVulnerableInstance (phpunit)
+
 - **GIVEN** an advisory whose range reads ">= 3.5.0, >= 3.7.0, >= 4.1.0, >= 4.3.0" and whose patched versions are 3.7.25, 5.5.16, 5.6.20 and 5.7.13
 - **WHEN** the installed version is 3.6.0
 - **THEN** the app MUST be reported as affected
@@ -196,6 +198,8 @@ render the subject as "Weekly security advisory digest". Code:
 
 #### Scenario: A switched-off digest stays silent
 
+@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryDigestNotifierTest.php::testSendsNothingWhenTheDigestIsDisabled (phpunit)
+
 - **GIVEN** the admin switched the digest off
 - **WHEN** the advisory refresh job runs
 - **THEN** no `advisory_digest` notification MUST be sent
@@ -206,12 +210,16 @@ The advisory sweep and the update availability sweep MUST each store their outco
 
 #### Scenario: A failed advisory feed
 
+@e2e tests/e2e/advisory-feed-failure.spec.ts
+
 - **GIVEN** the advisory feed answered with an error at 06:00
 - **WHEN** an admin opens the Apps tab
 - **THEN** the check line MUST say the advisories could not be checked at 06:00
 - **AND** it MUST NOT read as checked
 
 #### Scenario: Some apps could not be checked for updates
+
+@e2e tests/e2e/pending-updates.spec.ts
 
 - **GIVEN** the 06:02 availability sweep could not reach the source of Pipelinq
 - **WHEN** an admin opens the Apps tab
@@ -240,6 +248,8 @@ The advisory feed setting MUST offer to import a local copy: an admin uploads a 
 When an app's advisory state names a recommended version, the card MUST offer "Update to safe version {version}". It MUST show which advisory that version resolves, and after one confirmation it MUST install that version through the normal install endpoint, with every guard of that endpoint in place. The system MUST still never install it without the admin's action.
 
 #### Scenario: An admin fixes an advisory in one action
+
+@e2e tests/e2e/advisories.spec.ts
 
 - **GIVEN** `openregister` 2.3.0 is affected by advisory GHSA-xxxx and the recommended version is 2.3.4
 - **WHEN** an admin clicks "Update to safe version 2.3.4" on the card and confirms
@@ -278,6 +288,8 @@ When an admin switched on the library check (off by default, with the setting st
 
 #### Scenario: Nothing is sent while the check is off
 
+@e2e exclude covered by tests/unit/BackgroundJob/LibraryAdvisoryJobTest.php::testSendsNothingWhileTheSwitchIsOff (phpunit)
+
 - **GIVEN** an admin never switched on the library check
 - **WHEN** the daily library job runs
 - **THEN** no request MUST be sent to OSV
@@ -305,6 +317,8 @@ When an admin switched on NCSC-NL checks (off by default), the advisory sweep MU
 - **AND** the block MUST NOT say the installed server version is affected because of it
 
 #### Scenario: The same CVE is counted once
+
+@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryServiceNcscTest.php::testASharedCveCountsOnceAndCarriesBothIds (phpunit)
 
 - **GIVEN** a Nextcloud advisory and an NCSC-NL advisory for the server that both name the same CVE id
 - **WHEN** the advisory sweep runs
@@ -349,6 +363,8 @@ For every target whose installed version is affected, the sweep MUST record a fi
 - **THEN** the `fixtureapp` block MUST say that no fixed version is published yet
 
 #### Scenario: The fix needs a newer Nextcloud
+
+@e2e exclude covered by tests/unit/Service/Advisory/FixStatusTest.php::testNeedsANewerServerWhenTheFixAndEveryLaterVersionAreIncompatible (phpunit)
 
 
 - **GIVEN** `calendar` is affected, the fix is 4.8.0, and the App Store marks 4.8.0 and every later release incompatible with this server
@@ -436,7 +452,7 @@ An admin MUST be able to assign a stored advisory to a user in the admin group o
 
 #### Scenario: No deadline set
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by src/components/SecurityReportPanel.spec.ts::"asks for last month and renders the null share with the patch policy hint" (vitest)
 
 - **GIVEN** no patch policy deadline is recorded
 - **WHEN** an admin opens the security report for this month

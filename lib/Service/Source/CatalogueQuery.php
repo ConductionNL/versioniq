@@ -24,6 +24,9 @@ use Closure;
 final class CatalogueQuery {
 	public bool $stopOnBadBody = false;
 
+	/** The page being read, counted from 1. */
+	public int $page = 1;
+
 	/**
 	 * @param Closure(int): string $endpoint
 	 */
