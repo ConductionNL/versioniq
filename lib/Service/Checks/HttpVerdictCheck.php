@@ -69,7 +69,7 @@ class HttpVerdictCheck {
 	}
 
 	/**
-	 * @return array<string, mixed>
+	 * @return array{timeout: int|float, connect_timeout: int|float, http_errors: bool, allow_redirects: bool, headers: array<string, string>, nextcloud: array{allow_local_address: bool}}
 	 */
 	private static function requestOptions(bool $allowLocal): array {
 		return [
