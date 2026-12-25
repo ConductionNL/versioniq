@@ -38,6 +38,8 @@ An admin MUST be able to set an instance default channel and a channel per app, 
 
 #### Scenario: A non-admin cannot change a channel
 
+@e2e exclude covered by tests/unit/Controller/ChannelControllerTest.php::testANonAdminIsRefusedEverywhereAndNothingChanges (phpunit)
+
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `PUT /ocs/v2.php/apps/versioniq/api/app/hermiq/channel`
 - **THEN** the response MUST be 403 and no channel MUST change
@@ -60,6 +62,8 @@ The version picker MUST show only versions with `onChannel: true`, and MUST offe
 The automatic update job MUST pass only versions with `onChannel: true` to candidate selection. With an effective channel that excludes pre-releases, no policy level, `all` included, MUST install a pre-release.
 
 #### Scenario: A policy of all skips a pre-release on a stable channel
+
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOnlyVersionsOnTheChannelReachTheSelector (phpunit)
 
 - **GIVEN** `openregister` 2.5.2 is installed with policy `all`, its effective channel is `stable`, and the source lists 2.6.0-beta.1 and 2.5.3
 - **WHEN** the job runs inside the window

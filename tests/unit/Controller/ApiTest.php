@@ -998,6 +998,32 @@ final class ApiTest extends TestCase {
 		$this->assertStringStartsWith('schedule', $response->getData()['message']);
 	}
 
+	/**
+	 * A bad schedule is refused whole: day 8 for minors sent together with a
+	 * new window is a 400 naming the minor days, and neither is written.
+	 */
+	public function testABadMinorScheduleWithANewWindowIsRefusedWhole(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default = null): mixed => match ($name) {
+				'window' => '02:00-04:00',
+				'schedule' => ['minor' => ['days' => [8]]],
+				default => $default,
+			}
+		);
+
+		$settingsStore = $this->settingsStoreMock();
+		$settingsStore->expects($this->never())->method('setWindow');
+		$settingsStore->expects($this->never())->method('setSchedule');
+		$settingsStore->expects($this->never())->method('setEnabled');
+
+		$response = $this->buildAdminController($this->createMock(InstallerService::class), $request, null, null, null, 'admin', null, $settingsStore)
+			->updateAutoUpdateSettings('1');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertStringContainsString('minor', $response->getData()['message']);
+	}
+
 	public function testUpdateAutoUpdateSettingsStoresAValidSchedule(): void {
 		$schedule = ['major' => ['days' => [6], 'monthly' => true]];
 		$request = $this->createMock(IRequest::class);

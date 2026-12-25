@@ -45,6 +45,9 @@ final class InstallerServiceAppListTest extends TestCase {
 
 	private IAppManager&MockObject $appManager;
 	private SourceBindingStore&MockObject $bindingStore;
+	/** @var array<string, string> app folders by id; an app without one has no path */
+	private array $appPaths = [];
+	private ?EnvironmentCheck $environmentCheck = null;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -64,7 +67,9 @@ final class InstallerServiceAppListTest extends TestCase {
 			['calendar', false, '5.0.1'],
 			['hermiq', false, ''],
 		]);
-		$this->appManager->method('getAppPath')->willThrowException(new \OCP\App\AppPathNotFoundException('no path'));
+		$this->appManager->method('getAppPath')->willReturnCallback(function (string $appId): string {
+			return $this->appPaths[$appId] ?? throw new \OCP\App\AppPathNotFoundException('no path');
+		});
 
 		// `hermiq` is bound to a forge source but not installed.
 		$this->bindingStore->method('listBoundAppIds')->willReturn(['hermiq', 'deck']);
@@ -84,7 +89,7 @@ final class InstallerServiceAppListTest extends TestCase {
 			'signedInstaller' => $this->createMock(SelectedReleaseInstallerService::class),
 			'externalInstaller' => $this->createMock(ExternalReleaseInstallerService::class),
 			'failureClassifier' => new FailureClassifier($this->createMock(IFactory::class)),
-			'environmentCheck' => $this->createMock(EnvironmentCheck::class),
+			'environmentCheck' => $this->environmentCheck ?? $this->createMock(EnvironmentCheck::class),
 			'pinStore' => $this->createMock(PinStore::class),
 			'userSession' => $this->createMock(IUserSession::class),
 			'timeFactory' => $this->createMock(ITimeFactory::class),
@@ -114,6 +119,25 @@ final class InstallerServiceAppListTest extends TestCase {
 		self::assertSame('enabled', $apps['deck']['state']);
 		self::assertSame('disabled', $apps['calendar']['state']);
 		self::assertSame('notInstalled', $apps['hermiq']['state']);
+	}
+
+	/**
+	 * version-management "Non-manageable app is flagged on its card": an app
+	 * folder the web server cannot write is listed with manageable false and
+	 * the reason, and the card is still there.
+	 */
+	public function testAnAppWhoseFolderIsNotWritableIsFlaggedAndStillListed(): void {
+		$this->appPaths = ['deck' => '/srv/apps/deck'];
+		$check = $this->createMock(EnvironmentCheck::class);
+		$check->method('inspect')->with('/srv/apps/deck')->willReturn(['manageable' => false, 'warning' => 'The app folder is not writable, installs will fail.']);
+		$this->environmentCheck = $check;
+
+		$apps = $this->appsById();
+
+		self::assertArrayHasKey('deck', $apps);
+		self::assertFalse($apps['deck']['manageable']);
+		self::assertSame('The app folder is not writable, installs will fail.', $apps['deck']['warning']);
+		self::assertSame('enabled', $apps['deck']['state']);
 	}
 
 	public function testDisabledAppKeepsItsInstalledVersionAndANotInstalledAppHasNone(): void {
@@ -221,9 +245,9 @@ final class InstallerServiceAppListTest extends TestCase {
 		self::assertSame('agpl, mit', $apps['calendar']['licence']);
 		self::assertSame(['website' => null, 'repository' => null, 'bugs' => null], $apps['calendar']['links']);
 
-		// An app the server does not know (bound, not installed) has an empty card.
-		self::assertSame('', $apps['hermiq']['author']);
-		self::assertSame('', $apps['hermiq']['licence']);
+		// An app the server does not know (bound, not installed) declares nothing: null, not ''.
+		self::assertNull($apps['hermiq']['author']);
+		self::assertNull($apps['hermiq']['licence']);
 		self::assertSame(['website' => null, 'repository' => null, 'bugs' => null], $apps['hermiq']['links']);
 	}
 
@@ -245,7 +269,7 @@ final class InstallerServiceAppListTest extends TestCase {
 			\OC_App::$allApps = [];
 		}
 
-		self::assertSame('', $apps['deck']['author']);
+		self::assertNull($apps['deck']['author']);
 	}
 
 	/**

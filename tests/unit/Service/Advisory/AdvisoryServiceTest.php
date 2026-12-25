@@ -453,7 +453,8 @@ final class AdvisoryServiceTest extends TestCase {
 			$logged[] = [$message, $context];
 		});
 		$feed = $this->createMock(NextcloudAdvisoryFeed::class);
-		$feed->method('fetchAll')->willReturn(['advisories' => [], 'error' => 'page 2 failed']);
+		// Page 1 was read (one record for an app that is not enabled), page 2 failed.
+		$feed->method('fetchAll')->willReturn(['advisories' => ['calendar' => [$this->feedAdvisory('GHSA-cal1', ['5.1.3'])]], 'error' => 'page 2 failed']);
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getEnabledApps')->willReturn(['mail', 'deck']);
 		$appManager->method('getAppVersion')->willReturn('1.0.0');
@@ -482,6 +483,24 @@ final class AdvisoryServiceTest extends TestCase {
 			['AdvisoryService: correlation failed for app', ['app' => 'mail', 'message' => 'store down']],
 			['AdvisoryService: correlation failed for app', ['app' => 'deck', 'message' => 'store down']],
 		], $logged);
+	}
+
+	/**
+	 * A feed that answered with an error before a single record is not read
+	 * at all: the sweep throws instead of reporting every app as clean, so
+	 * the refresh job records it as failed.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md#requirement-the-check-line-says-whether-the-last-sweep-succeeded
+	 */
+	public function testAFeedThatCouldNotBeReadFailsTheSweep(): void {
+		$feed = $this->createMock(NextcloudAdvisoryFeed::class);
+		$feed->method('fetchAll')->willReturn(['advisories' => [], 'error' => 'Could not read the Nextcloud advisory feed: connection refused']);
+		$service = $this->serviceWithFeed([], ['mail' => '5.5.0'], '31.0.2', $feed);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The Nextcloud advisory feed could not be read: Could not read the Nextcloud advisory feed: connection refused');
+
+		$service->correlateAll(60.0);
 	}
 
 	/**

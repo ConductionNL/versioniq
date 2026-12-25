@@ -164,11 +164,15 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: A deployment script promotes two apps
 
+@e2e exclude covered by tests/unit/Command/PromoteVersionTest.php::testTwoAppsArePromotedInOrderAndExitZero (phpunit)
+
 - **GIVEN** a connection `acceptance` that runs `openregister` 2.4.1 and `opencatalogi` 1.9.0 for longer than the waiting period
 - **WHEN** an admin runs `occ versioniq:promote acceptance openregister opencatalogi`
 - **THEN** both versions MUST be installed through the standard installer and the exit code MUST be 0
 
 #### Scenario: The waiting period stops a script
+
+@e2e exclude covered by tests/unit/Command/PromoteVersionTest.php::testTheWaitingPeriodExitsTenAndNamesTheDaysLeft (phpunit)
 
 - **GIVEN** acceptance runs `openregister` 2.4.1 for fewer days than the waiting period
 - **WHEN** an admin runs `occ versioniq:promote acceptance openregister`
