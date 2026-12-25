@@ -20,6 +20,7 @@ use OCA\Versioniq\Service\Advisory\AdvisoryReferences;
 use OCA\Versioniq\Service\Advisory\AdvisorySeverity;
 use OCA\Versioniq\Service\Advisory\AdvisorySourceInterface;
 use OCA\Versioniq\Service\Connection\ReportedHttp;
+use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -83,6 +84,8 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 		private IConfig $config,
 		private IAppConfig $appConfig,
 		private IFactory $l10nFactory,
+		private CatalogueCache $catalogueCache,
+		private IAppManager $appManager,
 	) {
 	}
 
@@ -306,9 +309,10 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * @return array<array-key, mixed>|null
 	 */
 	private function fetchAppPayload(string $appId): ?array {
-		$cached = $this->readCachedPayload($appId, false);
+		// false: a full catalogue read within the TTL did not list the app.
+		$cached = $this->knownAbsent($appId) ? false : $this->readCachedPayload($appId, false);
 		if ($cached !== null) {
-			return $cached;
+			return $cached === false ? null : $cached;
 		}
 
 		$this->catalogueOutcome = ['answered' => false, 'failure' => ''];
@@ -330,56 +334,37 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	}
 
 	/**
-	 * Returns a cached payload for the app, or null when there is none or the
-	 * stored JSON is malformed. When $ignoreTtl is false the entry is only
-	 * returned while still within its TTL (the normal fast path); when true the
-	 * age check is skipped so a stale copy can serve as a last resort during an
-	 * upstream outage.
+	 * Returns a cached payload for the app, or null when there is none. When
+	 * $ignoreTtl is false the entry is only returned while still within its
+	 * TTL (the normal fast path); when true the age check is skipped so a
+	 * stale copy can serve as a last resort during an upstream outage.
 	 *
 	 * @return array<array-key, mixed>|null
 	 */
 	private function readCachedPayload(string $appId, bool $ignoreTtl): ?array {
-		if (!$ignoreTtl && !$this->isCachedPayloadFresh($appId)) {
+		$entry = $this->catalogueCache->read($appId);
+		if ($entry === null || (!$ignoreTtl && !self::isFresh($entry['ts']))) {
 			return null;
 		}
 
-		return $this->decodeCachedPayload($appId);
+		return $entry['payload'];
 	}
 
 	/**
-	 * Whether the app's cached payload was stored within the cache TTL.
+	 * Whether something stored at this time is still within the cache TTL.
 	 */
-	private function isCachedPayloadFresh(string $appId): bool {
-		$cachedAt = (int)$this->appConfig->getValueString(
-			Application::APP_ID,
-			self::PAYLOAD_CACHE_TS_PREFIX . $appId,
-			'0',
-			lazy: true,
-		);
-
+	private static function isFresh(int $cachedAt): bool {
 		return $cachedAt > 0 && (time() - $cachedAt) < self::PAYLOAD_CACHE_TTL_SECONDS;
 	}
 
 	/**
-	 * The app's cached payload regardless of its age, or null when there is
-	 * none or the stored JSON is malformed.
-	 *
-	 * @return array<array-key, mixed>|null
+	 * Whether a full catalogue read within the TTL did not list the app, so
+	 * fetching it again cannot find it.
 	 */
-	private function decodeCachedPayload(string $appId): ?array {
-		$raw = $this->appConfig->getValueString(Application::APP_ID, self::PAYLOAD_CACHE_PREFIX . $appId, '', lazy: true);
-		if ($raw === '') {
-			return null;
-		}
+	private function knownAbsent(string $appId): bool {
+		$index = $this->catalogueCache->readIndex();
 
-		try {
-			/** @var mixed $decoded */
-			$decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-		} catch (Throwable) {
-			return null;
-		}
-
-		return is_array($decoded) ? $decoded : null;
+		return $index !== null && self::isFresh($index['ts']) && !isset($index['ids'][$appId]);
 	}
 
 	/**
@@ -389,27 +374,9 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * @param array<array-key, mixed> $payload
 	 */
 	private function writeCachedPayload(string $appId, array $payload): void {
-		try {
-			$this->appConfig->setValueString(
-				Application::APP_ID,
-				self::PAYLOAD_CACHE_PREFIX . $appId,
-				json_encode($payload, JSON_THROW_ON_ERROR),
-				lazy: true,
-			);
-			$this->appConfig->setValueString(
-				Application::APP_ID,
-				self::PAYLOAD_CACHE_TS_PREFIX . $appId,
-				(string)time(),
-				lazy: true,
-			);
-		} catch (Throwable) {
-			// Cache write problems are non-fatal by design.
-		}
+		$this->catalogueCache->write($appId, $payload);
 	}
 
-	/**
-	 * @return array<array-key, mixed>|null
-	 */
 	/**
 	 * The App Store API base URL. Defaults to the public store but MAY be
 	 * overridden via the `appstore.api_base` app config so an instance can point
@@ -433,7 +400,9 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 		);
 		$filteredQuery->stopOnBadBody = true;
 		$filtered = $this->searchCatalogue($client, $filteredQuery);
-		if ($filtered !== null) {
+		// When the whole catalogue just came back without the app, the platform
+		// catalogue is a part of it, so asking that too cannot find it.
+		if ($filtered !== null || $this->knownAbsent($appId)) {
 			return $filtered === false ? null : $filtered;
 		}
 
@@ -458,23 +427,10 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * @return array<array-key, mixed>|false|null
 	 */
 	private function searchCatalogue(IClient $client, CatalogueQuery $query): array|false|null {
-		for ($page = 1; $page <= self::MAX_PAGES; $page++) {
-			$decoded = $this->readCataloguePage($client, ($query->endpoint)($page));
-			if ($decoded === null || ($decoded === false && !$query->stopOnBadBody)) {
-				continue;
-			}
-			if ($decoded === false) {
-				return false;
-			}
-			$this->catalogueOutcome['answered'] = true;
-			// The whole catalogue arrived regardless of the filter; keep it.
-			$this->cacheCatalogueEntries($decoded);
-			$appPayload = $this->extractAppPayload($decoded, $query->appId);
-			if (is_array($appPayload)) {
-				return $appPayload;
-			}
-			if (!$this->hasPossibleNextPage($decoded, $page)) {
-				break;
+		for ($query->page = 1; $query->page <= self::MAX_PAGES; $query->page++) {
+			$answer = $this->searchPage($client, $query);
+			if ($answer !== true) {
+				return $answer;
 			}
 		}
 
@@ -482,36 +438,153 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	}
 
 	/**
-	 * Fetches and decodes one catalogue page, noting each failure for the
-	 * connection report. Null skips the page (an error status or no readable
-	 * answer); false is an empty or non-array body.
+	 * Reads one page of the query. Returns true to go on to the next page,
+	 * otherwise the lookup's answer: the payload, null when the app is not
+	 * there, or false when a bad body ends the lookup.
 	 *
-	 * @return array<array-key, mixed>|false|null
+	 * @return array<array-key, mixed>|bool|null
 	 */
-	private function readCataloguePage(IClient $client, string $endpoint): array|false|null {
+	private function searchPage(IClient $client, CatalogueQuery $query): array|bool|null {
+		$body = $this->readCataloguePage($client, ($query->endpoint)($query->page));
+		if (!is_string($body)) {
+			return self::goesOn($body, $query);
+		}
+
+		return CatalogueList::isList($body) ? $this->searchList($body, $query->appId) : $this->searchDecoded($this->decodeCataloguePage($body), $query);
+	}
+
+	/**
+	 * Whether a page that gave nothing usable lets the lookup go on: only a
+	 * bad body (false) on a query that stops on one ends it.
+	 */
+	private static function goesOn(mixed $page, CatalogueQuery $query): bool {
+		return !($page === false && $query->stopOnBadBody);
+	}
+
+	/**
+	 * Looks the app up in a decoded page (a mirror's paged envelope).
+	 *
+	 * @param array<array-key, mixed>|false|null $decoded
+	 * @return array<array-key, mixed>|bool|null
+	 */
+	private function searchDecoded(array|false|null $decoded, CatalogueQuery $query): array|bool|null {
+		if (!is_array($decoded)) {
+			return self::goesOn($decoded, $query);
+		}
+		$this->catalogueOutcome['answered'] = true;
+		// The whole catalogue arrived regardless of the filter; keep what this instance runs.
+		$this->cacheCatalogueEntries($decoded, $this->wantedIds($query->appId));
+		$appPayload = $this->extractAppPayload($decoded, $query->appId);
+		if (is_array($appPayload)) {
+			return $appPayload;
+		}
+
+		return $this->hasPossibleNextPage($decoded, $query->page) ? true : null;
+	}
+
+	/**
+	 * Looks the app up in a catalogue that arrived as one JSON list, without
+	 * decoding the list (see {@see CatalogueList}). Caches every enabled app
+	 * it carries and the ids it lists. Returns the payload, null when the list
+	 * does not carry the app (a bare list carries no paging: it is the whole
+	 * answer), or true when the list is unreadable, to try the next page.
+	 *
+	 * @return array<array-key, mixed>|bool|null
+	 */
+	private function searchList(string $body, string $appId): array|bool|null {
+		try {
+			$list = CatalogueList::read($body, $this->wantedIds($appId));
+		} catch (UnexpectedValueException) {
+			$this->noteCatalogueFailure('no readable answer');
+			return true;
+		}
+		$this->catalogueOutcome['answered'] = true;
+		foreach ($list['entries'] as $id => $entry) {
+			$this->writeCachedPayload($id, $entry);
+		}
+		$this->rememberIds($list['ids'], $appId);
+
+		return $list['entries'][$appId] ?? null;
+	}
+
+	/**
+	 * Keeps the ids of a list that carries apps besides the one asked for:
+	 * only that is the whole catalogue. Were the store to honour `filter`,
+	 * its answer would say nothing about any other app.
+	 *
+	 * @param array<string, true> $ids
+	 */
+	private function rememberIds(array $ids, string $appId): void {
+		if (array_diff_key($ids, [$appId => true]) !== []) {
+			$this->catalogueCache->writeIndex($ids);
+		}
+	}
+
+	/**
+	 * The app ids worth keeping from a catalogue: the one asked for and every
+	 * app installed here, which a sweep asks for next.
+	 *
+	 * @return array<string, true>
+	 */
+	private function wantedIds(string $appId): array {
+		$wanted = [$appId => true];
+		try {
+			foreach ($this->appManager->getEnabledApps() as $id) {
+				$wanted[$id] = true;
+			}
+		} catch (Throwable) {
+			// Without the list only the asked-for app is kept.
+		}
+
+		return $wanted;
+	}
+
+	/**
+	 * Fetches one catalogue page, noting each failure for the connection
+	 * report. Null skips the page (an error status or no answer); false is
+	 * an empty body. The body is returned undecoded.
+	 */
+	private function readCataloguePage(IClient $client, string $endpoint): string|false|null {
 		try {
 			$response = $client->get($endpoint, ['timeout' => self::FETCH_TIMEOUT_SECONDS]);
 			if ($response->getStatusCode() !== 200) {
 				$this->noteCatalogueFailure('HTTP ' . $response->getStatusCode());
 				return null;
 			}
-			$body = trim((string)$response->getBody());
-			if ($body === '') {
-				$this->noteCatalogueFailure('an empty body');
-				return false;
-			}
-			/** @var mixed $decoded */
-			$decoded = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-			if (!is_array($decoded)) {
-				$this->noteCatalogueFailure('an unexpected payload');
-				return false;
-			}
-
-			return $decoded;
+			$body = (string)$response->getBody();
 		} catch (Exception) {
 			$this->noteCatalogueFailure('no readable answer');
 			return null;
 		}
+		// Measured without trim(), which would copy a 30 MB body.
+		if (strspn($body, " \t\r\n") === strlen($body)) {
+			$this->noteCatalogueFailure('an empty body');
+			return false;
+		}
+
+		return $body;
+	}
+
+	/**
+	 * Decodes a catalogue page that is not a bare list. Null skips the page
+	 * (unreadable JSON); false is a non-array body.
+	 *
+	 * @return array<array-key, mixed>|false|null
+	 */
+	private function decodeCataloguePage(string $body): array|false|null {
+		try {
+			/** @var mixed $decoded */
+			$decoded = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+		} catch (Exception) {
+			$this->noteCatalogueFailure('no readable answer');
+			return null;
+		}
+		if (!is_array($decoded)) {
+			$this->noteCatalogueFailure('an unexpected payload');
+			return false;
+		}
+
+		return $decoded;
 	}
 
 	/**
@@ -586,15 +659,19 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * changes: entries are written through the same per-app cache with the same
 	 * TTL, so a caller asking for one app in isolation behaves exactly as before.
 	 *
+	 * Only apps installed here are kept (24 Dec 2026): writing all ~750 put
+	 * ~18 MB into the cache for apps this instance never asks about.
+	 *
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
 	 * @param array<array-key, mixed> $decoded A decoded catalogue response.
+	 * @param array<string, true> $wanted The app ids worth keeping.
 	 */
-	private function cacheCatalogueEntries(array $decoded): void {
+	private function cacheCatalogueEntries(array $decoded, array $wanted): void {
 		/** @var mixed $entry */
 		foreach ($this->catalogueEntries($decoded) ?? [] as $entry) {
 			/** @var mixed $id */
 			$id = is_array($entry) ? ($entry['id'] ?? null) : null;
-			if (is_string($id) && $id !== '') {
+			if (is_string($id) && isset($wanted[$id])) {
 				/** @var array<array-key, mixed> $entry */
 				$this->writeCachedPayload($id, $entry);
 			}

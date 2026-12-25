@@ -171,6 +171,35 @@ final class PatValidatorTest extends TestCase {
 		$this->assertStringContainsString('unverifiable_scope', $result->warnings[0]);
 	}
 
+	/**
+	 * The probe goes to Codeberg's own user endpoint with `Authorization: token <token>`,
+	 * the 200 is accepted, and the response carries the Codeberg-worded unverifiable-scope warning.
+	 */
+	public function testCodebergProbeUsesTheTokenAuthHeaderAndWarnsAboutScope(): void {
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getHeaders')->willReturn([]);
+		$response->method('getBody')->willReturn('{}');
+
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('get')
+			->with(
+				'https://codeberg.org/api/v1/user',
+				$this->callback(static fn (array $options): bool => ($options['headers']['Authorization'] ?? null) === 'token cb-opaque-token-value'),
+			)
+			->willReturn($response);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+		$validator = new PatValidator($clientService, $this->createMock(LoggerInterface::class), new ForgeRegistry($this->createMock(\OCP\IAppConfig::class)), $this->createMock(\OCP\IConfig::class));
+
+		$result = $validator->validate('cb-opaque-token-value', 'codeberg');
+
+		$this->assertTrue($result->ok);
+		$this->assertCount(1, $result->warnings);
+		$this->assertStringStartsWith('unverifiable_scope:', $result->warnings[0]);
+		$this->assertStringContainsString('Codeberg does not expose token permissions', $result->warnings[0]);
+	}
+
 	public function testCodebergInvalidTokenRejected(): void {
 		$validator = $this->buildValidator(401);
 

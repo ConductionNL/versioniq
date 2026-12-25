@@ -11,6 +11,8 @@ Versioniq SHALL declare `appstore`, `github` and `advisories` in `lib/Settings/c
 
 #### Scenario: The declaration names this app and passes integriq's schema
 
+@e2e exclude covered by tests/unit/Settings/ConnectionsDeclarationTest.php::testEveryEntryHasTheShapeIntegriqValidates, testTheFileNamesThisApp, testTheKeysAreUniqueAndTheReportedOnes and testEverySettingsLinkPointsAtAnAnchorThePageRenders (phpunit)
+
 - **GIVEN** `lib/Settings/connections.json`
 - **WHEN** it is validated against integriq's `connections.schema.json`
 - **THEN** it SHALL validate
