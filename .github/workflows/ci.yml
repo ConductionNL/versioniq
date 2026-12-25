@@ -89,7 +89,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@f22c81bf487722f3e92ab72e0c621ae2d814031e
 
   checks:
     # A draft pull request runs no CI (ADR-144).
