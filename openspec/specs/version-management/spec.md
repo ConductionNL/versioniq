@@ -645,6 +645,8 @@ A card whose app has a newer version this server can run MUST offer "Update to {
 
 #### Scenario: An admin updates all apps and one fails
 
+@e2e exclude covered by src/App.oneClickUpdates.spec.ts::updates all ticked apps one after the other, skips the pinned one and keeps going after a failure, and ::asks for the password once for the whole run while the confirmation window is open (vitest)
+
 - **GIVEN** `openregister`, `calendar` and `hermiq` have newer versions, `hermiq` is pinned, and the `calendar` download fails its checksum
 - **WHEN** an admin clicks "Update all", keeps the default ticks, and confirms their password once
 - **THEN** `hermiq` MUST be listed unticked as pinned and MUST NOT be installed
