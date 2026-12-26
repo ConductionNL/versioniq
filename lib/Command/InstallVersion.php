@@ -114,19 +114,7 @@ class InstallVersion extends Command {
 			return self::EXIT_BAD_ARGUMENTS;
 		}
 
-		/** @var mixed $sourceOption */
-		$sourceOption = $input->getOption('source');
-		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
-		$dryRun = (bool)$input->getOption('dry-run');
-		$allowDowngrade = (bool)$input->getOption('allow-downgrade');
-		$acceptNewSha = (bool)$input->getOption('accept-new-sha');
-		$forceIncompatible = (bool)$input->getOption('force-incompatible');
-
-		$result = $this->installWithProgress(new InstallRequest(
-			new InstallTarget($appId, $version, $sourceOverride),
-			new InstallOptions(false, $dryRun, $acceptNewSha, $allowDowngrade, $forceIncompatible, CheckRunner::CONTEXT_CLI),
-			new PinChoice(null, false),
-		), $output, $json);
+		$result = $this->installWithProgress($this->requestFrom($input, ['appId' => $appId, 'version' => $version]), $output, $json);
 
 		/** @var mixed $statusCode */
 		$statusCode = $result['statusCode'] ?? null;
@@ -135,18 +123,53 @@ class InstallVersion extends Command {
 		$payload = $result['payload'] ?? [];
 		$exitCode = self::exitCodeFor($statusCode, $payload);
 
-		if ($json) {
-			$output->writeln(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
-
-			return $exitCode;
-		}
-
-		$this->renderHuman($output, $exitCode, $payload);
-		if ($forceIncompatible && $exitCode === self::EXIT_INCOMPATIBLE) {
-			$this->errorOutput($output)->writeln('An override only lifts the declared maximum, so it cannot help this version: it still does not fit this server, for example because it needs a newer Nextcloud.');
-		}
+		$this->report($output, ['json' => $json, 'exitCode' => $exitCode, 'payload' => $payload, 'forced' => (bool)$input->getOption('force-incompatible')]);
 
 		return $exitCode;
+	}
+
+	/**
+	 * The install request the command's options describe.
+	 *
+	 * @param InputInterface $input The command input.
+	 * @param array{appId: string, version: string} $app The app and version to install.
+	 *
+	 * @return InstallRequest The request for the installer.
+	 */
+	private function requestFrom(InputInterface $input, array $app): InstallRequest {
+		/** @var mixed $sourceOption */
+		$sourceOption = $input->getOption('source');
+		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
+		$dryRun = (bool)$input->getOption('dry-run');
+		$allowDowngrade = (bool)$input->getOption('allow-downgrade');
+		$acceptNewSha = (bool)$input->getOption('accept-new-sha');
+		$forceIncompatible = (bool)$input->getOption('force-incompatible');
+
+		return new InstallRequest(
+			new InstallTarget($app['appId'], $app['version'], $sourceOverride),
+			new InstallOptions(false, $dryRun, $acceptNewSha, $allowDowngrade, $forceIncompatible, CheckRunner::CONTEXT_CLI),
+			new PinChoice(null, false),
+		);
+	}
+
+	/**
+	 * Print the outcome: the payload as JSON, or the human summary plus the
+	 * note that an override cannot help an incompatible version.
+	 *
+	 * @param OutputInterface $output The command output.
+	 * @param array{json: bool, exitCode: int, payload: array<string, mixed>, forced: bool} $run The outcome: whether the output is JSON, the exit code, the installer's payload and whether an incompatibility override was asked for.
+	 */
+	private function report(OutputInterface $output, array $run): void {
+		if ($run['json']) {
+			$output->writeln(json_encode($run['payload'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+
+			return;
+		}
+
+		$this->renderHuman($output, $run['exitCode'], $run['payload']);
+		if ($run['forced'] && $run['exitCode'] === self::EXIT_INCOMPATIBLE) {
+			$this->errorOutput($output)->writeln('An override only lifts the declared maximum, so it cannot help this version: it still does not fit this server, for example because it needs a newer Nextcloud.');
+		}
 	}
 
 	/**
