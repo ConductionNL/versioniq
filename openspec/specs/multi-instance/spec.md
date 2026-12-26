@@ -98,6 +98,8 @@ On this instance, an admin MUST be able to promote the version an earlier stage 
 
 #### Scenario: A promotion is rolled back
 
+@e2e exclude covered by src/App.appList.spec.ts: rolls back a promotion through the standard install flow with the downgrade confirmation (vitest) and src/dialogs/PromoteDialog.spec.ts: offers the rollback to the previous version after the promotion (vitest)
+
 - **GIVEN** production promoted `openregister` from 2.3.0 to 2.4.1 and the last-known-good record says 2.4.1
 - **WHEN** alice picks "Roll back to 2.3.0" in the promotion result
 - **THEN** the standard install flow for 2.3.0 MUST start with the downgrade dialog and its migration diff
