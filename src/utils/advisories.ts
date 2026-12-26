@@ -390,6 +390,23 @@ export function isDismissalActive (dismissal: AdvisoryDismissal | undefined, ins
  * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 export function applyTriage (row: AdvisoryCorrelation, triage: AdvisoryTriageMap, now: number = Date.now()): TriagedCorrelation {
+	const { kept, dismissed } = splitByDismissal(row, triage, now)
+	const applied: TriagedCorrelation = { ...row, advisories: kept, dismissedAdvisories: dismissed }
+	if (dismissed.length === 0 || kept.length > 0) {
+		return applied
+	}
+	return settleWhenAllDismissed(row, applied)
+}
+
+/**
+ * Splits a row's advisories into the ones still shown and the ones whose
+ * dismissal is active, each carrying its assignee.
+ *
+ * @param row The stored row.
+ * @param triage The triage map.
+ * @param now The time to judge end dates by, in milliseconds.
+ */
+function splitByDismissal (row: AdvisoryCorrelation, triage: AdvisoryTriageMap, now: number): { kept: TriagedAdvisory[], dismissed: TriagedAdvisory[] } {
 	const kept: TriagedAdvisory[] = []
 	const dismissed: TriagedAdvisory[] = []
 	for (const advisory of row.advisories ?? []) {
@@ -401,10 +418,17 @@ export function applyTriage (row: AdvisoryCorrelation, triage: AdvisoryTriageMap
 			kept.push(triaged)
 		}
 	}
-	const applied: TriagedCorrelation = { ...row, advisories: kept, dismissedAdvisories: dismissed }
-	if (dismissed.length === 0 || kept.length > 0) {
-		return applied
-	}
+	return { kept, dismissed }
+}
+
+/**
+ * The row's state once every advisory is dismissed: a pin to a vulnerable
+ * version is no longer pinned to one, an advisory-available row has none left.
+ *
+ * @param row The stored row.
+ * @param applied The row with its advisories split.
+ */
+function settleWhenAllDismissed (row: AdvisoryCorrelation, applied: TriagedCorrelation): TriagedCorrelation {
 	if (row.state === 'pinned-to-vulnerable') {
 		return { ...applied, state: 'advisory-available', recommendedVersion: null }
 	}

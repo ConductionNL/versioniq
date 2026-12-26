@@ -96,18 +96,29 @@ export async function installStep (step: RollbackStep, dryRun: boolean): Promise
 			headers: { ...ocsHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
 			body: JSON.stringify({ version }),
 		})
-		const raw = (await response.json()) as OcsInstallResponse
-		const meta = raw.ocs?.meta
-		const data = raw.ocs?.data ?? {}
-		const failed = !response.ok || meta?.status === 'failure' || (typeof meta?.statuscode === 'number' && meta.statuscode >= 400)
-		return {
-			appId: step.appId,
-			outcome: failed ? 'failed' : (dryRun ? 'checked' : 'succeeded'),
-			message: data.message || meta?.message || '',
-			orphanedMigrations: Array.isArray(data.orphanedMigrations) ? data.orphanedMigrations : [],
-		}
+		return stepOutcome(step, dryRun, response.ok, (await response.json()) as OcsInstallResponse)
 	} catch (error) {
 		return { appId: step.appId, outcome: 'failed', message: error instanceof Error ? error.message : String(error), orphanedMigrations: [] }
+	}
+}
+
+/**
+ * Reads the outcome of one install from its OCS answer.
+ *
+ * @param step The step that was posted.
+ * @param dryRun Whether the step was only checked.
+ * @param httpOk Whether the HTTP status was a success.
+ * @param raw The decoded OCS body.
+ */
+function stepOutcome (step: RollbackStep, dryRun: boolean, httpOk: boolean, raw: OcsInstallResponse): StepOutcome {
+	const meta = raw.ocs?.meta
+	const data = raw.ocs?.data ?? {}
+	const failed = !httpOk || meta?.status === 'failure' || (typeof meta?.statuscode === 'number' && meta.statuscode >= 400)
+	return {
+		appId: step.appId,
+		outcome: failed ? 'failed' : (dryRun ? 'checked' : 'succeeded'),
+		message: data.message || meta?.message || '',
+		orphanedMigrations: Array.isArray(data.orphanedMigrations) ? data.orphanedMigrations : [],
 	}
 }
 
