@@ -230,20 +230,21 @@ class AuditEntryMapper extends QBMapper {
 		}
 
 		$this->andWhereAll($qb, [
-			$this->equalsCondition($qb, ['app_id', $options['appId'] ?? null]),
-			$this->equalsCondition($qb, ['operation', $options['operation'] ?? null]),
+			['app_id', $options['appId'] ?? null],
+			['operation', $options['operation'] ?? null],
 		]);
 
 		return $this->findEntities($qb);
 	}
 
 	/**
-	 * Restricts the query to the given conditions; a null one leaves it unrestricted.
+	 * Restricts the query to each column and value pair; an empty value leaves that column unrestricted.
 	 *
-	 * @param list<string|null> $conditions The expressions, null where nothing is asked.
+	 * @param list<array{0: string, 1: string|null}> $columnsAndValues The columns and the values they must equal.
 	 */
-	private function andWhereAll(IQueryBuilder $qb, array $conditions): void {
-		foreach ($conditions as $condition) {
+	private function andWhereAll(IQueryBuilder $qb, array $columnsAndValues): void {
+		foreach ($columnsAndValues as $columnAndValue) {
+			$condition = $this->equalsCondition($qb, $columnAndValue);
 			if ($condition !== null) {
 				$qb->andWhere($condition);
 			}
