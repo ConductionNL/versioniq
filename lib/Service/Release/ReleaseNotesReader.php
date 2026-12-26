@@ -41,21 +41,25 @@ final class ReleaseNotesReader {
 	 */
 	public function isBreaking(string $notes): bool {
 		foreach (self::lines($notes) as [$line, $fenced]) {
-			if ($fenced === true) {
-				continue;
-			}
-
-			if (preg_match(self::BREAKING_FOOTER, $line) === 1) {
-				return true;
-			}
-
-			$heading = self::heading($line);
-			if ($heading !== null && preg_match(self::BREAKING_TITLE, $heading[1]) === 1) {
+			if ($fenced === false && self::marksBreaking($line)) {
 				return true;
 			}
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether a line outside a code block is a breaking-change footer or a heading that names one.
+	 */
+	private static function marksBreaking(string $line): bool {
+		if (preg_match(self::BREAKING_FOOTER, $line) === 1) {
+			return true;
+		}
+
+		$heading = self::heading($line);
+
+		return $heading !== null && preg_match(self::BREAKING_TITLE, $heading[1]) === 1;
 	}
 
 	/**
@@ -66,18 +70,45 @@ final class ReleaseNotesReader {
 	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	public function knownIssues(string $notes): ?string {
-		$level = null;
-		$collected = [];
-		foreach (self::lines($notes) as [$line, $fenced]) {
+		$lines = self::lines($notes);
+		$start = self::knownIssuesStart($lines);
+		if ($start === null) {
+			return null;
+		}
+
+		$text = self::textUnder(array_slice($lines, $start[0] + 1), $start[1]);
+
+		return $text === '' ? null : $text;
+	}
+
+	/**
+	 * The position and heading level of the first "Known issues" heading outside a code block, or null.
+	 *
+	 * @param list<array{string, bool}> $lines The notes as lines.
+	 *
+	 * @return array{int, int}|null
+	 */
+	private static function knownIssuesStart(array $lines): ?array {
+		foreach ($lines as $position => [$line, $fenced]) {
 			$heading = $fenced ? null : self::heading($line);
-			if ($level === null) {
-				if ($heading !== null && preg_match(self::KNOWN_ISSUES_TITLE, $heading[1]) === 1) {
-					$level = $heading[0];
-				}
-
-				continue;
+			if ($heading !== null && preg_match(self::KNOWN_ISSUES_TITLE, $heading[1]) === 1) {
+				return [$position, $heading[0]];
 			}
+		}
 
+		return null;
+	}
+
+	/**
+	 * The trimmed text of the lines up to the next heading of the same or a higher level.
+	 *
+	 * @param list<array{string, bool}> $lines The lines after the heading.
+	 * @param int                       $level The heading's level.
+	 */
+	private static function textUnder(array $lines, int $level): string {
+		$collected = [];
+		foreach ($lines as [$line, $fenced]) {
+			$heading = $fenced ? null : self::heading($line);
 			if ($heading !== null && $heading[0] <= $level) {
 				break;
 			}
@@ -85,9 +116,7 @@ final class ReleaseNotesReader {
 			$collected[] = $line;
 		}
 
-		$text = trim(implode("\n", $collected));
-
-		return $level === null || $text === '' ? null : $text;
+		return trim(implode("\n", $collected));
 	}
 
 	/**

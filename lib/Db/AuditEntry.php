@@ -130,22 +130,25 @@ class AuditEntry extends Entity implements JsonSerializable {
 			return null;
 		}
 
-		$advisories = [];
-		/** @var mixed $advisory */
-		foreach ($decoded as $advisory) {
-			if (!is_array($advisory)) {
-				continue;
-			}
-			/** @var mixed $id */
-			$id = $advisory['id'] ?? null;
-			/** @var mixed $severity */
-			$severity = $advisory['severity'] ?? null;
-			$advisories[] = [
-				'id' => is_scalar($id) ? (string)$id : '',
-				'severity' => is_string($severity) ? $severity : 'unknown',
-			];
-		}
+		return array_map(self::advisoryOf(...), array_values(array_filter($decoded, 'is_array')));
+	}
 
-		return $advisories;
+	/**
+	 * One stored advisory as an id and a severity, with the defaults for what is missing.
+	 *
+	 * @param array<array-key, mixed> $advisory The decoded entry.
+	 *
+	 * @return array{id: string, severity: string}
+	 */
+	private static function advisoryOf(array $advisory): array {
+		/** @var mixed $id */
+		$id = $advisory['id'] ?? null;
+		/** @var mixed $severity */
+		$severity = $advisory['severity'] ?? null;
+
+		return [
+			'id' => is_scalar($id) ? (string)$id : '',
+			'severity' => is_string($severity) ? $severity : 'unknown',
+		];
 	}
 }
