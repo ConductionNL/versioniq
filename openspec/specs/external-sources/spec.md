@@ -494,7 +494,7 @@ An admin MUST be able to bind an app to `gitlab:{path}`, where the path is a Git
 
 #### Scenario: An admin installs an app released on self-managed GitLab
 
-@e2e tests/e2e/gitlab.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceGitlabTest.php::testASelfManagedGitlabProjectIsReadFromItsOwnHostAndInstalledFromItsAssetLink (phpunit: the host set on the Sources tab, a subgroup path, releases newest first with their notes, and the matching asset link); tests/e2e/gitlab.spec.ts walks the same flow when the forge fixture runs.
 
 - **GIVEN** the admin set `https://gitlab.example.nl` as GitLab host and trusted `gitlab:gemeente/*`
 - **WHEN** the admin binds `zaakapp` to `gitlab:gemeente/team/zaakapp` and opens its versions

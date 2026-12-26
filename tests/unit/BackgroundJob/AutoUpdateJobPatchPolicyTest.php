@@ -79,8 +79,9 @@ final class AutoUpdateJobPatchPolicyTest extends TestCase {
 	 * @param array<string, string> $installed Installed version by app id.
 	 * @param array<string, list<string>> $available Listed versions by app id.
 	 * @param array<string, mixed> $rows Advisory rows by app id.
+	 * @param AutoUpdateSchedule|null $schedule The days each kind may run; every day when null.
 	 */
-	private function given(array $levels, array $installed, array $available, array $rows, ?PatchPolicy $patchPolicy): void {
+	private function given(array $levels, array $installed, array $available, array $rows, ?PatchPolicy $patchPolicy, ?AutoUpdateSchedule $schedule=null): void {
 		$this->mocks = [
 			'policyStore' => $this->createMock(PolicyStore::class),
 			'pinStore' => $this->createMock(PinStore::class),
@@ -97,7 +98,7 @@ final class AutoUpdateJobPatchPolicyTest extends TestCase {
 		];
 		$this->mocks['settingsStore']->method('isEnabled')->willReturn(true);
 		$this->mocks['settingsStore']->method('getWindow')->willReturn('01:00-05:00');
-		$this->mocks['settingsStore']->method('getSchedule')->willReturn(AutoUpdateSchedule::everyDay());
+		$this->mocks['settingsStore']->method('getSchedule')->willReturn($schedule ?? AutoUpdateSchedule::everyDay());
 		$this->mocks['advisorySettings']->method('getIntervalSeconds')->willReturn(6 * 3600);
 		$this->mocks['advisoryResults']->method('read')->willReturn(['advisories' => $rows, 'checkedAt' => self::NOW - 3600]);
 		$this->mocks['patchPolicyStore']->expects($this->once())->method('read')->willReturn($patchPolicy);
@@ -259,6 +260,28 @@ final class AutoUpdateJobPatchPolicyTest extends TestCase {
 		$this->runJob();
 
 		$this->assertSame(['deck@1.10.0'], $this->installed);
+	}
+
+	/**
+	 * Scenario "A critical fix does not wait for its kind's day": minor updates run on Saturdays only,
+	 * the job runs on a Thursday, and the critical fix (a minor step) still goes in while an
+	 * unaffected minor update of another app waits.
+	 *
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 */
+	public function testACriticalFixDoesNotWaitForItsKindsDay(): void {
+		$this->given(
+			['deck' => Policy::LEVEL_MINOR, 'openregister' => Policy::LEVEL_MINOR],
+			['deck' => '1.9.0', 'openregister' => '2.3.0'],
+			['deck' => ['1.10.0'], 'openregister' => ['2.4.0']],
+			['openregister' => self::affected('2.3.0', '2.4.0', 'critical')],
+			self::policy(['critical' => ['deadlineDays' => 3, 'handling' => 'next_window']]),
+			AutoUpdateSchedule::fromArray(['minor' => ['days' => [6]]]),
+		);
+
+		$this->runJob();
+
+		$this->assertSame(['openregister@2.4.0'], $this->installed);
 	}
 
 	public function testAManualPatchKindIsNeverAutomatic(): void {
