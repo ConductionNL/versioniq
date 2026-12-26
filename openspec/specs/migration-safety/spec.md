@@ -164,11 +164,15 @@ The last-known-good record MUST keep the version that ran before the last succes
 
 #### Scenario: An admin undoes an update made through Versioniq
 
+@e2e exclude covered by src/App.appCard.spec.ts (vitest, 'offers the version before the last install, and the last good version when it differs from both')
+
 - **GIVEN** Dossiq ran 0.4.44 and an admin updated it to 0.4.48 through Versioniq
 - **WHEN** the admin opens the Apps tab
 - **THEN** the Dossiq card MUST offer "Roll back to 0.4.44"
 
 #### Scenario: Two rollback targets
+
+@e2e exclude covered by src/App.appCard.spec.ts (vitest, 'offers the version before the last install, and the last good version when it differs from both')
 
 - **GIVEN** the last good version of Dossiq is 0.4.46, `previous` is 0.4.44 and 0.4.48 was put in place outside Versioniq
 - **WHEN** the admin opens the Apps tab
@@ -179,6 +183,8 @@ The last-known-good record MUST keep the version that ran before the last succes
 Before a real install replaces an app, Versioniq MUST keep a backup of the old app folder and of the database tables the app's own migrations created. The backup MUST be kept for the number of days set in `backup.keep_days` (default 14) and then removed. The install result MUST say that a backup was made, its size and until when it is kept. With `backup.keep_days` set to 0 no backup is made and the result MUST say so.
 
 #### Scenario: The install result names the backup
+
+@e2e exclude covered by src/components/InstallResultNotices.spec.ts (vitest, 'names the backup with its size and until when it is kept')
 
 - **GIVEN** `backup.keep_days` is 14
 - **WHEN** an admin updates Dossiq on 1 October
