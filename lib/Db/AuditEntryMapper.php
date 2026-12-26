@@ -61,7 +61,6 @@ class AuditEntryMapper extends QBMapper {
 	 * @return list<AuditEntry>
 	 */
 	public function findPage(array $filter, array $page): array {
-		['appId' => $appId, 'origin' => $origin] = $filter + ['appId' => null, 'origin' => null];
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->tableName)
@@ -70,6 +69,22 @@ class AuditEntryMapper extends QBMapper {
 			->setMaxResults($page['limit'])
 			->setFirstResult($page['offset']);
 
+		foreach ($this->pageConditions($qb, $filter) as $index => $condition) {
+			$index === 0 ? $qb->where($condition) : $qb->andWhere($condition);
+		}
+
+		return $this->findEntities($qb);
+	}
+
+	/**
+	 * The WHERE conditions the app and origin filter asks for, in order.
+	 *
+	 * @param array{appId?: string|null, origin?: string|null} $filter The page filter.
+	 *
+	 * @return list<mixed> Expressions for the query builder, empty when nothing is filtered.
+	 */
+	private function pageConditions(IQueryBuilder $qb, array $filter): array {
+		['appId' => $appId, 'origin' => $origin] = $filter + ['appId' => null, 'origin' => null];
 		$conditions = [];
 		if ($appId !== null && $appId !== '') {
 			$conditions[] = $qb->expr()->eq('app_id', $qb->createNamedParameter($appId, IQueryBuilder::PARAM_STR));
@@ -79,11 +94,8 @@ class AuditEntryMapper extends QBMapper {
 		} elseif ($origin !== null && $origin !== '') {
 			$conditions[] = $qb->expr()->eq('origin', $qb->createNamedParameter($origin, IQueryBuilder::PARAM_STR));
 		}
-		foreach ($conditions as $index => $condition) {
-			$index === 0 ? $qb->where($condition) : $qb->andWhere($condition);
-		}
 
-		return $this->findEntities($qb);
+		return $conditions;
 	}
 
 	/**
@@ -131,24 +143,32 @@ class AuditEntryMapper extends QBMapper {
 		// fetch() (associative by default) rather than fetchAssociative(): IResult
 		// has the latter only from Nextcloud 33, and info.xml supports 32.
 		while (($row = $result->fetch()) !== false) {
-			$version = $row['to_version'] ?? null;
-			if (!is_string($version) || $version === '') {
-				continue;
-			}
-			$key = match ($row['status'] ?? null) {
-				AuditEntry::STATUS_SUCCESS => 'succeeded',
-				AuditEntry::STATUS_FAILURE => 'failed',
-				default => null,
-			};
-			if ($key === null) {
-				continue;
-			}
-			$counts[$version] ??= ['succeeded' => 0, 'failed' => 0];
-			$counts[$version][$key] += (int)$row['outcome_count'];
+			$this->addOutcome($counts, $row);
 		}
 		$result->closeCursor();
 
 		return $counts;
+	}
+
+	/**
+	 * Adds one grouped row to the per-version counts; rows without a target
+	 * version or with a status other than success or failure are skipped.
+	 *
+	 * @param array<string, array{succeeded: int, failed: int}> $counts Version => counts, updated in place.
+	 * @param array<string, mixed>                              $row    One `to_version`, `status`, `outcome_count` row.
+	 */
+	private function addOutcome(array &$counts, array $row): void {
+		$version = $row['to_version'] ?? null;
+		$key = match ($row['status'] ?? null) {
+			AuditEntry::STATUS_SUCCESS => 'succeeded',
+			AuditEntry::STATUS_FAILURE => 'failed',
+			default => null,
+		};
+		if (!is_string($version) || $version === '' || $key === null) {
+			return;
+		}
+		$counts[$version] ??= ['succeeded' => 0, 'failed' => 0];
+		$counts[$version][$key] += (int)$row['outcome_count'];
 	}
 
 	/**
@@ -201,14 +221,17 @@ class AuditEntryMapper extends QBMapper {
 			$qb->andWhere($qb->expr()->lte('created_at', $qb->createNamedParameter($period->toUtc, IQueryBuilder::PARAM_STR)));
 		}
 
-		foreach (['appId' => 'app_id', 'operation' => 'operation'] as $key => $column) {
-			$value = $options[$key] ?? null;
-			if ($value !== null && $value !== '') {
-				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR)));
-			}
-		}
+		$this->andWhereEquals($qb, 'app_id', $options['appId'] ?? null);
+		$this->andWhereEquals($qb, 'operation', $options['operation'] ?? null);
 
 		return $this->findEntities($qb);
+	}
+
+	/** Restricts the query to rows whose column equals the value; null or '' leaves it unrestricted. */
+	private function andWhereEquals(IQueryBuilder $qb, string $column, ?string $value): void {
+		if ($value !== null && $value !== '') {
+			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR)));
+		}
 	}
 
 	/**
@@ -217,6 +240,24 @@ class AuditEntryMapper extends QBMapper {
 	 * @spec openspec/specs/audit-trail/spec.md
 	 */
 	public function deleteOlderThan(\DateTimeImmutable $cutoff, int $batchSize): int {
+		$ids = $this->idsOlderThan($cutoff, $batchSize);
+		if ($ids === []) {
+			return 0;
+		}
+
+		$deleteQb = $this->db->getQueryBuilder();
+		$deleteQb->delete($this->tableName)
+			->where($deleteQb->expr()->in('id', $deleteQb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
+
+		return $deleteQb->executeStatement();
+	}
+
+	/**
+	 * The ids of the oldest entries created before the cutoff, at most `$batchSize`.
+	 *
+	 * @return list<int>
+	 */
+	private function idsOlderThan(\DateTimeImmutable $cutoff, int $batchSize): array {
 		$selectQb = $this->db->getQueryBuilder();
 		$selectQb->select('id')
 			->from($this->tableName)
@@ -234,14 +275,6 @@ class AuditEntryMapper extends QBMapper {
 		}
 		$result->closeCursor();
 
-		if ($ids === []) {
-			return 0;
-		}
-
-		$deleteQb = $this->db->getQueryBuilder();
-		$deleteQb->delete($this->tableName)
-			->where($deleteQb->expr()->in('id', $deleteQb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
-
-		return $deleteQb->executeStatement();
+		return $ids;
 	}
 }
