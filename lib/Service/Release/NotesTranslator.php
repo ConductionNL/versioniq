@@ -99,11 +99,12 @@ class NotesTranslator {
 	 * The listed entry of a version, or null when the listing has none.
 	 *
 	 * @param array<int, array<string, mixed>> $versions The listed versions.
-	 * @return array<string, mixed>|null
+	 * @return array{version: string, changelog?: string|null, changelogLanguage?: string|null}|null
 	 */
 	private static function listedEntry(array $versions, string $version): ?array {
 		foreach ($versions as $listed) {
 			if ($listed['version'] === $version) {
+				/** @var array{version: string, changelog?: string|null, changelogLanguage?: string|null} $listed */
 				return $listed;
 			}
 		}

@@ -81,7 +81,7 @@ class AuditEntryMapper extends QBMapper {
 	 *
 	 * @param array{appId?: string|null, origin?: string|null} $filter The page filter.
 	 *
-	 * @return list<mixed> Expressions for the query builder, empty when nothing is filtered.
+	 * @return list<string> Expressions for the query builder, empty when nothing is filtered.
 	 */
 	private function pageConditions(IQueryBuilder $qb, array $filter): array {
 		['appId' => $appId, 'origin' => $origin] = $filter + ['appId' => null, 'origin' => null];
