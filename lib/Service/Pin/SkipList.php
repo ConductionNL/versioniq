@@ -77,18 +77,25 @@ class SkipList {
 		$entries = [];
 		/** @var mixed $entry */
 		foreach ($decoded as $entry) {
-			$version = is_array($entry) ? self::text($entry, 'version') : '';
-			if (is_array($entry) && $version !== '') {
-				$entries[] = [
-					'version' => $version,
-					'skippedBy' => self::text($entry, 'skippedBy'),
-					'skippedAt' => self::text($entry, 'skippedAt'),
-					'reason' => self::text($entry, 'reason'),
-				];
+			if (is_array($entry) && is_string($entry['version'] ?? null) && $entry['version'] !== '') {
+				$entries[] = self::entryFrom($entry);
 			}
 		}
 
 		return $entries;
+	}
+
+	/**
+	 * @param array<array-key, mixed> $entry a stored entry whose version is a non-empty string
+	 * @return array{version: string, skippedBy: string, skippedAt: string, reason: string}
+	 */
+	private static function entryFrom(array $entry): array {
+		return [
+			'version' => (string)$entry['version'],
+			'skippedBy' => self::text($entry, 'skippedBy'),
+			'skippedAt' => self::text($entry, 'skippedAt'),
+			'reason' => self::text($entry, 'reason'),
+		];
 	}
 
 	/**

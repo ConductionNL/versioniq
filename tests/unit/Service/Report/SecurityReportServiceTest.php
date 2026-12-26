@@ -136,6 +136,24 @@ final class SecurityReportServiceTest extends TestCase {
 		$this->assertSame(['month' => '2026-11', 'opened' => 0, 'resolved' => 1, 'withinDeadlineShare' => null, 'medianDays' => null], end($report['trend']));
 	}
 
+	public function testAnAdvisoryThatReopensAfterItsResolutionIsASecondExposure(): void {
+		$report = $this->service()->compute(
+			entries: [
+				AuditRows::entry(1, '2026-11-02 00:00:00', 'advisory_open', self::advisory('M-1', 'medium')),
+				AuditRows::entry(2, '2026-11-03 00:00:00', 'advisory_resolved', ['message' => 'update', 'to' => '1.0.1'] + self::advisory('M-1', 'medium')),
+				AuditRows::entry(3, '2026-11-10 00:00:00', 'advisory_open', self::advisory('M-1', 'medium')),
+				AuditRows::entry(4, '2026-11-12 00:00:00', 'advisory_resolved', ['message' => 'update', 'to' => '1.0.2'] + self::advisory('M-1', 'medium')),
+			],
+			period: AuditPeriod::fromDays('2026-11-01', '2026-11-30', ''),
+			context: ['deadlines' => array_fill_keys(SecurityReportService::SEVERITIES, null), 'retentionDays' => 365, 'retentionCut' => '2026-01-01 00:00:00', 'trackingSince' => null],
+		);
+		$medium = $report['severities']['medium'];
+
+		$this->assertSame(2, $medium['opened']);
+		$this->assertSame(2, $medium['resolvedByUpdate']);
+		$this->assertSame(1.5, $medium['medianDays']);
+	}
+
 	public function testReportReadsFromTheRetentionCutAndTheFirstOpening(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$first = AuditRows::entry(1, '2026-03-01 00:00:00', 'advisory_open', self::advisory('X', 'low'));
