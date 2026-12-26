@@ -96,9 +96,11 @@ final class ForgeReleaseSourceGitlabTest extends TestCase {
 	/**
 	 * The source over a client that answers with the recorded payload.
 	 *
+	 * @param array<string, string> $overrides Stored forge settings, keyed by the full app-config key.
+	 *
 	 * @return ForgeReleaseSource
 	 */
-	private function source(): ForgeReleaseSource {
+	private function source(array $overrides=[]): ForgeReleaseSource {
 		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn(json_encode(self::recordedReleases(), JSON_THROW_ON_ERROR));
@@ -116,13 +118,18 @@ final class ForgeReleaseSourceGitlabTest extends TestCase {
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default='', bool $lazy=false): string => ($overrides[$key] ?? $default),
+		);
+
 		return $this->buildByName(ForgeReleaseSource::class, [
 			'clientService' => $clientService,
 			'logger' => $this->createMock(LoggerInterface::class),
 			'patResolver' => $patResolver,
 			'patManager' => $this->createMock(PatManager::class),
 			'userSession' => $userSession,
-			'forgeRegistry' => new ForgeRegistry($this->createMock(\OCP\IAppConfig::class)),
+			'forgeRegistry' => new ForgeRegistry($appConfig),
 			'config' => $this->createMock(\OCP\IConfig::class),
 		]);
 	}
@@ -145,6 +152,30 @@ final class ForgeReleaseSourceGitlabTest extends TestCase {
 		$this->assertStringStartsWith('2026-10-02', (string)$byVersion['1.4.0']['releasedAt']);
 		$this->assertNull($byVersion['1.5.0']['releasedAt'], 'An upcoming release is not released yet.');
 	}
+
+	/**
+	 * Scenario "An admin installs an app released on self-managed GitLab": the host set on the Sources
+	 * tab is where a project with a subgroup path is read from, newest release first with its notes,
+	 * and the install goes to the release asset link that matches the pattern.
+	 *
+	 * @return void
+	 */
+	public function testASelfManagedGitlabProjectIsReadFromItsOwnHostAndInstalledFromItsAssetLink(): void {
+		$source  = $this->source(['forge.gitlab.web_base' => 'https://gitlab.example.nl']);
+		$binding = SourceBinding::gitlab('gemeente/team/zaakapp');
+
+		$listed = $source->listVersions('zaakapp', $binding);
+
+		$this->assertNull($listed['error']);
+		$this->assertSame('https://gitlab.example.nl/api/v4/projects/gemeente%2Fteam%2Fzaakapp/releases', explode('?', (string)$this->requested)[0]);
+		$this->assertSame(['1.5.0', '1.4.0', '1.3.0'], array_column($listed['versions'], 'version'));
+		$this->assertSame("## Changes\n- GitLab sources", array_column($listed['versions'], null, 'version')['1.4.0']['changelog']);
+
+		$release = $source->resolveRelease('zaakapp', '1.4.0', $binding);
+
+		$this->assertNotNull($release);
+		$this->assertSame('https://gitlab.example.org/group/sub/app/-/releases/v1.4.0/downloads/app-1.4.0.tar.gz', $release['download']);
+	}//end testASelfManagedGitlabProjectIsReadFromItsOwnHostAndInstalledFromItsAssetLink()
 
 	/**
 	 * The matching link is the download (its direct asset URL) and its sibling .sha256 the checksum.
