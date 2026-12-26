@@ -47,7 +47,7 @@
     "nextcloud/ocp": "^35.0",
     "phpunit/phpunit": "^10.5",
     "roave/security-advisories": "dev-latest",
-    "symfony/console": "^6.4"
+    "symfony/console": "^8.2"
   },
   "config": {
     "allow-plugins": {
