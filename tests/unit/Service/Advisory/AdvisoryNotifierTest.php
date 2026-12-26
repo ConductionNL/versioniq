@@ -102,6 +102,11 @@ final class AdvisoryNotifierTest extends TestCase {
 		];
 	}
 
+	/**
+	 * A pinned app with a new advisory raises exactly one admin notification.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md#scenario-a-new-advisory-affecting-a-pinned-version-notifies-the-admin
+	 */
 	public function testFiresNotificationForNewlyVulnerableApp(): void {
 		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturn($this->fluentNotification());
@@ -168,6 +173,11 @@ final class AdvisoryNotifierTest extends TestCase {
 		$this->assertSame(0, $notifier->notifyNewAdvisories($clean));
 	}
 
+	/**
+	 * The notifier cannot change a version: it has no installer dependency.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md#scenario-a-new-advisory-affecting-a-pinned-version-notifies-the-admin
+	 */
 	public function testNotifierHasNoVersionMutationDependency(): void {
 		// Structural guarantee behind "MUST NOT auto-update or auto-unpin":
 		// AdvisoryNotifier's constructor must not depend on any installer /
