@@ -561,7 +561,7 @@ An admin MUST be able to record on the Settings tab, through `PUT /api/patch-pol
 
 #### Scenario: A critical fix does not wait for its kind's day
 
-@e2e tests/e2e/jobs.spec.ts
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobPatchPolicyTest.php::testACriticalFixDoesNotWaitForItsKindsDay (phpunit: minor updates run on Saturdays only, the job runs on a Thursday, the critical fix is installed and another app's minor update waits); tests/e2e/jobs.spec.ts runs the same case when the forge fixture is up.
 
 - **GIVEN** critical fixes are set to `next_window`, minor updates do not run today, and `openregister` on level `minor` is affected by a critical advisory fixed in 2.4.0
 - **WHEN** the job runs inside the window today
