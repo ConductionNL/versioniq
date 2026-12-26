@@ -1594,6 +1594,31 @@ class ApiController extends OCSController {
 			return $refusal;
 		}
 
+		$input = $this->autoUpdateSettingsInput($enabled, $noticeDays, $noticeGroup, $schedule);
+		if ($input instanceof DataResponse) {
+			return $input;
+		}
+
+		$this->storeAutoUpdateSettings($input, $noticeDays, $noticeGroup);
+
+		return new DataResponse($this->storedSettingsView() + [
+			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
+			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
+		] + $this->autoUpdateCaps() + $this->scheduleView());
+	}
+
+	/**
+	 * Read and check everything an auto-update settings request carries, before
+	 * anything is stored, so a bad value leaves the settings as they were.
+	 *
+	 * @param string|null $enabled `1`/`0` for the kill switch; null leaves it untouched
+	 * @param string|null $noticeDays Days a planned update is announced before it installs
+	 * @param string|null $noticeGroup Group told of planned updates besides the admins
+	 * @param mixed $schedule The automatic update schedule
+	 *
+	 * @return array<string, mixed>|DataResponse The checked values, or the refusal to answer with
+	 */
+	private function autoUpdateSettingsInput(?string $enabled, ?string $noticeDays, ?string $noticeGroup, mixed $schedule): array|DataResponse {
 		// The null default is load-bearing, as it was with getParam() and no
 		// default: an omitted `enabled` must leave the kill switch untouched,
 		// which is a different thing from `enabled=0` turning it off.
@@ -1641,22 +1666,37 @@ class ApiController extends OCSController {
 			return self::minAgeRefusal();
 		}
 
+		return [
+			'enabled' => $enabledParam,
+			'window' => $windowParam,
+			'schedule' => $scheduleParam,
+			'defaultLevel' => $defaultLevelParam,
+			'caps' => $caps,
+			'minAgeDays' => $minAgeDays,
+		];
+	}
+
+	/**
+	 * Store the checked auto-update settings and audit the rule change.
+	 *
+	 * @param array<string, mixed> $input The values autoUpdateSettingsInput() checked
+	 * @param string|null $noticeDays Days a planned update is announced before it installs
+	 * @param string|null $noticeGroup Group told of planned updates besides the admins
+	 *
+	 * @return void
+	 */
+	private function storeAutoUpdateSettings(array $input, ?string $noticeDays, ?string $noticeGroup): void {
 		$before = $this->reports->ruleAudit === null ? [] : $this->autoUpdateRule();
 		$this->storeNotice($noticeDays, $noticeGroup);
-		$this->storeSwitchAndWindow($enabledParam, $windowParam);
-		if ($defaultLevelParam !== '') {
-			$this->autoUpdate->settingsStore->setDefaultLevel($defaultLevelParam);
+		$this->storeSwitchAndWindow($input['enabled'], $input['window']);
+		if ($input['defaultLevel'] !== '') {
+			$this->autoUpdate->settingsStore->setDefaultLevel($input['defaultLevel']);
 		}
-		$this->storeCaps($caps);
-		$this->storeSchedule($scheduleParam);
-		$this->storeMinAgeDays($minAgeDays);
+		$this->storeCaps($input['caps']);
+		$this->storeSchedule($input['schedule']);
+		$this->storeMinAgeDays($input['minAgeDays']);
 		$this->storeApprovalRule();
 		$this->reports->ruleAudit?->autoUpdateSettings($this->callerUid(), $before, $this->autoUpdateRule());
-
-		return new DataResponse($this->storedSettingsView() + [
-			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
-			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
-		] + $this->autoUpdateCaps() + $this->scheduleView());
 	}
 
 	/**
@@ -1927,22 +1967,32 @@ class ApiController extends OCSController {
 		}
 
 		$before = $this->reports->ruleAudit === null ? [] : $this->advisoryRule();
-		if ($intervalHours !== null && $intervalHours !== '') {
-			$refusal = $this->storeIntervalHours($intervalHours);
-			if ($refusal !== null) {
-				return $refusal;
-			}
+		$refusal = ($intervalHours === null || $intervalHours === '') ? null : $this->storeIntervalHours($intervalHours);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$this->storeAdvisoryFlags($digestEnabled, $librariesEnabled);
-
-		if ($ncscEnabled !== null) {
-			$store = $this->reports->stores->advisorySettingsStore;
-			$store->setNcscEnabled($this->readBinaryBool($ncscEnabled === '' ? '0' : $ncscEnabled, $store->isNcscEnabled()));
-		}
+		$this->storeNcscFlag($ncscEnabled);
 		$this->reports->ruleAudit?->advisorySettings($this->callerUid(), $before, $this->advisoryRule());
 
 		return $this->advisorySettingsResponse();
+	}
+
+	/**
+	 * Store the NCSC feed switch when the request carries it; an empty string is an explicit off.
+	 *
+	 * @param string|null $ncscEnabled `1`/`0`, or null to leave it untouched
+	 *
+	 * @return void
+	 */
+	private function storeNcscFlag(?string $ncscEnabled): void {
+		if ($ncscEnabled === null) {
+			return;
+		}
+
+		$store = $this->reports->stores->advisorySettingsStore;
+		$store->setNcscEnabled($this->readBinaryBool($ncscEnabled === '' ? '0' : $ncscEnabled, $store->isNcscEnabled()));
 	}
 
 	/**
