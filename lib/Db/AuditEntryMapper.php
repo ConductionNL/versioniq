@@ -103,7 +103,7 @@ class AuditEntryMapper extends QBMapper {
 			return null;
 		}
 
-		return (string)$qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR));
+		return $qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR));
 	}
 
 	/**
