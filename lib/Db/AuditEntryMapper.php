@@ -87,13 +87,18 @@ class AuditEntryMapper extends QBMapper {
 		['appId' => $appId, 'origin' => $origin] = $filter + ['appId' => null, 'origin' => null];
 
 		return array_values(array_filter([
-			$this->equalsCondition($qb, 'app_id', $appId),
-			$origin === self::ORIGIN_UNKNOWN ? $qb->expr()->isNull('origin') : $this->equalsCondition($qb, 'origin', $origin),
+			$this->equalsCondition($qb, ['app_id', $appId]),
+			$origin === self::ORIGIN_UNKNOWN ? $qb->expr()->isNull('origin') : $this->equalsCondition($qb, ['origin', $origin]),
 		], static fn (?string $condition): bool => $condition !== null));
 	}
 
-	/** The `column = value` expression, or null when the value is null or ''. */
-	private function equalsCondition(IQueryBuilder $qb, string $column, ?string $value): ?string {
+	/**
+	 * The `column = value` expression, or null when the value is null or ''.
+	 *
+	 * @param array{0: string, 1: string|null} $columnAndValue The column and the value it must equal.
+	 */
+	private function equalsCondition(IQueryBuilder $qb, array $columnAndValue): ?string {
+		[$column, $value] = $columnAndValue;
 		if ($value === null || $value === '') {
 			return null;
 		}
@@ -225,8 +230,8 @@ class AuditEntryMapper extends QBMapper {
 		}
 
 		$this->andWhereAll($qb, [
-			$this->equalsCondition($qb, 'app_id', $options['appId'] ?? null),
-			$this->equalsCondition($qb, 'operation', $options['operation'] ?? null),
+			$this->equalsCondition($qb, ['app_id', $options['appId'] ?? null]),
+			$this->equalsCondition($qb, ['operation', $options['operation'] ?? null]),
 		]);
 
 		return $this->findEntities($qb);

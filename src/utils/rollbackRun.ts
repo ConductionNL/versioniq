@@ -116,20 +116,27 @@ function answerFailed (answer: InstallAnswer): boolean {
 }
 
 /**
+ * The message and the orphaned migrations an install answer carries.
+ *
+ * @param answer The answer to read.
+ */
+function answerDetails (answer: InstallAnswer): Pick<StepOutcome, 'message' | 'orphanedMigrations'> {
+	const data = answer.raw.ocs?.data ?? {}
+	return {
+		message: data.message || answer.raw.ocs?.meta?.message || '',
+		orphanedMigrations: Array.isArray(data.orphanedMigrations) ? data.orphanedMigrations : [],
+	}
+}
+
+/**
  * Reads the outcome of one install from its OCS answer.
  *
  * @param step The step that was posted.
  * @param answer Whether the step was only checked, the HTTP result and the decoded OCS body.
  */
 function stepOutcome (step: RollbackStep, answer: InstallAnswer): StepOutcome {
-	const data = answer.raw.ocs?.data ?? {}
 	const succeeded = answer.dryRun ? 'checked' : 'succeeded'
-	return {
-		appId: step.appId,
-		outcome: answerFailed(answer) ? 'failed' : succeeded,
-		message: data.message || answer.raw.ocs?.meta?.message || '',
-		orphanedMigrations: Array.isArray(data.orphanedMigrations) ? data.orphanedMigrations : [],
-	}
+	return { appId: step.appId, outcome: answerFailed(answer) ? 'failed' : succeeded, ...answerDetails(answer) }
 }
 
 export type RunOptions = {
