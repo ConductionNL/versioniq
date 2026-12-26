@@ -45,7 +45,7 @@
     "conduction/hydra-gates": "^1.0",
     "cyclonedx/cyclonedx-php-composer": "^7.0",
     "nextcloud/ocp": "^35.0",
-    "phpunit/phpunit": "^10.5",
+    "phpunit/phpunit": "^13.5",
     "roave/security-advisories": "dev-latest",
     "symfony/console": "^6.4"
   },
