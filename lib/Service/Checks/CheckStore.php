@@ -300,16 +300,19 @@ class CheckStore {
 	 * @return list<string>|null
 	 */
 	private static function commandLine(mixed $command): ?array {
-		if (!is_array($command) || !array_is_list($command) || $command === []) {
+		if (!self::isStringList($command)) {
 			return null;
-		}
-		foreach ($command as $argument) {
-			if (!is_string($argument)) {
-				return null;
-			}
 		}
 		/** @var list<string> $command */
 		return trim($command[0]) === '' ? null : $command;
+	}
+
+	/** Whether the value is a non-empty list whose entries are all strings. */
+	private static function isStringList(mixed $value): bool {
+		return is_array($value)
+			&& $value !== []
+			&& array_is_list($value)
+			&& count(array_filter($value, 'is_string')) === count($value);
 	}
 
 	/**

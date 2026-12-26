@@ -1254,24 +1254,42 @@ async function loadPolicies (): Promise<void> {
  * @param payload The policies payload.
  */
 function applyPolicySettings (payload: PoliciesPayload): void {
-	autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
-	savedAutoUpdateEnabled.value = autoUpdateEnabled.value
-	autoUpdateWindowInput.value = payload.autoUpdateWindow || AUTO_UPDATE_WINDOW_DEFAULT
-	autoUpdateTimeZone.value = payload.autoUpdateTimeZone || 'UTC'
+	applyPolicySwitch(payload)
 	securityHolds.value = payload.securityHolds ?? {}
 	advisoriesFresh.value = payload.advisoriesFresh !== false
 	manualKinds.value = payload.manualKinds ?? []
 	applyRunBatching(payload)
 	applyNotice(payload.noticeDays, payload.noticeGroup, payload.approvalRequiredFor, payload.autoApplyPatches)
 	applyLastRun(payload.lastRun)
-	savedAutoUpdateWindow.value = autoUpdateWindowInput.value
-	savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? 0
-	autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
+	applyPolicyMinAge(payload.autoUpdateMinAgeDays)
 	planCheckedAt.value = payload.planCheckedAt ?? null
 	applyPolicySource(payload.autoUpdateDefaultLevel, payload.managedBy)
 	autoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
 	savedAutoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
 	autoUpdateNextRuns.value = payload.nextRuns ?? {}
+}
+
+/**
+ * Stores the auto-update kill switch, its window and time zone, and the saved copies.
+ *
+ * @param payload The policies payload.
+ */
+function applyPolicySwitch (payload: PoliciesPayload): void {
+	autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
+	savedAutoUpdateEnabled.value = autoUpdateEnabled.value
+	autoUpdateWindowInput.value = payload.autoUpdateWindow || AUTO_UPDATE_WINDOW_DEFAULT
+	savedAutoUpdateWindow.value = autoUpdateWindowInput.value
+	autoUpdateTimeZone.value = payload.autoUpdateTimeZone || 'UTC'
+}
+
+/**
+ * Stores the minimum age of a release before it installs, and its input copy.
+ *
+ * @param minAgeDays The stored minimum age in days, when there is one.
+ */
+function applyPolicyMinAge (minAgeDays: number | null | undefined): void {
+	savedAutoUpdateMinAge.value = minAgeDays ?? 0
+	autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
 }
 
 /**
