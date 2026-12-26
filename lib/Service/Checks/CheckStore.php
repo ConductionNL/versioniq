@@ -280,17 +280,8 @@ class CheckStore {
 	 */
 	private function configuredCommand(array $entry): ?UpdateCheck {
 		$name = $entry['name'] ?? null;
-		$command = $entry['command'] ?? null;
-		if (!is_string($name) || trim($name) === '' || !is_array($command) || !array_is_list($command) || $command === []) {
-			return null;
-		}
-		foreach ($command as $argument) {
-			if (!is_string($argument)) {
-				return null;
-			}
-		}
-		/** @var list<string> $command */
-		if (trim($command[0]) === '') {
+		$command = self::commandLine($entry['command'] ?? null);
+		if (!is_string($name) || trim($name) === '' || $command === null) {
 			return null;
 		}
 		$apps = self::appList($entry['apps'] ?? []);
@@ -300,6 +291,25 @@ class CheckStore {
 		}
 
 		return UpdateCheck::command(trim($name), $command, $apps, $timeout);
+	}
+
+	/**
+	 * The command of a configured check: a non-empty list of strings whose
+	 * first one (the program) is not blank, or null.
+	 *
+	 * @return list<string>|null
+	 */
+	private static function commandLine(mixed $command): ?array {
+		if (!is_array($command) || !array_is_list($command) || $command === []) {
+			return null;
+		}
+		foreach ($command as $argument) {
+			if (!is_string($argument)) {
+				return null;
+			}
+		}
+		/** @var list<string> $command */
+		return trim($command[0]) === '' ? null : $command;
 	}
 
 	/**
