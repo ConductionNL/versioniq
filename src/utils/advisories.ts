@@ -390,7 +390,7 @@ export function isDismissalActive (dismissal: AdvisoryDismissal | undefined, ins
  * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 export function applyTriage (row: AdvisoryCorrelation, triage: AdvisoryTriageMap, now: number = Date.now()): TriagedCorrelation {
-	const { kept, dismissed } = splitByDismissal(row, triage, now)
+	const { kept, dismissed } = splitByDismissal({ row, triage, now })
 	const applied: TriagedCorrelation = { ...row, advisories: kept, dismissedAdvisories: dismissed }
 	if (dismissed.length === 0 || kept.length > 0) {
 		return applied
@@ -398,25 +398,36 @@ export function applyTriage (row: AdvisoryCorrelation, triage: AdvisoryTriageMap
 	return settleWhenAllDismissed(row, applied)
 }
 
+/** What judging one row's advisories needs: the row, the triage map and the time. */
+type TriageContext = { row: AdvisoryCorrelation, triage: AdvisoryTriageMap, now: number }
+
+/**
+ * One advisory with its owner, and its dismissal when that is active.
+ *
+ * @param advisory The advisory to triage.
+ * @param context The row, the triage map and the time.
+ */
+function triageAdvisory (advisory: AdvisoryRecord, context: TriageContext): { triaged: TriagedAdvisory, dismissed: boolean } {
+	const entry = context.triage[triageKey(context.row.appId, advisory.id)] ?? {}
+	const triaged: TriagedAdvisory = entry.assignee ? { ...advisory, assignee: entry.assignee } : { ...advisory }
+	if (!isDismissalActive(entry.dismissal, context.row.installedVersion ?? null, context.now)) {
+		return { triaged, dismissed: false }
+	}
+	return { triaged: { ...triaged, dismissal: entry.dismissal }, dismissed: true }
+}
+
 /**
  * Splits a row's advisories into the ones still shown and the ones whose
  * dismissal is active, each carrying its assignee.
  *
- * @param row The stored row.
- * @param triage The triage map.
- * @param now The time to judge end dates by, in milliseconds.
+ * @param context The row, the triage map and the time to judge end dates by, in milliseconds.
  */
-function splitByDismissal (row: AdvisoryCorrelation, triage: AdvisoryTriageMap, now: number): { kept: TriagedAdvisory[], dismissed: TriagedAdvisory[] } {
+function splitByDismissal (context: TriageContext): { kept: TriagedAdvisory[], dismissed: TriagedAdvisory[] } {
 	const kept: TriagedAdvisory[] = []
 	const dismissed: TriagedAdvisory[] = []
-	for (const advisory of row.advisories ?? []) {
-		const entry = triage[triageKey(row.appId, advisory.id)] ?? {}
-		const triaged: TriagedAdvisory = entry.assignee ? { ...advisory, assignee: entry.assignee } : { ...advisory }
-		if (isDismissalActive(entry.dismissal, row.installedVersion ?? null, now)) {
-			dismissed.push({ ...triaged, dismissal: entry.dismissal })
-		} else {
-			kept.push(triaged)
-		}
+	for (const advisory of context.row.advisories ?? []) {
+		const result = triageAdvisory(advisory, context)
+		;(result.dismissed ? dismissed : kept).push(result.triaged)
 	}
 	return { kept, dismissed }
 }

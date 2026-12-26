@@ -85,17 +85,20 @@ class AuditEntryMapper extends QBMapper {
 	 */
 	private function pageConditions(IQueryBuilder $qb, array $filter): array {
 		['appId' => $appId, 'origin' => $origin] = $filter + ['appId' => null, 'origin' => null];
-		$conditions = [];
-		if ($appId !== null && $appId !== '') {
-			$conditions[] = $qb->expr()->eq('app_id', $qb->createNamedParameter($appId, IQueryBuilder::PARAM_STR));
-		}
-		if ($origin === self::ORIGIN_UNKNOWN) {
-			$conditions[] = $qb->expr()->isNull('origin');
-		} elseif ($origin !== null && $origin !== '') {
-			$conditions[] = $qb->expr()->eq('origin', $qb->createNamedParameter($origin, IQueryBuilder::PARAM_STR));
+
+		return array_values(array_filter([
+			$this->equalsCondition($qb, 'app_id', $appId),
+			$origin === self::ORIGIN_UNKNOWN ? $qb->expr()->isNull('origin') : $this->equalsCondition($qb, 'origin', $origin),
+		], static fn (?string $condition): bool => $condition !== null));
+	}
+
+	/** The `column = value` expression, or null when the value is null or ''. */
+	private function equalsCondition(IQueryBuilder $qb, string $column, ?string $value): ?string {
+		if ($value === null || $value === '') {
+			return null;
 		}
 
-		return $conditions;
+		return (string)$qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR));
 	}
 
 	/**
@@ -221,16 +224,24 @@ class AuditEntryMapper extends QBMapper {
 			$qb->andWhere($qb->expr()->lte('created_at', $qb->createNamedParameter($period->toUtc, IQueryBuilder::PARAM_STR)));
 		}
 
-		$this->andWhereEquals($qb, 'app_id', $options['appId'] ?? null);
-		$this->andWhereEquals($qb, 'operation', $options['operation'] ?? null);
+		$this->andWhereAll($qb, [
+			$this->equalsCondition($qb, 'app_id', $options['appId'] ?? null),
+			$this->equalsCondition($qb, 'operation', $options['operation'] ?? null),
+		]);
 
 		return $this->findEntities($qb);
 	}
 
-	/** Restricts the query to rows whose column equals the value; null or '' leaves it unrestricted. */
-	private function andWhereEquals(IQueryBuilder $qb, string $column, ?string $value): void {
-		if ($value !== null && $value !== '') {
-			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR)));
+	/**
+	 * Restricts the query to the given conditions; a null one leaves it unrestricted.
+	 *
+	 * @param list<string|null> $conditions The expressions, null where nothing is asked.
+	 */
+	private function andWhereAll(IQueryBuilder $qb, array $conditions): void {
+		foreach ($conditions as $condition) {
+			if ($condition !== null) {
+				$qb->andWhere($condition);
+			}
 		}
 	}
 
@@ -268,7 +279,16 @@ class AuditEntryMapper extends QBMapper {
 			->orderBy('created_at', 'ASC')
 			->setMaxResults($batchSize);
 
-		$result = $selectQb->executeQuery();
+		return $this->fetchIds($selectQb);
+	}
+
+	/**
+	 * Runs a query that selects one `id` column and returns the ids.
+	 *
+	 * @return list<int>
+	 */
+	private function fetchIds(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
 		$ids = [];
 		while (($id = $result->fetchOne()) !== false) {
 			$ids[] = (int)$id;
