@@ -1616,7 +1616,7 @@ class ApiController extends OCSController {
 	 * @param string|null $noticeGroup Group told of planned updates besides the admins
 	 * @param mixed $schedule The automatic update schedule
 	 *
-	 * @return array<string, mixed>|DataResponse The checked values, or the refusal to answer with
+	 * @return array{enabled: string|null, window: string, schedule: mixed, defaultLevel: string, caps: array<string, int|null>, minAgeDays: int|null}|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}> The checked values, or the refusal to answer with
 	 */
 	private function autoUpdateSettingsInput(?string $enabled, ?string $noticeDays, ?string $noticeGroup, mixed $schedule): array|DataResponse {
 		// The null default is load-bearing, as it was with getParam() and no
@@ -1679,7 +1679,7 @@ class ApiController extends OCSController {
 	/**
 	 * Store the checked auto-update settings and audit the rule change.
 	 *
-	 * @param array<string, mixed> $input The values autoUpdateSettingsInput() checked
+	 * @param array{enabled: string|null, window: string, schedule: mixed, defaultLevel: string, caps: array<string, int|null>, minAgeDays: int|null} $input The values autoUpdateSettingsInput() checked
 	 * @param string|null $noticeDays Days a planned update is announced before it installs
 	 * @param string|null $noticeGroup Group told of planned updates besides the admins
 	 *

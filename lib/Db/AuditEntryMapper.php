@@ -70,6 +70,7 @@ class AuditEntryMapper extends QBMapper {
 			->setFirstResult($page['offset']);
 
 		foreach ($this->pageConditions($qb, $filter) as $index => $condition) {
+			/** @var string $condition */
 			$index === 0 ? $qb->where($condition) : $qb->andWhere($condition);
 		}
 
