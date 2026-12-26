@@ -1638,7 +1638,7 @@ class ApiController extends OCSController {
 	/**
 	 * The kill switch, window, schedule and default level a settings request carries, unchecked.
 	 *
-	 * @param array{enabled: string|null, schedule: mixed} $raw The request values.
+	 * @param array{enabled: string|null, noticeDays: string|null, noticeGroup: string|null, schedule: mixed} $raw The request values.
 	 *
 	 * @return array{enabled: string|null, window: string, schedule: mixed, defaultLevel: string}
 	 */
@@ -1672,7 +1672,7 @@ class ApiController extends OCSController {
 	/**
 	 * The run caps and the minimum release age a settings request carries, checked.
 	 *
-	 * @param array{noticeDays: string|null, noticeGroup: string|null} $raw The request values.
+	 * @param array{enabled: string|null, noticeDays: string|null, noticeGroup: string|null, schedule: mixed} $raw The request values.
 	 *
 	 * @return array{caps: array<string, int|null>, minAgeDays: int|null}|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}> The checked values, or the refusal to answer with
 	 */
@@ -1701,7 +1701,7 @@ class ApiController extends OCSController {
 	 * Store the checked auto-update settings and audit the rule change.
 	 *
 	 * @param array{enabled: string|null, window: string, schedule: mixed, defaultLevel: string, caps: array<string, int|null>, minAgeDays: int|null} $input The values autoUpdateSettingsInput() checked
-	 * @param array{noticeDays: string|null, noticeGroup: string|null} $raw The notice values the request sent
+	 * @param array{enabled: string|null, noticeDays: string|null, noticeGroup: string|null, schedule: mixed} $raw The notice values the request sent
 	 *
 	 * @return void
 	 */
