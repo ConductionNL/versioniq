@@ -583,6 +583,11 @@ final class AutoUpdateJobTest extends TestCase {
 		]];
 	}
 
+	/**
+	 * With the instance default at none, an app without a policy is never looked up or changed.
+	 *
+	 * @spec openspec/specs/auto-update-policies/spec.md#scenario-the-default-at-none-changes-nothing
+	 */
 	public function testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited(): void {
 		$mocks = $this->mocks();
 		$mocks['settingsStore']->method('isEnabled')->willReturn(true);
@@ -595,6 +600,11 @@ final class AutoUpdateJobTest extends TestCase {
 		$this->runJob($this->buildJob($mocks, $this->timeFactory()));
 	}
 
+	/**
+	 * With the instance default at patch, an app without a policy gets the patch update.
+	 *
+	 * @spec openspec/specs/auto-update-policies/spec.md#scenario-an-app-without-a-policy-follows-the-default
+	 */
 	public function testWithTheDefaultAtPatchAnAppWithoutAPolicyGetsAPatchUpdate(): void {
 		$mocks = $this->mocks();
 		$mocks['settingsStore']->method('isEnabled')->willReturn(true);
