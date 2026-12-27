@@ -29,27 +29,24 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Marks every existing `appstore.payload.*` / `appstore.payload_ts.*` row lazy.
+ * Deletes every `appstore.payload.*` / `appstore.payload_ts.*` app config row.
  *
- * WHY. Until this release {@see \OCA\Versioniq\Service\Source\AppStoreSource} wrote its payload cache as
- * EAGER app config, and Nextcloud loads every eager row of every app on every
- * request. One payload per managed app, ~4 MB for mail alone: measured on a
- * dev instance 2026-10-06, 1,660 rows / 36 MB took ~300 ms of a ~450 ms
- * `status.php`, slowing every page of the instance, not just this app's.
+ * WHY. {@see \OCA\Versioniq\Service\Source\AppStoreSource} kept its payload
+ * cache in app config: first eager (36 MB in every request's preload,
+ * measured 2026-10-06), then lazy. Lazy did not end it: the first read of any
+ * lazy key of the app loads all lazy values and writes them to the memory
+ * cache as one blob, ~18 MB, which helped a 512 MB cron process run out of
+ * memory (24 Dec 2026). The cache now lives in app data
+ * ({@see \OCA\Versioniq\Service\Source\CatalogueCache}); these rows are dead
+ * weight and only cost a refetch when gone.
  *
- * The code now writes these keys lazy, and a write flips an existing row's
- * flag. But a row is only rewritten when its app is listed again after the
- * TTL, so a payload for an app nobody looks at would stay eager forever. This
- * step flips them all at once.
- *
- * Idempotent: `updateLazy()` on a row that is already lazy changes nothing, so
- * a fresh install and a second run both pass through without effect. Never
- * raises: a cache row is not worth an aborted upgrade.
+ * Idempotent: a second run finds no rows. Never raises: a cache row is not
+ * worth an aborted upgrade.
  *
  * @psalm-suppress UnusedClass Nextcloud instantiates repair steps from the
  *  `<repair-steps>` block in appinfo/info.xml, which psalm does not read.
  */
-class MarkPayloadCacheLazy implements IRepairStep {
+class DropPayloadCacheConfig implements IRepairStep {
 
 	/**
 	 * @param IAppConfig $appConfig The app config store.
@@ -66,21 +63,21 @@ class MarkPayloadCacheLazy implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec exclude Performance repair of a cache row's storage flag; no
+	 * @spec exclude Performance repair removing a retired cache's rows; no
 	 *  capability spec covers how the payload cache is stored.
 	 */
 	public function getName(): string {
-		return 'Mark the App Store payload cache as lazy app config';
+		return 'Remove the App Store payload cache from app config';
 	}//end getName()
 
 	/**
-	 * Flip each payload cache key to lazy.
+	 * Delete each payload cache key.
 	 *
 	 * @param IOutput $output The upgrade output.
 	 *
 	 * @return void
 	 *
-	 * @spec exclude Performance repair of a cache row's storage flag; no
+	 * @spec exclude Performance repair removing a retired cache's rows; no
 	 *  capability spec covers how the payload cache is stored.
 	 */
 	public function run(IOutput $output): void {
@@ -89,14 +86,14 @@ class MarkPayloadCacheLazy implements IRepairStep {
 			return;
 		}
 
-		$flipped = 0;
+		$deleted = 0;
 		foreach ($keys as $key) {
-			if (self::isPayloadCacheKey(key: $key) === true && $this->markLazy(key: $key) === true) {
-				$flipped++;
+			if (self::isPayloadCacheKey(key: $key) === true && $this->delete(key: $key) === true) {
+				$deleted++;
 			}
 		}
 
-		$output->info('Marked ' . $flipped . ' App Store payload cache keys lazy');
+		$output->info('Removed ' . $deleted . ' App Store payload cache keys from app config');
 
 	}//end run()
 
@@ -113,7 +110,7 @@ class MarkPayloadCacheLazy implements IRepairStep {
 			return $this->appConfig->getKeys(Application::APP_ID);
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				'[MarkPayloadCacheLazy] Could not list app config keys: ' . $e->getMessage(),
+				'[DropPayloadCacheConfig] Could not list app config keys: ' . $e->getMessage(),
 				['app' => Application::APP_ID, 'exception' => $e]
 			);
 			$output->warning('Could not list app config keys: ' . $e->getMessage());
@@ -134,22 +131,23 @@ class MarkPayloadCacheLazy implements IRepairStep {
 	}//end isPayloadCacheKey()
 
 	/**
-	 * Mark one key lazy; a failure is reported, not raised — see the class
+	 * Delete one key; a failure is reported, not raised — see the class
 	 * docblock.
 	 *
 	 * @param string $key The payload cache key.
 	 *
-	 * @return bool True when the key was flipped.
+	 * @return bool True when the key was deleted.
 	 */
-	private function markLazy(string $key): bool {
+	private function delete(string $key): bool {
 		try {
-			return $this->appConfig->updateLazy(Application::APP_ID, $key, true) === true;
+			$this->appConfig->deleteKey(Application::APP_ID, $key);
+			return true;
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				'[MarkPayloadCacheLazy] Could not mark ' . $key . ' lazy: ' . $e->getMessage(),
+				'[DropPayloadCacheConfig] Could not delete ' . $key . ': ' . $e->getMessage(),
 				['app' => Application::APP_ID, 'exception' => $e]
 			);
 			return false;
 		}
-	}//end markLazy()
+	}//end delete()
 }//end class

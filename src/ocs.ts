@@ -58,12 +58,21 @@ async function unwrap <T>(response: Response): Promise<OcsResult<T>> {
 	const data = (raw.ocs?.data ?? raw.data ?? raw) as T
 	const meta = raw.ocs?.meta
 	if (meta && (meta.status === 'failure' || (typeof meta.statuscode === 'number' && meta.statuscode >= 400))) {
-		// A controller's DataResponse puts its reason in data.message and leaves
-		// the OCS meta message empty; show that reason, not a generic one.
-		const dataMessage = (data as { message?: unknown } | null)?.message
-		return { payload: data, error: meta.message || (typeof dataMessage === 'string' && dataMessage !== '' ? dataMessage : 'Request failed') }
+		return { payload: data, error: meta.message || failureReason(data) }
 	}
 	return { payload: data }
+}
+
+/**
+ * The reason a failed request gives in its data. A controller's DataResponse
+ * puts it in data.message and leaves the OCS meta message empty; show that
+ * reason, not a generic one.
+ *
+ * @param data The decoded response data.
+ */
+function failureReason (data: unknown): string {
+	const dataMessage = (data as { message?: unknown } | null)?.message
+	return typeof dataMessage === 'string' && dataMessage !== '' ? dataMessage : 'Request failed'
 }
 
 /**
