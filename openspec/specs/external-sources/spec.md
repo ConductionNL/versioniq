@@ -74,7 +74,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Forge-qualified source in allowlist
 
-@e2e exclude TrustedSourceList glob matching is unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testStoredCodebergPatternStillTrusted and ::testDefaultTrustsGithubOnly (phpunit: with `github:ConductionNL/*` and `codeberg:Conduction/*` stored, the stored Codeberg pattern still allows its source and the github pattern allows its own; the tests assert `isAllowed`, and `assertAllowed` throwing is covered by the next scenario)
 
 - **GIVEN** trusted_sources is `["github:ConductionNL/*", "codeberg:Conduction/*"]`, the Codeberg pattern stored before Codeberg was retired
 - **WHEN** an admin tries to install from `github:ConductionNL/openregister`
@@ -94,7 +94,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Legacy bare pattern treated as github
 
-@e2e exclude the legacy-pattern normalisation is unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testLegacyBarePatternNormalizesToGithub (phpunit: a bare `owner/*` pattern allows the github source and never the codeberg one)
 
 - **GIVEN** trusted_sources is the legacy bare `["ConductionNL/*"]`
 - **WHEN** an admin tries to install from `github:ConductionNL/openregister`
@@ -103,7 +103,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Cross-forge isolation
 
-@e2e exclude cross-forge allowlist isolation is unit-tested in TrustedSourceList.
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testAnUntrustedCodebergSourceIsRejectedAndNamed (phpunit: `assertAllowed` throws `UntrustedSourceException` naming the source) and ::testForgeQualifiedCustomPattern and ::testDefaultTrustsGithubOnly (phpunit: a pattern of one forge never allows the other forge's source)
 
 - **GIVEN** trusted_sources is `["github:Conduction/*"]`
 - **WHEN** an admin tries to install from `codeberg:Conduction/openregister`
@@ -111,7 +111,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Unset allowlist falls back to default
 
-@e2e exclude the default-allowlist fallback is unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testDefaultTrustsGithubOnly (phpunit: with nothing set the allowlist is `["github:ConductionNL/*"]` and no codeberg source is allowed) and ::testEmptyArrayFallsBackToDefault
 
 - **GIVEN** `versioniq.trusted_sources` has never been set
 - **WHEN** the system reads the allowlist
@@ -298,7 +298,7 @@ The system MUST model each supported release forge as a `Forge` configuration en
 
 #### Scenario: Known forges registered
 
-@e2e exclude ForgeRegistry contents are unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/ForgeRegistryTest.php::testGithubConfig, ::testGitlabDefaultsToGitlabCom and ::testCodebergIsRetiredButStoredBindingsStillResolve (phpunit: github and gitlab resolve to their API base, auth scheme and endpoints, and `selectableIds()` does not list codeberg)
 
 - **GIVEN** the `ForgeRegistry`
 - **WHEN** `get('github')` and `get('gitlab')` are called
@@ -308,7 +308,7 @@ The system MUST model each supported release forge as a `Forge` configuration en
 
 #### Scenario: Unknown forge rejected
 
-@e2e exclude ForgeRegistry rejects unknown forges, unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/ForgeRegistryTest.php::testUnknownForgeThrows (phpunit: `get('bitbucket')` throws InvalidArgumentException)
 
 - **GIVEN** the `ForgeRegistry`
 - **WHEN** `get('bitbucket')` is called
