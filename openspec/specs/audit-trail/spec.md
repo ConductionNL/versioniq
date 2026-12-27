@@ -73,7 +73,7 @@ The system MUST write an audit entry with `operation=bind_source` whenever a sou
 
 #### Scenario: Explicit bind is recorded
 
-@e2e exclude the bind_source audit row is unit-tested; e2e covers binding via re-bind without asserting the row.
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testSetRecordsABindSourceAuditEntryWithoutAPreviousMessage (phpunit: binding records one `bind_source` entry for the acting admin with the app id, `source_id=github:ConductionNL/openregister` and status success)
 
 - GIVEN admin `alice` calls `POST /api/source/openregister/bind` with `{kind: "github-release", owner: "ConductionNL", repo: "openregister"}`
 - WHEN the binding is persisted
@@ -81,7 +81,7 @@ The system MUST write an audit entry with `operation=bind_source` whenever a sou
 
 #### Scenario: Rebinding records the previous source
 
-@e2e exclude the previous-source capture on rebind is unit-tested in AuditLogger.
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testSetOnRebindNamesThePreviousSourceIdInTheMessage (phpunit: rebinding to the App Store records `source_id=appstore` with a message naming `github:ConductionNL/openregister`)
 
 - GIVEN `openregister` is bound to `github:ConductionNL/openregister`
 - WHEN an admin rebinds it to the App Store
