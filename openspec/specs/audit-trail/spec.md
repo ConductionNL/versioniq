@@ -248,11 +248,15 @@ Adding a trusted-source pattern MUST write an audit entry with operation `trust_
 
 #### Scenario: An admin adds a trusted source
 
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceAuditTest.php::testTrustingAndUntrustingArePatternRowsByTheAdmin (the trust_source row carries the pattern and the admin) and src/components/HistoryPanel.spec.ts (the row reads "Trusted source added: codeberg.org/zuiddrecht") (phpunit, vitest)
+
 - **WHEN** an admin adds the pattern `codeberg.org/zuiddrecht/*` and confirms their password
 - **THEN** the audit trail MUST hold a `trust_source` entry with that pattern and the admin's user id
 - **AND** the History tab MUST show "Trusted source added: codeberg.org/zuiddrecht"
 
 #### Scenario: An admin clears a binding
+
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testClearRemovesTheBindingAndAuditsIt (the unbind_source row names the app and the source it had) (phpunit)
 
 - **GIVEN** Dossiq is bound to GitHub `ConductionNL/dossiq`
 - **WHEN** an admin clears the binding
@@ -298,6 +302,8 @@ Every audit row MUST record its origin: `web` for the admin page, `cli` for `occ
 
 #### Scenario: An admin tells an automatic update from a command-line one
 
+@e2e exclude covered by src/components/HistoryPanelOrigin.spec.ts (the origin column reads Automatic and Command line, and the origin filter lists only the matching rows) (vitest)
+
 - **GIVEN** the nightly job updated `openregister` and an admin ran `occ versioniq:install calendar 5.1.0`
 - **WHEN** the admin opens the History tab
 - **THEN** the `openregister` row MUST read "Automatic" and the `calendar` row "Command line"
@@ -308,6 +314,8 @@ Every audit row MUST record its origin: `web` for the admin page, `cli` for `occ
 Setting or clearing an app's policy, changing the automatic update switch or window, and changing the advisory settings MUST each write an audit row with the actor, the origin and the value before and after. The policy selector MUST show who set the app's policy and when.
 
 #### Scenario: Turning automatic updates on leaves a trace
+
+@e2e exclude covered by tests/unit/Service/Audit/RuleChangeAuditorTest.php::testTurningAutomaticUpdatesOnRecordsTheSwitchAndBothWindows (the auto_update_settings row reads enabled false to true with both windows) (phpunit)
 
 - **GIVEN** automatic updates are off
 - **WHEN** admin `alice` turns them on and sets the window to 02:00-04:00
@@ -401,5 +409,8 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 - This app deliberately stores audit state locally (no OpenRegister) — it wraps NC installer internals and keeps its DB surface minimal (`pats` + `audit`).
 
 #### Scenario: A non-admin cannot read the security report
+
+@e2e tests/e2e/audit.spec.ts
+
 - WHEN a user who is not an admin requests the security report
 - THEN the answer is 403
