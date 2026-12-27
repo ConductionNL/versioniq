@@ -94,7 +94,7 @@ The system MUST query the **bound source** for an app to retrieve all available 
 
 #### Scenario: View versions for an app
 
-@e2e tests/e2e/versions.spec.ts
+@e2e exclude covered by src/App.versionRow.spec.ts (each version of the bound source with its release date, and the incompatible mark on a version that does not run on this server), src/components/VersionFacts.spec.ts (the facts a version carries) and tests/e2e/versions.spec.ts "versions load for an App Store app and name their source" (the source and the installed version) (vitest, playwright)
 
 - GIVEN an admin selects app "OpenRegister" from the list
 - WHEN the version list loads
