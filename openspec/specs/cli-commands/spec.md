@@ -106,16 +106,12 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: A script reads pending updates as JSON
 
-@e2e exclude covered by tests/unit/Command/ListUpdatesTest.php::testJsonCarriesTheSnapshotTimeAndEachApp (phpunit)
-
 - **GIVEN** the last sweep recorded `openregister` 2.3.0 with 2.4.1 available
 - **WHEN** an admin runs `occ versioniq:updates --json`
 - **THEN** stdout MUST be valid JSON with `checkedAt` and an `updates` entry for `openregister` naming 2.3.0 and 2.4.1
 - **AND** the exit code MUST be 0
 
 #### Scenario: Never checked is not reported as nothing to do
-
-@e2e exclude covered by tests/unit/Command/ListUpdatesTest.php::testNeverCheckedExitsOneAndSaysSo (phpunit)
 
 - **GIVEN** no availability sweep has completed
 - **WHEN** an admin runs `occ versioniq:updates`
@@ -127,15 +123,11 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: An operator undoes a night of updates over SSH
 
-@e2e exclude covered by tests/unit/Command/RollbackToSnapshotTest.php::testADateUsesTheNewestSnapshotOnOrBeforeItAndRunsEveryMove (phpunit)
-
 - **GIVEN** a `before_auto_update` snapshot from last night
 - **WHEN** an admin runs `occ versioniq:rollback --to=2026-09-26 --yes`
 - **THEN** every downgrade step MUST be installed through the standard installer and the exit code MUST be 0
 
 #### Scenario: A dry run changes nothing
-
-@e2e exclude covered by tests/unit/Command/RollbackToSnapshotTest.php::testADryRunListsTheOrphanedMigrationsAndChangesNothing (phpunit)
 
 - **WHEN** an admin runs `occ versioniq:rollback <id> --dry-run`
 - **THEN** stdout MUST list each step with the migrations it would orphan
@@ -147,15 +139,11 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: A provisioning script forces a known-good app
 
-@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testForceIncompatibleReachesTheInstallerAndExitsZero (phpunit)
-
 - **GIVEN** the server runs Nextcloud 33 and `hermiq` 1.4.0 declares `max-version="32"`
 - **WHEN** an admin runs `occ versioniq:install hermiq 1.4.0 --force-incompatible`
 - **THEN** 1.4.0 MUST be installed, `app_install_overwrite` MUST contain `hermiq`, and the exit code MUST be 0
 
 #### Scenario: Without the flag nothing changes
-
-@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testWithoutTheFlagNothingIsForcedAndIncompatibleExitsSeven (phpunit)
 
 - **WHEN** an admin runs `occ versioniq:install hermiq 1.4.0`
 - **THEN** the exit code MUST be 7 and `app_install_overwrite` MUST NOT change
@@ -165,8 +153,6 @@ Commands MUST run without password confirmation (CLI executes as the server user
 `occ versioniq:install` MUST print each install stage when it starts, in the same names the page shows, and then the outcome as today. With `--json` it MUST print only the single JSON outcome.
 
 #### Scenario: A provisioning script shows where an install is
-
-@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testEachStageIsPrintedInOrderBeforeTheOutcome (phpunit)
 
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.1`
 - **THEN** the console MUST show the download, signature check, extraction, migration and finalize stages in order before the outcome line
