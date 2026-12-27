@@ -366,7 +366,7 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 
 #### Scenario: A monthly overview of security updates
 
-@e2e exclude covered by tests/unit/Service/Audit/AuditPeriodQueryTest.php::testTheMonthlyOverviewHoldsTheSecurityUpdateAndNotTheReinstall (the period with "Security updates only" holds the fixtureapp update with the advisory it fixed and not the reinstall; mutation-checked) and src/components/HistoryPanel.spec.ts "exports the filtered history as CSV with the fixed advisory ids" (the file carries the same filtered rows and the fixed advisory); the security update itself is driven end to end in tests/e2e/audit.spec.ts (phpunit, vitest)
+@e2e tests/e2e/audit.spec.ts
 
 - **GIVEN** this month `fixtureapp` was updated from 1.0.0 to 1.0.1, which resolved a fixture advisory, and another app was reinstalled at the same version
 - **WHEN** an admin sets the History tab to this month with "Security updates only" and exports CSV
