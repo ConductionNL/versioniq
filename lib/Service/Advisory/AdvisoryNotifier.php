@@ -67,7 +67,10 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 				$currentKeys[$key] = true;
 				if (isset($alreadyNotified[$key]) === false && isset($dismissed[$advisory['id']]) === false) {
 					$newKeys[$key] = true;
-					$this->fireToAdmins(['app' => $appId, 'version' => $correlation['installedVersion'] ?? '', 'advisory' => $advisory['id']]);
+					$this->fireToAdmins(
+						['app' => $appId, 'version' => $correlation['installedVersion'] ?? '', 'advisory' => $advisory['id']]
+						+ $this->recommendedOf(correlation: $correlation)
+					);
 				}
 			}
 		}
@@ -88,6 +91,19 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
+	/**
+	 * The recommended version as a notification parameter, nothing when none is known.
+	 *
+	 * @param array<string, mixed> $correlation The app's correlation row.
+	 *
+	 * @return array<string, string> `recommended`, or empty.
+	 */
+	private function recommendedOf(array $correlation): array {
+		$version = $correlation['recommendedVersion'] ?? null;
+
+		return is_string($version) && $version !== '' ? ['recommended' => $version] : [];
+	}
+
 	private function triage(): AdvisoryTriage {
 		$store = new AdvisoryTriageStore($this->appConfig, $this->logger);
 

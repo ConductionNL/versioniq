@@ -121,6 +121,58 @@ final class AdvisoryNotifierTest extends TestCase {
 		$this->assertSame(1, $fired);
 	}
 
+	/**
+	 * The notification carries the recommended version when the correlation row has one,
+	 * and none when it does not, and the notifier changes no version.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 *
+	 * @dataProvider recommendedVersions
+	 */
+	public function testTheNotificationNamesTheRecommendedVersionWhenKnown(?string $recommended, array $expectedExtra): void {
+		$subjects = [];
+		$notification = $this->createMock(INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setObject'] as $setter) {
+			$notification->method($setter)->willReturnSelf();
+		}
+		$notification->method('setSubject')->willReturnCallback(
+			function (string $subject, array $parameters) use ($notification, &$subjects): INotification {
+				$subjects[] = [$subject, $parameters];
+
+				return $notification;
+			}
+		);
+		$manager = $this->createMock(IManager::class);
+		$manager->method('createNotification')->willReturn($notification);
+
+		$notifier = $this->buildByName(AdvisoryNotifier::class, [
+			'notificationManager' => $manager,
+			'appConfig' => $this->appConfig(),
+			'groupManager' => $this->groupManagerWithAdmin(),
+			'timeFactory' => $this->timeFactory(),
+			'logger' => $this->createMock(LoggerInterface::class),
+		]);
+		$correlations = $this->vulnerableCorrelation();
+		$correlations['openregister']['recommendedVersion'] = $recommended;
+
+		$this->assertSame(1, $notifier->notifyNewAdvisories($correlations));
+		$this->assertSame(
+			[['pinned_to_vulnerable', ['app' => 'openregister', 'version' => '1.0.5', 'advisory' => 'GHSA-xxxx'] + $expectedExtra]],
+			$subjects
+		);
+	}
+
+	/**
+	 * @return array<string, array{0: ?string, 1: array<string, string>}>
+	 */
+	public static function recommendedVersions(): array {
+		return [
+			'a recommended version is known' => ['1.2.3', ['recommended' => '1.2.3']],
+			'none is known' => [null, []],
+			'an empty one is no version' => ['', []],
+		];
+	}
+
 	public function testDoesNotReNotifyAlreadyNotifiedAdvisory(): void {
 		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturn($this->fluentNotification());
@@ -222,7 +274,7 @@ final class AdvisoryNotifierTest extends TestCase {
 			['setApp', 'versioniq'],
 			['setUser', 'alice'],
 			['setObject', 'advisory', 'openregister:GHSA-xxxx'],
-			['setSubject', 'pinned_to_vulnerable', ['app' => 'openregister', 'version' => '', 'advisory' => 'GHSA-xxxx']],
+			['setSubject', 'pinned_to_vulnerable', ['app' => 'openregister', 'version' => '', 'advisory' => 'GHSA-xxxx', 'recommended' => '1.2.3']],
 			['warning', 'AdvisoryNotifier: failed to raise notification', ['app' => 'openregister', 'advisory' => 'GHSA-xxxx', 'message' => 'notifications app is gone']],
 		], $calls);
 	}
