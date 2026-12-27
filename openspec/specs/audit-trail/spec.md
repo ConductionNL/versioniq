@@ -49,7 +49,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: Audit write failure does not break the install
 
-@e2e exclude requires injecting an audit-store write failure; the best-effort write path is unit-tested.
+@e2e exclude covered by tests/unit/Service/Audit/AuditLoggerTest.php::testThrowingMapperDoesNotPropagateOutOfRecord and ::testTheRejectionAndTheWriteFailureAreLoggedWithTheirContext (phpunit: a mapper that throws never reaches the caller and the failure is logged once through `LoggerInterface::error` with the app id and operation). The install response itself is not driven here.
 
 - GIVEN the audit table is unavailable (e.g. migration not yet run)
 - WHEN an admin installs a version and the install itself succeeds
@@ -59,7 +59,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: No secrets in audit entries
 
-@e2e exclude entries never carry token material by construction; asserted in AuditLogger unit tests.
+@e2e exclude covered by tests/unit/Service/Audit/AuditLoggerTest.php::testBearerTokenIsRedactedFromMessage (phpunit: a failure message carrying `Authorization: Bearer <token>` is stored with the token replaced by `[redacted]`). It asserts the message column; the other columns hold ids, not request data, and are not asserted.
 
 - GIVEN an external install for a private repo authenticates with a stored PAT
 - WHEN the audit entry is written (success or failure)
