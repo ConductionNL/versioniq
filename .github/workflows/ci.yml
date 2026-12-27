@@ -45,7 +45,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/quality.yml@07aa956e0bacd059af5179066f058a88fcc48552
     with:
       app-name: versioniq
       php-version: '8.4'
