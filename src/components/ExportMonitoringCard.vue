@@ -52,7 +52,8 @@ import { t } from '@nextcloud/l10n'
 	font-size: 13px;
 	font-weight: 600;
 	white-space: nowrap;
-	background: var(--color-success-light, #e7f3ea);
+	/* Nextcloud has no --color-success-light, so the fallback stayed light in dark mode under light text. */
+	background: color-mix(in srgb, var(--color-success) 12%, var(--color-main-background));
 	color: var(--color-success-text, #1e6b2a);
 }
 
