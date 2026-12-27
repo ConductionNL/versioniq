@@ -286,7 +286,7 @@ The system MUST provide HTTP endpoints for listing registered sources and the tr
 
 #### Scenario: Allowlist write delegates to TrustedSourceList
 
-@e2e exclude the controller→TrustedSourceList delegation is unit-tested.
+@e2e exclude covered by tests/unit/Service/InstallerServiceTrustedPatternTest.php::testCuratedAddWithRepoPersistsForgeQualifiedPattern, ::testRemoveDeletesExactPattern and ::testAddIsIdempotent (phpunit: add and remove run the real `trust()` and `untrust()` and the result reaches `TrustedSourceList::setPatterns`; the controller-to-installer call is in ApiTest). That the change survives a restart is the config store's own behaviour and is not asserted here.
 
 - **GIVEN** an admin curates the allowlist via `POST /api/trusted-sources` or `DELETE /api/trusted-sources?pattern=…`
 - **THEN** the system MUST persist the change through `TrustedSourceList::setPatterns()`
@@ -345,7 +345,7 @@ The system MUST provide admin-only, password-confirmed endpoints to curate the t
 
 #### Scenario: Unknown forge or bad charset rejected
 
-@e2e exclude buildAndValidatePattern charset/forge validation is unit-tested.
+@e2e exclude covered by tests/unit/Service/InstallerServiceTrustedPatternTest.php::testDangerousInputsRejected (phpunit: an unknown forge, a wildcard or empty owner, and an owner or repo outside the safe charset are refused with InvalidArgumentException before anything is stored) and tests/unit/Controller/ApiRequestValidationTest.php::testAnInvalidTrustedPatternIsUnprocessable (the controller answers 422 with the message). The message text naming the rejected forge or character is not asserted.
 
 - **GIVEN** an admin calls `POST /api/trusted-sources` with an unknown `forge`, or an `owner`/`repo` that does not match the safe charset `[A-Za-z0-9_.\-]+`
 - **THEN** the system MUST NOT modify the allowlist
@@ -370,7 +370,7 @@ The system MUST provide admin-only, password-confirmed endpoints to curate the t
 
 #### Scenario: A pattern for a retired forge is refused
 
-@e2e exclude covered by tests/unit/Controller/ApiTest.php::testAddTrustedSourceOnTheRetiredCodebergForgeIsRefused (phpunit: the controller answers 400 naming `codeberg` as no longer offered when the installer refuses the pattern) and tests/unit/Service/Source/ForgeRegistryTest.php::testCodebergIsRetiredButStoredBindingsStillResolve (phpunit: codeberg is retired and not selectable). The installer's own refusal of the pattern is not driven by a test.
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testAddTrustedSourceOnTheRetiredCodebergForgeIsRefused (phpunit: the controller answers 400 naming `codeberg` as no longer offered when the installer refuses the pattern) and tests/unit/Service/Source/ForgeRegistryTest.php::testCodebergIsRetiredButStoredBindingsStillResolve (phpunit: codeberg is retired and not selectable). The installer's refusal and that nothing is stored are asserted by tests/unit/Service/InstallerServiceTrustedPatternTest.php::testARetiredForgePatternIsRefusedAndAStoredOneStays.
 
 - **GIVEN** an admin calls `POST /api/trusted-sources` with `{forge: "codeberg", owner: "Conduction"}` and a confirmed password
 - **THEN** the system MUST NOT modify the allowlist
