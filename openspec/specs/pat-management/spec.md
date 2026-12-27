@@ -301,7 +301,7 @@ A daily background job MUST, for every PAT with a known `expiresAt`, notify the 
 
 #### Scenario: Escalation at 3 days and at expiry
 
-@e2e exclude the expiry-warning escalation runs in the daily job over aged tokens; unit-tested.
+@e2e exclude covered by tests/unit/BackgroundJob/PatExpiryWarningJobTest.php::testEscalationNotifiesOncePerThresholdAcrossDailyRuns (phpunit: a token already warned at 14 days is notified once at the 3-day threshold and once as expired over four daily runs; the thresholds themselves come from PatExpiryEvaluatorTest)
 
 - **GIVEN** the same token reaches 2 days remaining, then expires
 - **WHEN** the job runs on each of those days
