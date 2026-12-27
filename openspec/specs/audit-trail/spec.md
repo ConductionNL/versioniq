@@ -235,7 +235,7 @@ The system MUST write audit entries for pin operations: `pin` (on pin creation, 
 
 #### Scenario: Drift is audited as system action
 
-@e2e exclude drift requires the NC updater to change a pinned app out-of-band; not reproducible in e2e (pinning is monitored-not-enforced) — unit-tested.
+@e2e exclude covered by tests/unit/Service/Pin/PinStoreTest.php::testMarkDriftRecordsANewDriftAndAuditsAsSystem (phpunit: one `pin_drift` entry as `system` from 2.3.0 to 2.5.0) and ::testMarkDriftIsIdempotentForTheSameDriftedVersion (phpunit: a repeated reconcile for the same drifted version records nothing more). The Nextcloud updater changing the app is not driven.
 
 - GIVEN `openregister` pinned at 2.3.0 drifts to 2.5.0 via Nextcloud's own updater
 - WHEN the drift handler records the drift
