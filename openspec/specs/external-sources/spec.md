@@ -160,7 +160,7 @@ The system MUST verify the integrity of an externally-sourced artifact before in
 
 #### Scenario: Asset selection unambiguous
 
-@e2e exclude the single-unambiguous-asset rule is unit-tested in ForgeReleaseSource.
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceTest.php::testResolveReleaseFailsWhenMultipleMatchingAssets (phpunit: two `.tar.gz` assets and no `assetPattern` give an error containing "Multiple matching assets", so no artifact is chosen to download)
 
 - **GIVEN** a GitHub release exposes two `.tar.gz` assets ("openregister-2.5.0.tar.gz" and "openregister-2.5.0-debug.tar.gz")
 - **WHEN** the install runs without a configured `assetPattern`
@@ -370,7 +370,7 @@ The system MUST provide admin-only, password-confirmed endpoints to curate the t
 
 #### Scenario: A pattern for a retired forge is refused
 
-@e2e exclude retired-forge refusal is unit-tested in tests/unit/Service/Source/ForgeRegistryTest.php (selectableIds).
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testAddTrustedSourceOnTheRetiredCodebergForgeIsRefused (phpunit: the controller answers 400 naming `codeberg` as no longer offered when the installer refuses the pattern) and tests/unit/Service/Source/ForgeRegistryTest.php::testCodebergIsRetiredButStoredBindingsStillResolve (phpunit: codeberg is retired and not selectable). The installer's own refusal of the pattern is not driven by a test.
 
 - **GIVEN** an admin calls `POST /api/trusted-sources` with `{forge: "codeberg", owner: "Conduction"}` and a confirmed password
 - **THEN** the system MUST NOT modify the allowlist
