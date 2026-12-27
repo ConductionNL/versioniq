@@ -20,11 +20,15 @@ After each availability sweep has been stored, the system MUST compare, for ever
 
 #### Scenario: A forge release is logged
 
+@e2e exclude a release on a live forge cannot be published from e2e; covered by tests/unit/Service/ReleaseAlert/ReleaseSweepRecorderTest.php::testANewReleaseIsStoredLoggedAndAnnounced (phpunit: a sweep that finds hermiq 1.5.0 after 1.4.0 hands the event, with its source and detection time, to the notifier) and tests/unit/Service/ReleaseAlert/ReleaseNotifierTest.php::testOffNotifiesNothingButStillLogs (phpunit: the notifier writes every event to the release log). The two are not driven together against a real log.
+
 - **GIVEN** the previous sweep recorded `hermiq` newest 1.4.0 from `github:ConductionNL/hermiq`, and 1.5.0 is published
 - **WHEN** the next availability sweep is stored
 - **THEN** the release log MUST gain `hermiq` 1.5.0 with that source and the detection time
 
 #### Scenario: The first sweep announces nothing
+
+@e2e exclude a fresh install cannot be recreated in e2e; covered by tests/unit/Service/ReleaseAlert/ReleaseSweepRecorderTest.php::testTheFirstSweepAnnouncesNothing (phpunit: with no earlier sweep the notifier, which writes the log, is never called) and tests/unit/Service/ReleaseAlert/ReleaseEventDetectorTest.php::testAnAppNewToTheSnapshotAndTheFirstSnapshotSetABaseline (phpunit)
 
 - **GIVEN** a fresh install where no sweep was stored before
 - **WHEN** the first availability sweep is stored
@@ -35,6 +39,8 @@ After each availability sweep has been stored, the system MUST compare, for ever
 For every logged release inside the scope, the system MUST send every admin a Nextcloud notification naming the app and the version, and saying so when the version does not run on this server. An admin MUST be able to set the scope to `forge` (apps whose source is not the App Store, and followed apps), `all`, or `off`; the default MUST be `forge`, because Nextcloud's own update notification already covers App Store apps. Changing the scope MUST require password confirmation and MUST be recorded in the audit trail.
 
 #### Scenario: A forge release reaches the bell
+
+@e2e exclude needs a logged forge release and a second sweep; covered by tests/unit/Service/ReleaseAlert/ReleaseNotifierTest.php::testForgeNotifiesEveryAdminOfForgeAppsOnly (phpunit: every admin gets a new_release notification for hermiq 1.5.0) and tests/unit/Notification/NotifierTest.php::testNewReleaseNamesTheAppAndVersionAndSaysWhenItDoesNotRunHere (phpunit: the subject reads "New version of hermiq: 1.5.0"). The notifications page itself is not driven.
 
 - **GIVEN** the scope is `forge` and `hermiq` 1.5.0 was just logged
 - **WHEN** admin `alice` opens her notifications
@@ -67,6 +73,8 @@ An admin MUST be able to follow an app that is not installed, with its source, f
 `GET /apps/versioniq/feed/releases.rss` MUST return the release log as RSS 2.0, one item per release with the app, the version, the source, a link to the Versioniq admin page and a publication date, which is the release date when known and the detection time otherwise. It MUST require an admin, signed in with a session or with Basic authentication and an app password, and MUST answer 403 or 401 to anyone else.
 
 #### Scenario: A feed reader signs in with an app password
+
+@e2e exclude Basic authentication with an app password is Nextcloud's own login and cannot be driven from the page; covered by tests/unit/Controller/FeedControllerTest.php::testAnAdminGetsRss2WithOneItemPerRelease (phpunit: an admin gets `application/rss+xml` with an item titled "hermiq 1.5.0") and ::testANonAdminOrAnonymousCallerGets403AndNoRelease (phpunit). The app-password sign-in itself is not asserted.
 
 - **GIVEN** alice created an app password and the log holds `hermiq` 1.5.0
 - **WHEN** her feed reader requests the feed with Basic authentication
