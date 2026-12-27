@@ -164,7 +164,7 @@ The system MUST prune audit entries older than `versioniq.audit_retention_days` 
 
 #### Scenario: Old entries are pruned
 
-@e2e exclude retention pruning runs in a daily TimedJob over aged rows; time cannot be advanced in e2e — unit-tested.
+@e2e exclude covered by tests/unit/BackgroundJob/PruneAuditJobTest.php::testDefaultRetentionDeletesEntriesOlderThan365Days (phpunit: with nothing configured the job deletes entries older than 365 days) and tests/unit/Db/AuditEntryMapperTest.php::testRetentionDeletesOneOldestFirstBatchById (phpunit: the delete is bounded by the cutoff and takes the oldest rows first)
 
 - GIVEN `audit_retention_days` is unset (default 365)
 - AND an audit entry is 400 days old
@@ -174,7 +174,7 @@ The system MUST prune audit entries older than `versioniq.audit_retention_days` 
 
 #### Scenario: Retention floor is enforced
 
-@e2e exclude the retention floor is a config-bounded prune rule, unit-tested.
+@e2e exclude covered by tests/unit/BackgroundJob/PruneAuditJobTest.php::testRetentionFloorIsEnforcedAndClampIsLogged (phpunit: a configured 7 days is clamped to 30 and the clamp is logged)
 
 - GIVEN an admin sets `audit_retention_days` to `7`
 - WHEN the prune job runs
