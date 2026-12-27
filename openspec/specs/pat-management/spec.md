@@ -85,7 +85,7 @@ The system MUST probe a PAT against `GET {forge.apiBaseUrl}/user` (using the for
 
 #### Scenario: Fine-grained GitHub PAT — best-effort acceptance
 
-@e2e exclude GitHub fine-grained tokens expose no scopes to validate; the best-effort path is unit-tested.
+@e2e exclude covered by tests/unit/Service/Pat/PatValidatorTest.php::testFineGrainedAcceptedWithUnverifiableScopeWarning (phpunit: a `github_pat_*` token with a 200 answer is accepted, no scopes are read, and one `unverifiable_scope` warning is returned)
 
 - **GIVEN** the admin uploads a GitHub `github_pat_*` token and the User endpoint returns 200
 - **THEN** the system MUST accept the PAT
@@ -160,7 +160,7 @@ When a PAT visible to the current admin matches the source binding's forge AND `
 
 #### Scenario: Legacy github PAT still authenticates (backward compat)
 
-@e2e exclude the legacy-forge-default backward-compat is unit-tested.
+@e2e exclude covered by tests/unit/Service/Pat/PatResolverTest.php::testLegacyGithubPatNeverMatchesCodeberg (phpunit: a row with no forge set resolves for a github binding and never for a codeberg one)
 
 - **GIVEN** a PAT row that predates this change (no `forge` set, reads back as `github`)
 - **WHEN** it is resolved for a `github:ConductionNL/private-build` binding
@@ -232,7 +232,7 @@ Each stored PAT MUST carry a `forge` attribute (`github` | `codeberg`, default `
 
 #### Scenario: PAT resolution is forge-scoped
 
-@e2e exclude the forge-scoped resolution is unit-tested in PatResolver.
+@e2e exclude covered by tests/unit/Service/Pat/PatResolverTest.php::testForgeScopedMatching and ::testACodebergBindingWithOnlyGithubTokensResolvesNothing (phpunit: a codeberg binding only matches the codeberg token, and a github token never authenticates a codeberg request)
 
 - **GIVEN** a stored Codeberg PAT (`forge = codeberg`, `target_pattern = Conduction/*`) and a stored GitHub PAT (`forge = github`, `target_pattern = ConductionNL/*`)
 - **WHEN** `PatResolver::findFor` resolves a token for binding `codeberg:Conduction/private-build`
