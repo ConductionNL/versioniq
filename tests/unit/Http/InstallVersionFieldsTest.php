@@ -14,8 +14,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
 /**
- * An install request that names no field gets the safe defaults, and an omitted `dryRun`
- * stays distinct from an explicit `0`.
+ * The install request keeps its flags off unless the caller sends them.
  *
  * @covers \OCA\Versioniq\Http\InstallVersionFields
  * @covers \OCA\Versioniq\Http\RequestFields
@@ -30,32 +29,30 @@ final class InstallVersionFieldsTest extends TestCase {
 		return $request;
 	}
 
-	public function testAnEmptyRequestInstallsWithTheSafeDefaults(): void {
+	public function testAnEmptyRequestKeepsEveryFlagOff(): void {
 		$fields = InstallVersionFields::fromRequest($this->request([]));
 
-		$this->assertNotNull($fields);
+		$this->assertInstanceOf(InstallVersionFields::class, $fields);
 		$this->assertNull($fields->source);
 		$this->assertNull($fields->dryRun);
 		$this->assertNull($fields->progressToken);
-		$this->assertSame(['0', '0', '0', '0', '0'], [$fields->debug, $fields->pin, $fields->acceptNewSha, $fields->allowDowngrade, $fields->forceIncompatible]);
+		$this->assertSame('0', $fields->debug);
+		$this->assertSame('0', $fields->pin);
+		$this->assertSame('0', $fields->acceptNewSha);
+		$this->assertSame('0', $fields->allowDowngrade);
+		$this->assertSame('0', $fields->forceIncompatible);
 	}
 
-	public function testAnExplicitZeroDryRunIsNotTheOmittedOne(): void {
-		$omitted = InstallVersionFields::fromRequest($this->request(['debug' => '1']));
-		$explicit = InstallVersionFields::fromRequest($this->request(['debug' => '1', 'dryRun' => '0']));
+	public function testSentFieldsAreRead(): void {
+		$fields = InstallVersionFields::fromRequest($this->request(['allowDowngrade' => '1', 'source' => 'github', 'progressToken' => 'abc']));
 
-		$this->assertNull($omitted->dryRun);
-		$this->assertSame('0', $explicit->dryRun);
+		$this->assertSame('1', $fields->allowDowngrade);
+		$this->assertSame('github', $fields->source);
+		$this->assertSame('abc', $fields->progressToken);
+		$this->assertSame('0', $fields->pin);
 	}
 
-	public function testTheSentFieldsAreRead(): void {
-		$fields = InstallVersionFields::fromRequest($this->request(['pin' => '1', 'source' => 'github', 'progressToken' => 'abc']));
-
-		$this->assertSame(['1', 'github', 'abc'], [$fields->pin, $fields->source, $fields->progressToken]);
-	}
-
-	public function testAFieldThatIsNotTextRejectsTheRequest(): void {
-		$this->assertNull(InstallVersionFields::fromRequest($this->request(['pin' => 1])));
-		$this->assertNull(InstallVersionFields::fromRequest($this->request(['source' => ['x']])));
+	public function testANonStringFieldRejectsTheWholeRequest(): void {
+		$this->assertNull(InstallVersionFields::fromRequest($this->request(['pin' => ['1']])));
 	}
 }

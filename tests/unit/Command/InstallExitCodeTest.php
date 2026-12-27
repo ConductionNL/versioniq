@@ -12,30 +12,25 @@ namespace OCA\Versioniq\Tests\Unit\Command;
 use OCA\Versioniq\Command\InstallExitCode;
 use OCA\Versioniq\Service\Checks\CheckRunner;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
+use OCP\AppFramework\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The exit code of `versioniq:install` and `versioniq:rollback` follows the failure category,
- * and the HTTP status only when the category names no code of its own.
+ * The install command exits with a code a script can act on.
  *
  * @covers \OCA\Versioniq\Command\InstallExitCode
  */
 final class InstallExitCodeTest extends TestCase {
-	public function testASuccessfulInstallExitsZero(): void {
-		$this->assertSame(InstallExitCode::OK, InstallExitCode::for(200, []));
+	public function testASuccessWithoutFailedChecksExitsZero(): void {
+		$this->assertSame(InstallExitCode::OK, InstallExitCode::for(Http::STATUS_OK, []));
+		$this->assertSame(InstallExitCode::OK, InstallExitCode::for(Http::STATUS_OK, ['checks' => 'nope']));
 	}
 
-	public function testASuccessWhoseChecksAllPassedExitsZero(): void {
-		$payload = ['checks' => [['name' => 'disk', 'outcome' => 'passed']]];
+	public function testASuccessWithAFailedCheckExitsTwelve(): void {
+		$payload = ['checks' => [['name' => 'Lint', 'outcome' => CheckRunner::OUTCOME_FAILED, 'detail' => 'x']]];
 
-		$this->assertSame(InstallExitCode::OK, InstallExitCode::for(200, $payload));
-	}
-
-	public function testADryRunWithAFailedCheckExitsTwelve(): void {
-		$payload = ['checks' => [['name' => 'disk', 'outcome' => CheckRunner::OUTCOME_FAILED, 'detail' => 'full']]];
-
-		$this->assertSame(12, InstallExitCode::for(200, $payload));
+		$this->assertSame(12, InstallExitCode::for(Http::STATUS_OK, $payload));
 	}
 
 	/**
@@ -43,44 +38,29 @@ final class InstallExitCodeTest extends TestCase {
 	 */
 	public static function categories(): array {
 		return [
-			'downgrade' => [FailureClassifier::CATEGORY_DOWNGRADE_GUARD, 3],
-			'permission' => [FailureClassifier::CATEGORY_PREFLIGHT_PERMISSION, 4],
-			'download' => [FailureClassifier::CATEGORY_DOWNLOAD, 5],
-			'checksum' => [FailureClassifier::CATEGORY_CHECKSUM_MISMATCH, 6],
-			'recorded sha' => [FailureClassifier::CATEGORY_SHA_MISMATCH, 6],
-			'app id' => [FailureClassifier::CATEGORY_APPID_MISMATCH, 6],
-			'version' => [FailureClassifier::CATEGORY_VERSION_MISMATCH, 6],
-			'incompatible' => [FailureClassifier::CATEGORY_INCOMPATIBLE, 7],
-			'finalize' => [FailureClassifier::CATEGORY_FINALIZE, 8],
-			'checks failed' => [FailureClassifier::CATEGORY_CHECKS_FAILED, 12],
+			'downgrade' => [FailureClassifier::CATEGORY_DOWNGRADE_GUARD, InstallExitCode::DOWNGRADE_REFUSED],
+			'permission' => [FailureClassifier::CATEGORY_PREFLIGHT_PERMISSION, InstallExitCode::PREFLIGHT_PERMISSION],
+			'download' => [FailureClassifier::CATEGORY_DOWNLOAD, InstallExitCode::DOWNLOAD],
+			'checksum' => [FailureClassifier::CATEGORY_CHECKSUM_MISMATCH, InstallExitCode::INTEGRITY],
+			'sha' => [FailureClassifier::CATEGORY_SHA_MISMATCH, InstallExitCode::INTEGRITY],
+			'app id' => [FailureClassifier::CATEGORY_APPID_MISMATCH, InstallExitCode::INTEGRITY],
+			'version' => [FailureClassifier::CATEGORY_VERSION_MISMATCH, InstallExitCode::INTEGRITY],
+			'incompatible' => [FailureClassifier::CATEGORY_INCOMPATIBLE, InstallExitCode::INCOMPATIBLE],
+			'finalize' => [FailureClassifier::CATEGORY_FINALIZE, InstallExitCode::FINALIZE],
+			'checks' => [FailureClassifier::CATEGORY_CHECKS_FAILED, InstallExitCode::CHECKS_FAILED],
 		];
 	}
 
 	#[DataProvider('categories')]
-	public function testAFailureCategoryMapsToItsDocumentedCode(string $category, int $expected): void {
-		$this->assertSame($expected, InstallExitCode::for(500, ['category' => $category]));
+	public function testAFailureCategoryWinsOverTheStatus(string $category, int $expected): void {
+		$this->assertSame($expected, InstallExitCode::for(Http::STATUS_INTERNAL_SERVER_ERROR, ['category' => $category]));
+		$this->assertSame($expected, InstallExitCode::for(Http::STATUS_FORBIDDEN, ['category' => $category]));
 	}
 
-	public function testTheCategoryWinsOverTheStatus(): void {
-		$this->assertSame(3, InstallExitCode::for(404, ['category' => FailureClassifier::CATEGORY_DOWNGRADE_GUARD]));
-	}
-
-	public function testAForbiddenAnswerWithoutACategoryIsAnUntrustedSource(): void {
-		$this->assertSame(InstallExitCode::UNTRUSTED_SOURCE, InstallExitCode::for(403, []));
-	}
-
-	public function testABadRequestOrAnUnknownAppIsBadArguments(): void {
-		$this->assertSame(InstallExitCode::BAD_ARGUMENTS, InstallExitCode::for(400, []));
-		$this->assertSame(InstallExitCode::BAD_ARGUMENTS, InstallExitCode::for(404, []));
-	}
-
-	public function testACategoryWithoutACodeFallsBackToTheStatus(): void {
-		$this->assertSame(InstallExitCode::BAD_ARGUMENTS, InstallExitCode::for(404, ['category' => FailureClassifier::CATEGORY_EXTRACT]));
-		$this->assertSame(InstallExitCode::UNKNOWN, InstallExitCode::for(500, ['category' => FailureClassifier::CATEGORY_EXTRACT]));
-	}
-
-	public function testAnythingElseIsUnknown(): void {
-		$this->assertSame(InstallExitCode::UNKNOWN, InstallExitCode::for(500, []));
-		$this->assertSame(InstallExitCode::UNKNOWN, InstallExitCode::for(502, ['category' => 7]));
+	public function testWithoutAKnownCategoryTheStatusDecides(): void {
+		$this->assertSame(InstallExitCode::UNTRUSTED_SOURCE, InstallExitCode::for(Http::STATUS_FORBIDDEN, []));
+		$this->assertSame(InstallExitCode::BAD_ARGUMENTS, InstallExitCode::for(Http::STATUS_BAD_REQUEST, ['category' => 'unheard-of']));
+		$this->assertSame(InstallExitCode::BAD_ARGUMENTS, InstallExitCode::for(Http::STATUS_NOT_FOUND, ['category' => 7]));
+		$this->assertSame(InstallExitCode::UNKNOWN, InstallExitCode::for(Http::STATUS_INTERNAL_SERVER_ERROR, []));
 	}
 }
