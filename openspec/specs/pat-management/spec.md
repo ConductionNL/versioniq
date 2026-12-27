@@ -39,7 +39,7 @@ The system MUST persist PATs in a dedicated table with encrypted token bytes, ow
 
 #### Scenario: Per-admin default; optional share
 
-@e2e exclude per-admin visibility needs a second admin; unit-tested.
+@e2e exclude covered by tests/unit/Db/PatMapperTest.php::testVisibleTokensAreOwnOrSharedNewestFirst (phpunit: another admin's list is the tokens they own or that are shared with admins) and tests/unit/Controller/ApiControllerBranchesTest.php::testTheOwnerUpdatesOnlyTheFieldsSent (phpunit: the owner's PATCH turns the share flag on and off while the row keeps its owner). The two halves are not driven as one request with two admins.
 
 - **GIVEN** admin A uploads a PAT with `sharedWithAdmins = false`
 - **WHEN** admin B calls `GET /api/pats`
