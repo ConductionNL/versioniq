@@ -21,7 +21,7 @@ The system MUST expose every install origin (App Store, GitHub releases, future 
 
 #### Scenario: Multiple sources registered
 
-@e2e exclude source-registry wiring is unit-tested (SourceRegistry).
+@e2e exclude covered by tests/unit/Service/Source/SourceRegistryDriverTest.php::testEachBindingResolvesToItsDriver (phpunit: the registry resolves an App Store binding and every forge binding to its driver by the binding alone). The version picker and the controller layer are not driven here.
 
 - **GIVEN** the app has a `SourceRegistry` with `appstore` and `github` sources registered
 - **WHEN** an admin opens the version picker for an app
@@ -62,7 +62,7 @@ The system MUST support querying public releases from any registered forge throu
 
 #### Scenario: GitHub behaviour preserved under generic driver
 
-@e2e exclude the GitHub path through ForgeReleaseSource is unit-tested; e2e drives the codeberg path.
+@e2e exclude covered by tests/unit/Service/Source/ForgeFetchGoldenTest.php::testEveryCaseMatchesTheGolden (phpunit: the github request URL and its `Accept`, `X-GitHub-Api-Version` and `Authorization: Bearer` headers are pinned against a recorded golden) and tests/unit/Service/Source/ForgeReleaseSourceTest.php::testListVersionsReturnsSortedTags (phpunit: parsing and sort). De-duplication is not asserted by name.
 
 - **GIVEN** the driver is now `ForgeReleaseSource` parameterized by the `github` forge
 - **WHEN** a `github:owner/repo` binding lists versions
