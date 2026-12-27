@@ -287,6 +287,7 @@ The system MUST keep the last version and enabled state it saw for every app, an
 - **THEN** an `external_update` entry from 4.3.0 to 4.2.1 MUST say it was found by the hourly check
 
 #### Scenario: Versioniq's own install is not counted twice
+@e2e exclude covered in part by tests/unit/Service/Installer/InstallFinalizerGoldenTest.php::testASuccessfulInstallIsRememberedAsSeen (phpunit: a successful install stores the new version as the last seen one) and tests/unit/Listener/AppUpdatedListenerTest.php::testAnUnchangedVersionIsNotRecordedTwice (an update event for a version already seen records no row); no test runs the install and then reads the History tab, so the absence of an `external_update` row there is not asserted
 
 - **WHEN** an admin installs `openregister` 2.4.0 through Versioniq
 - **THEN** the History tab MUST show the `install` entry only, and no `external_update` entry for it
