@@ -51,7 +51,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: Diff names the orphaned steps
 
-@e2e exclude the fixture app ships no migrations; MigrationDiffer is unit-tested with fabricated Version*.php fixtures.
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testDiffNamesStepsPresentInInstalledButAbsentFromTarget (phpunit: a step in the installed folder and not in the target is returned by name, from fabricated Version*.php files). The dialog rendering the list is not driven here.
 
 - GIVEN installed 2.5.0 contains `Version2040Date20260101000000.php` and target 2.3.0 does not
 - WHEN a dry-run downgrade to 2.3.0 runs
@@ -60,7 +60,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: No schema drift
 
-@e2e exclude the empty-diff case is unit-tested in MigrationDiffer.
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testDiffIsEmptyWhenMigrationSetsAreIdentical (phpunit: identical migration sets give an empty list). The UI sentence is not driven here.
 
 - GIVEN target and installed ship identical migration sets
 - WHEN the dry-run runs
