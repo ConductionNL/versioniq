@@ -757,8 +757,6 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 
 #### Scenario: A failed forced install leaves no override behind
 
-@e2e exclude covered by tests/unit/Service/InstallerForceIncompatibleTest.php::testAFailedForcedInstallRemovesTheEntryItAdded (phpunit)
-
 - **GIVEN** `hermiq` is not in `app_install_overwrite`
 - **WHEN** a forced install of 1.4.0 fails its checksum
 - **THEN** `app_install_overwrite` MUST NOT contain `hermiq`

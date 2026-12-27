@@ -20,15 +20,11 @@ The system MUST work out, in a background job and never in a page request, for e
 
 #### Scenario: A newer compatible version is recorded
 
-@e2e exclude covered by tests/unit/Service/Availability/AvailabilityServiceTest.php::testANewerCompatibleVersionIsRecordedAndAnIncompatibleOneIsNot (phpunit)
-
 - **GIVEN** `openregister` 2.3.0 is installed and bound to the App Store, which lists 2.3.4, 2.4.1 and 3.0.0, and 3.0.0 does not run on this server
 - **WHEN** the availability sweep runs
 - **THEN** the snapshot MUST record `newestVersion` 3.0.0, `newestCompatibleVersion` 2.4.1 and `linesBehind` 1 for `openregister`
 
 #### Scenario: An unreachable source is not read as up to date
-
-@e2e exclude covered by tests/unit/Service/Availability/AvailabilityServiceTest.php::testAnUnreachableSourceIsRecordedAsAnErrorNotAsUpToDate (phpunit)
 
 - **GIVEN** `hermiq` is bound to a GitHub repository and GitHub refuses the request
 - **WHEN** the availability sweep runs
@@ -47,15 +43,11 @@ The Apps tab MUST show the installed version on every card of an installed app. 
 
 #### Scenario: A pinned app still shows its update
 
-@e2e exclude covered by src/utils/pendingUpdates.spec.ts, 'keeps the badge on a pinned app and says the pin holds it' (vitest)
-
 - **GIVEN** `openregister` is pinned to 2.3.0 and the last sweep recorded 2.4.1 available
 - **WHEN** an admin opens the Apps tab
 - **THEN** the card MUST show "Update available: 2.4.1, held by the pin"
 
 #### Scenario: No sweep has run yet
-
-@e2e exclude covered by src/utils/pendingUpdates.spec.ts, 'shows nothing when the app is not in the snapshot, so no card reads as up to date before a sweep' and 'says plainly when no check has run' (vitest)
 
 - **GIVEN** a fresh install where the availability sweep has not completed
 - **WHEN** an admin opens the Apps tab
@@ -67,15 +59,11 @@ An admin MUST be able to set, on the Settings tab, how many release lines an app
 
 #### Scenario: An app outside an N-1 policy is flagged
 
-@e2e exclude covered by src/utils/pendingUpdates.spec.ts, 'flags an app more release lines behind than the limit', 'keeps only apps past the limit' and the policy label case (vitest)
-
 - **GIVEN** the limit is 1 and the last sweep recorded `openregister` 2 release lines behind
 - **WHEN** an admin opens the Apps tab and picks "Outside the update policy" in the filter
 - **THEN** only `openregister` and other apps past the limit MUST be listed, each flagged "Outside the update policy: 2 releases behind"
 
 #### Scenario: A non-admin cannot read the snapshot
-
-@e2e exclude covered by tests/unit/Controller/ApiUpdatesTest.php::testANonAdminGets403AndNoAppData (phpunit)
 
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/updates`
