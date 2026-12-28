@@ -69,6 +69,8 @@ An admin MUST be able to set, on the Settings tab, how many release lines an app
 
 #### Scenario: A non-admin cannot read the snapshot
 
+@e2e exclude covered by tests/unit/Controller/ApiUpdatesTest.php::testANonAdminGets403AndNoAppData (phpunit)
+
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/updates`
 - **THEN** the response MUST be 403 and carry no app data
