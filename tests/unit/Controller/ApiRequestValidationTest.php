@@ -272,7 +272,10 @@ final class ApiRequestValidationTest extends TestCase {
 
 	public function testPatchingOrDeletingAMissingPatIsNotFound(): void {
 		$mapper = $this->createMock(PatMapper::class);
-		$mapper->method('findById')->with(42)->willThrowException(new DoesNotExistException('gone'));
+		$mapper->method('findById')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals([42], $args);
+			throw new DoesNotExistException('gone');
+		});
 
 		$patch = $this->controller([], ['patMapper' => $mapper])->patchPat(42, 'new label', '1');
 		$delete = $this->controller([], ['patMapper' => $mapper])->deletePat(42);
@@ -287,7 +290,10 @@ final class ApiRequestValidationTest extends TestCase {
 		$pins = $this->createMock(PinStore::class);
 		$pins->method('all')->willReturn(['gone' => new Pin('1.2.3', 'admin', '2026-11-01T00:00:00+00:00')]);
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getAppVersion')->with('gone', false)->willThrowException(new AppPathNotFoundException('gone'));
+		$apps->method('getAppVersion')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals(['gone', false], $args);
+			throw new AppPathNotFoundException('gone');
+		});
 
 		$response = $this->controller([], ['pinStore' => $pins, 'appManager' => $apps])->pins();
 

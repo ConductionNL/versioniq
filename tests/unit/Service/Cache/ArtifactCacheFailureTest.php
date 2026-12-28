@@ -75,7 +75,10 @@ final class ArtifactCacheFailureTest extends TestCase {
 
 	public function testAFailingFolderReadListsNothingAndSaysWhy(): void {
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with('artifact-cache-myapp')->willThrowException(new RuntimeException('storage offline'));
+		$appData->method('getFolder')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals(['artifact-cache-myapp'], $args);
+			throw new RuntimeException('storage offline');
+		});
 
 		$this->assertSame([], $this->cache($appData)->cachedVersionsFor('myapp'));
 		$this->assertSame(

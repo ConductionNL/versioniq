@@ -97,7 +97,10 @@ final class LifecycleControllerTest extends TestCase {
 	}
 
 	public function testAMalformedEntryIsABadRequest(): void {
-		$this->successors->method('add')->with('a', 'a', 'appstore')->willThrowException(new InvalidArgumentException('An app cannot be its own successor.'));
+		$this->successors->method('add')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals(['a', 'a', 'appstore'], $args);
+			throw new InvalidArgumentException('An app cannot be its own successor.');
+		});
 
 		$response = $this->controller()->addSuccessor('a', 'a', 'appstore');
 

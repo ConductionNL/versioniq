@@ -130,7 +130,10 @@ final class UploadControllerTest extends TestCase {
 	public function testARefusedArchiveIs422WithTheReason(): void {
 		$this->groups->method('isAdmin')->willReturn(true);
 		$this->request->method('getUploadedFile')->willReturn(['error' => UPLOAD_ERR_OK, 'tmp_name' => '/tmp/phpUPLOAD']);
-		$this->uploads->method('store')->with('/tmp/phpUPLOAD')->willThrowException(new InvalidArgumentException('The archive has no appinfo/info.xml.'));
+		$this->uploads->method('store')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals(['/tmp/phpUPLOAD'], $args);
+			throw new InvalidArgumentException('The archive has no appinfo/info.xml.');
+		});
 
 		$response = $this->controller()->inspect();
 

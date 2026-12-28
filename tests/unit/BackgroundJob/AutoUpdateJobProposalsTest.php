@@ -82,8 +82,7 @@ final class AutoUpdateJobProposalsTest extends TestCase {
 
 	public function testADeclinedVersionIsSkippedEvenWithoutApproval(): void {
 		$this->givenPolicy(false, '2.3.4');
-		$this->proposalStore->method('declineOf')->with('openregister', '2.3.4')
-			->willReturn(['by' => 'admin', 'at' => '2026-07-20T00:00:00+00:00', 'reason' => 'breaks the import']);
+		$this->proposalStore->method('declineOf')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister', '2.3.4'], $args) ?? ['by' => 'admin', 'at' => '2026-07-20T00:00:00+00:00', 'reason' => 'breaks the import']);
 
 		$this->installerService->expects($this->never())->method('installAppVersion');
 		$this->run2am();

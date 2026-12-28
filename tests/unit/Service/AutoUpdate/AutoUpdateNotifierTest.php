@@ -149,14 +149,14 @@ final class AutoUpdateNotifierTest extends TestCase {
 		});
 		$notification->method('setDateTime')->willReturnSelf();
 		$notification->method('setLink')->willReturnSelf();
-		$notification->method('setObject')->with('auto_update_planned', 'forms:4.4.0')->willReturnSelf();
-		$notification->method('setSubject')->with('auto_update_planned', [
+		$notification->method('setObject')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['auto_update_planned', 'forms:4.4.0'], $args) ?? $notification);
+		$notification->method('setSubject')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['auto_update_planned', [
 			'app' => 'forms',
 			'fromVersion' => '4.3.0',
 			'toVersion' => '4.4.0',
 			'plannedFor' => '2026-10-16T01:00:00+00:00',
 			'releaseNotes' => 'Adds conditional questions.',
-		])->willReturnSelf();
+		]], $args) ?? $notification);
 		$notificationManager = $this->createMock(IManager::class);
 		$notificationManager->method('createNotification')->willReturn($notification);
 		$notificationManager->expects($this->exactly(3))->method('notify');
