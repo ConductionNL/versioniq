@@ -751,7 +751,7 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 
 #### Scenario: A version that needs a newer server cannot be forced
 
-@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testAForcedVersionThatNeedsANewerServerExitsSevenAndSaysWhy (phpunit)
+@e2e exclude covered by src/components/ServerCompatBadge.spec.ts: says a version that needs a newer Nextcloud cannot be forced (vitest), and tests/unit/Command/InstallVersionTest.php::testAForcedVersionThatNeedsANewerServerExitsSevenAndSaysWhy (phpunit) for the same refusal on the command line
 
 - **GIVEN** the server runs Nextcloud 32.0.5 and `openregister` 3.0.0 declares `min-version="33"`
 - **WHEN** alice opens its version list
