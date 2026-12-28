@@ -290,6 +290,7 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 - **WHEN** an admin installs `openregister` 2.4.0 through Versioniq
 - **THEN** the History tab MUST show the `install` entry only, and no `external_update` entry for it
+- @e2e exclude a drift listener rule with no screen of its own; asserted by phpunit:Listener\OwnInstallNotRecordedTwiceTest::testAnInstallThroughVersioniqIsNotAlsoAnExternalUpdate and testTheSameEventWithoutAVersioniqInstallIsAnExternalUpdate
 
 ### Requirement: Every audit row says where it came from
 
