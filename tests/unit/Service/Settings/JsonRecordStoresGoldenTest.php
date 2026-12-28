@@ -23,6 +23,7 @@ use OCA\Versioniq\Tests\Unit\Support\AuditArgs;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,7 +42,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Versioniq\Service\Lkg\Lkg::class)]
 #[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
 #[UsesClass(\OCA\Versioniq\Service\Pin\PinDrift::class)]
-#[UsesClass(\OCA\Versioniq\Service\Settings\AppConfigJsonRecords::class)]
+#[UsesTrait(\OCA\Versioniq\Service\Settings\AppConfigJsonRecords::class)]
 #[UsesClass(\OCA\Versioniq\Service\Policy\Policy::class)]
 #[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
 #[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]

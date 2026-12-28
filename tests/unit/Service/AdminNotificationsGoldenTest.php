@@ -26,6 +26,7 @@ use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,7 +43,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateNotifier::class)]
 #[CoversClass(\OCA\Versioniq\Service\Pin\PinDriftHandler::class)]
 #[UsesClass(\OCA\Versioniq\Service\AdminNotice::class)]
-#[UsesClass(\OCA\Versioniq\Service\NotifiesAdmins::class)]
+#[UsesTrait(\OCA\Versioniq\Service\NotifiesAdmins::class)]
 #[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
 #[UsesClass(\OCA\Versioniq\Service\Pin\PinDrift::class)]
 #[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
