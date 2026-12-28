@@ -76,7 +76,7 @@ jobs:
   # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@f22c81bf487722f3e92ab72e0c621ae2d814031e
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@07aa956e0bacd059af5179066f058a88fcc48552
     with:
       branch-model: main
 
