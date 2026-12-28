@@ -61,6 +61,7 @@ use OCP\ITempManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use phpseclib3\File\X509;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -201,9 +202,9 @@ final class InstallerDryRunSideEffectsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider signedDryRunCases
 	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-a-dry-run-validates-the-package-like-a-real-install
 	 */
+	#[DataProvider('signedDryRunCases')]
 	public function testASignedDryRunValidatesTheUnpackedPackageAndChangesNothing(bool $compatible, ?string $dependencyError, ?string $expectedError): void {
 		if (!InstallerGoldenSupport::isUnitOnly()) {
 			$this->markTestSkipped('Runs on the unit-only bootstrap, whose archive and X509 classes and server container it controls.');

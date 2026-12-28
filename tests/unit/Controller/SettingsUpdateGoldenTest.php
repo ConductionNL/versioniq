@@ -27,6 +27,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -91,9 +92,7 @@ final class SettingsUpdateGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$case = self::cases()[$name];
 		$this->updates = [];

@@ -16,6 +16,7 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Security\ICrypto;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -95,9 +96,7 @@ final class CheckStoreTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedAddresses
-	 */
+	#[DataProvider('refusedAddresses')]
 	public function testAnAddressThatIsNotHttpsIsRefused(string $url): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('must be an https address');
@@ -165,9 +164,7 @@ final class CheckStoreTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedTokens
-	 */
+	#[DataProvider('refusedTokens')]
 	public function testATokenThatIsNotOneLineWithoutSpacesIsRefused(string $token): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The token of check "Staging tests" must be one line without spaces.');
@@ -225,9 +222,7 @@ final class CheckStoreTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider malformedSystemValues
-	 */
+	#[DataProvider('malformedSystemValues')]
 	public function testAMalformedSystemValueIsIgnoredWithALogLine(mixed $value, int $logLines): void {
 		$this->systemValues[CheckStore::SYSTEM_KEY] = $value;
 

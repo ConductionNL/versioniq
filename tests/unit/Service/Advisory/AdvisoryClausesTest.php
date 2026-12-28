@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisoryClauses;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,9 +39,9 @@ final class AdvisoryClausesTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider shapes
 	 * @param list<string> $expected
 	 */
+	#[DataProvider('shapes')]
 	public function testEveryShapeBecomesAListOfTrimmedClauses(mixed $raw, array $expected): void {
 		$this->assertSame($expected, AdvisoryClauses::from($raw));
 	}

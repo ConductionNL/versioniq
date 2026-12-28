@@ -25,6 +25,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -220,9 +221,9 @@ final class RollbackToSnapshotTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider badArguments
 	 * @param array<string, mixed> $input
 	 */
+	#[DataProvider('badArguments')]
 	public function testBadArgumentsExitTwoAndChangeNothing(array $input, string $message): void {
 		$tester = $this->tester();
 

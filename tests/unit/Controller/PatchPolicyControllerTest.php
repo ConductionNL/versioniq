@@ -32,6 +32,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -151,9 +152,9 @@ final class PatchPolicyControllerTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider invalid
 	 * @param array<string, mixed> $body
 	 */
+	#[DataProvider('invalid')]
 	public function testAnInvalidFieldIsA400AndWritesNothing(array $body): void {
 		$audit = $this->getMockBuilder(AuditLogger::class)->disableOriginalConstructor()->onlyMethods(['record'])->getMock();
 		$audit->expects(self::never())->method('record');

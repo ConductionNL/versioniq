@@ -12,6 +12,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Alert;
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Alert\WebhookTargetInput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -70,9 +71,9 @@ final class WebhookTargetInputTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refused
 	 * @param array<string, mixed> $change
 	 */
+	#[DataProvider('refused')]
 	public function testAnInvalidFieldIsRefusedWithItsMessage(array $change, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

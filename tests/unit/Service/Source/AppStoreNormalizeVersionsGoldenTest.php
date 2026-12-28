@@ -18,6 +18,7 @@ use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -81,9 +82,7 @@ final class AppStoreNormalizeVersionsGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturn('31.0.2.1');

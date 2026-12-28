@@ -21,6 +21,7 @@ use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -178,9 +179,9 @@ final class AdvisoryTriageServiceTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider notHeld
 	 * @param array<string, mixed> $snapshot
 	 */
+	#[DataProvider('notHeld')]
 	public function testAnAdvisoryTheSnapshotDoesNotHoldIsRefusedWithoutWriting(array $snapshot): void {
 		$this->results->method('read')->willReturn($snapshot);
 		$this->store->expects($this->never())->method('write');

@@ -13,6 +13,7 @@ use InvalidArgumentException;
 use OCA\Versioniq\Service\Policy\PatchPolicy;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -95,9 +96,9 @@ final class PatchPolicyTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider invalid
 	 * @param array<string, mixed> $payload
 	 */
+	#[DataProvider('invalid')]
 	public function testAnInvalidFieldIsRefusedByName(array $payload, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

@@ -19,6 +19,7 @@ use OCA\Versioniq\Service\Audit\AuditNote;
 use OCA\Versioniq\Tests\Unit\Support\AuditArgs;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -131,9 +132,7 @@ final class AuditLoggerTest extends TestCase {
 		$this->addToAssertionCount(1);
 	}
 
-	/**
-	 * @dataProvider invalidOperationProvider
-	 */
+	#[DataProvider('invalidOperationProvider')]
 	public function testInvalidOperationIsRejectedWithoutInserting(string $operation): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->expects($this->never())->method('insert');

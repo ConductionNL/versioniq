@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Snapshot;
 
 use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -58,9 +59,7 @@ final class InstanceSnapshotTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider malformedApps
-	 */
+	#[DataProvider('malformedApps')]
 	public function testAMalformedAppEntryIsRefused(mixed $apps): void {
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage('Malformed app entry in snapshot');
@@ -75,9 +74,7 @@ final class InstanceSnapshotTest extends TestCase {
 		return [['id'], ['takenAt'], ['takenBy']];
 	}
 
-	/**
-	 * @dataProvider identityFields
-	 */
+	#[DataProvider('identityFields')]
 	public function testASnapshotWithoutItsIdentityIsRefused(string $field): void {
 		$payload = self::payload();
 		unset($payload[$field]);

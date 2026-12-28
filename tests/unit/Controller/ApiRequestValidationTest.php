@@ -37,6 +37,7 @@ use OCP\IUserSession;
 use OCP\ServerVersion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -213,9 +214,7 @@ final class ApiRequestValidationTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badQueries
-	 */
+	#[DataProvider('badQueries')]
 	public function testDiscoverRefusesQueriesOutsideTheBounds(string $query, string $message): void {
 		$aggregator = $this->createMock(DiscoveryAggregator::class);
 		$aggregator->expects($this->never())->method('search');

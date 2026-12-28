@@ -15,6 +15,7 @@ use OCA\Versioniq\Service\Advisory\Dismissal;
 use OCA\Versioniq\Service\Advisory\TriageRefusal;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\Versioniq\Service\Advisory\Dismissal::class)]
@@ -48,9 +49,9 @@ final class DismissalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusals
 	 * @param array{reason: string, comment: string, until: string} $fields
 	 */
+	#[DataProvider('refusals')]
 	public function testAnUnacceptableFieldIsRefusedWith400(array $fields, string $message): void {
 		try {
 			Dismissal::from($fields);

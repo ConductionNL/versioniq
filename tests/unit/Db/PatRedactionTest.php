@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Db;
 
 use OCA\Versioniq\Db\Pat;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -78,9 +79,7 @@ final class PatRedactionTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider undecodableScopes
-	 */
+	#[DataProvider('undecodableScopes')]
 	public function testScopesThatAreNotAJsonArrayAreReportedAsNull(?string $scopes): void {
 		$this->assertNull($this->pat($scopes)->toRedacted()['lastValidatedScopes']);
 	}

@@ -18,6 +18,7 @@ use OCA\Versioniq\Service\Advisory\BranchAwareRange;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -79,9 +80,7 @@ final class AdvisoryEvaluateGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		[$installed, $advisories, $available] = self::cases()[$name];
 		$service = $this->buildByName(AdvisoryService::class, ['branchRange' => new BranchAwareRange()]);
