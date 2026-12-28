@@ -78,7 +78,9 @@ administrator decides.
 
 #### Scenario: An app without a policy is never changed by an advisory
 
-@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited (an app with no stored policy and the default at none is never looked up, mutation-checked) and tests/e2e/jobs.spec.ts "the advisory check alone changes no version, nor does the job without a policy" (an app with no policy keeps its installed version); the admin notification is tests/unit/Service/Advisory/AdvisoryNotifierTest.php::testFiresNotificationForNewlyVulnerableApp (phpunit, playwright)
+@e2e tests/e2e/jobs.spec.ts
+
+<!-- unit: tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited (an app with no stored policy and the default at none is never looked up, mutation-checked) and tests/e2e/jobs.spec.ts "the advisory check alone changes no version, nor does the job without a policy" (an app with no policy keeps its installed version); the admin notification is tests/unit/Service/Advisory/AdvisoryNotifierTest.php::testFiresNotificationForNewlyVulnerableApp (phpunit, playwright) -->
 
 - **GIVEN** `calendar` has no auto-update policy and the advisory refresh finds its installed version affected
 - **WHEN** the refresh runs and the nightly window passes
@@ -87,7 +89,9 @@ administrator decides.
 
 #### Scenario: A policy set in advance lets the fix install in the window
 
-@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOutsideTheWindowIsANoOpWithNoSourceQueries (nothing changes outside the window), ::testSuccessfulInstallRecordsTheAttemptAndNotifies (the install through the standard installer, and the notification) and tests/e2e/jobs.spec.ts "on level security the job installs the fix" (phpunit, playwright)
+@e2e tests/e2e/jobs.spec.ts
+
+<!-- unit: tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOutsideTheWindowIsANoOpWithNoSourceQueries (nothing changes outside the window), ::testSuccessfulInstallRecordsTheAttemptAndNotifies (the install through the standard installer, and the notification) and tests/e2e/jobs.spec.ts "on level security the job installs the fix" (phpunit, playwright) -->
 
 - **GIVEN** `openregister` is on level `security` and the refresh finds 2.3.0 affected with recommended version 2.3.5
 - **WHEN** the refresh runs at 14:00
