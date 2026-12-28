@@ -264,10 +264,11 @@ final class SourceBinding {
 	 * dropped and the cap is applied.
 	 *
 	 * @spec openspec/specs/external-sources/spec.md
-	 * @param array<string, string> $map
+	 * @param array<array-key, mixed> $map
 	 */
 	public function withRecordedShaMap(array $map): self {
 		$binding = $this;
+		/** @var mixed $sha */
 		foreach ($map as $version => $sha) {
 			if (is_string($version) && $version !== '' && is_string($sha)
 				&& preg_match(self::SHA256_PATTERN, strtolower($sha)) === 1) {

@@ -296,7 +296,12 @@ class AuditEntryMapper extends QBMapper {
 	private function fetchIds(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
 		$ids = [];
-		while (($id = $result->fetchOne()) !== false) {
+		while (true) {
+			/** @var mixed $id */
+			$id = $result->fetchOne();
+			if ($id === false) {
+				break;
+			}
 			$ids[] = (int)$id;
 		}
 		$result->closeCursor();

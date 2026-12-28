@@ -82,6 +82,29 @@ final class InstallVersionTest extends TestCase {
 		self::assertStringContainsString('2.3.0', $tester->getDisplay());
 	}
 
+	public function testAMessageThatIsNotTextPrintsTheFallbackInsteadOfArray(): void {
+		$installer = $this->createMock(InstallerService::class);
+		$installer->method('isManageableApp')->willReturn(true);
+		$installer->method('installAppVersion')->willReturn([
+			'statusCode' => Http::STATUS_OK,
+			'payload' => [
+				'appId' => 'openregister',
+				'toVersion' => '2.3.0',
+				'message' => ['unexpected' => 'shape'],
+				'updateType' => 'upgrade',
+				'installStatus' => 'installed',
+			],
+		]);
+
+		$tester = new CommandTester(new InstallVersion($installer));
+		$exitCode = $tester->execute(['appId' => 'openregister', 'version' => '2.3.0']);
+
+		self::assertSame(0, $exitCode);
+		self::assertStringContainsString('App installed.', $tester->getDisplay());
+		self::assertStringNotContainsString('Array', $tester->getDisplay());
+		self::assertStringContainsString('Version: 2.3.0', $tester->getDisplay());
+	}
+
 	public function testDowngradeWithoutFlagIsRefusedWithDocumentedExitCodeAndSucceedsWithFlag(): void {
 		$installer = $this->createMock(InstallerService::class);
 		$installer->method('isManageableApp')->willReturn(true);
