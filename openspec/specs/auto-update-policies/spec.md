@@ -564,6 +564,7 @@ An admin MUST be able to record on the Settings tab, through `PUT /api/patch-pol
 - **GIVEN** critical fixes are set to `next_window`, minor updates do not run today, and `openregister` on level `minor` is affected by a critical advisory fixed in 2.4.0
 - **WHEN** the job runs inside the window today
 - **THEN** it MUST install 2.4.0 before any other update in that run
+- @e2e exclude the nightly job has no screen of its own; asserted by phpunit:BackgroundJob\AutoUpdateJobPatchPolicyTest::testACriticalFixDoesNotWaitForItsKindsDay
 
 #### Scenario: A by-hand kind is never automatic
 
