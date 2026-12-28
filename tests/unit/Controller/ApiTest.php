@@ -142,7 +142,10 @@ final class ApiTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->with($uid)->willReturn(true);
+		$groupManager->method('isAdmin')->willReturnCallback(function (string $checked) use ($uid): bool {
+			$this->assertSame($uid, $checked);
+			return true;
+		});
 
 		return $this->buildByName(ApiController::class, [
 			'appName' => 'versioniq',
@@ -1431,7 +1434,7 @@ final class ApiTest extends TestCase {
 			'openregister' => new \OCA\Versioniq\Service\Policy\Policy('patch', 'alice', '2026-07-23T00:00:00+00:00'),
 		]);
 		$ledger = $this->createMock(AttemptLedger::class);
-		$ledger->method('blockedVersions')->with('openregister')->willReturn([['version' => '2.3.4', 'at' => '2026-07-22T02:00:00+00:00']]);
+		$ledger->expects($this->atLeastOnce())->method('blockedVersions')->with('openregister')->willReturn([['version' => '2.3.4', 'at' => '2026-07-22T02:00:00+00:00']]);
 
 		$response = $this->buildAdminController($this->createMock(InstallerService::class), $this->createMock(IRequest::class), null, null, null, 'admin', $policyStore, null, null, $ledger)->policies();
 

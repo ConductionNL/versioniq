@@ -98,7 +98,10 @@ final class InstanceControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(function (string $uid) use ($admin): bool {
+			$this->assertSame('alice', $uid);
+			return $admin;
+		});
 
 		return new InstanceController('versioniq', $this->createMock(IRequest::class), $this->store(), $audit, $groups, $session, $manifest, $reader, $promotions);
 	}
