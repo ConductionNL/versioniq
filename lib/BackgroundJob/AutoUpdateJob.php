@@ -515,8 +515,12 @@ class AutoUpdateJob extends TimedJob {
 	 * @param array<array-key, mixed> $payload The installer's outcome payload.
 	 */
 	private function notifyFailure(InstallTarget $target, array $payload): void {
-		$category = is_string($payload['category'] ?? null) ? $payload['category'] : 'unknown';
-		$hint = is_string($payload['hint'] ?? null) ? $payload['hint'] : '';
+		/** @var mixed $reportedCategory */
+		$reportedCategory = $payload['category'] ?? null;
+		/** @var mixed $reportedHint */
+		$reportedHint = $payload['hint'] ?? null;
+		$category = is_string($reportedCategory) ? $reportedCategory : 'unknown';
+		$hint = is_string($reportedHint) ? $reportedHint : '';
 		$this->notifier->notifyFailure($target->appId, $target->version, $category, $hint);
 	}
 
