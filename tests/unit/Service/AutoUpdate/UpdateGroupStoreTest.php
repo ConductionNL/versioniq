@@ -32,7 +32,7 @@ final class UpdateGroupStoreTest extends TestCase {
 		$stored = '';
 		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->once())->method('setValueString')
-			->with(Application::APP_ID, 'auto_update.groups', $this->isType('string'))
+			->with(Application::APP_ID, 'auto_update.groups', $this->isString())
 			->willReturnCallback(static function (string $app, string $key, string $value) use (&$stored): bool {
 				$stored = $value;
 				return true;

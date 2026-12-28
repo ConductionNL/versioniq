@@ -152,7 +152,7 @@ final class AutoUpdateJobSecurityTest extends TestCase {
 			->willReturn(['statusCode' => 200, 'payload' => ['installedVersion' => '2.3.5']]);
 		$this->mocks['attemptLedger']->expects($this->once())
 			->method('record')
-			->with('openregister', '2.3.5', AttemptLedger::OUTCOME_SUCCESS, $this->isType('string'));
+			->with('openregister', '2.3.5', AttemptLedger::OUTCOME_SUCCESS, $this->isString());
 		$this->mocks['notifier']->expects($this->once())->method('notifySuccess')->with('openregister', '2.3.4', '2.3.5');
 
 		$this->runJob();

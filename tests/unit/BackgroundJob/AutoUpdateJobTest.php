@@ -283,7 +283,7 @@ final class AutoUpdateJobTest extends TestCase {
 			]);
 		$mocks['attemptLedger']->expects($this->once())
 			->method('record')
-			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_SUCCESS, $this->isType('string'));
+			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_SUCCESS, $this->isString());
 		$mocks['notifier']->expects($this->once())
 			->method('notifySuccess')
 			->with('openregister', '2.3.0', '2.3.4');
@@ -315,7 +315,7 @@ final class AutoUpdateJobTest extends TestCase {
 		]);
 		$mocks['attemptLedger']->expects($this->once())
 			->method('record')
-			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->isType('string'));
+			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->isString());
 		$mocks['notifier']->expects($this->once())
 			->method('notifyFailure')
 			->with('openregister', '2.3.4', 'checksum_mismatch', 'The downloaded archive failed its integrity check.');
@@ -379,7 +379,7 @@ final class AutoUpdateJobTest extends TestCase {
 		$mocks['appManager']->method('getAppVersion')->willReturn('2.3.0');
 		$mocks['installerService']->method('getAppVersions')->willReturn(['availableVersions' => [], 'hasError' => false]);
 		$mocks['candidateSelector']->method('select')->willReturn(null);
-		$mocks['settingsStore']->expects($this->once())->method('recordLastRun')->with($this->isType('string'), 0, 0);
+		$mocks['settingsStore']->expects($this->once())->method('recordLastRun')->with($this->isString(), 0, 0);
 
 		$this->runJob($this->buildJob($mocks, $this->timeFactory()));
 	}
@@ -799,7 +799,7 @@ final class AutoUpdateJobTest extends TestCase {
 			});
 		$mocks['attemptLedger']->expects($this->once())
 			->method('record')
-			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->isType('string'));
+			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->isString());
 		$mocks['notifier']->expects($this->never())->method('notifySuccess');
 		$mocks['notifier']->expects($this->once())
 			->method('notifyFailure')
@@ -822,7 +822,7 @@ final class AutoUpdateJobTest extends TestCase {
 		$mocks['installerService']->expects($this->once())
 			->method('installAppVersion')
 			->willReturn(['statusCode' => 422, 'payload' => ['message' => 'App "OpenRegister" cannot be installed because it is not compatible with this version of the server.', 'category' => 'incompatible']]);
-		$mocks['attemptLedger']->expects($this->once())->method('record')->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->isType('string'));
+		$mocks['attemptLedger']->expects($this->once())->method('record')->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->isString());
 		$mocks['notifier']->expects($this->once())
 			->method('notifyFailure')
 			->with('openregister', '2.3.4', FailureClassifier::CATEGORY_CHECKS_FAILED, $this->stringContains('not compatible'));
@@ -849,7 +849,7 @@ final class AutoUpdateJobTest extends TestCase {
 					]]]
 					: ['statusCode' => 200, 'payload' => ['installedVersion' => '2.3.4']];
 			});
-		$mocks['attemptLedger']->expects($this->once())->method('record')->with('openregister', '2.3.4', AttemptLedger::OUTCOME_SUCCESS, $this->isType('string'));
+		$mocks['attemptLedger']->expects($this->once())->method('record')->with('openregister', '2.3.4', AttemptLedger::OUTCOME_SUCCESS, $this->isString());
 		$mocks['notifier']->expects($this->once())->method('notifySuccess')->with('openregister', '2.3.0', '2.3.4');
 		$mocks['notifier']->expects($this->never())->method('notifyFailure');
 
