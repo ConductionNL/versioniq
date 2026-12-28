@@ -24,6 +24,7 @@ use OCP\App\IAppManager;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -48,10 +49,10 @@ final class ApiBindSourceTest extends TestCase {
 	use DispatchesLikeNextcloud;
 
 	/**
-	 * @dataProvider bindings
 	 * @param array<string, string> $params
 	 * @param array<string, mixed> $expected
 	 */
+	#[DataProvider('bindings')]
 	public function testEveryOutcome(array $params, string $installer, array $expected): void {
 		$calls = [];
 		$service = $this->createMock(InstallerService::class);

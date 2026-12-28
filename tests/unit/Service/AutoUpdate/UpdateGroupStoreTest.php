@@ -14,6 +14,7 @@ use OCA\Versioniq\AppInfo\Application;
 use OCA\Versioniq\Service\AutoUpdate\UpdateGroup;
 use OCA\Versioniq\Service\AutoUpdate\UpdateGroupStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -68,9 +69,7 @@ final class UpdateGroupStoreTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider malformedValues
-	 */
+	#[DataProvider('malformedValues')]
 	public function testMalformedJsonReadsAsNoGroupsAndIsLogged(string $raw): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn($raw);
@@ -109,10 +108,9 @@ final class UpdateGroupStoreTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider invalidAppLists
-	 *
 	 * @param list<string> $apps
 	 */
+	#[DataProvider('invalidAppLists')]
 	public function testAGroupRefusesAnInvalidAppList(array $apps): void {
 		$this->expectException(InvalidArgumentException::class);
 

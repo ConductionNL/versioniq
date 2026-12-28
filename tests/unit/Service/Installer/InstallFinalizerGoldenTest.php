@@ -23,6 +23,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -243,9 +244,9 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	 * the installers read before the install (retro-enabled-state-and-unattended-tokens
 	 * task 2.1; version-management "Install Specific Version").
 	 *
-	 * @dataProvider previousEnabledValues
 	 * @spec openspec/changes/archive/2026-11-17-retro-enabled-state-and-unattended-tokens/specs/version-management/spec.md
 	 */
+	#[DataProvider('previousEnabledValues')]
 	public function testTheFinalizeWritesThePreviousEnabledValue(string $previousEnabled): void {
 		$outcome = $this->runCase([
 			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => $previousEnabled,

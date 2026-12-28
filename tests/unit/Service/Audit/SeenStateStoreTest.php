@@ -12,6 +12,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Audit;
 use OCA\Versioniq\Service\Audit\SeenStateStore;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -92,9 +93,7 @@ final class SeenStateStoreTest extends TestCase {
 		$this->assertSame([], $store->disabledByUpdate());
 	}
 
-	/**
-	 * @dataProvider malformed
-	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedValueReadsAsNoBaseline(string $raw): void {
 		$this->stored['external.seen'] = $raw;
 

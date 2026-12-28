@@ -23,6 +23,7 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -519,9 +520,7 @@ final class AppStoreSourceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider aboveMaximumCases
-	 */
+	#[DataProvider('aboveMaximumCases')]
 	public function testServerAboveMaximumIsTrueOnlyWhenTheMaximumAloneKeepsTheServerOut(string $server, string $spec, ?bool $expected): void {
 		$this->assertSame($expected, AppStoreSource::serverAboveMaximum($server, $spec));
 	}

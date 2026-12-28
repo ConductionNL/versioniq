@@ -22,6 +22,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -101,9 +102,7 @@ final class AdvisoryOwnersTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unacceptable
-	 */
+	#[DataProvider('unacceptable')]
 	public function testParseRefusesAnythingElseWith400(string $assignee): void {
 		$this->expectException(TriageRefusal::class);
 		$this->expectExceptionCode(400);

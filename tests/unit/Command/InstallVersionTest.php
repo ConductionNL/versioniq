@@ -20,6 +20,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -179,9 +180,7 @@ final class InstallVersionTest extends TestCase {
 		self::assertTrue($decoded['dryRun']);
 	}
 
-	/**
-	 * @dataProvider integrityFailureCategoryProvider
-	 */
+	#[DataProvider('integrityFailureCategoryProvider')]
 	public function testIntegrityFailureCategoriesMapToExitSix(string $category): void {
 		$this->assertExitCodeForCategory($category, 6, Http::STATUS_UNPROCESSABLE_ENTITY);
 	}

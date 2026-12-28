@@ -16,6 +16,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -105,9 +106,7 @@ final class ForgeControllerTest extends TestCase {
 		self::assertArrayNotHasKey('forge.forgejo.api_base', $this->config);
 	}
 
-	/**
-	 * @dataProvider invalidHosts
-	 */
+	#[DataProvider('invalidHosts')]
 	public function testInvalidHostIsRejected(string $host): void {
 		$response = $this->controller()->setForgejoHost($host);
 

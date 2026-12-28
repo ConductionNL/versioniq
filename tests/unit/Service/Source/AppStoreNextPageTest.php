@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../Support/BuildsByParameterName.php';
 
 use OCA\Versioniq\Service\Source\AppStoreSource;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -47,9 +48,9 @@ final class AppStoreNextPageTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider payloads
 	 * @param array<string, mixed> $payload
 	 */
+	#[DataProvider('payloads')]
 	public function testNextPage(array $payload, bool $expected): void {
 		$source = $this->buildByName(AppStoreSource::class);
 		$method = new ReflectionMethod(AppStoreSource::class, 'hasPossibleNextPage');

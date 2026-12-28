@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\AutoUpdate\UpdateGroupInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,9 +44,7 @@ final class UpdateGroupInputTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badApps
-	 */
+	#[DataProvider('badApps')]
 	public function testAppsThatAreNotAListOfIdsAreRefused(mixed $entry): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The apps of group "Office" must be a list of app ids.');

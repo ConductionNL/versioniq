@@ -23,6 +23,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -160,9 +161,7 @@ final class ActivityPublisherTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider subjects
-	 */
+	#[DataProvider('subjects')]
 	public function testEachOperationHasItsSubject(string $operation, ?string $from, ?string $to, ?string $message, ?string $subject): void {
 		self::assertSame($subject, ActivityPublisher::subjectOf($this->entry($operation, $from, $to, 'success', $message)));
 	}

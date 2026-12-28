@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use OCA\Versioniq\Service\Source\ReleaseDate;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,9 +35,7 @@ final class ReleaseDateTest extends TestCase {
 		yield 'shaped like a date but no date' => ['2026-13-45T25:99Z', null];
 	}
 
-	/**
-	 * @dataProvider values
-	 */
+	#[DataProvider('values')]
 	public function testNormalize(mixed $value, ?string $expected): void {
 		$this->assertSame($expected, ReleaseDate::normalize($value));
 	}
