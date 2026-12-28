@@ -211,6 +211,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 #### Scenario: Rewritten release fails closed
 
 @e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testRewrittenReleaseFailsClosedEvenWithARewrittenSiblingDigest (phpunit: a recorded digest that no longer matches throws ShaMismatchException naming the expected and actual digests, the finalizer and app manager are never called, nothing is extracted, and the rewritten sibling is never fetched)
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testRewrittenReleaseFailsClosedEvenWithARewrittenSiblingDigest (phpunit)
 
 - GIVEN the binding records `sha256["2.3.0"]` and the upstream release asset has since been replaced with different bytes
 - WHEN the admin attempts to reinstall 2.3.0 without `acceptNewSha`
@@ -559,6 +560,8 @@ An admin MUST be able to upload a `.tar.gz` app archive and see its app id, vers
 - **AND** the `hermiq` source binding MUST be unchanged
 
 #### Scenario: An unsigned upload is refused by default
+
+@e2e exclude covered by tests/unit/Service/InstallerServiceUploadTest.php::testAnUnsignedUploadIsRefusedWhileTheSettingIsOff (phpunit)
 
 - **GIVEN** unsigned uploads are off, and the uploaded archive is not a version the App Store signs
 - **WHEN** the admin clicks Install
