@@ -129,7 +129,7 @@ class AutoUpdateJob extends TimedJob {
 
 		$zoneName = $this->stores->settingsStore->getTimeZoneName();
 		$now = $this->time->getDateTime('now', new \DateTimeZone($zoneName !== '' ? $zoneName : 'UTC'));
-		$window = $file?->window ?? $this->stores->settingsStore->getWindow();
+		$window = $file->window ?? $this->stores->settingsStore->getWindow();
 		if (!AutoUpdateWindow::isWithin($window, $now)) {
 			// Outside the configured window — see "Disabled or outside the
 			// window is a no-op".
@@ -404,7 +404,7 @@ class AutoUpdateJob extends TimedJob {
 	 * @return array<string, string>
 	 */
 	private function levelsByApp(?PolicyFileContents $file): array {
-		$levels = $file?->policies ?? PolicyStore::levelsOf($this->stores->policyStore->all());
+		$levels = $file->policies ?? PolicyStore::levelsOf($this->stores->policyStore->all());
 		$default = $this->defaultLevelFor($file);
 		if ($default === Policy::LEVEL_NONE) {
 			return $levels;

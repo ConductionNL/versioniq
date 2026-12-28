@@ -1446,12 +1446,12 @@ class ApiController extends OCSController {
 		// level change from an older client never drops the approval step.
 		$approval = $this->readBinaryBool(
 			$requireApproval === '' ? '0' : $requireApproval,
-			$this->autoUpdate->policyStore->get($appId)?->requireApproval ?? false,
+			$this->autoUpdate->policyStore->get($appId)->requireApproval ?? false,
 		);
 		// Left out, the switch keeps its stored value (pinning-ranges-and-skips).
 		$holdManual = $this->readBinaryBool(
 			$holdManual ?? $this->rawParam('holdManual'),
-			$this->autoUpdate->policyStore->get($appId)?->holdManual ?? false
+			$this->autoUpdate->policyStore->get($appId)->holdManual ?? false
 		);
 		$minAgeDays = $this->optionalMinAgeDays();
 		if ($minAgeDays === false) {
