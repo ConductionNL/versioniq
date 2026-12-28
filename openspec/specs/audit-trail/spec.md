@@ -288,8 +288,6 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: Versioniq's own install is not counted twice
 
-@e2e exclude covered by tests/unit/Listener/OwnInstallNotRecordedTwiceTest.php::testAnInstallThroughVersioniqIsNotAlsoAnExternalUpdate (phpunit), with the contrasting case in testTheSameEventWithoutAVersioniqInstallIsAnExternalUpdate; the finalizer's own call is pinned in tests/unit/Service/Installer/InstallFinalizerGoldenTest.php.
-
 - **WHEN** an admin installs `openregister` 2.4.0 through Versioniq
 - **THEN** the History tab MUST show the `install` entry only, and no `external_update` entry for it
 
