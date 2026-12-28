@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
+require_once __DIR__ . '/InMemoryAppConfig.php';
+
 use OCA\Versioniq\AppInfo\Application;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSchedule;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
