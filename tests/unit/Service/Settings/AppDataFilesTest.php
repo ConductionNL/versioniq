@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 final class AppDataFilesTest extends TestCase {
 	private function filesOver(IAppData $appData): AppDataFiles {
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('versioniq')->willReturn($appData);
+		$factory->expects($this->once())->method('get')->with('versioniq')->willReturn($appData);
 
 		return new AppDataFiles($factory);
 	}
@@ -81,10 +81,10 @@ final class AppDataFilesTest extends TestCase {
 		$file = $this->createMock(ISimpleFile::class);
 		$file->expects($this->once())->method('putContent')->with('new');
 		$folder = $this->createMock(ISimpleFolder::class);
-		$folder->method('getFile')->with('revoked.json')->willReturn($file);
+		$folder->expects($this->once())->method('getFile')->with('revoked.json')->willReturn($file);
 		$folder->expects($this->never())->method('newFile');
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with('lists')->willReturn($folder);
+		$appData->expects($this->once())->method('getFolder')->with('lists')->willReturn($folder);
 
 		$this->filesOver($appData)->write('lists/revoked.json', 'new');
 	}
@@ -94,7 +94,7 @@ final class AppDataFilesTest extends TestCase {
 		$folder->method('getFile')->willThrowException(new NotFoundException());
 		$folder->expects($this->once())->method('newFile')->with('revoked.json', 'fresh');
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with('lists')->willReturn($folder);
+		$appData->expects($this->once())->method('getFolder')->with('lists')->willReturn($folder);
 
 		$this->filesOver($appData)->write('lists/revoked.json', 'fresh');
 	}
