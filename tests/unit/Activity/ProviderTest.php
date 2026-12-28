@@ -37,9 +37,9 @@ final class ProviderTest extends TestCase {
 		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		$factory = $this->createMock(IFactory::class);
-		$factory->method('get')->with('versioniq', 'en')->willReturn($l);
+		$factory->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq', 'en'], array_slice($args, 0, count(['versioniq', 'en']))) ?? $l);
 		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('imagePath')->with('versioniq', 'app-dark.svg')->willReturn('/apps/versioniq/img/app-dark.svg');
+		$urls->method('imagePath')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq', 'app-dark.svg'], array_slice($args, 0, count(['versioniq', 'app-dark.svg']))) ?? '/apps/versioniq/img/app-dark.svg');
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://cloud.example' . $path);
 
 		return new Provider($factory, $urls);
