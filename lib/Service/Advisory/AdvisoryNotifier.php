@@ -87,7 +87,7 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 	 * The notification parameters for one affected app and advisory: the app, its
 	 * installed version, the advisory and, when known, the recommended version.
 	 *
-	 * @param array{appId: string, installedVersion: ?string, recommendedVersion: ?string} $correlation The app's correlation row.
+	 * @param array{appId: string, installedVersion: ?string, recommendedVersion: ?string, ...<string, mixed>} $correlation The app's correlation row.
 	 * @param string                                                                      $advisory    The advisory id.
 	 *
 	 * @return array{app: string, version: string, advisory: string, recommended?: string}
