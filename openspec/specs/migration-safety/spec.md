@@ -115,7 +115,7 @@ Code: `lib/Service/SelectedReleaseInstallerService.php` (`verifyCertificate`, th
 
 #### Scenario: A certificate issued to another app is refused
 
-@e2e exclude needs a release signed by the Nextcloud code-signing root for a different app id, which CI cannot produce.
+@e2e exclude needs a release signed by the Nextcloud code-signing root for a different app id, which CI cannot produce. Covered by SelectedReleaseInstallGoldenTest::testACertificateIssuedToAnotherAppIsRefused (phpunit).
 
 - **GIVEN** an App Store release of `openregister` whose certificate CN is `calendar`
 - **WHEN** the admin installs that version
@@ -124,7 +124,7 @@ Code: `lib/Service/SelectedReleaseInstallerService.php` (`verifyCertificate`, th
 
 #### Scenario: A tampered archive is refused
 
-@e2e exclude needs a store archive altered in transit; the signature step is a single openssl_verify call on the downloaded bytes.
+@e2e exclude needs a store archive altered in transit; the signature step is a single openssl_verify call on the downloaded bytes. Covered by SelectedReleaseInstallGoldenTest::testATamperedArchiveIsRefused (phpunit).
 
 - **GIVEN** a valid certificate and an archive whose bytes do not match the release signature
 - **WHEN** the install verifies the download
