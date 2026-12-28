@@ -29,8 +29,8 @@ use RuntimeException;
 final class RevokedAppDisablerTest extends TestCase {
 	public function testAnEnabledAppIsDisabledAndAudited(): void {
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('isEnabledForAnyone')->with('notes')->willReturn(true);
-		$apps->method('getAppVersion')->with('notes')->willReturn('4.2.0');
+		$apps->expects($this->atLeastOnce())->method('isEnabledForAnyone')->with('notes')->willReturn(true);
+		$apps->expects($this->atLeastOnce())->method('getAppVersion')->with('notes')->willReturn('4.2.0');
 		$apps->expects($this->once())->method('disableApp')->with('notes');
 		$audit = $this->createMock(AuditLogger::class);
 		$audit->expects($this->once())->method('record')->with(
@@ -45,7 +45,7 @@ final class RevokedAppDisablerTest extends TestCase {
 
 	public function testAnAppThatIsNotEnabledIsLeftAlone(): void {
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('isEnabledForAnyone')->with('notes')->willReturn(false);
+		$apps->expects($this->atLeastOnce())->method('isEnabledForAnyone')->with('notes')->willReturn(false);
 		$apps->expects($this->never())->method('disableApp');
 		$audit = $this->createMock(AuditLogger::class);
 		$audit->expects($this->never())->method('record');

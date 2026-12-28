@@ -184,7 +184,7 @@ final class AttemptLedgerTest extends TestCase {
 			'auto_attempt.broken' => '{not json',
 			'auto_attempt.empty' => '',
 		];
-		$config->method('getAllValues')->with(Application::APP_ID, 'auto_attempt.')->willReturn($stored);
+		$config->expects($this->atLeastOnce())->method('getAllValues')->with(Application::APP_ID, 'auto_attempt.')->willReturn($stored);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => $stored[$key] ?? $default
 		);

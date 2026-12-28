@@ -178,10 +178,10 @@ final class SchemaMigrationsTest extends TestCase {
 		$column = $this->createMock(self::schemaType(IColumn::class, 'Doctrine\\DBAL\\Schema\\Column'));
 		$column->expects($this->once())->method('setDefault')->with(false);
 		$table = $this->createMock(self::schemaType(ITable::class, 'Doctrine\\DBAL\\Schema\\Table'));
-		$table->method('getColumn')->with('shared_with_admins')->willReturn($column);
+		$table->expects($this->atLeastOnce())->method('getColumn')->with('shared_with_admins')->willReturn($column);
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->with('app_versions_pats')->willReturn(true);
-		$schema->method('getTable')->with('app_versions_pats')->willReturn($table);
+		$schema->expects($this->atLeastOnce())->method('hasTable')->with('app_versions_pats')->willReturn(true);
+		$schema->expects($this->atLeastOnce())->method('getTable')->with('app_versions_pats')->willReturn($table);
 
 		$migration = new Version1004Date20260725120000($this->createMock(IDBConnection::class));
 
@@ -201,7 +201,7 @@ final class SchemaMigrationsTest extends TestCase {
 
 	public function testNullSharedFlagsAreBackfilledToFalseBeforeTheDefaultIsSet(): void {
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->with('app_versions_pats')->willReturn(true);
+		$schema->expects($this->atLeastOnce())->method('hasTable')->with('app_versions_pats')->willReturn(true);
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->expects($this->once())->method('isNull')->with('shared_with_admins')->willReturn('shared_with_admins IS NULL');
 		$qb = $this->createMock(IQueryBuilder::class);

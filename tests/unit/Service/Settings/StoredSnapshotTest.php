@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 final class StoredSnapshotTest extends TestCase {
 	private function snapshot(string $errors): StoredSnapshot {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')
+		$config->expects($this->atLeastOnce())->method('getValueString')
 			->with('versioniq', 'advisories.errors', '[]')
 			->willReturn($errors);
 
