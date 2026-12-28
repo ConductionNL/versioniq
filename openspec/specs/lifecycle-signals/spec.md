@@ -58,6 +58,8 @@ The system MUST keep a successor list of `{from, to, source}` entries, shipped w
 
 #### Scenario: A failed successor install leaves the old app running
 
+@e2e exclude covered by tests/unit/Service/Lifecycle/AppReplacerTest.php::testAFailedSuccessorInstallLeavesTheOldAppEnabled (phpunit)
+
 - **GIVEN** the same successor entry and the `newname` download fails its checksum
 - **WHEN** an admin replaces `oldname`
 - **THEN** the result MUST show the install failure
