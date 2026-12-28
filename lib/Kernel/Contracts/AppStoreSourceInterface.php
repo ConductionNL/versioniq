@@ -19,17 +19,16 @@ namespace OCA\Versioniq\Kernel\Contracts;
  */
 interface AppStoreSourceInterface {
 	/**
-	 * Key prefixes of the payload cache. Public so the repair step that marks
-	 * existing rows lazy names the same keys AppStoreSource writes.
+	 * Key prefixes of the payload cache. Public so the repair step that deletes
+	 * the old rows names the keys AppStoreSource used to write.
 	 *
-	 * EVERY READ AND WRITE OF THESE KEYS PASSES `lazy: true`. One payload per
-	 * managed app, and a single one (mail) runs to ~4 MB, so the cache grows to
-	 * tens of megabytes. Nextcloud loads every NON-lazy app-config row on every
-	 * request, for every app, so an eager cache made the whole instance pay for
-	 * it: measured 2026-10-06, 1,660 eager rows / 36 MB took ~300 ms of a
-	 * ~450 ms `status.php`, and 55 ms once marked lazy.
+	 * RETIRED app config keys: the payload cache lives in app data since
+	 * 24 Dec 2026 ({@see \OCA\Versioniq\Service\Source\CatalogueCache}). Eager
+	 * rows cost every request ~300 ms (2026-10-06); lazy rows were loaded as
+	 * one ~18 MB blob by the first read of any lazy key. The prefixes stay so
+	 * the repair step can find and delete the old rows.
 	 *
-	 * @see \OCA\Versioniq\Repair\MarkPayloadCacheLazy
+	 * @see \OCA\Versioniq\Repair\DropPayloadCacheConfig
 	 */
 	public const PAYLOAD_CACHE_PREFIX = 'appstore.payload.';
 

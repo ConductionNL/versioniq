@@ -86,20 +86,30 @@ class NotesTranslator {
 			return $refusal;
 		}
 
-		$entry = null;
-		foreach ($listing['versions'] as $listed) {
-			if ($listed['version'] === $request->version) {
-				$entry = $listed;
-				break;
-			}
-		}
-
+		$entry = self::listedEntry($listing['versions'] ?? [], $request->version);
 		$changelog = $entry['changelog'] ?? null;
 		if ($entry === null || $changelog === null || trim($changelog) === '') {
 			return self::answer(Http::STATUS_NOT_FOUND, ['message' => 'This version has no release notes.']);
 		}
 
 		return $this->translatedNotes($request, $listing['sourceId'], $changelog, $entry['changelogLanguage'] ?? null);
+	}
+
+	/**
+	 * The listed entry of a version, or null when the listing has none.
+	 *
+	 * @param array<int, array<string, mixed>> $versions The listed versions.
+	 * @return array{version: string, changelog?: string|null, changelogLanguage?: string|null}|null
+	 */
+	private static function listedEntry(array $versions, string $version): ?array {
+		foreach ($versions as $listed) {
+			if ($listed['version'] === $version) {
+				/** @var array{version: string, changelog?: string|null, changelogLanguage?: string|null} $listed */
+				return $listed;
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -147,6 +157,15 @@ class NotesTranslator {
 			]);
 		}
 
+		return $this->newTranslation($request, $key, $changelog, $sourceLanguage);
+	}
+
+	/**
+	 * Translate the notes with the provider and keep the result under the key.
+	 *
+	 * @return array{statusCode: int, payload: array<string, mixed>}
+	 */
+	private function newTranslation(NotesTranslationRequest $request, string $key, string $changelog, ?string $sourceLanguage): array {
 		$translation = $this->runTranslation($request, $changelog, $sourceLanguage);
 		if ($translation === null) {
 			return self::answer(Http::STATUS_BAD_GATEWAY, ['message' => 'The translation provider could not translate these notes.']);
@@ -155,7 +174,7 @@ class NotesTranslator {
 		$translation = self::capped($translation);
 		$this->appConfig->setValueString(Application::APP_ID, $key, $translation);
 
-		return self::answer(Http::STATUS_OK, self::result($translation, ['source' => $sourceLanguage, 'target' => $targetLanguage]) + ['kept' => false]);
+		return self::answer(Http::STATUS_OK, self::result($translation, ['source' => $sourceLanguage, 'target' => trim($request->language)]) + ['kept' => false]);
 	}
 
 	/**

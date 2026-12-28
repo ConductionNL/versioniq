@@ -150,6 +150,38 @@ class KnownIssueStore {
 	 * @return array<string, list<KnownIssue>>
 	 */
 	private static function capped(array $notes): array {
+		foreach (array_slice(self::oldestFirst($notes), 0, max(0, self::countNotes($notes) - self::MAX_PER_APP)) as $oldest) {
+			unset($notes[$oldest['version']][$oldest['position']]);
+		}
+
+		return array_filter(
+			array_map(
+				/**
+				 * @param array<int, KnownIssue> $entries
+				 * @return list<KnownIssue>
+				 */
+				static fn (array $entries): array => array_values($entries),
+				$notes
+			)
+		);
+	}
+
+	/**
+	 * The number of notes over all versions.
+	 *
+	 * @param array<string, list<KnownIssue>> $notes
+	 */
+	private static function countNotes(array $notes): int {
+		return array_sum(array_map('count', $notes));
+	}
+
+	/**
+	 * Every note's place (version and position), the oldest added first.
+	 *
+	 * @param array<string, list<KnownIssue>> $notes
+	 * @return list<array{version: string, position: int, addedAt: string}>
+	 */
+	private static function oldestFirst(array $notes): array {
 		$all = [];
 		foreach ($notes as $version => $entries) {
 			foreach ($entries as $position => $entry) {
@@ -165,20 +197,7 @@ class KnownIssueStore {
 			static fn (array $a, array $b): int => strcmp($a['addedAt'], $b['addedAt'])
 		);
 
-		foreach (array_slice($all, 0, max(0, count($all) - self::MAX_PER_APP)) as $oldest) {
-			unset($notes[$oldest['version']][$oldest['position']]);
-		}
-
-		return array_filter(
-			array_map(
-				/**
-				 * @param array<int, KnownIssue> $entries
-				 * @return list<KnownIssue>
-				 */
-				static fn (array $entries): array => array_values($entries),
-				$notes
-			)
-		);
+		return $all;
 	}
 
 	/**

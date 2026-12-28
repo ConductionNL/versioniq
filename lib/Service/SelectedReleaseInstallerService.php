@@ -791,13 +791,7 @@ class SelectedReleaseInstallerService {
 	 */
 	public function replaceWithSelectedRelease(string $appId, array $release, bool $dryRun): ?string {
 		$signed = SignedRelease::fromRelease($release);
-		$this->addDebug('release-metadata', [
-			'downloadUrl' => $signed->download,
-			'expectedVersion' => $signed->version,
-			'hasSignature' => true,
-			'hasCertificate' => true,
-			'dryRun' => $dryRun,
-		]);
+		$this->addDebug('release-metadata', $this->releaseMetadata($signed, $dryRun));
 
 		$this->verifyCertificate($appId, $signed->certificate);
 
@@ -836,6 +830,21 @@ class SelectedReleaseInstallerService {
 		$this->lastUnpackedRoot = $unpackedRoot;
 	}
 
+	/**
+	 * Debug payload describing the release about to be installed.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function releaseMetadata(SignedRelease $signed, bool $dryRun): array {
+		return [
+			'downloadUrl' => $signed->download,
+			'expectedVersion' => $signed->version,
+			'hasSignature' => true,
+			'hasCertificate' => true,
+			'dryRun' => $dryRun,
+		];
+	}
+
 	private function allocateTempArchive(): TempArchive {
 		$tempManager = $this->getTempManager();
 		$tempFile = $tempManager->getTemporaryFile('.tar.gz');
@@ -857,15 +866,7 @@ class SelectedReleaseInstallerService {
 			return;
 		}
 		try {
-			$client = $this->getClientService()->newClient();
-			$options = [
-				'sink' => $run->temp->file,
-				'timeout' => $this->getDownloadTimeout(),
-			];
-			if ($this->progress !== null) {
-				$options['progress'] = $this->progress->downloadProgress();
-			}
-			$client->get($run->release->download, $options);
+			$this->fetchRelease($run);
 		} catch (Exception $error) {
 			// Download failed (network error, dead URL, deleted release):
 			// fall back to a cached artifact for this exact appId+version, if
@@ -879,6 +880,17 @@ class SelectedReleaseInstallerService {
 			$this->addDebug('served-from-cache', ['appId' => $run->appId, 'version' => $run->release->version]);
 		}
 		$this->addDebug('downloaded', ['tempFile' => $run->temp->file, 'servedFromCache' => $this->servedFromCache]);
+	}
+
+	private function fetchRelease(SignedReleaseRun $run): void {
+		$options = [
+			'sink' => $run->temp->file,
+			'timeout' => $this->getDownloadTimeout(),
+		];
+		if ($this->progress !== null) {
+			$options['progress'] = $this->progress->downloadProgress();
+		}
+		$this->getClientService()->newClient()->get($run->release->download, $options);
 	}
 
 	/**
@@ -1006,7 +1018,11 @@ class SelectedReleaseInstallerService {
 			throw new Exception('Release signature verification failed.');
 		}
 		$this->addDebug('signature-verified', ['result' => 'ok']);
+		$this->rememberVerifiedArchive($run, $downloadedContent);
+	}
 
+	/** Keeps the verified bytes' path and metadata for ArtifactCache::store(). */
+	private function rememberVerifiedArchive(SignedReleaseRun $run, string $downloadedContent): void {
 		$this->lastArchivePath = $run->temp->file;
 		$this->lastArchiveMeta = [
 			'sha256' => strtolower(hash('sha256', $downloadedContent)),

@@ -33,7 +33,8 @@ The system MUST export the Nextcloud server and every installed app, each with i
 - **THEN** the file MUST be valid SPDX 2.3 JSON and the exit code MUST be 0
 
 #### Scenario: A non-admin gets no SBOM
-@e2e exclude covered by tests/unit/Controller/SbomControllerTest.php::testANonAdminIsRefused (phpunit)
+
+@e2e exclude covered by tests/unit/Controller/SbomControllerTest.php::testANonAdminGetsNoCopy (phpunit)
 
 - WHEN a user who is not an admin requests the SBOM endpoint
 - THEN the answer is 403 and carries no inventory
