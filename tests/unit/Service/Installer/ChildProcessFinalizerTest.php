@@ -50,7 +50,6 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
 #[UsesClass(\OCA\Versioniq\Service\Installer\ServerAccess::class)]
 #[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
 #[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
-#[UsesClass(\OCA\Versioniq\Service\Installer\InstallFinalizer::class)]
 final class ChildProcessFinalizerTest extends TestCase {
 	private const RESULT_PREFIX = 'VERSIONIQ_FINALIZE_RESULT ';
 
