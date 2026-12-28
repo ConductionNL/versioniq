@@ -22,6 +22,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -35,12 +37,12 @@ use ReflectionMethod;
  * case as JSON text, with fixtures/forge-fetch.golden.json. Set
  * RECORD_GOLDEN=1 to rewrite the fixture.
  *
- * @covers \OCA\Versioniq\Service\Source\ForgeReleaseSource
- * @uses \OCA\Versioniq\Service\Source\Forge
- * @uses \OCA\Versioniq\Service\Source\ForgeRegistry
- * @uses \OCA\Versioniq\Service\Pat\PatAccess
- * @uses \OCA\Versioniq\Service\Source\ForgeUrls
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\ForgeReleaseSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\Forge::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeRegistry::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pat\PatAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeUrls::class)]
 final class ForgeFetchGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

@@ -13,12 +13,11 @@ use OCA\Versioniq\Listener\AppDisabledListener;
 use OCA\Versioniq\Service\Reactivation\ReactivationService;
 use OCP\App\Events\AppDisableEvent;
 use OCP\App\Events\AppUpdateEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\Listener\AppDisabledListener
- */
+#[CoversClass(\OCA\Versioniq\Listener\AppDisabledListener::class)]
 final class AppDisabledListenerTest extends TestCase {
 	private function listener(ReactivationService $reactivation, ?LoggerInterface $logger = null): AppDisabledListener {
 		return new AppDisabledListener($reactivation, $logger ?? $this->createMock(LoggerInterface::class));

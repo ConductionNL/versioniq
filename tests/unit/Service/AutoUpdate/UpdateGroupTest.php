@@ -11,15 +11,16 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\AutoUpdate\UpdateGroup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An update group's own validation (autoupdate-run-batching D3).
  *
- * @covers \OCA\Versioniq\Service\AutoUpdate\UpdateGroup
  *
  * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\UpdateGroup::class)]
 final class UpdateGroupTest extends TestCase {
 	private const SAVED = ['by' => 'admin', 'at' => '2026-11-01T00:00:00+00:00'];
 

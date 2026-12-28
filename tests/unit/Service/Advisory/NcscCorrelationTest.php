@@ -12,15 +12,16 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 use OCA\Versioniq\Service\Advisory\FeedCollection;
 use OCA\Versioniq\Service\Advisory\NcscCorrelation;
 use OCA\Versioniq\Service\Advisory\NcscRead;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * NCSC advisories fold into the advisory of another source that shares a CVE.
  *
- * @covers \OCA\Versioniq\Service\Advisory\NcscCorrelation
- * @covers \OCA\Versioniq\Service\Advisory\NcscRead
- * @covers \OCA\Versioniq\Service\Advisory\FeedCollection
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\NcscCorrelation::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\NcscRead::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\FeedCollection::class)]
 final class NcscCorrelationTest extends TestCase {
 	public function testIsNcscRecognisesTheSource(): void {
 		$this->assertTrue(NcscCorrelation::isNcsc(['source' => 'ncsc']));

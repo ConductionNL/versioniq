@@ -25,6 +25,9 @@ use OCP\IAppConfig;
 use OCP\IBinaryFinder;
 use OCP\IConfig;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,13 +46,13 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * root whose `lib/base.php` loads the unit-only bootstrap. main() is called
  * directly, with stubbed services behind `OCP\Server::get()`.
  *
- * @covers \OCA\Versioniq\Service\Installer\ChildProcessFinalizer
- * @covers \OCA\Versioniq\Service\Installer\InstallFinalizer::finalize
- * @uses \OCA\Versioniq\Service\Installer\ServerAccess
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Installer\InstallFinalizer
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\ChildProcessFinalizer::class)]
+#[CoversMethod(\OCA\Versioniq\Service\Installer\InstallFinalizer::class, 'finalize')]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ServerAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallFinalizer::class)]
 final class ChildProcessFinalizerTest extends TestCase {
 	private const RESULT_PREFIX = 'VERSIONIQ_FINALIZE_RESULT ';
 

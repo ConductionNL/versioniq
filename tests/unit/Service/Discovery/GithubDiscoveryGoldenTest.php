@@ -23,6 +23,9 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,14 +38,14 @@ use RuntimeException;
  * fixtures/github-discovery.golden.json. Set RECORD_GOLDEN=1 to rewrite the
  * fixture.
  *
- * @covers \OCA\Versioniq\Service\Discovery\GithubSearchDiscovery
- * @covers \OCA\Versioniq\Service\Discovery\GithubPrivateDiscovery
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryHit
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryResult
- * @uses \OCA\Versioniq\Db\Pat
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryListing
- * @uses \OCA\Versioniq\Service\Discovery\DiscoverySource
  */
+#[CoversClass(\OCA\Versioniq\Service\Discovery\GithubSearchDiscovery::class)]
+#[CoversClass(\OCA\Versioniq\Service\Discovery\GithubPrivateDiscovery::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryHit::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryResult::class)]
+#[UsesClass(\OCA\Versioniq\Db\Pat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryListing::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoverySource::class)]
 final class GithubDiscoveryGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/github-discovery.golden.json';
 
@@ -127,9 +130,7 @@ final class GithubDiscoveryGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		[$provider, $spec] = self::cases()[$name];
 		$this->calls = [];

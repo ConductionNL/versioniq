@@ -13,16 +13,18 @@ namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use OCA\Versioniq\Service\Source\Forge;
 use OCA\Versioniq\Service\Source\ForgeUrls;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The endpoints each forge dialect builds (sources-gitlab-forge, design D1).
  *
- * @covers \OCA\Versioniq\Service\Source\Forge
- * @uses \OCA\Versioniq\Service\Source\ForgeUrls
  *
  * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\Forge::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeUrls::class)]
 final class ForgeDialectTest extends TestCase {
 
 	/**

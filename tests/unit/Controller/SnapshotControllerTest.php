@@ -15,8 +15,8 @@ use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
 use OCA\Versioniq\Service\Snapshot\RollbackRunLog;
-use OCA\Versioniq\Service\Snapshot\SnapshotPlans;
 use OCA\Versioniq\Service\Snapshot\SnapshotInstaller;
+use OCA\Versioniq\Service\Snapshot\SnapshotPlans;
 use OCA\Versioniq\Service\Snapshot\SnapshotStore;
 use OCA\Versioniq\Service\Snapshot\SnapshotTaker;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -25,6 +25,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,16 +35,16 @@ use Psr\Log\LoggerInterface;
  * the date pick, taking and deleting a snapshot, the plan and the run log
  * with its audit rows.
  *
- * @covers \OCA\Versioniq\Controller\SnapshotController
- * @uses \OCA\Versioniq\Service\Snapshot\SnapshotStore
- * @uses \OCA\Versioniq\Service\Snapshot\SnapshotTaker
- * @uses \OCA\Versioniq\Service\Snapshot\SnapshotInstaller
- * @uses \OCA\Versioniq\Service\Snapshot\RollbackRunLog
- * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Controller\SnapshotController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\SnapshotStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\SnapshotTaker::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\SnapshotInstaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\RollbackRunLog::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\InstanceSnapshot::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class SnapshotControllerTest extends TestCase {
 	/** @var array<string, string> */
 	private array $config = [];

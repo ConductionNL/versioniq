@@ -20,6 +20,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,10 +28,10 @@ use PHPUnit\Framework\TestCase;
  * admin, 403 for anyone else, 400 for an unknown format; GET /api/sbom/{id}
  * (task 3.2): the copy kept for one install, 404 when none was kept.
  *
- * @covers \OCA\Versioniq\Controller\SbomController
  *
  * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
  */
+#[CoversClass(\OCA\Versioniq\Controller\SbomController::class)]
 final class SbomControllerTest extends TestCase {
 	private function controller(bool $admin, ?SbomExporter $exporter = null, bool $signedIn = true, ?SbomArchive $archive = null): SbomController {
 		$user = $this->createMock(IUser::class);

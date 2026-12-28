@@ -15,6 +15,8 @@ use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCA\Versioniq\Service\Audit\RuleChangeAuditor;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,12 +24,12 @@ use PHPUnit\Framework\TestCase;
  * task 2.1): the operation, the actor, the app and `field: before -> after` for
  * each changed field.
  *
- * @covers \OCA\Versioniq\Service\Audit\RuleChangeAuditor
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  *
  * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
  */
+#[CoversClass(\OCA\Versioniq\Service\Audit\RuleChangeAuditor::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class RuleChangeAuditorTest extends TestCase {
 	/** @var list<array{subject: AuditSubject, versions: AuditedVersions, status: string, message: ?string}> */
 	private array $rows = [];

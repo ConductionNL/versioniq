@@ -21,6 +21,8 @@ use OCA\Versioniq\Service\Installer\TempArchive;
 use OCA\Versioniq\Service\SelectedReleaseInstallerService;
 use OCP\IUserSession;
 use phpseclib3\File\X509;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -29,12 +31,12 @@ use ReflectionMethod;
  * file. When that write fails there is no usable fallback, so the fallback
  * answers null instead of a release whose archive was never written.
  *
- * @covers \OCA\Versioniq\Service\SelectedReleaseInstallerService
- * @uses \OCA\Versioniq\Service\Installer\SignedRelease
- * @uses \OCA\Versioniq\Service\Installer\SignedReleaseRun
- * @uses \OCA\Versioniq\Service\Installer\TempArchive
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversClass(\OCA\Versioniq\Service\SelectedReleaseInstallerService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\SignedRelease::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\SignedReleaseRun::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\TempArchive::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class SelectedReleaseCachedWriteTest extends TestCase {
 	private string $root = '';
 

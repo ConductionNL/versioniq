@@ -9,26 +9,26 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Service\Audit;
 
-use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AppVersionChange;
+use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
-use OCA\Versioniq\Service\Audit\ChangeOrigin;
 use OCA\Versioniq\Service\Audit\AuditSubject;
+use OCA\Versioniq\Service\Audit\ChangeOrigin;
 use OCA\Versioniq\Service\Audit\ExternalChangeRecorder;
 use OCA\Versioniq\Service\Audit\SeenStateStore;
 use OCA\Versioniq\Service\Audit\TriggerDescriber;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\SourceBindingStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Audit\ExternalChangeRecorder
- * @uses \OCA\Versioniq\Service\Audit\AppVersionChange
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\ChangeOrigin
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- */
+#[CoversClass(\OCA\Versioniq\Service\Audit\ExternalChangeRecorder::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AppVersionChange::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\ChangeOrigin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class ExternalChangeRecorderTest extends TestCase {
 	/** @var list<array{0: AuditSubject, 1: AuditedVersions, 2: string, 3: ?string}> */
 	private array $rows = [];

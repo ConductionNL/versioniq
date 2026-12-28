@@ -11,9 +11,9 @@ namespace OCA\Versioniq\Tests\Unit\Command;
 
 use OCA\Versioniq\Command\AutoUpdate;
 use OCA\Versioniq\Service\AutoUpdate\AttemptLedger;
+use OCA\Versioniq\Service\AutoUpdate\AutoUpdateDryRunPlanner;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateInstall;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateNotifier;
-use OCA\Versioniq\Service\AutoUpdate\AutoUpdateDryRunPlanner;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores;
 use OCA\Versioniq\Service\AutoUpdate\CandidateSelector;
@@ -23,6 +23,8 @@ use OCA\Versioniq\Service\Policy\Policy;
 use OCA\Versioniq\Service\Policy\PolicyStore;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -30,16 +32,16 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * `occ versioniq:auto-update --dry-run [--json]` (autoupdate-proposed-updates D3).
  *
- * @covers \OCA\Versioniq\Command\AutoUpdate
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateDryRunPlanner
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateInstall
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateWindow
- * @uses \OCA\Versioniq\Service\AutoUpdate\CandidateSelector
- * @uses \OCA\Versioniq\Service\Policy\Policy
  * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
  */
+#[CoversClass(\OCA\Versioniq\Command\AutoUpdate::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateDryRunPlanner::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateInstall::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateWindow::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\CandidateSelector::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\Policy::class)]
 final class AutoUpdateTest extends TestCase {
 	private InstallerService&MockObject $installer;
 	private AttemptLedger&MockObject $ledger;

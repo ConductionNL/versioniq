@@ -26,6 +26,7 @@ use OCP\Files\IAppData;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +37,10 @@ use RuntimeException;
  * answers empty and says why in the log ("Cache visibility and management",
  * "Cached fallback with full re-verification").
  *
- * @covers \OCA\Versioniq\Service\Cache\ArtifactCache
  *
  * @spec openspec/specs/artifact-cache/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Cache\ArtifactCache::class)]
 final class ArtifactCacheFailureTest extends TestCase {
 
 	/** @var list<array{0: string, 1: array<string, mixed>}> */

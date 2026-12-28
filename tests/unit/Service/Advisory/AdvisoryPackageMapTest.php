@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisoryPackageMap;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,8 +34,8 @@ final class AdvisoryPackageMapTest extends TestCase {
 	 * live feed; none of them resolve by comparing the package name to the app
 	 * id directly.
 	 *
-	 * @dataProvider realWorldNames
 	 */
+	#[DataProvider('realWorldNames')]
 	public function testResolvesTheNamesTheFeedActuallyPublishes(string $package, string $expected): void {
 		$map = $this->map([
 			'spreed' => 'Talk',

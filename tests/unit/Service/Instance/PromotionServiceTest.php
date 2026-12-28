@@ -16,19 +16,21 @@ use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCA\Versioniq\Service\Installer\InstallRequest;
+use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Instance\InstanceConnection;
 use OCA\Versioniq\Service\Instance\InstanceConnectionStore;
 use OCA\Versioniq\Service\Instance\PromotionOptions;
 use OCA\Versioniq\Service\Instance\PromotionPlanner;
 use OCA\Versioniq\Service\Instance\PromotionService;
 use OCA\Versioniq\Service\Instance\RemoteInstanceReader;
-use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Settings\InstanceSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,19 +38,19 @@ use PHPUnit\Framework\TestCase;
  * request, the downgrade, pin and waiting-period outcomes, the override in the
  * audit message, and a remote that moved on (install-multi-instance-promotion task 3.2).
  *
- * @covers \OCA\Versioniq\Service\Instance\PromotionService
- * @covers \OCA\Versioniq\Service\Instance\PromotionPlanner
- * @uses \OCA\Versioniq\Service\Instance\PromotionOptions
- * @covers \OCA\Versioniq\Service\Settings\InstanceSettings
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnection
- * @uses \OCA\Versioniq\Service\Instance\PromotionRefusal
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  */
+#[CoversClass(\OCA\Versioniq\Service\Instance\PromotionService::class)]
+#[CoversClass(\OCA\Versioniq\Service\Instance\PromotionPlanner::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\PromotionOptions::class)]
+#[CoversClass(\OCA\Versioniq\Service\Settings\InstanceSettings::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnection::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\PromotionRefusal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class PromotionServiceTest extends TestCase {
 	private const SHA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 	private const NOW = 1_794_729_600; // 2026-11-15T08:00:00Z

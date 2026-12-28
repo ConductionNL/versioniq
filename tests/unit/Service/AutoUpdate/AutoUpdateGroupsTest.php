@@ -14,14 +14,15 @@ use OCA\Versioniq\Service\AutoUpdate\AgeVerdict;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateGroups;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateMember;
 use OCA\Versioniq\Service\AutoUpdate\UpdateGroup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Apps in one update group are planned together and held together.
  *
- * @covers \OCA\Versioniq\Service\AutoUpdate\AutoUpdateGroups
- * @covers \OCA\Versioniq\Service\AutoUpdate\AgeVerdict
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateGroups::class)]
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AgeVerdict::class)]
 final class AutoUpdateGroupsTest extends TestCase {
 	private function group(string $name, array $apps): UpdateGroup {
 		return new UpdateGroup('id-' . $name, $name, $apps, ['by' => 'admin', 'at' => '2026-12-19T00:00:00Z']);

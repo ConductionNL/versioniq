@@ -20,6 +20,8 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -33,11 +35,11 @@ use ReflectionProperty;
  * are compared, case by case as JSON text, with
  * fixtures/appstore-fetch.golden.json. Set RECORD_GOLDEN=1 to rewrite it.
  *
- * @covers \OCA\Versioniq\Service\Source\AppStoreSource
- * @uses \OCA\Versioniq\Service\Source\CatalogueQuery
- * @uses \OCA\Versioniq\Service\Connection\ReportedHttp
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\AppStoreSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\CatalogueQuery::class)]
+#[UsesClass(\OCA\Versioniq\Service\Connection\ReportedHttp::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class AppStoreFetchGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

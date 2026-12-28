@@ -18,6 +18,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\IAppData;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,9 +34,9 @@ use RuntimeException;
  * fixtures/artifact-cache-store-fetch.golden.json. Set RECORD_GOLDEN=1 to
  * rewrite the fixture.
  *
- * @covers \OCA\Versioniq\Service\Cache\ArtifactCache
- * @uses \OCA\Versioniq\Service\Installer\AppIdFormat
  */
+#[CoversClass(\OCA\Versioniq\Service\Cache\ArtifactCache::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
 final class ArtifactCacheStoreFetchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/artifact-cache-store-fetch.golden.json';
 

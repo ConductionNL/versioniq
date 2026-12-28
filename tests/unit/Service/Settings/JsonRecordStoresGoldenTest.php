@@ -21,6 +21,9 @@ use OCA\Versioniq\Service\Policy\Policy;
 use OCA\Versioniq\Service\Policy\PolicyStore;
 use OCA\Versioniq\Tests\Unit\Support\AuditArgs;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -32,17 +35,17 @@ use Psr\Log\LoggerInterface;
  * fixtures/json-record-stores.golden.json. Set RECORD_GOLDEN=1 to rewrite the
  * fixture.
  *
- * @covers \OCA\Versioniq\Service\Lkg\LkgStore
- * @covers \OCA\Versioniq\Service\Pin\PinStore
- * @covers \OCA\Versioniq\Service\Policy\PolicyStore
- * @uses \OCA\Versioniq\Service\Lkg\Lkg
- * @uses \OCA\Versioniq\Service\Pin\Pin
- * @uses \OCA\Versioniq\Service\Pin\PinDrift
- * @uses \OCA\Versioniq\Service\Settings\AppConfigJsonRecords
- * @uses \OCA\Versioniq\Service\Policy\Policy
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  */
+#[CoversClass(\OCA\Versioniq\Service\Lkg\LkgStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Pin\PinStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Policy\PolicyStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Lkg\Lkg::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\PinDrift::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\AppConfigJsonRecords::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\Policy::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class JsonRecordStoresGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/json-record-stores.golden.json';
 
@@ -202,9 +205,7 @@ final class JsonRecordStoresGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$this->stored = self::STORED;
 		$this->unfiltered = false;

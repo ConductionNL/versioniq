@@ -11,13 +11,14 @@ namespace OCA\Versioniq\Tests\Unit\Http;
 
 use OCA\Versioniq\Http\InstanceSettingsFields;
 use OCA\Versioniq\Http\RequestFieldsFrom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The attribute names the fields class a controller method reads, and only methods may carry it.
  *
- * @covers \OCA\Versioniq\Http\RequestFieldsFrom
  */
+#[CoversClass(\OCA\Versioniq\Http\RequestFieldsFrom::class)]
 final class RequestFieldsFromTest extends TestCase {
 	public function testItKeepsTheNamedFieldsClass(): void {
 		$attribute = new RequestFieldsFrom(InstanceSettingsFields::class);

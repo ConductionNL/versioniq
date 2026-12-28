@@ -23,6 +23,8 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,12 +34,12 @@ use RuntimeException;
  * providers, and for the App Store provider's failure result when the
  * catalogue cannot be fetched (nothing is cached then).
  *
- * @covers \OCA\Versioniq\Service\Discovery\AppStoreDiscovery
- * @covers \OCA\Versioniq\Service\Discovery\GithubPrivateDiscovery
- * @covers \OCA\Versioniq\Service\Discovery\GithubSearchDiscovery
- * @uses \OCA\Versioniq\Db\Pat
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryResult
  */
+#[CoversClass(\OCA\Versioniq\Service\Discovery\AppStoreDiscovery::class)]
+#[CoversClass(\OCA\Versioniq\Service\Discovery\GithubPrivateDiscovery::class)]
+#[CoversClass(\OCA\Versioniq\Service\Discovery\GithubSearchDiscovery::class)]
+#[UsesClass(\OCA\Versioniq\Db\Pat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryResult::class)]
 final class DiscoveryProviderStateTest extends TestCase {
 	private function appStore(IClient $client, IAppConfig $config, LoggerInterface $logger): AppStoreDiscovery {
 		$clientService = $this->createMock(IClientService::class);

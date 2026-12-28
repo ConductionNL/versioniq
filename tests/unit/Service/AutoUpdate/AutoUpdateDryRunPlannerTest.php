@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use OCA\Versioniq\Service\AutoUpdate\AttemptLedger;
-use OCA\Versioniq\Service\AutoUpdate\AutoUpdateInstall;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateDryRunPlanner;
+use OCA\Versioniq\Service\AutoUpdate\AutoUpdateInstall;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores;
 use OCA\Versioniq\Service\AutoUpdate\CandidateSelector;
@@ -24,6 +24,9 @@ use OCA\Versioniq\Service\Pin\PinStore;
 use OCA\Versioniq\Service\Policy\Policy;
 use OCA\Versioniq\Service\Policy\PolicyStore;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -31,16 +34,16 @@ use PHPUnit\Framework\TestCase;
  * The live plan behind `occ versioniq:auto-update --dry-run`
  * (autoupdate-proposed-updates D3, D6).
  *
- * @covers \OCA\Versioniq\Service\AutoUpdate\AutoUpdateDryRunPlanner
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateInstall
- * @uses \OCA\Versioniq\Service\AutoUpdate\CandidateSelector
- * @uses \OCA\Versioniq\Service\AutoUpdate\ProposedUpdate
- * @uses \OCA\Versioniq\Service\Policy\Policy
- * @uses \OCA\Versioniq\Service\Pin\Pin
  * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateDryRunPlanner::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateInstall::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\CandidateSelector::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\ProposedUpdate::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\Policy::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
 final class AutoUpdateDryRunPlannerTest extends TestCase {
 	private const AT = '2026-07-24T01:00:00+00:00';
 
@@ -171,7 +174,7 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider notice */
+	#[DataProvider('notice')]
 	public function testANoticePeriodHoldsUntilThePlannedOpening(?string $plannedFor, string $outcome): void {
 		$this->settings->method('getNoticeDays')->willReturn(14);
 		$this->proposals->method('proposalFor')->willReturn($plannedFor === null ? null : new ProposedUpdate('openregister', '2.3.0', '2.3.4', 'patch', ProposedUpdate::STATUS_IN_NOTICE, '2026-07-01T00:00:00+00:00', $plannedFor));

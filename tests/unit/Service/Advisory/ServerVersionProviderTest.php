@@ -11,14 +11,15 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\ServerVersionProvider;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `OCP\ServerVersion` is readonly and requires the server's version.php, so
  * the double is built without its constructor and filled in its own scope.
  *
- * @covers \OCA\Versioniq\Service\Advisory\ServerVersionProvider
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\ServerVersionProvider::class)]
 final class ServerVersionProviderTest extends TestCase {
 	public function testCurrentIsTheServersVersionString(): void {
 		$version = (new \ReflectionClass(ServerVersion::class))->newInstanceWithoutConstructor();

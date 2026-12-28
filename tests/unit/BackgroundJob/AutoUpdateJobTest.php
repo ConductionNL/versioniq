@@ -21,12 +21,12 @@ use OCA\Versioniq\Service\AutoUpdate\AutoUpdateNotifier;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSchedule;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
 use OCA\Versioniq\Service\AutoUpdate\CandidateSelector;
+use OCA\Versioniq\Service\AutoUpdate\MinimumAgePlanner;
+use OCA\Versioniq\Service\AutoUpdate\UpdateGroup;
+use OCA\Versioniq\Service\AutoUpdate\UpdateGroupStore;
 use OCA\Versioniq\Service\Checks\CheckRunner;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCA\Versioniq\Service\Installer\InstallRequest;
-use OCA\Versioniq\Service\AutoUpdate\UpdateGroup;
-use OCA\Versioniq\Service\AutoUpdate\UpdateGroupStore;
-use OCA\Versioniq\Service\AutoUpdate\MinimumAgePlanner;
 use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Pin\Pin;
 use OCA\Versioniq\Service\Pin\PinStore;
@@ -42,6 +42,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -198,9 +199,9 @@ final class AutoUpdateJobTest extends TestCase {
 	 * channel the stamp admits it and the selector gets it.
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
-	 * @dataProvider channelStamps
 	 * @param list<string> $expected
 	 */
+	#[DataProvider('channelStamps')]
 	public function testOnlyVersionsOnTheChannelReachTheSelector(bool $preReleaseOnChannel, array $expected): void {
 		$mocks = $this->mocks();
 		$mocks['settingsStore']->method('isEnabled')->willReturn(true);
@@ -282,7 +283,7 @@ final class AutoUpdateJobTest extends TestCase {
 			]);
 		$mocks['attemptLedger']->expects($this->once())
 			->method('record')
-			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_SUCCESS, $this->isType('string'));
+			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_SUCCESS, $this->callback('is_string'));
 		$mocks['notifier']->expects($this->once())
 			->method('notifySuccess')
 			->with('openregister', '2.3.0', '2.3.4');
@@ -314,7 +315,7 @@ final class AutoUpdateJobTest extends TestCase {
 		]);
 		$mocks['attemptLedger']->expects($this->once())
 			->method('record')
-			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->isType('string'));
+			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->callback('is_string'));
 		$mocks['notifier']->expects($this->once())
 			->method('notifyFailure')
 			->with('openregister', '2.3.4', 'checksum_mismatch', 'The downloaded archive failed its integrity check.');
@@ -378,7 +379,7 @@ final class AutoUpdateJobTest extends TestCase {
 		$mocks['appManager']->method('getAppVersion')->willReturn('2.3.0');
 		$mocks['installerService']->method('getAppVersions')->willReturn(['availableVersions' => [], 'hasError' => false]);
 		$mocks['candidateSelector']->method('select')->willReturn(null);
-		$mocks['settingsStore']->expects($this->once())->method('recordLastRun')->with($this->isType('string'), 0, 0);
+		$mocks['settingsStore']->expects($this->once())->method('recordLastRun')->with($this->callback('is_string'), 0, 0);
 
 		$this->runJob($this->buildJob($mocks, $this->timeFactory()));
 	}
@@ -503,12 +504,12 @@ final class AutoUpdateJobTest extends TestCase {
 	 * fallbacks when the installer's payload leaves fields out: each case
 	 * records the installer and notifier calls it makes.
 	 *
-	 * @dataProvider stopsAndFallbacks
 	 * @param string|\Throwable $installed What getAppVersion answers (a Throwable is thrown).
 	 * @param array<string, mixed> $versions What getAppVersions answers.
 	 * @param array<string, mixed> $install What installAppVersion answers.
 	 * @param list<list<mixed>> $expected The calls made.
 	 */
+	#[DataProvider('stopsAndFallbacks')]
 	public function testStopsAndPayloadFallbacks(string|\Throwable $installed, array $versions, array $install, array $expected): void {
 		$calls = [];
 		$mocks = $this->mocks();
@@ -798,7 +799,7 @@ final class AutoUpdateJobTest extends TestCase {
 			});
 		$mocks['attemptLedger']->expects($this->once())
 			->method('record')
-			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->isType('string'));
+			->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->callback('is_string'));
 		$mocks['notifier']->expects($this->never())->method('notifySuccess');
 		$mocks['notifier']->expects($this->once())
 			->method('notifyFailure')
@@ -821,7 +822,7 @@ final class AutoUpdateJobTest extends TestCase {
 		$mocks['installerService']->expects($this->once())
 			->method('installAppVersion')
 			->willReturn(['statusCode' => 422, 'payload' => ['message' => 'App "OpenRegister" cannot be installed because it is not compatible with this version of the server.', 'category' => 'incompatible']]);
-		$mocks['attemptLedger']->expects($this->once())->method('record')->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->isType('string'));
+		$mocks['attemptLedger']->expects($this->once())->method('record')->with('openregister', '2.3.4', AttemptLedger::OUTCOME_FAILURE, $this->callback('is_string'));
 		$mocks['notifier']->expects($this->once())
 			->method('notifyFailure')
 			->with('openregister', '2.3.4', FailureClassifier::CATEGORY_CHECKS_FAILED, $this->stringContains('not compatible'));
@@ -848,7 +849,7 @@ final class AutoUpdateJobTest extends TestCase {
 					]]]
 					: ['statusCode' => 200, 'payload' => ['installedVersion' => '2.3.4']];
 			});
-		$mocks['attemptLedger']->expects($this->once())->method('record')->with('openregister', '2.3.4', AttemptLedger::OUTCOME_SUCCESS, $this->isType('string'));
+		$mocks['attemptLedger']->expects($this->once())->method('record')->with('openregister', '2.3.4', AttemptLedger::OUTCOME_SUCCESS, $this->callback('is_string'));
 		$mocks['notifier']->expects($this->once())->method('notifySuccess')->with('openregister', '2.3.0', '2.3.4');
 		$mocks['notifier']->expects($this->never())->method('notifyFailure');
 

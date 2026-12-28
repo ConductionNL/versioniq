@@ -15,11 +15,10 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use OCA\Versioniq\Service\Source\InfoXmlRanges;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Source\InfoXmlRanges
- */
+#[CoversClass(\OCA\Versioniq\Service\Source\InfoXmlRanges::class)]
 final class InfoXmlRangesTest extends TestCase {
 	private const INFO_XML = <<<'XML'
 <?xml version="1.0"?>

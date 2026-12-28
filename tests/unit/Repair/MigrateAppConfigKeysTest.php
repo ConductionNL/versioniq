@@ -21,6 +21,8 @@ namespace OCA\Versioniq\Tests\Unit\Repair;
 use OCA\Versioniq\Repair\MigrateAppConfigKeys;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -28,12 +30,12 @@ use RuntimeException;
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Versioniq\Repair\MigrateAppConfigKeys
- * @uses \OCA\Versioniq\Repair\ConfigKeyMigrationRun
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  *
  * @spec exclude One-off app_versions->versioniq rename plumbing.
  */
+#[CoversClass(\OCA\Versioniq\Repair\MigrateAppConfigKeys::class)]
+#[UsesClass(\OCA\Versioniq\Repair\ConfigKeyMigrationRun::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class MigrateAppConfigKeysTest extends TestCase {
 
 	/** @var list<list<mixed>> */

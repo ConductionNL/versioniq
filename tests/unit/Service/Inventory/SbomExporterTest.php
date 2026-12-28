@@ -18,15 +18,17 @@ use OCA\Versioniq\Service\Inventory\SbomWriter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SBOM of what runs now, stamped with the instance id, the time and a fresh
  * version 4 UUID (inventory-export-sbom-metrics task 2.1).
  *
- * @covers \OCA\Versioniq\Service\Inventory\SbomExporter
- * @uses \OCA\Versioniq\Service\Inventory\SbomWriter
  */
+#[CoversClass(\OCA\Versioniq\Service\Inventory\SbomExporter::class)]
+#[UsesClass(\OCA\Versioniq\Service\Inventory\SbomWriter::class)]
 final class SbomExporterTest extends TestCase {
 	private function exporter(string $instanceId = 'oc1a2b3c', ?InventoryBuilder $builder = null): SbomExporter {
 		if ($builder === null) {

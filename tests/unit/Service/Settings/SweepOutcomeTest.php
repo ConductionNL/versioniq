@@ -10,13 +10,14 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Settings;
 
 use OCA\Versioniq\Service\Settings\SweepOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A sweep is ok, partial or failed depending on how many apps could not be checked.
  *
- * @covers \OCA\Versioniq\Service\Settings\SweepOutcome
  */
+#[CoversClass(\OCA\Versioniq\Service\Settings\SweepOutcome::class)]
 final class SweepOutcomeTest extends TestCase {
 	public function testAnEmptySweepIsOk(): void {
 		$this->assertSame(['status' => SweepOutcome::OK, 'errors' => []], SweepOutcome::of([]));

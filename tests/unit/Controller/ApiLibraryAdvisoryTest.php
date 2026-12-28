@@ -21,6 +21,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -28,11 +30,11 @@ use ReflectionClass;
  * The bundled-library switch on the advisory settings routes, and the library
  * snapshot beside the app advisories (advisories-bundled-libraries).
  *
- * @covers \OCA\Versioniq\Controller\ApiController
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySettingsStore
- * @uses \OCA\Versioniq\Service\Api\ReportStores
- * @uses \OCA\Versioniq\Service\Api\ReportCollaborators
  */
+#[CoversClass(\OCA\Versioniq\Controller\ApiController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySettingsStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportCollaborators::class)]
 final class ApiLibraryAdvisoryTest extends TestCase {
 	use BuildsByParameterName;
 

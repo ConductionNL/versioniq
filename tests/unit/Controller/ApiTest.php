@@ -39,16 +39,16 @@ use OCA\Versioniq\Service\Pat\PatExpiryEvaluator;
 use OCA\Versioniq\Service\Pat\PatManager;
 use OCA\Versioniq\Service\Pat\PatValidator;
 use OCA\Versioniq\Service\Pin\PinStore;
-use OCA\Versioniq\Service\Policy\PolicySource;
 use OCA\Versioniq\Service\Pin\SkipList;
 use OCA\Versioniq\Service\Policy\Policy;
+use OCA\Versioniq\Service\Policy\PolicySource;
 use OCA\Versioniq\Service\Policy\PolicyStore;
 use OCA\Versioniq\Service\Release\KnownIssueStore;
 use OCA\Versioniq\Service\Source\RetiredForgeException;
 use OCA\Versioniq\Service\Source\SourceBinding;
+use OCA\Versioniq\Tests\Unit\Support\AuditRows;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
 use OCA\Versioniq\Tests\Unit\Support\DispatchesLikeNextcloud;
-use OCA\Versioniq\Tests\Unit\Support\AuditRows;
 use OCA\Versioniq\Tests\Unit\Support\InstallArgs;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -58,6 +58,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -793,8 +794,8 @@ final class ApiTest extends TestCase {
 	 * autoupdate-run-batching D4: a cap outside 1 to 50 (per run) or 1 to 200
 	 * (per week) is refused with 400 and nothing is stored.
 	 *
-	 * @dataProvider badCapProvider
 	 */
+	#[DataProvider('badCapProvider')]
 	public function testUpdateAutoUpdateSettingsRefusesACapOutOfRange(string $name, mixed $value): void {
 		$settingsStore = $this->createMock(AutoUpdateSettingsStore::class);
 		$settingsStore->expects($this->never())->method('setMaxPerRun');
@@ -882,8 +883,8 @@ final class ApiTest extends TestCase {
 	 * autoupdate-run-batching D2: the whole list is refused with 400 and
 	 * nothing is stored.
 	 *
-	 * @dataProvider badGroupsProvider
 	 */
+	#[DataProvider('badGroupsProvider')]
 	public function testUpdateAutoUpdateGroupsRefusesABadList(mixed $groups, string $message): void {
 		$groupStore = $this->createMock(UpdateGroupStore::class);
 		$groupStore->expects($this->never())->method('replaceAll');
@@ -1292,8 +1293,8 @@ final class ApiTest extends TestCase {
 	 * An explicit dryRun that is not 1, true, 0 or false is refused: read as
 	 * false it would turn `debug=1&dryRun=yes` into a real install.
 	 *
-	 * @dataProvider unrecognisedDryRuns
 	 */
+	#[DataProvider('unrecognisedDryRuns')]
 	public function testInstallVersionRefusesAnUnrecognisedDryRun(string $dryRun): void {
 		$request = $this->requestWith(['appId' => 'openregister', 'version' => '2.3.0', 'debug' => '1', 'dryRun' => $dryRun]);
 
@@ -1311,8 +1312,8 @@ final class ApiTest extends TestCase {
 	 * `debug=yes` without dryRun would be a real install instead of the
 	 * dry run that debug implies.
 	 *
-	 * @dataProvider unrecognisedDryRuns
 	 */
+	#[DataProvider('unrecognisedDryRuns')]
 	public function testInstallVersionRefusesAnUnrecognisedDebug(string $debug): void {
 		$request = $this->requestWith(['appId' => 'openregister', 'version' => '2.3.0', 'debug' => $debug]);
 

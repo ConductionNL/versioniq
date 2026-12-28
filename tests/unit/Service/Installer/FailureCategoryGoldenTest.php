@@ -13,6 +13,8 @@ namespace OCA\Versioniq\Tests\Unit\Service\Installer;
 
 use Exception;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,9 +23,9 @@ use PHPUnit\Framework\TestCase;
  * of an opaque message at every stage, compared with
  * fixtures/failure-category.golden.json. Set RECORD_GOLDEN=1 to rewrite it.
  *
- * @covers \OCA\Versioniq\Service\Installer\FailureClassifier
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\FailureClassifier::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class FailureCategoryGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/failure-category.golden.json';
 

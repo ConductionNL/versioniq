@@ -22,19 +22,20 @@ use OCP\DB\Schema\IColumn;
 use OCP\DB\Schema\ITable;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The table-creating and column-adding steps create what is missing and
  * change nothing when it is already there, so a re-run is safe.
  *
- * @covers \OCA\Versioniq\Migration\Version1000Date20260502120000
- * @covers \OCA\Versioniq\Migration\Version1001Date20260609120000
- * @covers \OCA\Versioniq\Migration\Version1002Date20260723120000
- * @covers \OCA\Versioniq\Migration\Version1003Date20260723130000
- * @covers \OCA\Versioniq\Migration\Version1004Date20260725120000
- * @covers \OCA\Versioniq\Migration\Version1005Date20261114120000
  */
+#[CoversClass(\OCA\Versioniq\Migration\Version1000Date20260502120000::class)]
+#[CoversClass(\OCA\Versioniq\Migration\Version1001Date20260609120000::class)]
+#[CoversClass(\OCA\Versioniq\Migration\Version1002Date20260723120000::class)]
+#[CoversClass(\OCA\Versioniq\Migration\Version1003Date20260723130000::class)]
+#[CoversClass(\OCA\Versioniq\Migration\Version1004Date20260725120000::class)]
+#[CoversClass(\OCA\Versioniq\Migration\Version1005Date20261114120000::class)]
 final class SchemaMigrationsTest extends TestCase {
 	/**
 	 * A table that records the columns, indexes and primary key it is given.

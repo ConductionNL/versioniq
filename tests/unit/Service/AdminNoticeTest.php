@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service;
 
 use OCA\Versioniq\Service\AdminNotice;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -20,8 +21,8 @@ use RuntimeException;
  * and link onto the notification, and the log context always carries the uid
  * and error message without overriding keys the caller set.
  *
- * @covers \OCA\Versioniq\Service\AdminNotice
  */
+#[CoversClass(\OCA\Versioniq\Service\AdminNotice::class)]
 final class AdminNoticeTest extends TestCase {
 	/**
 	 * Records every setter call on a notification double, in order.

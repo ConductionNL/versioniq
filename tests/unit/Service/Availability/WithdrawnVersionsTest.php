@@ -16,6 +16,8 @@ use OCA\Versioniq\Service\Availability\WithdrawnVersionStore;
 use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Pin\PinStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -23,10 +25,10 @@ use Psr\Log\NullLogger;
  * Withdrawn versions (safety-withdrawn-and-revoked, design D3): the record kept
  * from successful listings, and the sweep's `installedWithdrawn`.
  *
- * @covers \OCA\Versioniq\Service\Availability\WithdrawnVersionStore
- * @covers \OCA\Versioniq\Service\Availability\AvailabilityService
- * @uses   \OCA\Versioniq\Service\Availability\AppVersionCheck
  */
+#[CoversClass(\OCA\Versioniq\Service\Availability\WithdrawnVersionStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Availability\AvailabilityService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Availability\AppVersionCheck::class)]
 final class WithdrawnVersionsTest extends TestCase {
 	/** @var array<string, string> */
 	private array $stored = [];

@@ -21,6 +21,8 @@ namespace OCA\Versioniq\Tests\Unit\Repair;
 use OCA\Versioniq\Repair\DropPayloadCacheConfig;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -28,12 +30,12 @@ use RuntimeException;
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Versioniq\Repair\DropPayloadCacheConfig
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  *
  * @spec exclude Performance repair removing a retired cache's rows; no
  *  capability spec covers how the payload cache is stored.
  */
+#[CoversClass(\OCA\Versioniq\Repair\DropPayloadCacheConfig::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class DropPayloadCacheConfigTest extends TestCase {
 
 	public function testTheNameSaysWhatTheStepDoes(): void {

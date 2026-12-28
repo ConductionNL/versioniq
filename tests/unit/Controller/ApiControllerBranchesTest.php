@@ -16,8 +16,8 @@ use OCA\Versioniq\Controller\ApiController;
 use OCA\Versioniq\Db\AuditEntryMapper;
 use OCA\Versioniq\Db\Pat;
 use OCA\Versioniq\Db\PatMapper;
-use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Installer\InstallRequest;
+use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Pat\PatExpiryEvaluator;
 use OCA\Versioniq\Service\Pat\PatManager;
 use OCA\Versioniq\Service\Pin\PinStore;
@@ -30,7 +30,9 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -39,22 +41,22 @@ use ReflectionClass;
  * the route version as the install target, a pin the installed version
  * cannot form, an owner's PAT update, and the audit page bounds.
  *
- * @covers \OCA\Versioniq\Controller\ApiController
- * @uses \OCA\Versioniq\Db\Pat
- * @uses \OCA\Versioniq\Service\Api\AccessCollaborators
- * @uses \OCA\Versioniq\Service\Api\ApiCaller
- * @uses \OCA\Versioniq\Service\Api\InstallCollaborators
- * @uses \OCA\Versioniq\Service\Api\PatServices
- * @uses \OCA\Versioniq\Service\Api\ReportCollaborators
- * @uses \OCA\Versioniq\Service\Api\ReportStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @uses \OCA\Versioniq\Service\Pin\Pin
  */
+#[CoversClass(\OCA\Versioniq\Controller\ApiController::class)]
+#[UsesClass(\OCA\Versioniq\Db\Pat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\AccessCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ApiCaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\InstallCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\PatServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
 final class ApiControllerBranchesTest extends TestCase {
 	use BuildsByParameterName;
 

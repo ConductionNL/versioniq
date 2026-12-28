@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use OCA\Versioniq\Service\AutoUpdate\AttemptLedger;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -20,8 +21,8 @@ use Psr\Log\LoggerInterface;
  * compared, as JSON text, with fixtures/attempt-ledger.golden.json.
  * Set RECORD_GOLDEN=1 to rewrite the fixture.
  *
- * @covers \OCA\Versioniq\Service\AutoUpdate\AttemptLedger
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AttemptLedger::class)]
 final class AttemptLedgerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/attempt-ledger.golden.json';
 

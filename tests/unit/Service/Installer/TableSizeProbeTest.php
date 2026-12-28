@@ -15,12 +15,11 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\Service\Installer\TableSizeProbe
- */
+#[CoversClass(\OCA\Versioniq\Service\Installer\TableSizeProbe::class)]
 final class TableSizeProbeTest extends TestCase {
 	/** @var list<string> Tables a count was run on. */
 	private array $counted = [];

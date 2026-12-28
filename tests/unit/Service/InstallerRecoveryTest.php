@@ -28,6 +28,7 @@ use OCA\Versioniq\Service\Source\TrustedSourceList;
 use OCA\Versioniq\Tests\Unit\Service\Installer\InstallerGoldenSupport;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -67,9 +68,9 @@ final class InstallerRecoveryTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider installerProvider
 	 * @param class-string $installerClass
 	 */
+	#[DataProvider('installerProvider')]
 	public function testRestoreFromBackupSwapsPreviousFilesBackIntoPlace(string $installerClass): void {
 		$destination = $this->root . '/app';
 		$backup = $destination . '.appversion-backup';
@@ -90,9 +91,9 @@ final class InstallerRecoveryTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider installerProvider
 	 * @param class-string $installerClass
 	 */
+	#[DataProvider('installerProvider')]
 	public function testRestoreFromBackupIsNoOpWhenThereIsNoBackup(string $installerClass): void {
 		$destination = $this->root . '/app';
 		mkdir($destination, 0777, true);
@@ -106,9 +107,9 @@ final class InstallerRecoveryTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider installerProvider
 	 * @param class-string $installerClass
 	 */
+	#[DataProvider('installerProvider')]
 	public function testRmdirrRemovesPopulatedDirectory(string $installerClass): void {
 		$dir = $this->root . '/leftover';
 		mkdir($dir . '/nested', 0777, true);

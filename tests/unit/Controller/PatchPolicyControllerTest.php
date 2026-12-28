@@ -30,6 +30,9 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -37,17 +40,17 @@ use ReflectionMethod;
 /**
  * GET and PUT /api/patch-policy (autoupdate-security-first D3, D5).
  *
- * @covers \OCA\Versioniq\Controller\PatchPolicyController
- * @uses \OCA\Versioniq\Service\Policy\PatchPolicy
- * @uses \OCA\Versioniq\Service\Policy\PatchPolicyStore
- * @covers \OCA\Versioniq\Service\Policy\PatchPolicyServices
- * @uses \OCA\Versioniq\Service\Api\ApiCaller
- * @uses \OCA\Versioniq\Service\Policy\PatchPolicyStatement
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  */
+#[CoversClass(\OCA\Versioniq\Controller\PatchPolicyController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\PatchPolicy::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\PatchPolicyStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Policy\PatchPolicyServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ApiCaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\PatchPolicyStatement::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class PatchPolicyControllerTest extends TestCase {
 	use DispatchesLikeNextcloud;
 
@@ -149,9 +152,9 @@ final class PatchPolicyControllerTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider invalid
 	 * @param array<string, mixed> $body
 	 */
+	#[DataProvider('invalid')]
 	public function testAnInvalidFieldIsA400AndWritesNothing(array $body): void {
 		$audit = $this->getMockBuilder(AuditLogger::class)->disableOriginalConstructor()->onlyMethods(['record'])->getMock();
 		$audit->expects(self::never())->method('record');

@@ -16,6 +16,8 @@ require_once __DIR__ . '/../../Support/BuildsByParameterName.php';
 use OCA\Versioniq\Service\Source\AppStoreSource;
 use OCA\Versioniq\Service\Source\ForgeReleaseSource;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -25,14 +27,14 @@ use ReflectionMethod;
  * AppStoreSource::normalizeAdvisories() over the same entries, compared with
  * fixtures/advisory-normalize.golden.json. Set RECORD_GOLDEN=1 to rewrite it.
  *
- * @covers \OCA\Versioniq\Service\Source\ForgeReleaseSource
- * @covers \OCA\Versioniq\Service\Source\AppStoreSource
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryClauses
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @uses \OCA\Versioniq\Service\Connection\ReportedHttp
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Pat\PatAccess
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\ForgeReleaseSource::class)]
+#[CoversClass(\OCA\Versioniq\Service\Source\AppStoreSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryClauses::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
+#[UsesClass(\OCA\Versioniq\Service\Connection\ReportedHttp::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pat\PatAccess::class)]
 final class AdvisoryNormalizeGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

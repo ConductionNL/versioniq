@@ -19,13 +19,14 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Repair;
 
 use OCA\Versioniq\Repair\ConfigKeyMigrationRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Versioniq\Repair\ConfigKeyMigrationRun
  *
  * @spec exclude One-off app_versions->versioniq rename plumbing.
  */
+#[CoversClass(\OCA\Versioniq\Repair\ConfigKeyMigrationRun::class)]
 final class ConfigKeyMigrationRunTest extends TestCase {
 
 	/**

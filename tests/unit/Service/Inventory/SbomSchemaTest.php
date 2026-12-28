@@ -14,6 +14,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Inventory;
 use OCA\Versioniq\Service\Inventory\SbomWriter;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,8 +22,8 @@ use PHPUnit\Framework\TestCase;
  * unchanged under tests/fixtures/sbom/ (inventory-export-sbom-metrics task 1.2):
  * CycloneDX 1.5 with the two schemas it references, and SPDX 2.3.
  *
- * @covers \OCA\Versioniq\Service\Inventory\SbomWriter
  */
+#[CoversClass(\OCA\Versioniq\Service\Inventory\SbomWriter::class)]
 final class SbomSchemaTest extends TestCase {
 	private const FIXTURES = __DIR__ . '/../../../fixtures/sbom/';
 	private const CYCLONEDX = 'http://cyclonedx.org/schema/bom-1.5.schema.json';

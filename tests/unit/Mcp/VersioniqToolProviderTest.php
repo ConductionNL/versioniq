@@ -18,6 +18,7 @@ use OCA\Versioniq\Service\InstallerService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -25,10 +26,10 @@ use PHPUnit\Framework\TestCase;
  * Versioniq's assistant tools: five read-only descriptors, admin only, each
  * answering from the stored snapshots and services (admin-mcp-assistant).
  *
- * @covers \OCA\Versioniq\Mcp\VersioniqToolProvider
  *
  * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/specs/assistant-tools/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Mcp\VersioniqToolProvider::class)]
 final class VersioniqToolProviderTest extends TestCase {
 
 	private InstallerService&MockObject $installer;

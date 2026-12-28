@@ -38,6 +38,7 @@ use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,10 +46,10 @@ use PHPUnit\Framework\TestCase;
  * real install asks the archive for one, a dry run never does, and an archive
  * that throws leaves the install result exactly as it was.
  *
- * @covers \OCA\Versioniq\Service\InstallerService
  *
  * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
  */
+#[CoversClass(\OCA\Versioniq\Service\InstallerService::class)]
 final class InstallerServiceSbomArchiveTest extends TestCase {
 	use BuildsByParameterName;
 

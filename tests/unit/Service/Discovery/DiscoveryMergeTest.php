@@ -15,6 +15,8 @@ use OCA\Versioniq\Service\Discovery\DiscoveryListing;
 use OCA\Versioniq\Service\Discovery\DiscoveryMerge;
 use OCA\Versioniq\Service\Discovery\DiscoveryResult;
 use OCA\Versioniq\Service\Discovery\DiscoverySource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,12 +25,12 @@ use PHPUnit\Framework\TestCase;
  * other providers only when it is present, installed apps sort first and
  * then by name, and provider errors are collected in order.
  *
- * @covers \OCA\Versioniq\Service\Discovery\DiscoveryMerge
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryHit
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryListing
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryResult
- * @uses \OCA\Versioniq\Service\Discovery\DiscoverySource
  */
+#[CoversClass(\OCA\Versioniq\Service\Discovery\DiscoveryMerge::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryHit::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryListing::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryResult::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoverySource::class)]
 final class DiscoveryMergeTest extends TestCase {
 	private function hit(
 		string $appId,

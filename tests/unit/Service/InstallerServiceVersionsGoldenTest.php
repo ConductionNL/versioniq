@@ -23,6 +23,8 @@ use OCA\Versioniq\Service\Source\UntrustedSourceException;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
 use OCP\App\IAppManager;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,18 +36,18 @@ use PHPUnit\Framework\TestCase;
  * case by case as JSON text, with fixtures/app-versions.golden.json. Set
  * RECORD_GOLDEN=1 to rewrite the fixture.
  *
- * @covers \OCA\Versioniq\Service\InstallerService
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Service\Source\SourceRegistry
- * @uses \OCA\Versioniq\Service\Source\AppStoreSource
- * @uses \OCA\Versioniq\Service\Source\UntrustedSourceException
- * @uses \OCA\Versioniq\Service\Installer\FailureClassifier
- * @uses \OCA\Versioniq\Service\Installer\InstallState
- * @uses \OCA\Versioniq\Service\Installer\ReleaseInstallers
- * @uses \OCA\Versioniq\Service\Installer\ServerAccess
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
- * @uses \OCA\Versioniq\Service\Source\SourceLookup
  */
+#[CoversClass(\OCA\Versioniq\Service\InstallerService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceRegistry::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\AppStoreSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\UntrustedSourceException::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\FailureClassifier::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallState::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseInstallers::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ServerAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceLookup::class)]
 final class InstallerServiceVersionsGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

@@ -136,7 +136,7 @@ final class PatDeeplinkBuilderTest extends TestCase {
 		$this->assertStringStartsWith('https://github.com/settings/tokens/new?scopes=repo&description=Nextcloud', $result['url']);
 		$this->assertIsArray($result['instructions']);
 		$this->assertGreaterThanOrEqual(2, count($result['instructions']));
-		$this->assertContainsOnly('string', $result['instructions']);
+		$this->assertContainsOnlyString($result['instructions']);
 	}
 
 	/**

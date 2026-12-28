@@ -12,13 +12,14 @@ namespace OCA\Versioniq\Tests\Unit\Service\Readiness;
 use OCA\Versioniq\Service\Readiness\ReadinessAccess;
 use OCA\Versioniq\Service\Readiness\ReadinessResultStore;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The readiness endpoints get the result store and the job list as one object.
  *
- * @covers \OCA\Versioniq\Service\Readiness\ReadinessAccess
  */
+#[CoversClass(\OCA\Versioniq\Service\Readiness\ReadinessAccess::class)]
 final class ReadinessAccessTest extends TestCase {
 	public function testItExposesTheStoreAndTheJobListItWasBuiltWith(): void {
 		$store = $this->createMock(ReadinessResultStore::class);

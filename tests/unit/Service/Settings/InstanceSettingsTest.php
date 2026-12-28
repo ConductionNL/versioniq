@@ -14,6 +14,7 @@ use OCA\Versioniq\Service\Safety\RevocationList;
 use OCA\Versioniq\Service\Safety\RevokedCertificateStore;
 use OCA\Versioniq\Service\Settings\InstanceSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -388,8 +389,8 @@ final class InstanceSettingsTest extends TestCase {
 	 * Every rule of an address field, for the https-only GitHub API base and
 	 * the http-or-https advisory feed: the stored value, or the message.
 	 *
-	 * @dataProvider addresses
 	 */
+	#[DataProvider('addresses')]
 	public function testEveryAddressRule(string $field, string $raw, string $expected): void {
 		$key = ['githubApiBase' => 'forge.github.api_base', 'advisoryFeedUrl' => 'advisory.feed_base'][$field];
 		try {

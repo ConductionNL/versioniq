@@ -21,6 +21,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -29,12 +31,12 @@ use ReflectionMethod;
  * install-manual-upload tasks 1.1, 1.2 and 2.1: POST /api/upload/inspect and
  * POST /api/upload/{token}/install.
  *
- * @covers \OCA\Versioniq\Controller\UploadController
- * @uses \OCA\Versioniq\Controller\ChecksAdmin
  *
  * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
  * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
  */
+#[CoversClass(\OCA\Versioniq\Controller\UploadController::class)]
+#[UsesClass(\OCA\Versioniq\Controller\ChecksAdmin::class)]
 final class UploadControllerTest extends TestCase {
 	/** @var IRequest&MockObject */
 	private IRequest $request;

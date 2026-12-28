@@ -18,16 +18,18 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Middleware\Support;
 
 use OCA\Versioniq\Middleware\Support\ApiPathAliases;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ApiPathAliases deprecates unversioned `/api/` paths, except versioned and
  * standard protocol paths, and maps each to its `/api/v1/` successor.
  *
- * @covers \OCA\Versioniq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Versioniq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Versioniq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Versioniq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiPathAliasesTest extends TestCase {
 
 	/**

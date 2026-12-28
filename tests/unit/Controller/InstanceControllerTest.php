@@ -36,6 +36,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -43,13 +45,13 @@ use ReflectionMethod;
  * The connection endpoints: admin-only, password-confirmed writes, no password in any
  * response, one audit row per change (install-multi-instance-promotion task 1.2).
  *
- * @covers \OCA\Versioniq\Controller\InstanceController
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnectionStore
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnection
- * @uses \OCA\Versioniq\Service\Instance\PromotionRefusal
- * @uses \OCA\Versioniq\Service\Instance\PromotionOptions
- * @uses \OCA\Versioniq\Service\Instance\RemoteInstanceReader
  */
+#[CoversClass(\OCA\Versioniq\Controller\InstanceController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnectionStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnection::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\PromotionRefusal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\PromotionOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\RemoteInstanceReader::class)]
 final class InstanceControllerTest extends TestCase {
 
 	/** @var array<string, string> */

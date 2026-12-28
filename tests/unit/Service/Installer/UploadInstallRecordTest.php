@@ -46,6 +46,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -56,12 +57,12 @@ use ReflectionProperty;
  * the SHA-256, and puts the verified archive into the artifact cache under
  * the same source; the binding keeps no digest of it.
  *
- * @covers \OCA\Versioniq\Service\ExternalReleaseInstallerService
- * @covers \OCA\Versioniq\Service\SelectedReleaseInstallerService
- * @covers \OCA\Versioniq\Service\Installer\LocalArchive
  *
  * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.2
  */
+#[CoversClass(\OCA\Versioniq\Service\ExternalReleaseInstallerService::class)]
+#[CoversClass(\OCA\Versioniq\Service\SelectedReleaseInstallerService::class)]
+#[CoversClass(\OCA\Versioniq\Service\Installer\LocalArchive::class)]
 final class UploadInstallRecordTest extends TestCase {
 	use BuildsByParameterName;
 

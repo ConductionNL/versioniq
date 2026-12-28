@@ -11,13 +11,14 @@ namespace OCA\Versioniq\Tests\Unit\Service\Settings;
 
 use OCA\Versioniq\Service\Settings\StoredSnapshot;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The apps a sweep could not check, read back from the stored error list.
  *
- * @covers \OCA\Versioniq\Service\Settings\StoredSnapshot
  */
+#[CoversClass(\OCA\Versioniq\Service\Settings\StoredSnapshot::class)]
 final class StoredSnapshotTest extends TestCase {
 	private function snapshot(string $errors): StoredSnapshot {
 		$config = $this->createMock(IAppConfig::class);

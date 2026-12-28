@@ -17,12 +17,12 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Controller\ReportController
- * @uses   \OCA\Versioniq\Service\Audit\AuditPeriod
- */
+#[CoversClass(\OCA\Versioniq\Controller\ReportController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditPeriod::class)]
 final class ReportControllerTest extends TestCase {
 	private function controller(array $params, bool $admin, SecurityReportService $reports): ReportController {
 		$request = $this->createMock(IRequest::class);

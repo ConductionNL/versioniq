@@ -14,6 +14,9 @@ use OCA\Versioniq\Command\TakeSnapshot;
 use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
 use OCA\Versioniq\Service\Snapshot\SnapshotStore;
 use OCA\Versioniq\Service\Snapshot\SnapshotTaker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -21,12 +24,12 @@ use Symfony\Component\Console\Tester\CommandTester;
  * `occ versioniq:snapshot`, `occ versioniq:snapshots` and the shared install
  * exit codes (install-bulk-rollback design D5).
  *
- * @covers \OCA\Versioniq\Command\TakeSnapshot
- * @covers \OCA\Versioniq\Command\ListSnapshots
- * @covers \OCA\Versioniq\Command\InstallExitCode
- * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
  * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Command\TakeSnapshot::class)]
+#[CoversClass(\OCA\Versioniq\Command\ListSnapshots::class)]
+#[CoversClass(\OCA\Versioniq\Command\InstallExitCode::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\InstanceSnapshot::class)]
 final class SnapshotCommandsTest extends TestCase {
 	public function testTakeSnapshotPassesTheNameAndReportsTheId(): void {
 		$taker = $this->createMock(SnapshotTaker::class);
@@ -88,9 +91,9 @@ final class SnapshotCommandsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider outcomes
 	 * @param array<string, mixed> $payload
 	 */
+	#[DataProvider('outcomes')]
 	public function testInstallExitCodes(int $status, array $payload, int $expected): void {
 		$this->assertSame($expected, InstallExitCode::for($status, $payload));
 	}

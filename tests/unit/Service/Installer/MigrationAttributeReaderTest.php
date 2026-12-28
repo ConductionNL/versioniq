@@ -15,8 +15,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Reads fabricated migration step files as text, never loading them.
  *
- * @covers \OCA\Versioniq\Service\Installer\MigrationAttributeReader
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\MigrationAttributeReader::class)]
 final class MigrationAttributeReaderTest extends TestCase {
 	private string $root;
 
@@ -155,6 +155,7 @@ PHP);
 	public function testAnEscapedQuoteInsideAnArgumentDoesNotEndIt(): void {
 		$file = $this->step(<<<'PHP'
 use OCP\Migration\Attributes\CreateTable;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CreateTable(table: 'fixture_items', description: 'It\'s (still) one argument, really')]
 PHP);

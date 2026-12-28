@@ -39,6 +39,9 @@ use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\ServerVersion;
 use phpseclib3\File\X509;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 use WeakMap;
@@ -56,23 +59,23 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * by case as JSON text, with fixtures/selected-release-install.golden.json.
  * Set RECORD_GOLDEN=1 to rewrite the fixture.
  *
- * @covers \OCA\Versioniq\Service\SelectedReleaseInstallerService
- * @covers \OCA\Versioniq\Service\Installer\ReplacesAppFolder
- * @uses \OCA\Versioniq\Service\Installer\InstalledFolder
- * @uses \OCA\Versioniq\Service\Installer\InstallFailure
- * @uses \OCA\Versioniq\Service\Installer\ReleaseTarget
- * @uses \OCA\Versioniq\Service\Installer\SignedInstall
- * @uses \OCA\Versioniq\Service\Installer\SignedRelease
- * @uses \OCA\Versioniq\Service\Installer\SignedReleaseRun
- * @uses \OCA\Versioniq\Service\Installer\TempArchive
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Installer\AppIdFormat
- * @uses \OCA\Versioniq\Service\Installer\AppsRoot
- * @uses \OCA\Versioniq\Service\Installer\LocalArchive
  */
+#[CoversClass(\OCA\Versioniq\Service\SelectedReleaseInstallerService::class)]
+#[CoversClass(\OCA\Versioniq\Service\Installer\ReplacesAppFolder::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstalledFolder::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallFailure::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\SignedInstall::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\SignedRelease::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\SignedReleaseRun::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\TempArchive::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppsRoot::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\LocalArchive::class)]
 final class SelectedReleaseInstallGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/../fixtures/selected-release-install.golden.json';
 
@@ -301,10 +304,10 @@ final class SelectedReleaseInstallGoldenTest extends TestCase {
 	 * folder is moved aside: the install goes ahead, a failure restores the
 	 * previous files (not the stale ones), and no backup folder remains.
 	 *
-	 * @dataProvider staleBackupCases
 	 * @param array<string, mixed> $over
 	 * @param array{outcome: string, apps: array<string, ?string>} $expected
 	 */
+	#[DataProvider('staleBackupCases')]
 	public function testAStaleBackupFolderIsReplaced(array $over, array $expected): void {
 		if (!InstallerGoldenSupport::isUnitOnly()) {
 			$this->markTestSkipped('The golden runs on the unit-only bootstrap, whose archive, X509 classes and server container it controls.');

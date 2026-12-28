@@ -16,6 +16,8 @@ use OCA\Versioniq\Command\PromoteVersion;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCA\Versioniq\Service\Instance\PromotionOptions;
 use OCA\Versioniq\Service\Instance\PromotionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -24,10 +26,10 @@ use Symfony\Component\Console\Tester\CommandTester;
  * the exit codes 0, 10 and 11 and a passed-through install code, and
  * stopping at the first failure unless --continue (install-multi-instance-promotion task 5.1).
  *
- * @covers \OCA\Versioniq\Command\PromoteVersion
- * @covers \OCA\Versioniq\Command\InstallVersion
- * @uses \OCA\Versioniq\Service\Instance\PromotionOptions
  */
+#[CoversClass(\OCA\Versioniq\Command\PromoteVersion::class)]
+#[CoversClass(\OCA\Versioniq\Command\InstallVersion::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\PromotionOptions::class)]
 final class PromoteVersionTest extends TestCase {
 	/** @var list<array{string, string, bool, bool, ?string, bool}> */
 	private array $calls = [];

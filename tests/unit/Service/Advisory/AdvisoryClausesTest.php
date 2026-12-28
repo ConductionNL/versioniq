@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisoryClauses;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,8 +19,8 @@ use PHPUnit\Framework\TestCase;
  * advisory arrive as a comma-separated string or a list, and come out as a
  * list of trimmed, non-empty strings.
  *
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryClauses
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryClauses::class)]
 final class AdvisoryClausesTest extends TestCase {
 	/**
 	 * @return array<string, array{0: mixed, 1: list<string>}>
@@ -38,9 +40,9 @@ final class AdvisoryClausesTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider shapes
 	 * @param list<string> $expected
 	 */
+	#[DataProvider('shapes')]
 	public function testEveryShapeBecomesAListOfTrimmedClauses(mixed $raw, array $expected): void {
 		$this->assertSame($expected, AdvisoryClauses::from($raw));
 	}

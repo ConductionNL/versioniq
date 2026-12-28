@@ -23,6 +23,8 @@ use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -30,13 +32,13 @@ use ReflectionClass;
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Versioniq\Repair\MigrateSchemaApplicationId
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  *
  * @spec exclude No canonical spec covers the `app_versions` -> `versioniq` schema
  *  application-id migration. Pointing this at an existing spec would report
  *  conformance to a requirement that says nothing about it.
  */
+#[CoversClass(\OCA\Versioniq\Repair\MigrateSchemaApplicationId::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class MigrateSchemaApplicationIdTest extends TestCase {
 
 	/**

@@ -11,8 +11,8 @@ namespace OCA\Versioniq\Tests\Unit\Service;
 
 use DateTime;
 use OCA\Versioniq\Service\AdminNotice;
-use OCA\Versioniq\Service\Alert\AlertDispatcher;
 use OCA\Versioniq\Service\AdminNotificationServices;
+use OCA\Versioniq\Service\Alert\AlertDispatcher;
 use OCA\Versioniq\Service\NotifiesAdmins;
 use OCA\Versioniq\Service\ResolvesAdminUids;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -22,6 +22,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,11 +34,11 @@ use RuntimeException;
  * sent per distinct admin, and a failure for one admin is logged and does
  * not stop the others.
  *
- * @covers \OCA\Versioniq\Service\NotifiesAdmins
- * @covers \OCA\Versioniq\Service\ResolvesAdminUids
- * @uses \OCA\Versioniq\Service\AdminNotice
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
  */
+#[CoversClass(\OCA\Versioniq\Service\NotifiesAdmins::class)]
+#[CoversClass(\OCA\Versioniq\Service\ResolvesAdminUids::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotice::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
 final class NotifiesAdminsTest extends TestCase {
 	/** @var list<array<array-key, mixed>> */
 	private array $calls = [];

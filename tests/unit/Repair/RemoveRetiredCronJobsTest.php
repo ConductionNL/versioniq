@@ -22,6 +22,8 @@ use OCA\Versioniq\Repair\RemoveRetiredCronJobs;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -29,14 +31,14 @@ use RuntimeException;
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Versioniq\Repair\RemoveRetiredCronJobs
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  *
  * @spec exclude No canonical spec covers the OCA\Versioniq\Cron ->
  *  OCA\Versioniq\BackgroundJob move (ADR-100 Decision 3 is an architecture
  *  record, not a capability spec). Pointing this at an existing spec would
  *  report conformance to a requirement that says nothing about it.
  */
+#[CoversClass(\OCA\Versioniq\Repair\RemoveRetiredCronJobs::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class RemoveRetiredCronJobsTest extends TestCase {
 
 	/**

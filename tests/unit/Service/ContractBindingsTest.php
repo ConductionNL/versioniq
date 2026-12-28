@@ -57,6 +57,7 @@ use OCA\Versioniq\Service\Settings\InstanceSettings;
 use OCA\Versioniq\Service\Source\AppStoreSource;
 use OCA\Versioniq\Service\Source\ForgeRegistry;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,8 +65,8 @@ use PHPUnit\Framework\TestCase;
  * alias of the service that implements it, and the constants a contract took
  * over still read the same through the service.
  *
- * @covers \OCA\Versioniq\Service\ContractBindings
  */
+#[CoversClass(\OCA\Versioniq\Service\ContractBindings::class)]
 final class ContractBindingsTest extends TestCase {
 	/**
 	 * The expected contract of each service.

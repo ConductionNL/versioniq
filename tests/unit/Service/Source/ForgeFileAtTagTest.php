@@ -27,13 +27,12 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\Service\Source\ForgeReleaseSource
- * @covers \OCA\Versioniq\Service\Source\Forge
- */
+#[CoversClass(\OCA\Versioniq\Service\Source\ForgeReleaseSource::class)]
+#[CoversClass(\OCA\Versioniq\Service\Source\Forge::class)]
 final class ForgeFileAtTagTest extends TestCase {
 	use BuildsByParameterName;
 

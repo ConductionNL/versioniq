@@ -18,6 +18,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -26,10 +28,10 @@ use Psr\Log\LoggerInterface;
  * admin is logged with the reporter's own message, and a failed re-enable
  * is logged.
  *
- * @covers \OCA\Versioniq\Service\Reactivation\ReactivationReporter
- * @uses \OCA\Versioniq\Service\AdminNotice
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
  */
+#[CoversClass(\OCA\Versioniq\Service\Reactivation\ReactivationReporter::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotice::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
 final class ReactivationReporterTest extends TestCase {
 	/** @var list<array{user: string, object: list<string>, subject: list<mixed>, link: string}> */
 	private array $sent = [];

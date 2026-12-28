@@ -23,6 +23,9 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,11 +42,11 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * with fixtures/install-finalizer.golden.json. Set RECORD_GOLDEN=1 to rewrite
  * the fixture.
  *
- * @covers \OCA\Versioniq\Service\Installer\InstallFinalizer
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Lkg\Lkg
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\InstallFinalizer::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Lkg\Lkg::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
 final class InstallFinalizerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/install-finalizer.golden.json';
 
@@ -243,9 +246,9 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	 * the installers read before the install (retro-enabled-state-and-unattended-tokens
 	 * task 2.1; version-management "Install Specific Version").
 	 *
-	 * @dataProvider previousEnabledValues
 	 * @spec openspec/changes/archive/2026-11-17-retro-enabled-state-and-unattended-tokens/specs/version-management/spec.md
 	 */
+	#[DataProvider('previousEnabledValues')]
 	public function testTheFinalizeWritesThePreviousEnabledValue(string $previousEnabled): void {
 		$outcome = $this->runCase([
 			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => $previousEnabled,
