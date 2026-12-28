@@ -48,16 +48,13 @@ class AdminApiRouteGuardsTest extends TestCase {
 	 *
 	 * ChangelogController::translate and InstanceController::refresh only read
 	 * (a translation, a remote manifest) and AlertController::testWebhook sends
-	 * one test message and changes no setting; the two successor routes change
-	 * the stored successor list and are the known gap the admin-api spec's
-	 * "each route that changes state MUST require password confirmation" names.
+	 * one test message and changes no setting. The successor routes ask for the
+	 * password again, so they are no longer named here.
 	 */
 	private const UNCONFIRMED_STATE_ROUTES = [
 		'AlertController::testWebhook',
 		'ChangelogController::translate',
 		'InstanceController::refresh',
-		'LifecycleController::addSuccessor',
-		'LifecycleController::removeSuccessor',
 	];
 
 	/**
