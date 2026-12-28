@@ -147,7 +147,7 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: A provisioning script forces a known-good app
 
-@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testForceIncompatibleReachesTheInstallerAndExitsZero (phpunit)
+@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testForceIncompatibleReachesTheInstallerAndExitsZero (phpunit: the flag reaches the installer and the exit code is 0) and tests/unit/Service/Installer/ForceOverrideStoreTest.php::testAMissingEntryIsAddedAndRemovedAgain (phpunit: the override adds `hermiq` to `app_install_overwrite`)
 
 - **GIVEN** the server runs Nextcloud 33 and `hermiq` 1.4.0 declares `max-version="32"`
 - **WHEN** an admin runs `occ versioniq:install hermiq 1.4.0 --force-incompatible`

@@ -93,13 +93,8 @@ class ListVersions extends Command {
 	 */
 	private function renderTable(OutputInterface $output, string $appId, array $result): void {
 		$installedVersion = $result['installedVersion'] ?? null;
-
 		$output->writeln(sprintf('App: %s', $appId));
-		$output->writeln(sprintf('Source: %s', $result['sourceId'] ?? 'none'));
-		$output->writeln(sprintf('Installed version: %s', $installedVersion ?? '(not installed)'));
-		if (isset($result['channel'])) {
-			$output->writeln(sprintf('Release channel: %s', $result['channel']));
-		}
+		$this->renderSummary($output, $result);
 
 		$availableVersions = $result['availableVersions'] ?? [];
 		if ($availableVersions === []) {
@@ -108,23 +103,48 @@ class ListVersions extends Command {
 			return;
 		}
 
-		$rows = [];
-		foreach ($availableVersions as $entry) {
-			$version = is_string($entry['version'] ?? null) ? $entry['version'] : '';
-			$rows[] = [
-				$version,
-				$this->compatibilityMarker($version, $installedVersion),
-				$this->serverCompatibilityMarker($entry['serverCompatible'] ?? null),
-				self::channelMarker($entry),
-				$entry['recordedSha'] ?? '',
-				self::releasedOn($entry['releasedAt'] ?? null),
-			];
-		}
-
 		$table = new Table($output);
 		$table->setHeaders(['Version', 'Relative to installed', 'Runs on this server', 'On the channel', 'Recorded SHA-256', 'Released']);
-		$table->setRows($rows);
+		$table->setRows(array_map(fn (array $entry): array => $this->versionRow($entry, $installedVersion), $availableVersions));
 		$table->render();
+	}
+
+	/**
+	 * Writes the lines above the version table, after the app: its source, the
+	 * installed version and, when set, the release channel.
+	 *
+	 * @param array{installedVersion:?string, sourceId?:string, channel?:string, source?:string, error?:string, availableVersions?:list<array<string, mixed>>, versions?:list<array<string, mixed>>} $result
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md
+	 */
+	private function renderSummary(OutputInterface $output, array $result): void {
+		$output->writeln(sprintf('Source: %s', $result['sourceId'] ?? 'none'));
+		$output->writeln(sprintf('Installed version: %s', $result['installedVersion'] ?? '(not installed)'));
+		if (isset($result['channel'])) {
+			$output->writeln(sprintf('Release channel: %s', $result['channel']));
+		}
+	}
+
+	/**
+	 * One table row for a listed version.
+	 *
+	 * @param array{version:string,recordedSha?:?string,serverCompatible?:?bool,preRelease?:bool,onChannel?:bool,releasedAt?:?string, changelog?:?string} $entry
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md
+	 */
+	private function versionRow(array $entry, ?string $installedVersion): array {
+		$version = is_string($entry['version'] ?? null) ? $entry['version'] : '';
+
+		return [
+			$version,
+			$this->compatibilityMarker($version, $installedVersion),
+			$this->serverCompatibilityMarker($entry['serverCompatible'] ?? null),
+			self::channelMarker($entry),
+			$entry['recordedSha'] ?? '',
+			self::releasedOn($entry['releasedAt'] ?? null),
+		];
 	}
 
 	/**

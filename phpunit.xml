@@ -21,9 +21,11 @@
          timeoutForLargeTests="900"
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.4/phpunit.xsd"
          cacheDirectory=".phpunit.cache">
-	<testsuite name="Versioniq Tests">
-		<directory suffix="Test.php">tests</directory>
-	</testsuite>
+	<testsuites>
+		<testsuite name="Versioniq Tests">
+			<directory suffix="Test.php">tests</directory>
+		</testsuite>
+	</testsuites>
 	<source>
 		<include>
 			<directory suffix=".php">appinfo</directory>

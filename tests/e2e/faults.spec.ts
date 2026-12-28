@@ -233,16 +233,7 @@ test.describe("faults, diffs and cache integrity", () => {
 			"http://forge-fixture:9099/no-such-appstore",
 		);
 		try {
-		await occ(
-			"config:app:delete",
-			"versioniq",
-			"appstore.payload.activity",
-		);
-		await occ(
-			"config:app:delete",
-			"versioniq",
-			"appstore.payload_ts.activity",
-		);
+		await occ("versioniq:appstore:clear-cache");
 		const res = await page.request.get(
 			"/ocs/v2.php/apps/versioniq/api/app/activity/versions?format=json",
 			{

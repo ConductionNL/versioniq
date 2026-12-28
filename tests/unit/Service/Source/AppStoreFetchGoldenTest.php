@@ -185,11 +185,24 @@ final class AppStoreFetchGoldenTest extends TestCase {
 			return true;
 		});
 
+		$cache = $this->createMock(\OCA\Versioniq\Service\Source\CatalogueCache::class);
+		$cache->method('write')->willReturnCallback(function (string $appId, array $payload): void {
+			$this->calls[] = ['cache.write', $appId, json_encode($payload)];
+		});
+		$cache->method('writeIndex')->willReturnCallback(function (array $ids): void {
+			$this->calls[] = ['cache.index', array_keys($ids)];
+		});
+		// `other` is installed here, so the catalogue's copy of it is kept too.
+		$appManager = $this->createMock(\OCP\App\IAppManager::class);
+		$appManager->method('getEnabledApps')->willReturn(['other']);
+
 		$source = $this->buildByName(AppStoreSource::class, [
 			'clientService' => $clientService,
 			'config' => $config,
 			'appConfig' => $appConfig,
 			'l10nFactory' => $this->createMock(IFactory::class),
+			'catalogueCache' => $cache,
+			'appManager' => $appManager,
 		]);
 		$result = (new ReflectionMethod($source, 'fetchAppPayloadUncached'))->invoke($source, 'someapp');
 		$outcome = (new ReflectionProperty($source, 'catalogueOutcome'))->getValue($source);
