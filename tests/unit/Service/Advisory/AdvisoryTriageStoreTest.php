@@ -13,12 +13,11 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisoryTriageStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryTriageStore
- */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageStore::class)]
 final class AdvisoryTriageStoreTest extends TestCase {
 	/** @var array<string, string> */
 	private array $stored = [];

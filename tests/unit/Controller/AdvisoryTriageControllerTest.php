@@ -31,21 +31,21 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\Controller\AdvisoryTriageController
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryOwners
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryTriageService
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryTriageStore
- * @uses \OCA\Versioniq\Service\Advisory\Dismissal
- * @uses \OCA\Versioniq\Service\Advisory\TriageRefusal
- * @uses \OCA\Versioniq\Service\Advisory\TriageTarget
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- */
+#[CoversClass(\OCA\Versioniq\Controller\AdvisoryTriageController::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryOwners::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\Dismissal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\TriageRefusal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\TriageTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
 final class AdvisoryTriageControllerTest extends TestCase {
 	/** @var array<string, string> In-memory app config. */
 	private array $config = [];

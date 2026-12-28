@@ -23,6 +23,8 @@ use OCA\Versioniq\Service\Snapshot\SnapshotStore;
 use OCA\Versioniq\Service\Snapshot\SnapshotTaker;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -33,23 +35,23 @@ use Symfony\Component\Console\Tester\CommandTester;
  * `before_rollback` snapshot, the two `bulk_rollback` rows and the exit code
  * of a failed step.
  *
- * @covers \OCA\Versioniq\Command\RollbackToSnapshot
- * @uses \OCA\Versioniq\Command\InstallExitCode
- * @uses \OCA\Versioniq\Service\Snapshot\SnapshotStore
- * @uses \OCA\Versioniq\Service\Snapshot\SnapshotTaker
- * @uses \OCA\Versioniq\Service\Snapshot\SnapshotInstaller
- * @uses \OCA\Versioniq\Service\Snapshot\RunMode
- * @uses \OCA\Versioniq\Service\Snapshot\RollbackRunner
- * @uses \OCA\Versioniq\Service\Snapshot\RollbackRunLog
- * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
  * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Command\RollbackToSnapshot::class)]
+#[UsesClass(\OCA\Versioniq\Command\InstallExitCode::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\SnapshotStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\SnapshotTaker::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\SnapshotInstaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\RunMode::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\RollbackRunner::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\RollbackRunLog::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\InstanceSnapshot::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
 final class RollbackToSnapshotTest extends TestCase {
 	/** @var array<string, string> */
 	private array $config = [];

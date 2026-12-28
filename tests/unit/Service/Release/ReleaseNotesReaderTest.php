@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Release;
 
 use OCA\Versioniq\Service\Release\ReleaseNotesReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -19,10 +20,9 @@ use PHPUnit\Framework\TestCase;
  * The breaking marker and the known-issues section of release notes
  * (releases-version-facts 3.1).
  *
- * @covers \OCA\Versioniq\Service\Release\ReleaseNotesReader
- *
  * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
  */
+#[CoversClass(\OCA\Versioniq\Service\Release\ReleaseNotesReader::class)]
 final class ReleaseNotesReaderTest extends TestCase {
 	/**
 	 * @return array<string, array{string, bool}>

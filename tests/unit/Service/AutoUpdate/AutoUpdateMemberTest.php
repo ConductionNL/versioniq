@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateMember;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The immutable copies of a plan member keep everything they do not change.
- *
- * @covers \OCA\Versioniq\Service\AutoUpdate\AutoUpdateMember
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateMember::class)]
 final class AutoUpdateMemberTest extends TestCase {
 	public function testAsANextWindowFixTheMemberKeepsItsFieldsAndAdvisories(): void {
 		$member = (new AutoUpdateMember('openregister', '2.3.4', '2.3.5', null, 'Registers'))

@@ -18,14 +18,14 @@ use OCA\Versioniq\Service\Audit\AuditPeriod;
 use OCA\Versioniq\Service\Report\SecurityReportService;
 use OCA\Versioniq\Tests\Unit\Support\AuditRows;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Report\SecurityReportService
- * @uses   \OCA\Versioniq\Service\Audit\AuditPeriod
- * @uses   \OCA\Versioniq\Service\Audit\SecurityUpdateMatcher
- * @uses   \OCA\Versioniq\Db\AuditEntry
- */
+#[CoversClass(\OCA\Versioniq\Service\Report\SecurityReportService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditPeriod::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\SecurityUpdateMatcher::class)]
+#[UsesClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class SecurityReportServiceTest extends TestCase {
 	private function service(?AuditEntryMapper $mapper = null, int $retention = 365): SecurityReportService {
 		$config = $this->createMock(IAppConfig::class);

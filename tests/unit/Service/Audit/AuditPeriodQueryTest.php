@@ -16,16 +16,16 @@ use OCA\Versioniq\Service\Audit\AuditPeriod;
 use OCA\Versioniq\Service\Audit\AuditPeriodQuery;
 use OCA\Versioniq\Service\Audit\SecurityUpdateMatcher;
 use OCA\Versioniq\Tests\Unit\Support\AuditRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The security updates of a period leave out matches after the period ends
  * and matches of another operation.
- *
- * @covers \OCA\Versioniq\Service\Audit\AuditPeriodQuery
- * @covers \OCA\Versioniq\Service\Audit\AuditPeriod
- * @covers \OCA\Versioniq\Db\AuditEntry
  */
+#[CoversClass(\OCA\Versioniq\Service\Audit\AuditPeriodQuery::class)]
+#[CoversClass(\OCA\Versioniq\Service\Audit\AuditPeriod::class)]
+#[CoversClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class AuditPeriodQueryTest extends TestCase {
 	public function testMatchesOutsideThePeriodOrOfAnotherOperationAreLeftOut(): void {
 		$inside = AuditRows::entry(1, '2026-11-10 10:00:00', 'install');

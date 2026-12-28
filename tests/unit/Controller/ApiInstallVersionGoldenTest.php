@@ -24,6 +24,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,22 +35,21 @@ use PHPUnit\Framework\TestCase;
  * as the debug flag it falls back to) and the response, compared with
  * fixtures/api-install-version.golden.json. Set RECORD_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\Versioniq\Controller\ApiController
- * @uses \OCA\Versioniq\Service\Api\AccessCollaborators
- * @uses \OCA\Versioniq\Service\Api\ApiCaller
- * @uses \OCA\Versioniq\Service\Api\InstallCollaborators
- * @uses \OCA\Versioniq\Service\Api\PatServices
- * @uses \OCA\Versioniq\Service\Api\ReportCollaborators
- * @uses \OCA\Versioniq\Service\Api\ReportStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
  */
+#[CoversClass(\OCA\Versioniq\Controller\ApiController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\AccessCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ApiCaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\InstallCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\PatServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
 final class ApiInstallVersionGoldenTest extends TestCase {
 	use BuildsByParameterName;
 	use DispatchesLikeNextcloud;

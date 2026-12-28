@@ -13,12 +13,12 @@ require_once __DIR__ . '/../../Support/AuditRows.php';
 
 use OCA\Versioniq\Service\Audit\SecurityUpdateMatcher;
 use OCA\Versioniq\Tests\Unit\Support\AuditRows;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Audit\SecurityUpdateMatcher
- * @uses   \OCA\Versioniq\Db\AuditEntry
- */
+#[CoversClass(\OCA\Versioniq\Service\Audit\SecurityUpdateMatcher::class)]
+#[UsesClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class SecurityUpdateMatcherTest extends TestCase {
 	/**
 	 * The ids of the matched entries and their fixed advisory ids.

@@ -16,6 +16,8 @@ require_once __DIR__ . '/../../Support/BuildsByParameterName.php';
 use OCA\Versioniq\Service\Source\AppStoreSource;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -24,12 +26,11 @@ use ReflectionMethod;
  * from the App Store's release entries, per case, compared with
  * fixtures/appstore-normalize-versions.golden.json. Set RECORD_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Service\Source\AppStoreSource
- * @uses \OCA\Versioniq\Service\Source\ReleaseDate
- * @uses \OCA\Versioniq\Service\Connection\ReportedHttp
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\AppStoreSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ReleaseDate::class)]
+#[UsesClass(\OCA\Versioniq\Service\Connection\ReportedHttp::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class AppStoreNormalizeVersionsGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

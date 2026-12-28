@@ -12,11 +12,10 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 use OCA\Versioniq\Service\Advisory\BundledLibraryScanner;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Advisory\BundledLibraryScanner
- */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\BundledLibraryScanner::class)]
 final class BundledLibraryScannerTest extends TestCase {
 	private const FIXTURES = __DIR__ . '/fixtures/bundled';
 

@@ -25,6 +25,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,11 +35,10 @@ use PHPUnit\Framework\TestCase;
  * InstanceSettings::update() (names, values and order), the audit message
  * and the response, compared with fixtures/settings-update.golden.json.
  * Set RECORD_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Controller\SettingsController
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  */
+#[CoversClass(\OCA\Versioniq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class SettingsUpdateGoldenTest extends TestCase {
 	use DispatchesLikeNextcloud;
 

@@ -15,16 +15,16 @@ use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The webhook target store's selection by alert kind, its list limit and its
  * refusal of ids and targets that are not valid.
- *
- * @covers \OCA\Versioniq\Service\Alert\WebhookTargetStore
- * @covers \OCA\Versioniq\Service\Alert\WebhookTargetInput
  */
+#[CoversClass(\OCA\Versioniq\Service\Alert\WebhookTargetStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Alert\WebhookTargetInput::class)]
 final class WebhookTargetStoreTest extends TestCase {
 	private IAppConfig&MockObject $config;
 	private AuditLogger&MockObject $audit;

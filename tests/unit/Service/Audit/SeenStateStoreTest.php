@@ -12,11 +12,10 @@ namespace OCA\Versioniq\Tests\Unit\Service\Audit;
 use OCA\Versioniq\Service\Audit\SeenStateStore;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Audit\SeenStateStore
- */
+#[CoversClass(\OCA\Versioniq\Service\Audit\SeenStateStore::class)]
 final class SeenStateStoreTest extends TestCase {
 	/** @var array<string, string> */
 	private array $stored = [];

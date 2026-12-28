@@ -17,12 +17,12 @@ use OCA\Versioniq\Service\Inventory\InventoryBuilder;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\SourceBindingStore;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Inventory\InventoryBuilder
- * @uses   \OCA\Versioniq\Service\Source\SourceBinding
- */
+#[CoversClass(\OCA\Versioniq\Service\Inventory\InventoryBuilder::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 class InventoryBuilderTest extends TestCase {
 	private const SHA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 

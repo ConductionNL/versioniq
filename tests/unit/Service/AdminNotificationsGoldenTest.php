@@ -24,6 +24,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,15 +37,14 @@ use RuntimeException;
  * and every collaborator and notification call is compared, case by case
  * as JSON text, with fixtures/admin-notifications.golden.json. Set
  * RECORD_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Service\AutoUpdate\AutoUpdateNotifier
- * @covers \OCA\Versioniq\Service\Pin\PinDriftHandler
- * @uses \OCA\Versioniq\Service\AdminNotice
- * @uses \OCA\Versioniq\Service\NotifiesAdmins
- * @uses \OCA\Versioniq\Service\Pin\Pin
- * @uses \OCA\Versioniq\Service\Pin\PinDrift
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateNotifier::class)]
+#[CoversClass(\OCA\Versioniq\Service\Pin\PinDriftHandler::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotice::class)]
+#[UsesClass(\OCA\Versioniq\Service\NotifiesAdmins::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\PinDrift::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
 final class AdminNotificationsGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

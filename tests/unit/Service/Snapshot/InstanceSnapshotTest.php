@@ -10,14 +10,14 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Snapshot;
 
 use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading a stored snapshot back: an empty name, malformed app entries and
  * missing identity fields.
- *
- * @covers \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
  */
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\InstanceSnapshot::class)]
 final class InstanceSnapshotTest extends TestCase {
 	/**
 	 * @return array<string, mixed>

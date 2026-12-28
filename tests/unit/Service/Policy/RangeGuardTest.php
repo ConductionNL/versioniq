@@ -14,15 +14,16 @@ use OCA\Versioniq\Service\AutoUpdate\CandidateSelector;
 use OCA\Versioniq\Service\Policy\Policy;
 use OCA\Versioniq\Service\Policy\PolicyStore;
 use OCA\Versioniq\Service\Policy\RangeGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A policy that holds manual installs refuses only a newer version outside its level.
  *
  * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
- * @covers \OCA\Versioniq\Service\Policy\RangeGuard
- * @covers \OCA\Versioniq\Service\Policy\Policy
  */
+#[CoversClass(\OCA\Versioniq\Service\Policy\RangeGuard::class)]
+#[CoversClass(\OCA\Versioniq\Service\Policy\Policy::class)]
 final class RangeGuardTest extends TestCase {
 	private function guard(bool $withinLevel): RangeGuard {
 		$policies = $this->createMock(PolicyStore::class);

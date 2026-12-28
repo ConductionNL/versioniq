@@ -12,13 +12,13 @@ namespace OCA\Versioniq\Tests\Unit\Service\Discovery;
 use OCA\Versioniq\Service\Discovery\DiscoveryHit;
 use OCA\Versioniq\Service\Discovery\MapsGithubRepositories;
 use OCA\Versioniq\Service\Source\TrustedSourceList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The GitHub search request and the mapping of its items to discovery hits.
- *
- * @covers \OCA\Versioniq\Service\Discovery\MapsGithubRepositories
  */
+#[CoversClass(\OCA\Versioniq\Service\Discovery\MapsGithubRepositories::class)]
 final class MapsGithubRepositoriesTest extends TestCase {
 	/** @param list<string> $allowed */
 	private function mapper(array $allowed = []): object {
