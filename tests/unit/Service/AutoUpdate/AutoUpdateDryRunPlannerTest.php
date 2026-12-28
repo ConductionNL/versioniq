@@ -25,6 +25,7 @@ use OCA\Versioniq\Service\Policy\Policy;
 use OCA\Versioniq\Service\Policy\PolicyStore;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -173,7 +174,7 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider notice */
+	#[DataProvider('notice')]
 	public function testANoticePeriodHoldsUntilThePlannedOpening(?string $plannedFor, string $outcome): void {
 		$this->settings->method('getNoticeDays')->willReturn(14);
 		$this->proposals->method('proposalFor')->willReturn($plannedFor === null ? null : new ProposedUpdate('openregister', '2.3.0', '2.3.4', 'patch', ProposedUpdate::STATUS_IN_NOTICE, '2026-07-01T00:00:00+00:00', $plannedFor));
