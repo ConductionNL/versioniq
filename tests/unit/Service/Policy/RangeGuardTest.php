@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 final class RangeGuardTest extends TestCase {
 	private function guard(bool $withinLevel): RangeGuard {
 		$policies = $this->createMock(PolicyStore::class);
-		$policies->method('get')->with('notes')->willReturn(new Policy('patch', 'admin', '2026-01-01T00:00:00+00:00', holdManual: true));
+		$policies->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['notes'], $args) ?? new Policy('patch', 'admin', '2026-01-01T00:00:00+00:00', holdManual: true));
 		$selector = $this->createMock(CandidateSelector::class);
 		$selector->method('withinLevel')->willReturn($withinLevel);
 

@@ -47,7 +47,7 @@ final class ReactivationReporterTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $group);
 
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')

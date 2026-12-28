@@ -1636,7 +1636,7 @@ final class ApiTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->with('admin')->willReturn(true);
+		$groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? true);
 
 		$controller = $this->buildByName(ApiController::class, [
 			'appName' => 'versioniq',
@@ -1738,7 +1738,7 @@ final class ApiTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->with('admin')->willReturn($isAdmin);
+		$groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $isAdmin);
 
 		return $this->buildByName(ApiController::class, [
 			'appName' => 'versioniq',

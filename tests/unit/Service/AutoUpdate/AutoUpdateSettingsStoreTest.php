@@ -79,7 +79,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 
 	public function testTimeZoneFollowsTheInstanceDefaultTimezone(): void {
 		$system = $this->createMock(\OCP\IConfig::class);
-		$system->method('getSystemValueString')->with('default_timezone', 'UTC')->willReturn('Europe/Amsterdam');
+		$system->method('getSystemValueString')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['default_timezone', 'UTC'], $args) ?? 'Europe/Amsterdam');
 
 		$store = new AutoUpdateSettingsStore($this->createMock(IAppConfig::class), $system);
 

@@ -69,7 +69,7 @@ final class UploadControllerTest extends TestCase {
 	}
 
 	public function testANonAdminIsRefusedAndNothingIsRead(): void {
-		$this->groups->method('isAdmin')->with('alice')->willReturn(false);
+		$this->groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? false);
 		$this->request->expects($this->never())->method('getUploadedFile');
 		$this->uploads->expects($this->never())->method('store');
 
@@ -94,7 +94,7 @@ final class UploadControllerTest extends TestCase {
 
 		foreach ([null, ['error' => UPLOAD_ERR_PARTIAL, 'tmp_name' => '/tmp/x'], ['error' => UPLOAD_ERR_OK, 'tmp_name' => '']] as $file) {
 			$request = $this->createMock(IRequest::class);
-			$request->method('getUploadedFile')->with('archive')->willReturn($file);
+			$request->method('getUploadedFile')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['archive'], $args) ?? $file);
 			$this->request = $request;
 
 			$response = $this->controller()->inspect();
@@ -165,7 +165,7 @@ final class UploadControllerTest extends TestCase {
 	}
 
 	public function testANonAdminCannotInstallAnUpload(): void {
-		$this->groups->method('isAdmin')->with('alice')->willReturn(false);
+		$this->groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? false);
 		$this->installer->expects($this->never())->method('installUploadedArchive');
 
 		$response = $this->controller()->install('t');

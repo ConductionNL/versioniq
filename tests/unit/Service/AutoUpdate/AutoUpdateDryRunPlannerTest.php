@@ -149,7 +149,7 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 	}
 
 	public function testAnAttemptedVersionIsBlocked(): void {
-		$this->ledger->method('hasAttempted')->with('openregister', '2.3.4')->willReturn(true);
+		$this->ledger->method('hasAttempted')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister', '2.3.4'], $args) ?? true);
 
 		$row = $this->plan(['openregister' => self::policy('patch')])[0];
 
@@ -157,7 +157,7 @@ final class AutoUpdateDryRunPlannerTest extends TestCase {
 	}
 
 	public function testADeclinedVersionIsHeldBack(): void {
-		$this->proposals->method('declineOf')->with('openregister', '2.3.4')->willReturn(['by' => 'admin']);
+		$this->proposals->method('declineOf')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister', '2.3.4'], $args) ?? ['by' => 'admin']);
 
 		self::assertSame('declined', $this->plan(['openregister' => self::policy('patch')])[0]['reason']);
 	}

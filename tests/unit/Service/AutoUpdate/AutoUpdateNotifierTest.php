@@ -53,7 +53,7 @@ final class AutoUpdateNotifierTest extends TestCase {
 		$group->method('getUsers')->willReturn($users);
 
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('get')->with('admin')->willReturn($group);
+		$groupManager->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $group);
 
 		return $groupManager;
 	}

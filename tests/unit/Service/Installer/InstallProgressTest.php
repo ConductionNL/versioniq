@@ -45,8 +45,8 @@ final class InstallProgressTest extends TestCase {
 		$cache ??= $this->memoryCache();
 		$this->factory = $this->createMock(ICacheFactory::class);
 		$this->factory->method('isAvailable')->willReturn($distributed);
-		$this->factory->method('createDistributed')->with(InstallProgress::CACHE_PREFIX)->willReturn($cache);
-		$this->factory->method('createLocal')->with(InstallProgress::CACHE_PREFIX)->willReturn($cache);
+		$this->factory->method('createDistributed')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([InstallProgress::CACHE_PREFIX], $args) ?? $cache);
+		$this->factory->method('createLocal')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([InstallProgress::CACHE_PREFIX], $args) ?? $cache);
 
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);

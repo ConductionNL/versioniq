@@ -33,7 +33,7 @@ final class WebhookTargetsTest extends TestCase {
 	 */
 	private function targets(?array $target, array $views, int $sends): WebhookTargets {
 		$store = $this->createMock(WebhookTargetStore::class);
-		$store->method('forDelivery')->with('ops')->willReturn($target);
+		$store->method('forDelivery')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['ops'], $args) ?? $target);
 		$store->expects(self::exactly($sends))->method('recordDelivery')->with('ops', ['ok' => true, 'error' => null]);
 		$store->method('all')->willReturn($views);
 		$sender = $this->createMock(WebhookSender::class);

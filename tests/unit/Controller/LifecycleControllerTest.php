@@ -57,7 +57,7 @@ final class LifecycleControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn ? $user : null);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 
 		return new LifecycleController(
 			'versioniq',
@@ -108,9 +108,9 @@ final class LifecycleControllerTest extends TestCase {
 	public function testTheListAddRemoveAndOfferReachTheSuccessorList(): void {
 		$entry = ['from' => 'oldmaps', 'to' => 'maps', 'source' => 'appstore', 'custom' => true];
 		$this->successors->method('entries')->willReturn([$entry]);
-		$this->successors->method('add')->with('oldmaps', 'maps', 'appstore')->willReturn($entry);
-		$this->successors->method('remove')->with('oldmaps', 'maps')->willReturn(true);
-		$this->successors->method('offerFor')->with('oldmaps')->willReturn($entry + ['version' => '1.0.0']);
+		$this->successors->method('add')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['oldmaps', 'maps', 'appstore'], $args) ?? $entry);
+		$this->successors->method('remove')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['oldmaps', 'maps'], $args) ?? true);
+		$this->successors->method('offerFor')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['oldmaps'], $args) ?? $entry + ['version' => '1.0.0']);
 		$controller = $this->controller();
 
 		$this->assertSame(['successors' => [$entry]], $controller->successors()->getData());

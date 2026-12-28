@@ -38,11 +38,11 @@ final class SbomExporterTest extends TestCase {
 			]);
 		}
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->with('instanceid', '')->willReturn($instanceId);
+		$config->method('getSystemValueString')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['instanceid', ''], $args) ?? $instanceId);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-11-14T10:00:00+00:00'));
 		$random = $this->createMock(ISecureRandom::class);
-		$random->method('generate')->with(32, '0123456789abcdef')->willReturn('0123456789abcdeffedcba9876543210');
+		$random->method('generate')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([32, '0123456789abcdef'], $args) ?? '0123456789abcdeffedcba9876543210');
 
 		return new SbomExporter($builder, new SbomWriter(), $config, $time, $random);
 	}
