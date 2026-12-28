@@ -79,7 +79,8 @@ final class SbomArchiveTest extends TestCase {
 	private function archive(?AuditEntry $latest, int $keep = 200, ?SbomExporter $exporter = null, ?LoggerInterface $log = null): SbomArchive {
 		$folder = $this->folder();
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with('sbom')->willReturnCallback(function () use ($folder): ISimpleFolder {
+		$appData->method('getFolder')->willReturnCallback(function (mixed ...$args) use ($folder): ISimpleFolder {
+			$this->assertSame(['sbom'], array_slice($args, 0, 1));
 			if ($this->folderUnreadable) {
 				throw new \RuntimeException('storage offline');
 			}
@@ -89,7 +90,8 @@ final class SbomArchiveTest extends TestCase {
 
 			return $folder;
 		});
-		$appData->method('newFolder')->with('sbom')->willReturnCallback(function () use ($folder): ISimpleFolder {
+		$appData->method('newFolder')->willReturnCallback(function (mixed ...$args) use ($folder): ISimpleFolder {
+			$this->assertSame(['sbom'], array_slice($args, 0, 1));
 			$this->folderExists = true;
 
 			return $folder;

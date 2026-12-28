@@ -339,7 +339,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 		$patResolver = $this->createMock(PatResolver::class);
 		$patResolver->expects($this->once())->method('findFor')->with('codeberg', 'Conduction/private-build', 'admin-a')->willReturn($pat);
 		$crypto = $this->createMock(\OCP\Security\ICrypto::class);
-		$crypto->method('decrypt')->with('blob')->willReturn('cb-secret');
+		$crypto->expects($this->once())->method('decrypt')->with('blob')->willReturn('cb-secret');
 		$patManager = new PatManager($this->createMock(\OCA\Versioniq\Db\PatMapper::class), $crypto);
 
 		$user = $this->createMock(\OCP\IUser::class);
@@ -671,7 +671,7 @@ final class ForgeReleaseSourceTest extends TestCase {
 		$clientService->method('newClient')->willReturn($client);
 		$pat = $this->createMock(Pat::class);
 		$patResolver = $this->createMock(PatResolver::class);
-		$patResolver->method('findFor')->with('github', 'ConductionNL/oldapp', null)->willReturn($pat);
+		$patResolver->expects($this->once())->method('findFor')->with('github', 'ConductionNL/oldapp', null)->willReturn($pat);
 		$patManager = $this->createMock(PatManager::class);
 		$patManager->expects($this->once())->method('useToken')->with($pat)
 			->willReturnCallback(static fn (Pat $used, callable $callback): mixed => $callback('s3cret'));

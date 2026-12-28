@@ -265,7 +265,7 @@ final class SourceBindingStoreTest extends TestCase {
 		$config->method('getValueString')->willReturn(json_encode($existing->toArray(), JSON_THROW_ON_ERROR));
 
 		$captured = null;
-		$config->method('setValueString')
+		$config->expects($this->once())->method('setValueString')
 			->with(
 				Application::APP_ID,
 				'source.openregister',

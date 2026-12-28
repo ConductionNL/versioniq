@@ -60,7 +60,7 @@ final class PatExpiryNotifierTest extends TestCase {
 		$notification->method('setUser')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $notification);
 		$notification->method('setDateTime')->willReturnSelf();
 		$notification->method('setObject')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['pat', '1'], $args) ?? $notification);
-		$notification->method('setLink')->with($this->stringContains('github.com/settings/tokens/new'))->willReturnSelf();
+		$notification->expects($this->once())->method('setLink')->with($this->stringContains('github.com/settings/tokens/new'))->willReturnSelf();
 		$notification->expects($this->once())
 			->method('setSubject')
 			->with('pat_expiring', ['label' => 'conduction-bot', 'forge' => 'github', 'daysRemaining' => 5])

@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
 final class AutoUpdateSettingsStoreTest extends TestCase {
 	public function testIsEnabledDefaultsToFalse(): void {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueBool')
+		$config->expects($this->once())->method('getValueBool')
 			->with(Application::APP_ID, AutoUpdateSettingsStore::CONFIG_ENABLED, false)
 			->willReturn(false);
 
@@ -157,7 +157,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	public function testTheDefaultLevelIsNoneWhenUnsetOrNotALevel(): void {
 		foreach ([Policy::LEVEL_NONE, 'yolo', ''] as $stored) {
 			$config = $this->createMock(IAppConfig::class);
-			$config->method('getValueString')
+			$config->expects($this->once())->method('getValueString')
 				->with(Application::APP_ID, AutoUpdateSettingsStore::CONFIG_DEFAULT_LEVEL, Policy::LEVEL_NONE)
 				->willReturn($stored);
 
@@ -186,7 +186,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 
 	public function testNoticeDaysAreClampedToTheSupportedRange(): void {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueInt')
+		$config->expects($this->exactly(3))->method('getValueInt')
 			->with(Application::APP_ID, AutoUpdateSettingsStore::CONFIG_NOTICE_DAYS, 0)
 			->willReturnOnConsecutiveCalls(14, 99, -3);
 		$store = new AutoUpdateSettingsStore($config);
