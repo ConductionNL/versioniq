@@ -46,7 +46,7 @@ final class OsvClientTest extends TestCase {
 		$clientService->method('newClient')->willReturn($client);
 
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueBool')->with('allow_local_remote_servers', false)->willReturn(false);
+		$config->method('getSystemValueBool')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['allow_local_remote_servers', false], $args) ?? false);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($base);
 

@@ -83,7 +83,7 @@ final class ReactivationServiceTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn([$admin]);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $group);
 		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturnCallback(function (): INotification {
 			$notification = $this->createMock(INotification::class);

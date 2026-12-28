@@ -77,7 +77,7 @@ final class ApiRequestValidationTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('admin')->willReturn(true);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? true);
 
 		return $this->buildByName(ApiController::class, $collaborators + [
 			'appName' => 'versioniq',
