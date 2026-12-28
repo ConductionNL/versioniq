@@ -26,6 +26,8 @@ After each availability sweep has been stored, the system MUST compare, for ever
 
 #### Scenario: The first sweep announces nothing
 
+@e2e exclude covered by tests/unit/Service/ReleaseAlert/ReleaseSweepRecorderTest.php::testTheFirstSweepAnnouncesNothing (phpunit)
+
 - **GIVEN** a fresh install where no sweep was stored before
 - **WHEN** the first availability sweep is stored
 - **THEN** the release log MUST stay empty
