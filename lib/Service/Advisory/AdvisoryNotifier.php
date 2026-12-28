@@ -67,10 +67,7 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 				$currentKeys[$key] = true;
 				if (isset($alreadyNotified[$key]) === false && isset($dismissed[$advisory['id']]) === false) {
 					$newKeys[$key] = true;
-					$this->fireToAdmins(
-						['app' => $appId, 'version' => $correlation['installedVersion'] ?? '', 'advisory' => $advisory['id']]
-						+ $this->recommendedOf(version: $correlation['recommendedVersion'])
-					);
+					$this->fireToAdmins($this->subjectOf(correlation: $correlation, advisory: $advisory['id']));
 				}
 			}
 		}
@@ -87,14 +84,19 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 	}
 
 	/**
-	 * The recommended version as a notification parameter, nothing when none is known.
+	 * The notification parameters for one affected app and advisory: the app, its
+	 * installed version, the advisory and, when known, the recommended version.
 	 *
-	 * @param string|null $version The app's recommended version, when the correlation row has one.
+	 * @param array{appId: string, installedVersion: ?string, recommendedVersion: ?string} $correlation The app's correlation row.
+	 * @param string                                                                      $advisory    The advisory id.
 	 *
-	 * @return array{recommended?: string} `recommended`, or empty.
+	 * @return array{app: string, version: string, advisory: string, recommended?: string}
 	 */
-	private function recommendedOf(?string $version): array {
-		return ($version !== null && $version !== '') ? ['recommended' => $version] : [];
+	private function subjectOf(array $correlation, string $advisory): array {
+		$subject     = ['app' => $correlation['appId'], 'version' => $correlation['installedVersion'] ?? '', 'advisory' => $advisory];
+		$recommended = $correlation['recommendedVersion'] ?? '';
+
+		return $recommended === '' ? $subject : $subject + ['recommended' => $recommended];
 	}
 
 	/**
