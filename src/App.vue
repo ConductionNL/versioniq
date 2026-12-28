@@ -1220,6 +1220,9 @@ function settleDefaultLevel (level: PolicyLevel | undefined): void {
 	savedAutoUpdateDefaultLevel.value = autoUpdateDefaultLevel.value
 }
 
+/** The body of the policies endpoint; every field but the policies is optional. */
+type PoliciesPayload = { policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null, noticeDays?: number, approvalRequiredFor?: string, autoApplyPatches?: boolean, noticeGroup?: string, lastRun?: LastRun | null }
+
 // Auto-update policies + global settings, fetched once and kept in a
 // per-appId map, same pattern as pins/advisories; read-only badges here,
 // writes go through onPolicyChange()/saveAutoUpdateSettings().
@@ -1229,36 +1232,64 @@ function settleDefaultLevel (level: PolicyLevel | undefined): void {
 async function loadPolicies (): Promise<void> {
 	try {
 		const response = await bootOrFetch('/api/policies', apiUrl(withOcsJson('/ocs/v2.php/apps/versioniq/api/policies')), { headers: { ...ocsHeaders, Accept: 'application/json' }, signal: AbortSignal.timeout(BACKGROUND_FETCH_TIMEOUT_MS) })
-		const payload = await unwrapOcsResponse<{ policies?: PolicyRecord[], autoUpdateEnabled?: boolean, autoUpdateWindow?: string, autoUpdateTimeZone?: string, autoUpdateDefaultLevel?: PolicyLevel, managedBy?: ManagedBy | null, autoUpdateSchedule?: unknown, nextRuns?: Partial<Record<UpdateKind, string | null>>, securityHolds?: Record<string, string>, advisoriesFresh?: boolean, manualKinds?: string[], groups?: UpdateGroupView[], waiting?: Record<string, string>, maxPerRun?: number | null, maxPerWeek?: number | null, autoUpdateMinAgeDays?: number, planCheckedAt?: number | null, noticeDays?: number, approvalRequiredFor?: string, autoApplyPatches?: boolean, noticeGroup?: string, lastRun?: LastRun | null }>(response)
+		const payload = await unwrapOcsResponse<PoliciesPayload>(response)
 		const map: Record<string, PolicyRecord> = {}
 		for (const policy of payload.policies || []) {
 			map[policy.appId] = policy
 		}
 		policies.value = map
-		autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
-		savedAutoUpdateEnabled.value = autoUpdateEnabled.value
-		autoUpdateWindowInput.value = payload.autoUpdateWindow || AUTO_UPDATE_WINDOW_DEFAULT
-		autoUpdateTimeZone.value = payload.autoUpdateTimeZone || 'UTC'
-		securityHolds.value = payload.securityHolds ?? {}
-		advisoriesFresh.value = payload.advisoriesFresh !== false
-		manualKinds.value = payload.manualKinds ?? []
-		applyRunBatching(payload)
-		applyNotice(payload.noticeDays, payload.noticeGroup, payload.approvalRequiredFor, payload.autoApplyPatches)
-		applyLastRun(payload.lastRun)
-		savedAutoUpdateWindow.value = autoUpdateWindowInput.value
-		savedAutoUpdateMinAge.value = payload.autoUpdateMinAgeDays ?? 0
-		autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
-		planCheckedAt.value = payload.planCheckedAt ?? null
-		applyPolicySource(payload.autoUpdateDefaultLevel, payload.managedBy)
-		autoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
-		savedAutoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
-		autoUpdateNextRuns.value = payload.nextRuns ?? {}
+		applyPolicySettings(payload)
 	} catch {
 		// Non-fatal: the app list stays usable without policy badges.
 		policies.value = {}
 	} finally {
 		policiesLoaded.value = true
 	}
+}
+
+/**
+ * Stores the global auto-update settings, the holds and the notice and run
+ * state of a policies payload; absent fields read as their defaults.
+ *
+ * @param payload The policies payload.
+ */
+function applyPolicySettings (payload: PoliciesPayload): void {
+	applyPolicySwitch(payload)
+	securityHolds.value = payload.securityHolds ?? {}
+	advisoriesFresh.value = payload.advisoriesFresh !== false
+	manualKinds.value = payload.manualKinds ?? []
+	applyRunBatching(payload)
+	applyNotice(payload.noticeDays, payload.noticeGroup, payload.approvalRequiredFor, payload.autoApplyPatches)
+	applyLastRun(payload.lastRun)
+	applyPolicyMinAge(payload.autoUpdateMinAgeDays)
+	planCheckedAt.value = payload.planCheckedAt ?? null
+	applyPolicySource(payload.autoUpdateDefaultLevel, payload.managedBy)
+	autoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
+	savedAutoUpdateSchedule.value = scheduleFrom(payload.autoUpdateSchedule)
+	autoUpdateNextRuns.value = payload.nextRuns ?? {}
+}
+
+/**
+ * Stores the auto-update kill switch, its window and time zone, and the saved copies.
+ *
+ * @param payload The policies payload.
+ */
+function applyPolicySwitch (payload: PoliciesPayload): void {
+	autoUpdateEnabled.value = Boolean(payload.autoUpdateEnabled)
+	savedAutoUpdateEnabled.value = autoUpdateEnabled.value
+	autoUpdateWindowInput.value = payload.autoUpdateWindow || AUTO_UPDATE_WINDOW_DEFAULT
+	savedAutoUpdateWindow.value = autoUpdateWindowInput.value
+	autoUpdateTimeZone.value = payload.autoUpdateTimeZone || 'UTC'
+}
+
+/**
+ * Stores the minimum age of a release before it installs, and its input copy.
+ *
+ * @param minAgeDays The stored minimum age in days, when there is one.
+ */
+function applyPolicyMinAge (minAgeDays: number | null | undefined): void {
+	savedAutoUpdateMinAge.value = minAgeDays ?? 0
+	autoUpdateMinAgeInput.value = String(savedAutoUpdateMinAge.value)
 }
 
 /**

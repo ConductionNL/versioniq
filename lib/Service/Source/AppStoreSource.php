@@ -989,33 +989,53 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public static function serverAboveMaximum(string $serverVersion, string $spec): ?bool {
-		$spec = trim($spec);
-		if ($serverVersion === '' || $spec === '') {
+		$outcomes = $serverVersion === '' ? null : self::boundOutcomes($serverVersion, trim($spec));
+
+		return $outcomes === null
+			? null
+			: !in_array(false, array_column($outcomes, 0), true) && in_array(false, array_column($outcomes, 1), true);
+	}
+
+	/**
+	 * For each constraint of a `platformVersionSpec`, whether the server holds
+	 * its lower bound and its upper bound: an empty list for `*`, null when the
+	 * spec (an empty one included) or one of its constraints cannot be read.
+	 *
+	 * @return list<array{bool, bool}>|null
+	 */
+	private static function boundOutcomes(string $serverVersion, string $spec): ?array {
+		$outcomes = array_map(
+			static fn (string $constraint): ?array => self::boundOutcome($serverVersion, $constraint),
+			$spec === '*' ? [] : (preg_split('/\s+/', $spec) ?: []),
+		);
+
+		if (in_array(null, $outcomes, true)) {
 			return null;
 		}
-		if ($spec === '*') {
-			return false;
-		}
 
-		$lowerHolds = true;
-		$upperFails = false;
-		foreach (preg_split('/\s+/', $spec) ?: [] as $constraint) {
-			if (preg_match('/^(>=|<=|>|<|==|=)?(\d+(?:\.\d+)*)$/', $constraint, $match) !== 1) {
-				return null;
-			}
-			$comparison = self::compareToBound($serverVersion, $match[2]);
-			[$lower, $upper] = match ($match[1]) {
-				'>=' => [$comparison >= 0, true],
-				'>' => [$comparison > 0, true],
-				'<=' => [true, $comparison <= 0],
-				'<' => [true, $comparison < 0],
-				default => [$comparison >= 0, $comparison <= 0],
-			};
-			$lowerHolds = $lowerHolds && $lower;
-			$upperFails = $upperFails || !$upper;
-		}
+		/** @var list<array{bool, bool}> $outcomes */
+		return $outcomes;
+	}
 
-		return $lowerHolds && $upperFails;
+	/**
+	 * Whether the server holds the lower and the upper bound of one constraint,
+	 * or null when the constraint cannot be read.
+	 *
+	 * @return array{bool, bool}|null
+	 */
+	private static function boundOutcome(string $serverVersion, string $constraint): ?array {
+		if (preg_match('/^(>=|<=|>|<|==|=)?(\d+(?:\.\d+)*)$/', $constraint, $match) !== 1) {
+			return null;
+		}
+		$comparison = self::compareToBound($serverVersion, $match[2]);
+
+		return match ($match[1]) {
+			'>=' => [$comparison >= 0, true],
+			'>' => [$comparison > 0, true],
+			'<=' => [true, $comparison <= 0],
+			'<' => [true, $comparison < 0],
+			default => [$comparison >= 0, $comparison <= 0],
+		};
 	}
 
 	/**

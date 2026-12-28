@@ -25,6 +25,12 @@ updates:
         - "*"
       exclude:
         - "conduction/*"
+    # symfony/* stands in for the copy Nextcloud bundles. Nextcloud 32 to 35 bundle Symfony 6.4 and 7.4,
+    # so a major 8 here would test against an API the server does not run. Lift this once a supported
+    # Nextcloud bundles Symfony 8 (ConductionNL/.github#1205).
+    ignore:
+      - dependency-name: "symfony/*"
+        versions: [">=8"]
   - package-ecosystem: npm
     # HELD BACK DELIBERATELY. Each is blocked by a package we do not control,
     # so dependabot proposes it every run and each one takes `npm ci` or
