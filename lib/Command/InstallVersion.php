@@ -99,9 +99,9 @@ class InstallVersion extends Command {
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$appId = trim((string)$input->getArgument('appId'));
-		$version = trim((string)$input->getArgument('version'));
-		$json = (bool)$input->getOption('json');
+		$appId = trim($input->getArgument('appId'));
+		$version = trim($input->getArgument('version'));
+		$json = $input->getOption('json');
 
 		// Self/core guard, mirrored from the API and checked here up front so
 		// this command can report the refusal without an install attempt;
@@ -123,7 +123,7 @@ class InstallVersion extends Command {
 		$payload = $result['payload'] ?? [];
 		$exitCode = self::exitCodeFor($statusCode, $payload);
 
-		$this->report($output, ['json' => $json, 'exitCode' => $exitCode, 'payload' => $payload, 'forced' => (bool)$input->getOption('force-incompatible')]);
+		$this->report($output, ['json' => $json, 'exitCode' => $exitCode, 'payload' => $payload, 'forced' => $input->getOption('force-incompatible')]);
 
 		return $exitCode;
 	}
@@ -140,10 +140,10 @@ class InstallVersion extends Command {
 		/** @var mixed $sourceOption */
 		$sourceOption = $input->getOption('source');
 		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
-		$dryRun = (bool)$input->getOption('dry-run');
-		$allowDowngrade = (bool)$input->getOption('allow-downgrade');
-		$acceptNewSha = (bool)$input->getOption('accept-new-sha');
-		$forceIncompatible = (bool)$input->getOption('force-incompatible');
+		$dryRun = $input->getOption('dry-run');
+		$allowDowngrade = $input->getOption('allow-downgrade');
+		$acceptNewSha = $input->getOption('accept-new-sha');
+		$forceIncompatible = $input->getOption('force-incompatible');
 
 		return new InstallRequest(
 			new InstallTarget($app['appId'], $app['version'], $sourceOverride),
