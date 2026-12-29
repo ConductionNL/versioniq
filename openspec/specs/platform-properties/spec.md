@@ -32,6 +32,8 @@ Versioniq MUST be published under the EUPL-1.2 licence, declared in `appinfo/inf
 
 #### Scenario: An admin on a free instance uses every tab
 
+@e2e tests/e2e/free-instance.spec.ts
+
 - **GIVEN** an instance with no subscription of any kind
 - **WHEN** an admin opens every tab of Versioniq and uses its actions
 - **THEN** every action MUST run
