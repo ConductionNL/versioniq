@@ -11,58 +11,51 @@ namespace OCA\Versioniq\Tests\Unit\Service\Audit;
 
 use OCA\Versioniq\Service\Audit\AuditNote;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 /**
- * The note an audit entry carries while a piece of work runs.
+ * An audit note is ambient: it is in force while its work runs and gone after.
+ *
+ * @covers \OCA\Versioniq\Service\Audit\AuditNote
  *
  * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
- * @covers \OCA\Versioniq\Service\Audit\AuditNote
  */
 final class AuditNoteTest extends TestCase {
 	public function testWithoutANoteTheMessageIsUnchanged(): void {
 		$this->assertNull(AuditNote::current());
-		$this->assertSame('Installed 1.2.0', AuditNote::applyTo('Installed 1.2.0'));
+		$this->assertSame('Installed', AuditNote::applyTo('Installed'));
 		$this->assertNull(AuditNote::applyTo(null));
 	}
 
-	public function testTheNoteIsPutInFrontOfTheMessageWhileTheWorkRuns(): void {
-		$seen = AuditNote::during('Update group Registers', static fn (): array => [
-			AuditNote::current(),
-			AuditNote::applyTo('Installed 1.2.0'),
-		]);
+	public function testTheNoteIsPutInFrontOfTheMessage(): void {
+		$result = AuditNote::during('Update group Registers', static fn () => AuditNote::applyTo('Installed'));
 
-		$this->assertSame(['Update group Registers', 'Update group Registers: Installed 1.2.0'], $seen);
-		$this->assertNull(AuditNote::current());
+		$this->assertSame('Update group Registers: Installed', $result);
 	}
 
-	public function testTheNoteStandsAloneWhenThereIsNoMessageOrAnEmptyOne(): void {
-		$seen = AuditNote::during('Update group Registers', static fn (): array => [
-			AuditNote::applyTo(null),
-			AuditNote::applyTo(''),
-		]);
-
-		$this->assertSame(['Update group Registers', 'Update group Registers'], $seen);
+	public function testTheNoteStandsAloneWithoutAMessage(): void {
+		$this->assertSame('Update group Registers', AuditNote::during('Update group Registers', static fn () => AuditNote::applyTo(null)));
+		$this->assertSame('Update group Registers', AuditNote::during('Update group Registers', static fn () => AuditNote::applyTo('')));
 	}
 
-	public function testNestedWorkUsesTheInnermostNoteAndRestoresTheOuterOne(): void {
+	public function testTheInnermostNoteWinsAndTheOuterOneReturns(): void {
 		$seen = AuditNote::during('outer', static function (): array {
-			$inner = AuditNote::during('inner', static fn (): ?string => AuditNote::current());
+			$inner = AuditNote::during('inner', static fn () => AuditNote::current());
 
 			return [$inner, AuditNote::current()];
 		});
 
 		$this->assertSame(['inner', 'outer'], $seen);
+		$this->assertNull(AuditNote::current());
 	}
 
-	public function testTheNoteIsRemovedWhenTheWorkThrows(): void {
+	public function testTheNoteIsLeftWhenTheWorkThrows(): void {
 		try {
-			AuditNote::during('Update group Registers', static function (): void {
-				throw new RuntimeException('install failed');
+			AuditNote::during('failing', static function (): void {
+				throw new \RuntimeException('boom');
 			});
-			$this->fail('The exception should reach the caller.');
-		} catch (RuntimeException $e) {
-			$this->assertSame('install failed', $e->getMessage());
+			$this->fail('The exception must pass through.');
+		} catch (\RuntimeException $e) {
+			$this->assertSame('boom', $e->getMessage());
 		}
 
 		$this->assertNull(AuditNote::current());
@@ -70,5 +63,6 @@ final class AuditNoteTest extends TestCase {
 
 	public function testTheResultOfTheWorkIsReturned(): void {
 		$this->assertSame(42, AuditNote::during('any', static fn (): int => 42));
+		$this->assertNull(AuditNote::current());
 	}
 }
