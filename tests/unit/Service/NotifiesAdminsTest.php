@@ -22,7 +22,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,8 +35,8 @@ use RuntimeException;
  * not stop the others.
  *
  */
-#[CoversClass(\OCA\Versioniq\Service\NotifiesAdmins::class)]
-#[CoversClass(\OCA\Versioniq\Service\ResolvesAdminUids::class)]
+#[CoversTrait(\OCA\Versioniq\Service\NotifiesAdmins::class)]
+#[CoversTrait(\OCA\Versioniq\Service\ResolvesAdminUids::class)]
 #[UsesClass(\OCA\Versioniq\Service\AdminNotice::class)]
 #[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
 final class NotifiesAdminsTest extends TestCase {

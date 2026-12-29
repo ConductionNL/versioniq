@@ -40,6 +40,7 @@ use OCP\L10N\IFactory;
 use OCP\ServerVersion;
 use phpseclib3\File\X509;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -61,7 +62,7 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  *
  */
 #[CoversClass(\OCA\Versioniq\Service\SelectedReleaseInstallerService::class)]
-#[CoversClass(\OCA\Versioniq\Service\Installer\ReplacesAppFolder::class)]
+#[CoversTrait(\OCA\Versioniq\Service\Installer\ReplacesAppFolder::class)]
 #[UsesClass(\OCA\Versioniq\Service\Installer\InstalledFolder::class)]
 #[UsesClass(\OCA\Versioniq\Service\Installer\InstallFailure::class)]
 #[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseTarget::class)]

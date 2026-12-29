@@ -47,6 +47,7 @@ use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\ServerVersion;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -66,7 +67,7 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  *
  */
 #[CoversClass(\OCA\Versioniq\Service\ExternalReleaseInstallerService::class)]
-#[CoversClass(\OCA\Versioniq\Service\Installer\ReplacesAppFolder::class)]
+#[CoversTrait(\OCA\Versioniq\Service\Installer\ReplacesAppFolder::class)]
 #[UsesClass(\OCA\Versioniq\Db\Pat::class)]
 #[UsesClass(\OCA\Versioniq\Service\Installer\ArchiveCheck::class)]
 #[UsesClass(\OCA\Versioniq\Service\Installer\ExternalInstall::class)]
