@@ -119,9 +119,9 @@ class ApiContractMiddleware extends Middleware {
 	 *
 	 * @param mixed $controller The controller that ran.
 	 * @param string $methodName The method that ran.
-	 * @param Response $response The controller's response.
+	 * @param Response<\OCP\AppFramework\Http::STATUS_*, array<string, mixed>> $response The controller's response.
 	 *
-	 * @return Response The same response, decorated.
+	 * @return Response<\OCP\AppFramework\Http::STATUS_*, array<string, mixed>> The same response, decorated.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The Middleware contract fixes this signature.
 	 *
@@ -134,9 +134,9 @@ class ApiContractMiddleware extends Middleware {
 	/**
 	 * Decorate a response when the request is part of the JSON API.
 	 *
-	 * @param Response $response The controller's response.
+	 * @param Response<\OCP\AppFramework\Http::STATUS_*, array<string, mixed>> $response The controller's response.
 	 *
-	 * @return Response The same response, decorated.
+	 * @return Response<\OCP\AppFramework\Http::STATUS_*, array<string, mixed>> The same response, decorated.
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
@@ -177,7 +177,7 @@ class ApiContractMiddleware extends Middleware {
 	 *
 	 * The path keeps answering exactly as before; only the headers are added.
 	 *
-	 * @param Response $response The response.
+	 * @param Response<\OCP\AppFramework\Http::STATUS_*, array<string, mixed>> $response The response.
 	 *
 	 * @return void
 	 *
@@ -219,7 +219,7 @@ class ApiContractMiddleware extends Middleware {
 	/**
 	 * Serve a JSON error response as problem details when its body allows it.
 	 *
-	 * @param JSONResponse $response The response.
+	 * @param JSONResponse<\OCP\AppFramework\Http::STATUS_*, array<array-key, mixed>|null|string|int|float|bool|\stdClass|\JsonSerializable, array<string, mixed>> $response The response.
 	 *
 	 * @return void
 	 *
