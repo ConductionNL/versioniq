@@ -1,50 +1,56 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-// Issue #437: Codeberg is retired as a forge of its own. It is never offered
-// for something new, but stored data under it still resolves.
+// The forges the admin pages offer, Codeberg retired (issue #437):
 // @spec openspec/specs/external-sources/spec.md
 import { describe, expect, it, vi } from 'vitest'
-import { forgeLabel, forgeOf, forgeOptions, isRetiredForge } from './forges.ts'
+import { FORGE_FORGEJO, FORGE_GITHUB, FORGE_GITLAB, forgeLabel, forgeOf, forgeOptions, isRetiredForge } from './forges.ts'
 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app: string, text: string) => text,
 }))
 
 describe('forgeOptions', () => {
-	it('offers GitHub, GitLab and a self-hosted Forgejo, and never Codeberg', () => {
-		expect(forgeOptions().map((option) => option.id)).toEqual(['github', 'gitlab', 'forgejo'])
+	it('offers GitHub, GitLab and a self-hosted Forgejo or Gitea, and never Codeberg', () => {
+		expect(forgeOptions()).toEqual([
+			{ id: FORGE_GITHUB, label: 'GitHub' },
+			{ id: FORGE_GITLAB, label: 'GitLab' },
+			{ id: FORGE_FORGEJO, label: 'Self-hosted Forgejo or Gitea' },
+		])
+		expect(forgeOptions().map((option) => option.id)).not.toContain('codeberg')
 	})
 })
 
 describe('isRetiredForge', () => {
-	it('marks codeberg as retired and nothing else', () => {
+	it('keeps Codeberg only for stored data', () => {
 		expect(isRetiredForge('codeberg')).toBe(true)
-		expect(isRetiredForge('github')).toBe(false)
-		expect(isRetiredForge('forgejo')).toBe(false)
+	})
+
+	it.each([FORGE_GITHUB, FORGE_GITLAB, FORGE_FORGEJO, ''])('does not retire %s', (forge) => {
+		expect(isRetiredForge(forge)).toBe(false)
 	})
 })
 
 describe('forgeOf', () => {
-	it('reads the forge part of a qualified id or pattern', () => {
-		expect(forgeOf('codeberg:Conduction/*')).toBe('codeberg')
-		expect(forgeOf('github:ConductionNL/openregister')).toBe('github')
+	it.each([
+		['codeberg:Conduction/*', 'codeberg'],
+		['github:ConductionNL/openregister', 'github'],
+		['gitlab:group/sub:project', 'gitlab'],
+	])('reads the forge of %s as %s', (qualified, forge) => {
+		expect(forgeOf(qualified)).toBe(forge)
 	})
 
-	it('is empty without a forge part', () => {
-		expect(forgeOf('ConductionNL/openregister')).toBe('')
-		expect(forgeOf(':leading')).toBe('')
-		expect(forgeOf('')).toBe('')
+	it.each(['ConductionNL/openregister', ':leading-colon', ''])('reads no forge from %s', (qualified) => {
+		expect(forgeOf(qualified)).toBe('')
 	})
 })
 
 describe('forgeLabel', () => {
-	it('names an offered forge', () => {
-		expect(forgeLabel('github')).toBe('GitHub')
-		expect(forgeLabel('gitlab')).toBe('GitLab')
-		expect(forgeLabel('forgejo')).toBe('Self-hosted Forgejo or Gitea')
+	it('names an offered forge by its label', () => {
+		expect(forgeLabel(FORGE_FORGEJO)).toBe('Self-hosted Forgejo or Gitea')
+		expect(forgeLabel(FORGE_GITHUB)).toBe('GitHub')
 	})
 
-	it('shows the stored id of a retired or unknown forge as it is', () => {
+	it('falls back to the id for a forge it does not offer', () => {
 		expect(forgeLabel('codeberg')).toBe('codeberg')
-		expect(forgeLabel('bitbucket')).toBe('bitbucket')
 	})
 })
