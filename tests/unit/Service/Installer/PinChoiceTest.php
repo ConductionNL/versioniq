@@ -33,4 +33,12 @@ final class PinChoiceTest extends TestCase {
 		self::assertTrue($choice->pinRequested);
 		self::assertTrue($choice->overrideRange);
 	}
+
+	public function testThePinOverrideAndTheRangeOverrideAreIndependent(): void {
+		$choice = new PinChoice('unpin', false, true);
+
+		self::assertSame('unpin', $choice->overridePin);
+		self::assertFalse($choice->pinRequested);
+		self::assertTrue($choice->overrideRange);
+	}
 }
