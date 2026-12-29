@@ -28,11 +28,16 @@ When OpenRegister is installed, Versioniq MUST publish an MCP tool provider that
 
 #### Scenario: A non-admin gets nothing
 
+@e2e tests/e2e/mcp.spec.ts "without an admin session the provider lists no tools"; unit: tests/unit/Mcp/VersioniqToolProviderTest.php::testANonAdminIsOfferedNothingAndRefusedBeforeAnyRead (phpunit)
+
 - **GIVEN** a user who is not an admin talks to the same assistant
 - **WHEN** the assistant lists its tools or calls `versioniq.listApps`
 - **THEN** no Versioniq tool MUST be listed, and the call MUST return the admin-only error without reading any data
 
 #### Scenario: OpenRegister discovers the provider
+
+@e2e tests/e2e/mcp.spec.ts "OpenRegister's McpToolsService resolves the provider and lists five read-only tools for an admin"; unit: tests/unit/Listener/McpToolProvidersListenerTest.php::testTheProviderIsRegisteredOnTheEvent and tests/unit/Mcp/VersioniqToolProviderTest.php::testAnAdminIsOfferedFiveReadOnlyTools (phpunit)
+
 - GIVEN Versioniq and OpenRegister are installed
 - WHEN an admin's session asks OpenRegister's MCP tools service for Versioniq's tools
 - THEN it resolves Versioniq's provider and lists its five read-only tools
