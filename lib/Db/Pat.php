@@ -94,6 +94,7 @@ class Pat extends Entity {
 	 * @return list<string>
 	 */
 	public function getWarnedThresholdsList(): array {
+		/** @var mixed $raw */
 		$raw = $this->warnedThresholds;
 		if (!is_string($raw) || $raw === '') {
 			return [];
@@ -127,7 +128,7 @@ class Pat extends Entity {
 			return;
 		}
 		$thresholds[] = $threshold;
-		$this->setWarnedThresholds(json_encode(array_values($thresholds), JSON_THROW_ON_ERROR));
+		$this->setWarnedThresholds(json_encode($thresholds, JSON_THROW_ON_ERROR));
 	}
 
 	/**

@@ -134,6 +134,7 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 	 */
 	private function loadNotified(): array {
 		$set = [];
+		/** @var mixed $key */
 		foreach ($this->storedNotified() as $key) {
 			if (is_string($key) && $key !== '') {
 				$set[$key] = true;
@@ -172,7 +173,7 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 		$this->appConfig->setValueString(
 			Application::APP_ID,
 			self::CONFIG_KEY,
-			json_encode(array_values($keys), JSON_THROW_ON_ERROR),
+			json_encode($keys, JSON_THROW_ON_ERROR),
 		);
 	}
 }
