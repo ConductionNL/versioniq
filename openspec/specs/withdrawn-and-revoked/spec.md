@@ -42,7 +42,7 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: An admin learns the running version was withdrawn
 
-@e2e tests/e2e/withdrawn.spec.ts
+@e2e tests/e2e/withdrawn.spec.ts; unit: tests/unit/Service/Availability/WithdrawnVersionsTest.php::testTheSweepMarksAnInstalledVersionThatASuccessfulListingNoLongerOffers and src/components/SafetyBadges.spec.ts (the badge text) (phpunit, vitest)
 
 - **GIVEN** `hermiq` 1.4.0 is installed and the publisher deleted the 1.4.0 release on GitHub
 - **WHEN** the availability sweep has run and the admin opens the Apps tab
