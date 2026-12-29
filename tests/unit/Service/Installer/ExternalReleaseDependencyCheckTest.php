@@ -31,8 +31,11 @@ final class ExternalReleaseDependencyCheckTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		DependencyAnalyzer::$missing = null;
-		InstallerGoldenSupport::resetServices();
+		// PHPUnit 13 runs tearDown after a skipped setUp; on a loaded server the real analyzer has no stub property.
+		if (InstallerGoldenSupport::isUnitOnly()) {
+			DependencyAnalyzer::$missing = null;
+			InstallerGoldenSupport::resetServices();
+		}
 	}
 
 	public function testTheArchivesOwnInfoIsAnalysed(): void {
