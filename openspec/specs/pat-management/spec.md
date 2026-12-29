@@ -361,7 +361,7 @@ When an admin stores a token for the `gitlab` forge, the system MUST read the to
 
 #### Scenario: A full-access GitLab token is refused
 
-@e2e exclude partly covered by tests/unit/Service/Pat/PatValidatorTest.php::testAGitlabTokenWithApiScopeIsRefusedNamingApi (phpunit): the validator rejects scopes `api` and `read_repository` with a message that names `api`; that the save endpoint then stores nothing and the Tokens tab shows the message is not run here
+@e2e tests/e2e/tokens-panel-gitlab.spec.ts
 
 - **GIVEN** an admin pastes a GitLab personal access token with scopes `api` and `read_repository`
 - **WHEN** they save it on the Tokens tab
