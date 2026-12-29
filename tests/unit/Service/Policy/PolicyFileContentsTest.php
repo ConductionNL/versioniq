@@ -54,4 +54,12 @@ final class PolicyFileContentsTest extends TestCase {
 		$this->assertFalse($contents->enabled);
 		$this->assertSame([], $contents->policies);
 	}
+
+	public function testTheConstructorKeepsSettingsThatAreNotNamedAsNull(): void {
+		$contents = new PolicyFileContents(null, null, null, []);
+
+		$this->assertNull($contents->enabled);
+		$this->assertNull($contents->window);
+		$this->assertNull($contents->defaultLevel);
+	}
 }
