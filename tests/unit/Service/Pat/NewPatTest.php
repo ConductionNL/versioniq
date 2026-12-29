@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Versioniq\Service\Pat\NewPat
  * @uses \OCA\Versioniq\Service\Pat\ValidationResult
+ * @spec openspec/specs/pat-management/spec.md
  */
 final class NewPatTest extends TestCase {
 	private function validation(): ValidationResult {
