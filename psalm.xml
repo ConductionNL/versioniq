@@ -37,25 +37,6 @@
 		     the Nextcloud versions this app runs on. Same as the rest of the fleet. -->
 		<MissingOverrideAttribute errorLevel="suppress"/>
 		<ClassMustBeFinal errorLevel="suppress"/>
-		<!-- VersioniqToolProvider is called by OpenRegister through IMcpToolProvider
-		     (registered on RegisterMcpToolProvidersEvent), never from this app, so
-		     psalm cannot follow its private helpers. -->
-		<UnusedMethod>
-			<errorLevel type="suppress">
-				<file name="lib/Mcp/VersioniqToolProvider.php" />
-			</errorLevel>
-		</UnusedMethod>
-		<UnusedProperty>
-			<errorLevel type="suppress">
-				<file name="lib/Mcp/VersioniqToolProvider.php" />
-			</errorLevel>
-		</UnusedProperty>
-		<!-- Same reason: invokeTool() is reached only through IMcpToolProvider. -->
-		<PossiblyUnusedParam>
-			<errorLevel type="suppress">
-				<file name="lib/Mcp/VersioniqToolProvider.php" />
-			</errorLevel>
-		</PossiblyUnusedParam>
 		<!-- warnIfDue() reports the threshold it sent for callers and tests that
 		     want it; the background job that drives it needs no value. -->
 		<PossiblyUnusedReturnValue>

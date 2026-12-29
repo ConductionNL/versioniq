@@ -143,11 +143,11 @@ class VersioniqToolProvider implements IMcpToolProvider {
 		$apps = [];
 		foreach ($this->installer->getInstalledApps() as $app) {
 			$apps[] = [
-				'id' => (string)($app['id'] ?? ''),
-				'name' => (string)($app['label'] ?? ($app['id'] ?? '')),
-				'installedVersion' => isset($app['installedVersion']) ? (string)$app['installedVersion'] : null,
-				'state' => (string)($app['state'] ?? ''),
-				'source' => isset($app['boundSourceId']) ? (string)$app['boundSourceId'] : null,
+				'id' => $app['id'] ?? '',
+				'name' => $app['label'] ?? ($app['id'] ?? ''),
+				'installedVersion' => $app['installedVersion'] ?? null,
+				'state' => $app['state'] ?? '',
+				'source' => $app['boundSourceId'] ?? null,
 			];
 		}
 
