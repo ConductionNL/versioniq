@@ -42,7 +42,7 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: An admin learns the running version was withdrawn
 
-@e2e exclude covered by tests/unit/Service/Availability/WithdrawnVersionsTest.php::testAVersionALaterListingDropsIsWithdrawnAndOneThatReturnsIsNot (phpunit) and src/App.safetyBadges.spec.ts 'shows "Version withdrawn by the publisher" on the card whose installed version was withdrawn, and only there' (vitest): a version a later listing drops is marked withdrawn, and the badge text shows on that app's card only; the publisher deleting a real release is not run here
+@e2e tests/e2e/withdrawn.spec.ts
 
 - **GIVEN** `hermiq` 1.4.0 is installed and the publisher deleted the 1.4.0 release on GitHub
 - **WHEN** the availability sweep has run and the admin opens the Apps tab
@@ -50,7 +50,7 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: A stale listing does not bring a withdrawn version back
 
-@e2e exclude covered in part by tests/unit/Service/InstallerServiceInstallGoldenTest.php::testAWithdrawnTargetIsRefusedBeforeTheSourceIsAsked (phpunit): a withdrawn target answers 409 with category `withdrawn` and no source is asked, so a stale catalogue cannot install it; the wording of the hint to pick another version is not asserted
+@e2e tests/e2e/withdrawn.spec.ts
 
 - **GIVEN** the App Store withdrew `openregister` 2.4.0, and the store is unreachable so the stale cached catalogue still lists 2.4.0
 - **WHEN** an admin tries to install `openregister` 2.4.0
@@ -58,7 +58,7 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: A listing that fails marks nothing withdrawn
 
-@e2e exclude covered by tests/unit/Service/Availability/WithdrawnVersionsTest.php::testAFailedListingNeverMarksAVersionWithdrawn (phpunit): a failed or unreachable listing leaves `installedWithdrawn` null and the stored withdrawn list and baseline untouched
+@e2e tests/e2e/withdrawn.spec.ts
 
 - GIVEN the app's source cannot be listed
 - WHEN Versioniq rechecks the installed version
