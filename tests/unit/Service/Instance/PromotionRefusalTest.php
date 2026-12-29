@@ -1,12 +1,12 @@
 <?php
 
 declare(strict_types=1);
-
 /**
+ * @license EUPL-1.2
+ * @copyright Copyright (c) 2026, Conduction B.V. <info@conduction.nl>
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Instance;
@@ -15,29 +15,29 @@ use OCA\Versioniq\Service\Instance\PromotionRefusal;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A refused promotion answers its HTTP status with its code and message.
+ * A refused promotion answers with its own HTTP status and a code and message
+ * the admin can read, and nothing else.
+ *
+ * @covers \OCA\Versioniq\Service\Instance\PromotionRefusal
+ *
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
  */
 final class PromotionRefusalTest extends TestCase {
 	public function testResultCarriesTheStatusAndThePayload(): void {
-		$refusal = new PromotionRefusal('stage-not-ready', 409, 'The earlier stage has not installed this package.');
+		$refusal = new PromotionRefusal('stage_unknown', 404, 'No such stage.');
 
-		self::assertSame(
-			[
-				'statusCode' => 409,
-				'payload'    => [
-					'code'    => 'stage-not-ready',
-					'message' => 'The earlier stage has not installed this package.',
-				],
-			],
-			$refusal->toResult()
+		$this->assertSame(
+			['statusCode' => 404, 'payload' => ['code' => 'stage_unknown', 'message' => 'No such stage.']],
+			$refusal->toResult(),
 		);
 	}
 
-	public function testTwoRefusalsDoNotShareTheirResult(): void {
-		$first  = (new PromotionRefusal('a', 400, 'first'))->toResult();
-		$second = (new PromotionRefusal('b', 404, 'second'))->toResult();
+	public function testTwoRefusalsKeepTheirOwnStatus(): void {
+		$conflict = (new PromotionRefusal('sha_mismatch', 409, 'The package differs.'))->toResult();
+		$forbidden = (new PromotionRefusal('not_allowed', 403, 'Not allowed.'))->toResult();
 
-		self::assertSame(400, $first['statusCode']);
-		self::assertSame('b', $second['payload']['code']);
+		$this->assertSame(409, $conflict['statusCode']);
+		$this->assertSame(403, $forbidden['statusCode']);
+		$this->assertSame('not_allowed', $forbidden['payload']['code']);
 	}
 }
