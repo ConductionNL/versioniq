@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Service\Lifecycle;
 
+require_once __DIR__ . '/InMemoryAppConfig.php';
 
-use OCA\Versioniq\Service\AdminNotice;
 use OCA\Versioniq\Service\AdminNotificationServices;
 use OCA\Versioniq\Service\Advisory\ServerVersionProvider;
 use OCA\Versioniq\Service\Lifecycle\ServerEolFeed;
@@ -21,127 +21,156 @@ use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
+use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-
-require_once __DIR__ . '/InMemoryAppConfig.php';
 
 /**
  * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
  */
 #[CoversClass(ServerEolWarner::class)]
-#[UsesClass(AdminNotice::class)]
-#[UsesClass(AdminNotificationServices::class)]
 final class ServerEolWarnerTest extends TestCase {
-	private ServerEolFeed&MockObject $feed;
-	private ServerVersionProvider&MockObject $serverVersion;
-	private IManager&MockObject $manager;
+	/** @var MockObject&IManager */
+	private MockObject $manager;
+	/** @var list<string> The uids a notification was sent to. */
+	private array $notified = [];
 	private InMemoryAppConfig $store;
-	private ServerEolWarner $warner;
 
-	protected function setUp(): void {
-		$this->feed = $this->createMock(ServerEolFeed::class);
-		$this->serverVersion = $this->createMock(ServerVersionProvider::class);
-		$this->manager = $this->createMock(IManager::class);
-
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('admin1');
-		$group = $this->createMock(IGroup::class);
-		$group->method('getUsers')->willReturn([$user]);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->willReturn($group);
+	/**
+	 * A warner for the running `$major`, whose feed dates it `$eol`, on 2026-11-15.
+	 *
+	 * @param list<string> $admins
+	 */
+	private function warner(string $major, ?string $eol, array $admins = ['alice'], array $config = []): ServerEolWarner {
+		$feed = $this->createMock(ServerEolFeed::class);
+		$feed->method('eolDate')->willReturn($eol);
+		$version = $this->createMock(ServerVersionProvider::class);
+		$version->method('current')->willReturn($major);
+		[$appConfig, $this->store] = InMemoryAppConfig::for($this, $config);
 
 		$time = $this->createMock(ITimeFactory::class);
-		$time->method('getDateTime')->willReturnCallback(
-			static fn (): \DateTime => new \DateTime('2026-12-29 10:30:00', new \DateTimeZone('UTC')),
-		);
-		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud.example/settings');
+		$time->method('getDateTime')->willReturnCallback(static fn (): \DateTime => new \DateTime('2026-11-15T12:34:00Z'));
 
-		[$config, $this->store] = InMemoryAppConfig::for($this);
-		$this->warner = new ServerEolWarner(
-			$this->feed,
-			$this->serverVersion,
-			$config,
+		$users = array_map(function (string $uid): IUser {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+
+			return $user;
+		}, $admins);
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willReturn($users);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('get')->with('admin')->willReturn($group);
+
+		$this->notified = [];
+		$this->manager = $this->createMock(IManager::class);
+		$this->manager->method('createNotification')->willReturnCallback(function (): INotification {
+			$notification = $this->createMock(INotification::class);
+			$notification->method('setApp')->willReturnSelf();
+			$notification->method('setDateTime')->willReturnSelf();
+			$notification->method('setUser')->willReturnCallback(function (string $uid) use ($notification): INotification {
+				$this->notified[] = $uid;
+
+				return $notification;
+			});
+
+			return $notification;
+		});
+
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud.example/settings/admin/versioniq');
+
+		return new ServerEolWarner(
+			$feed,
+			$version,
+			$appConfig,
 			new AdminNotificationServices($this->manager, $groups, $time, $urls),
 			$this->createMock(LoggerInterface::class),
 		);
 	}
 
-	public function testNothingIsDueWhenTheFeedHasNoDateForTheMajor(): void {
-		$this->serverVersion->method('current')->willReturn('32');
-		$this->feed->method('eolDate')->willReturn(null);
-		$this->manager->expects(self::never())->method('notify');
+	public function testTheNinetyDayWarningIsSentOnceAndRecorded(): void {
+		$warner = $this->warner('31', '2027-01-20');
 
-		self::assertNull($this->warner->warnIfDue());
+		$this->assertSame(90, $warner->warnIfDue());
+		$this->assertSame(['alice'], $this->notified);
+		$this->assertSame('["31|2027-01-20|90"]', $this->store->values[ServerEolWarner::KEY_WARNED]);
 	}
 
-	public function testNothingIsDueWhenTheServerMajorIsUnknown(): void {
-		$this->serverVersion->method('current')->willReturn('');
-		$this->feed->method('eolDate')->willReturn('2027-01-15');
-		$this->manager->expects(self::never())->method('notify');
+	public function testTheSameThresholdIsNotSentTwice(): void {
+		$warner = $this->warner('31', '2027-01-20', ['alice'], [ServerEolWarner::KEY_WARNED => '["31|2027-01-20|90"]']);
 
-		self::assertNull($this->warner->warnIfDue());
-	}
-
-	public function testNothingIsDueWhenTheDateIsFurtherAwayThanNinetyDays(): void {
-		$this->serverVersion->method('current')->willReturn('32');
-		$this->feed->method('eolDate')->willReturn('2027-06-01');
-		$this->manager->expects(self::never())->method('notify');
-
-		self::assertNull($this->warner->warnIfDue());
-	}
-
-	public function testNothingIsDueWhenTheDateHasPassed(): void {
-		$this->serverVersion->method('current')->willReturn('32');
-		$this->feed->method('eolDate')->willReturn('2026-12-01');
-		$this->manager->expects(self::never())->method('notify');
-
-		self::assertNull($this->warner->warnIfDue());
-	}
-
-	public function testTheNinetyDayWarningIsSentOnceToEachAdmin(): void {
-		$this->serverVersion->method('current')->willReturn('32');
-		$this->feed->method('eolDate')->willReturn('2027-02-20');
-		$this->manager->method('createNotification')->willReturn($this->createMock(\OCP\Notification\INotification::class));
-		$this->manager->expects(self::once())->method('notify');
-
-		self::assertSame(90, $this->warner->warnIfDue());
-		self::assertSame(['32|2027-02-20|90'], json_decode((string)$this->store->values[ServerEolWarner::KEY_WARNED], true));
-		self::assertNull($this->warner->warnIfDue(), 'the same threshold for the same date is not sent twice');
+		$this->assertNull($warner->warnIfDue());
+		$this->assertSame([], $this->notified);
 	}
 
 	public function testTheThirtyDayWarningFollowsTheNinetyDayOne(): void {
-		$this->serverVersion->method('current')->willReturn('32');
-		$this->feed->method('eolDate')->willReturn('2027-01-15');
-		$this->manager->method('createNotification')->willReturn($this->createMock(\OCP\Notification\INotification::class));
-		$this->store->values[ServerEolWarner::KEY_WARNED] = (string)json_encode(['32|2027-01-15|90']);
+		$warner = $this->warner('31', '2026-12-10', ['alice'], [ServerEolWarner::KEY_WARNED => '["31|2026-12-10|90"]']);
 
-		self::assertSame(30, $this->warner->warnIfDue());
-		self::assertSame(
-			['32|2027-01-15|90', '32|2027-01-15|30'],
-			json_decode((string)$this->store->values[ServerEolWarner::KEY_WARNED], true),
-		);
+		$this->assertSame(30, $warner->warnIfDue());
+		$this->assertSame('["31|2026-12-10|90","31|2026-12-10|30"]', $this->store->values[ServerEolWarner::KEY_WARNED]);
 	}
 
-	public function testAMovedDateWarnsAgain(): void {
-		$this->serverVersion->method('current')->willReturn('32');
-		$this->feed->method('eolDate')->willReturn('2027-01-20');
-		$this->manager->method('createNotification')->willReturn($this->createMock(\OCP\Notification\INotification::class));
-		$this->store->values[ServerEolWarner::KEY_WARNED] = (string)json_encode(['32|2027-01-15|30']);
+	public function testAMovedDateWarnsAgainForTheNewDate(): void {
+		$warner = $this->warner('31', '2027-01-25', ['alice'], [ServerEolWarner::KEY_WARNED => '["31|2027-01-20|90"]']);
 
-		self::assertSame(30, $this->warner->warnIfDue());
+		$this->assertSame(90, $warner->warnIfDue());
 	}
 
-	public function testAnUnreadableWarnedListCountsAsEmpty(): void {
-		$this->serverVersion->method('current')->willReturn('32');
-		$this->feed->method('eolDate')->willReturn('2027-01-15');
-		$this->manager->method('createNotification')->willReturn($this->createMock(\OCP\Notification\INotification::class));
-		$this->store->values[ServerEolWarner::KEY_WARNED] = 'not json';
+	public function testEveryAdminIsNotifiedOnce(): void {
+		$this->warner('31', '2026-12-01', ['alice', 'bob', 'alice'])->warnIfDue();
 
-		self::assertSame(30, $this->warner->warnIfDue());
+		$this->assertSame(['alice', 'bob'], $this->notified);
+	}
+
+	public function testNoAdminsStillRecordsTheThreshold(): void {
+		$warner = $this->warner('31', '2027-01-20', []);
+
+		$this->assertSame(90, $warner->warnIfDue());
+		$this->assertSame([], $this->notified);
+		$this->assertSame('["31|2027-01-20|90"]', $this->store->values[ServerEolWarner::KEY_WARNED]);
+	}
+
+	/**
+	 * @return array<string, array{string, ?string}>
+	 */
+	public static function nothingDue(): array {
+		return [
+			'further away than the earliest threshold' => ['31', '2027-06-01'],
+			'the day it ends' => ['31', '2026-11-15'],
+			'already past' => ['31', '2026-10-01'],
+			'no date in the feed' => ['31', null],
+			'no running major' => ['0', '2026-12-01'],
+		];
+	}
+
+	#[DataProvider('nothingDue')]
+	public function testNothingIsSentWhenNoThresholdIsDue(string $major, ?string $eol): void {
+		$warner = $this->warner($major, $eol);
+
+		$this->assertNull($warner->warnIfDue());
+		$this->assertSame([], $this->notified);
+		$this->assertArrayNotHasKey(ServerEolWarner::KEY_WARNED, $this->store->values);
+	}
+
+	public function testTheThresholdBoundariesBelongToTheSmallerWindow(): void {
+		$this->assertSame(30, $this->warner('31', '2026-12-15')->warnIfDue(), '30 days left');
+		$this->assertSame(90, $this->warner('31', '2026-12-16')->warnIfDue(), '31 days left');
+		$this->assertSame(90, $this->warner('31', '2027-02-13')->warnIfDue(), '90 days left');
+		$this->assertNull($this->warner('31', '2027-02-14')->warnIfDue(), '91 days left');
+	}
+
+	public function testAnUnreadableWarnedListIsTreatedAsEmpty(): void {
+		$this->assertSame(90, $this->warner('31', '2027-01-20', ['alice'], [ServerEolWarner::KEY_WARNED => 'not json'])->warnIfDue());
+		$this->assertSame('["31|2027-01-20|90"]', $this->store->values[ServerEolWarner::KEY_WARNED]);
+	}
+
+	public function testNonStringEntriesInTheWarnedListAreDropped(): void {
+		$warner = $this->warner('31', '2027-01-20', ['alice'], [ServerEolWarner::KEY_WARNED => '[1,"31|2027-01-20|90"]']);
+
+		$this->assertNull($warner->warnIfDue());
 	}
 }
