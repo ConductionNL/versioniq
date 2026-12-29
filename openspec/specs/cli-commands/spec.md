@@ -106,7 +106,7 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: A script reads pending updates as JSON
 
-@e2e exclude covered by tests/unit/Command/ListUpdatesTest.php::testJsonCarriesTheSnapshotTimeAndEachApp (phpunit)
+@e2e tests/e2e/pending-updates.spec.ts; unit: tests/unit/Command/ListUpdatesTest.php::testJsonCarriesTheSnapshotTimeAndEachApp (phpunit)
 
 - **GIVEN** the last sweep recorded `openregister` 2.3.0 with 2.4.1 available
 - **WHEN** an admin runs `occ versioniq:updates --json`
@@ -115,7 +115,7 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: Never checked is not reported as nothing to do
 
-@e2e exclude covered by tests/unit/Command/ListUpdatesTest.php::testNeverCheckedExitsOneAndSaysSo (phpunit)
+@e2e tests/e2e/pending-updates.spec.ts; unit: tests/unit/Command/ListUpdatesTest.php::testNeverCheckedExitsOneAndSaysSo (phpunit)
 
 - **GIVEN** no availability sweep has completed
 - **WHEN** an admin runs `occ versioniq:updates`
@@ -127,7 +127,7 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: An operator undoes a night of updates over SSH
 
-@e2e exclude covered by tests/unit/Command/RollbackToSnapshotTest.php::testADateUsesTheNewestSnapshotOnOrBeforeItAndRunsEveryMove (phpunit)
+@e2e tests/e2e/cli.spec.ts; unit: tests/unit/Command/RollbackToSnapshotTest.php::testADateUsesTheNewestSnapshotOnOrBeforeItAndRunsEveryMove (phpunit)
 
 - **GIVEN** a `before_auto_update` snapshot from last night
 - **WHEN** an admin runs `occ versioniq:rollback --to=2026-09-26 --yes`
@@ -135,7 +135,7 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: A dry run changes nothing
 
-@e2e exclude covered by tests/unit/Command/RollbackToSnapshotTest.php::testADryRunListsTheOrphanedMigrationsAndChangesNothing (phpunit)
+@e2e tests/e2e/cli.spec.ts; unit: tests/unit/Command/RollbackToSnapshotTest.php::testADryRunListsTheOrphanedMigrationsAndChangesNothing (phpunit)
 
 - **WHEN** an admin runs `occ versioniq:rollback <id> --dry-run`
 - **THEN** stdout MUST list each step with the migrations it would orphan
@@ -147,7 +147,7 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: A provisioning script forces a known-good app
 
-@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testForceIncompatibleReachesTheInstallerAndExitsZero (phpunit: the flag reaches the installer and the exit code is 0) and tests/unit/Service/Installer/ForceOverrideStoreTest.php::testAMissingEntryIsAddedAndRemovedAgain (phpunit: the override adds `hermiq` to `app_install_overwrite`)
+@e2e tests/e2e/cli.spec.ts; unit: tests/unit/Command/InstallVersionTest.php::testForceIncompatibleReachesTheInstallerAndExitsZero (phpunit: the flag reaches the installer and the exit code is 0) and tests/unit/Service/Installer/ForceOverrideStoreTest.php::testAMissingEntryIsAddedAndRemovedAgain (phpunit: the override adds `hermiq` to `app_install_overwrite`)
 
 - **GIVEN** the server runs Nextcloud 33 and `hermiq` 1.4.0 declares `max-version="32"`
 - **WHEN** an admin runs `occ versioniq:install hermiq 1.4.0 --force-incompatible`
@@ -155,7 +155,7 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: Without the flag nothing changes
 
-@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testWithoutTheFlagNothingIsForcedAndIncompatibleExitsSeven (phpunit)
+@e2e tests/e2e/cli.spec.ts; unit: tests/unit/Command/InstallVersionTest.php::testWithoutTheFlagNothingIsForcedAndIncompatibleExitsSeven (phpunit)
 
 - **WHEN** an admin runs `occ versioniq:install hermiq 1.4.0`
 - **THEN** the exit code MUST be 7 and `app_install_overwrite` MUST NOT change
@@ -166,7 +166,7 @@ Commands MUST run without password confirmation (CLI executes as the server user
 
 #### Scenario: A provisioning script shows where an install is
 
-@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testEachStageIsPrintedInOrderBeforeTheOutcome (phpunit)
+@e2e tests/e2e/cli.spec.ts; unit: tests/unit/Command/InstallVersionTest.php::testEachStageIsPrintedInOrderBeforeTheOutcome (phpunit)
 
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.1`
 - **THEN** the console MUST show the download, signature check, extraction, migration and finalize stages in order before the outcome line
