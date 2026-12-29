@@ -1,22 +1,22 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-// The message a caught value shows: an Error's own message, else the fallback.
-// @spec openspec/specs/admin-api/spec.md
+// The shared error-text helper; its callers carry the specs.
 import { describe, expect, it } from 'vitest'
 import { errorMessage } from './errorMessage.ts'
 
 describe('errorMessage', () => {
-	it('shows the message of an Error, also of a subclass', () => {
+	it('answers the message of a thrown Error, also of a subclass', () => {
 		expect(errorMessage(new Error('Network down'), 'Could not save.')).toBe('Network down')
-		expect(errorMessage(new TypeError('Failed to fetch'), 'Could not save.')).toBe('Failed to fetch')
+		expect(errorMessage(new TypeError('Bad input'), 'Could not save.')).toBe('Bad input')
 	})
 
-	it('shows the fallback for anything that is not an Error', () => {
-		expect(errorMessage('boom', 'Could not save.')).toBe('Could not save.')
-		expect(errorMessage(null, 'Could not save.')).toBe('Could not save.')
-		expect(errorMessage({ message: 'looks like one' }, 'Could not save.')).toBe('Could not save.')
+	it('answers the fallback for anything else that was thrown', () => {
+		expect(errorMessage('nope', 'Could not save.')).toBe('Could not save.')
+		expect(errorMessage({ message: 'looks like an error' }, 'Could not save.')).toBe('Could not save.')
+		expect(errorMessage(undefined, 'Could not save.')).toBe('Could not save.')
 	})
 
-	it('shows an empty message as it is', () => {
+	it('keeps an Error with an empty message empty', () => {
 		expect(errorMessage(new Error(''), 'Could not save.')).toBe('')
 	})
 })
