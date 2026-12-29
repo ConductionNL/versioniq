@@ -14,33 +14,31 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * What an install request asks for the app's pin is kept as it was given, and
- * a manual install stays held to its policy level unless the override is set.
+ * The pin an install asks for and whether it may leave the policy range.
  */
 #[CoversClass(PinChoice::class)]
 final class PinChoiceTest extends TestCase {
-
-	public function testTheRangeIsHeldUnlessTheOverrideIsAsked(): void {
+	public function testTheRangeIsHeldUnlessTheCallerOverridesIt(): void {
 		$choice = new PinChoice(null, false);
 
-		$this->assertNull($choice->overridePin);
-		$this->assertFalse($choice->pinRequested);
-		$this->assertFalse($choice->overrideRange);
+		self::assertNull($choice->overridePin);
+		self::assertFalse($choice->pinRequested);
+		self::assertFalse($choice->overrideRange);
 	}
 
-	public function testEveryAnswerLandsInItsOwnProperty(): void {
-		$choice = new PinChoice('repin', true, true);
+	public function testAnOverridingPinAndRangeOverrideAreKept(): void {
+		$choice = new PinChoice('3.4.5', true, true);
 
-		$this->assertSame('repin', $choice->overridePin);
-		$this->assertTrue($choice->pinRequested);
-		$this->assertTrue($choice->overrideRange);
+		self::assertSame('3.4.5', $choice->overridePin);
+		self::assertTrue($choice->pinRequested);
+		self::assertTrue($choice->overrideRange);
 	}
 
 	public function testThePinOverrideAndTheRangeOverrideAreIndependent(): void {
 		$choice = new PinChoice('unpin', false, true);
 
-		$this->assertSame('unpin', $choice->overridePin);
-		$this->assertFalse($choice->pinRequested);
-		$this->assertTrue($choice->overrideRange);
+		self::assertSame('unpin', $choice->overridePin);
+		self::assertFalse($choice->pinRequested);
+		self::assertTrue($choice->overrideRange);
 	}
 }
