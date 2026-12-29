@@ -38,11 +38,15 @@ The system MUST let an admin check every installed app against a target Nextclou
 
 #### Scenario: A non-admin cannot start a check
 
+@e2e exclude covered by tests/unit/Controller/ApiReadinessTest.php::testANonAdminGets403AndNoJobIsQueued (phpunit)
+
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `POST /ocs/v2.php/apps/versioniq/api/readiness`
 - **THEN** the response MUST be 403 and no job MUST be queued
 
 #### Scenario: An admin checks readiness for the running major
+
+@e2e exclude covered by tests/unit/Service/Readiness/UpgradeReadinessServiceTest.php::testTheRunningMajorListsEveryInstalledAppWithItsVerdict (phpunit); the grouping on the tab is rendering of the verdict the service gives
 - GIVEN an admin on the readiness page
 - WHEN they check against the server major that is running
 - THEN every installed app is listed, each in a group by its result

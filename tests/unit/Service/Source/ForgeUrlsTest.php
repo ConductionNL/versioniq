@@ -12,33 +12,43 @@ namespace OCA\Versioniq\Tests\Unit\Service\Source;
 use Error;
 use OCA\Versioniq\Service\Source\Forge;
 use OCA\Versioniq\Service\Source\ForgeUrls;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The addresses of a forge and the API dialect they speak: the dialect is GitHub's unless
- * named, and none of the values can change afterwards.
+ * The three addresses of a forge (API, web, token creation) and its API
+ * dialect, as ForgeRegistry builds them.
  */
-#[CoversClass(ForgeUrls::class)]
-class ForgeUrlsTest extends TestCase {
-	public function testTheDialectDefaultsToGithub(): void {
-		$urls = new ForgeUrls('https://api.example.org', 'https://example.org', 'https://example.org/settings/tokens');
+final class ForgeUrlsTest extends TestCase {
+	public function testEachAddressIsKeptAsGiven(): void {
+		$urls = new ForgeUrls(
+			api: 'https://gitlab.example.org/api/v4',
+			web: 'https://gitlab.example.org',
+			tokenCreate: 'https://gitlab.example.org/-/user_settings/personal_access_tokens',
+			dialect: Forge::DIALECT_GITLAB,
+		);
 
-		self::assertSame('https://api.example.org', $urls->api);
-		self::assertSame('https://example.org', $urls->web);
-		self::assertSame('https://example.org/settings/tokens', $urls->tokenCreate);
+		self::assertSame('https://gitlab.example.org/api/v4', $urls->api);
+		self::assertSame('https://gitlab.example.org', $urls->web);
+		self::assertSame('https://gitlab.example.org/-/user_settings/personal_access_tokens', $urls->tokenCreate);
+		self::assertSame(Forge::DIALECT_GITLAB, $urls->dialect);
+	}
+
+	public function testAForgeWithoutADialectSpeaksGitHub(): void {
+		$urls = new ForgeUrls(
+			api: 'https://api.github.com',
+			web: 'https://github.com',
+			tokenCreate: 'https://github.com/settings/tokens/new',
+		);
+
 		self::assertSame(Forge::DIALECT_GITHUB, $urls->dialect);
 	}
 
-	public function testANamedDialectIsKept(): void {
-		$urls = new ForgeUrls('https://gitlab.example.org/api/v4', 'https://gitlab.example.org', 'https://gitlab.example.org/-/tokens', Forge::DIALECT_GITLAB);
-
-		self::assertSame(Forge::DIALECT_GITLAB, $urls->dialect);
-		self::assertSame('https://gitlab.example.org/api/v4', $urls->api);
-	}
-
 	public function testTheAddressesCannotBeChangedAfterwards(): void {
-		$urls = new ForgeUrls('https://api.example.org', 'https://example.org', 'https://example.org/tokens');
+		$urls = new ForgeUrls(
+			api: 'https://api.example.org',
+			web: 'https://example.org',
+			tokenCreate: 'https://example.org/tokens',
+		);
 
 		try {
 			$urls->api = 'https://elsewhere.example.org';
