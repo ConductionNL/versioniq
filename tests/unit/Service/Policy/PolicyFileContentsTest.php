@@ -13,56 +13,53 @@ use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
 use OCA\Versioniq\Service\Policy\Policy;
 use OCA\Versioniq\Service\Policy\PolicyFileContents;
 use OCA\Versioniq\Service\Policy\PolicyStore;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
+ * What the stores hold, in the shape of a policy file.
+ *
+ * @covers \OCA\Versioniq\Service\Policy\PolicyFileContents
+ * @uses \OCA\Versioniq\Service\Policy\Policy
  * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  */
-#[CoversClass(PolicyFileContents::class)]
-#[UsesClass(Policy::class)]
-#[UsesClass(PolicyStore::class)]
 final class PolicyFileContentsTest extends TestCase {
-	public function testFromStoresReadsSettingsAndSortsPoliciesByAppId(): void {
-		$policyStore = $this->createMock(PolicyStore::class);
-		$policyStore->method('all')->willReturn([
-			'zeta' => new Policy('minor', 'admin', '2026-12-01T00:00:00+00:00'),
-			'alpha' => new Policy('patch', 'admin', '2026-12-02T00:00:00+00:00'),
+	public function testItReadsTheSettingsAndTheLevelsSortedByAppId(): void {
+		$policies = $this->createMock(PolicyStore::class);
+		$policies->method('all')->willReturn([
+			'openregister' => new Policy('patch', 'alice', '2026-11-01T00:00:00+00:00'),
+			'calendar' => new Policy('none', 'alice', '2026-11-01T00:00:00+00:00'),
 		]);
 		$settings = $this->createMock(AutoUpdateSettingsStore::class);
 		$settings->method('isEnabled')->willReturn(true);
-		$settings->method('getWindow')->willReturn('02:00-04:00');
-		$settings->method('getDefaultLevel')->willReturn('patch');
+		$settings->method('getWindow')->willReturn('01:00-05:00');
+		$settings->method('getDefaultLevel')->willReturn('minor');
 
-		$contents = PolicyFileContents::fromStores($policyStore, $settings);
+		$contents = PolicyFileContents::fromStores($policies, $settings);
 
-		self::assertTrue($contents->enabled);
-		self::assertSame('02:00-04:00', $contents->window);
-		self::assertSame('patch', $contents->defaultLevel);
-		self::assertSame(['alpha' => 'patch', 'zeta' => 'minor'], $contents->policies);
-		self::assertSame(['alpha', 'zeta'], array_keys($contents->policies));
+		$this->assertTrue($contents->enabled);
+		$this->assertSame('01:00-05:00', $contents->window);
+		$this->assertSame('minor', $contents->defaultLevel);
+		$this->assertSame(['calendar' => 'none', 'openregister' => 'patch'], $contents->policies);
+		$this->assertSame(['calendar', 'openregister'], array_keys($contents->policies));
 	}
 
-	public function testFromStoresWithNoPoliciesHoldsAnEmptyList(): void {
-		$policyStore = $this->createMock(PolicyStore::class);
-		$policyStore->method('all')->willReturn([]);
+	public function testNoPoliciesGiveAnEmptyList(): void {
+		$policies = $this->createMock(PolicyStore::class);
+		$policies->method('all')->willReturn([]);
 		$settings = $this->createMock(AutoUpdateSettingsStore::class);
 		$settings->method('isEnabled')->willReturn(false);
-		$settings->method('getWindow')->willReturn('');
-		$settings->method('getDefaultLevel')->willReturn('none');
 
-		$contents = PolicyFileContents::fromStores($policyStore, $settings);
+		$contents = PolicyFileContents::fromStores($policies, $settings);
 
-		self::assertFalse($contents->enabled);
-		self::assertSame([], $contents->policies);
+		$this->assertFalse($contents->enabled);
+		$this->assertSame([], $contents->policies);
 	}
 
-	public function testConstructorKeepsUnnamedSettingsNull(): void {
+	public function testTheConstructorKeepsSettingsThatAreNotNamedAsNull(): void {
 		$contents = new PolicyFileContents(null, null, null, []);
 
-		self::assertNull($contents->enabled);
-		self::assertNull($contents->window);
-		self::assertNull($contents->defaultLevel);
+		$this->assertNull($contents->enabled);
+		$this->assertNull($contents->window);
+		$this->assertNull($contents->defaultLevel);
 	}
 }
