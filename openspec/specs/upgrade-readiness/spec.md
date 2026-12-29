@@ -38,11 +38,14 @@ The system MUST let an admin check every installed app against a target Nextclou
 
 #### Scenario: A non-admin cannot start a check
 
+@e2e exclude covered by tests/unit/Controller/ApiReadinessTest.php::testANonAdminGets403AndNoJobIsQueued (phpunit): a non-admin's POST gets 403 and the job list is never asked to add a job
+
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `POST /ocs/v2.php/apps/versioniq/api/readiness`
 - **THEN** the response MUST be 403 and no job MUST be queued
 
 #### Scenario: An admin checks readiness for the running major
+@e2e exclude partly covered by src/components/ReadinessPanel.spec.ts 'groups a filled report by verdict, blocked first, with the time and targets' (vitest): a stored report is drawn in one group per verdict with the app rows and the targets it was checked against; that the check runs against the running major and lists every installed app is not run here
 - GIVEN an admin on the readiness page
 - WHEN they check against the server major that is running
 - THEN every installed app is listed, each in a group by its result
