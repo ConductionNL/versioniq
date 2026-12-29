@@ -288,5 +288,8 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: A script reads the preview
 
+@e2e exclude a command-line run is not a browser flow; covered by tests/unit/Command/InstallVersionTest.php::testTheJsonOutputCarriesTheMigrationPreview (phpunit)
+
+
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.0 --dry-run --json`
 - **THEN** stdout MUST carry `migrationPreview` with the steps, their tables and size classes
