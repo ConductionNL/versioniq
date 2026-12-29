@@ -1,10 +1,8 @@
 <?php
 
 declare(strict_types=1);
+
 /**
- * @license EUPL-1.2
- * @copyright Copyright (c) 2026, Conduction B.V. <info@conduction.nl>
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -12,37 +10,47 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Policy;
 
 use OCA\Versioniq\Service\Policy\PolicyChange;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Reading one changed policy setting: which app it belongs to and how it reads in the audit trail.
+ * One difference between the stores and a policy file.
  *
  * @covers \OCA\Versioniq\Service\Policy\PolicyChange
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  */
 final class PolicyChangeTest extends TestCase {
-	public function testAPolicyKeyNamesItsApp(): void {
-		$this->assertSame('files', (new PolicyChange('policies.files', null, 'pinned'))->appId());
+	public function testAPerAppPolicyNamesItsApp(): void {
+		$this->assertSame('openregister', (new PolicyChange('policies.openregister', 'patch', 'minor'))->appId());
+	}
+
+	public function testASettingIsNotAnAppPolicy(): void {
+		$this->assertNull((new PolicyChange('autoUpdate.window', null, '02:00-04:00'))->appId());
+	}
+
+	public function testAKeyThatOnlyContainsPoliciesIsNotAnAppPolicy(): void {
+		$this->assertNull((new PolicyChange('autoUpdate.policies.x', null, 'patch'))->appId());
+	}
+
+	/**
+	 * @return array<string, array{0: ?string, 1: ?string, 2: string}>
+	 */
+	public static function descriptions(): array {
+		return [
+			'changed' => ['patch', 'minor', 'policies.openregister: patch -> minor'],
+			'added' => [null, 'minor', 'policies.openregister: (not set) -> minor'],
+			'pruned' => ['patch', null, 'policies.openregister: patch -> (removed)'],
+		];
+	}
+
+	#[DataProvider('descriptions')]
+	public function testItDescribesTheChangeForTheImportOutput(?string $from, ?string $to, string $expected): void {
+		$this->assertSame($expected, (new PolicyChange('policies.openregister', $from, $to))->describe());
 	}
 
 	public function testOnlyTheLeadingPrefixIsRemoved(): void {
 		$this->assertSame('my.policies.app', (new PolicyChange('policies.my.policies.app', null, null))->appId());
-	}
-
-	public function testAKeyOutsideThePolicyPrefixBelongsToNoApp(): void {
-		$this->assertNull((new PolicyChange('channel', 'stable', 'beta'))->appId());
 		$this->assertNull((new PolicyChange('xpolicies.files', null, null))->appId());
-	}
-
-	public function testDescribeShowsBothValues(): void {
-		$this->assertSame('channel: stable -> beta', (new PolicyChange('channel', 'stable', 'beta'))->describe());
-	}
-
-	public function testDescribeNamesAnUnsetBeforeValue(): void {
-		$this->assertSame('policies.files: (not set) -> pinned', (new PolicyChange('policies.files', null, 'pinned'))->describe());
-	}
-
-	public function testDescribeNamesARemovedValue(): void {
-		$this->assertSame('policies.files: pinned -> (removed)', (new PolicyChange('policies.files', 'pinned', null))->describe());
 	}
 
 	public function testAnEmptyStringIsAValueNotAnAbsence(): void {
