@@ -18,6 +18,7 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -126,9 +127,7 @@ final class LocalFeedCopyTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider brokenFiles
-	 */
+	#[DataProvider('brokenFiles')]
 	public function testABrokenFileIsRefusedAndThePreviousCopyStays(string $content, string $reason): void {
 		$this->copy()->import(self::feed('GHSA-aaaa'), 1792800000);
 

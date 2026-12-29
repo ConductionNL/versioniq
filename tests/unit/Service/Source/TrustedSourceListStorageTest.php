@@ -13,6 +13,7 @@ use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\TrustedSourceList;
 use OCA\Versioniq\Service\Source\UntrustedSourceException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -73,9 +74,7 @@ final class TrustedSourceListStorageTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider notAList
-	 */
+	#[DataProvider('notAList')]
 	public function testAStoredValueThatIsNotAListReadsAsTheDefault(string $stored): void {
 		$this->store['versioniq/trusted_sources'] = $stored;
 

@@ -38,6 +38,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use phpseclib3\File\X509;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -301,10 +302,10 @@ final class SelectedReleaseInstallGoldenTest extends TestCase {
 	 * folder is moved aside: the install goes ahead, a failure restores the
 	 * previous files (not the stale ones), and no backup folder remains.
 	 *
-	 * @dataProvider staleBackupCases
 	 * @param array<string, mixed> $over
 	 * @param array{outcome: string, apps: array<string, ?string>} $expected
 	 */
+	#[DataProvider('staleBackupCases')]
 	public function testAStaleBackupFolderIsReplaced(array $over, array $expected): void {
 		if (!InstallerGoldenSupport::isUnitOnly()) {
 			$this->markTestSkipped('The golden runs on the unit-only bootstrap, whose archive, X509 classes and server container it controls.');

@@ -21,6 +21,7 @@ use OCA\Versioniq\Service\Policy\Policy;
 use OCA\Versioniq\Service\Policy\PolicyStore;
 use OCA\Versioniq\Tests\Unit\Support\AuditArgs;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -202,9 +203,7 @@ final class JsonRecordStoresGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$this->stored = self::STORED;
 		$this->unfiltered = false;

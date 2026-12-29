@@ -18,6 +18,7 @@ use OCP\Activity\IEvent;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -101,9 +102,8 @@ final class ProviderTest extends TestCase {
 
 	/**
 	 * @param array<string, string> $params
-	 *
-	 * @dataProvider subjects
 	 */
+	#[DataProvider('subjects')]
 	public function testEachSubjectReadsAsASentence(string $subject, array $params, string $expected): void {
 		$this->provider()->parse('en', $this->event($subject, $params));
 

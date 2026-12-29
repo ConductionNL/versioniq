@@ -14,6 +14,7 @@ use OCA\Versioniq\Command\TakeSnapshot;
 use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
 use OCA\Versioniq\Service\Snapshot\SnapshotStore;
 use OCA\Versioniq\Service\Snapshot\SnapshotTaker;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -88,9 +89,9 @@ final class SnapshotCommandsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider outcomes
 	 * @param array<string, mixed> $payload
 	 */
+	#[DataProvider('outcomes')]
 	public function testInstallExitCodes(int $status, array $payload, int $expected): void {
 		$this->assertSame($expected, InstallExitCode::for($status, $payload));
 	}

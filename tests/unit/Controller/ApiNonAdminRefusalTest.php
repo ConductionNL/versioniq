@@ -32,6 +32,7 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -157,9 +158,9 @@ final class ApiNonAdminRefusalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider endpoints
 	 * @param list<mixed> $args
 	 */
+	#[DataProvider('endpoints')]
 	public function testASignedInNonAdminIsRefused(string $method, array $args): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('bob');
@@ -172,9 +173,9 @@ final class ApiNonAdminRefusalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider endpoints
 	 * @param list<mixed> $args
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(string $method, array $args): void {
 		$response = $this->controller(null, false)->{$method}(...$args);
 

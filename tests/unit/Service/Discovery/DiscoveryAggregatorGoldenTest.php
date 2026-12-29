@@ -22,6 +22,7 @@ use OCA\Versioniq\Service\Discovery\DiscoverySource;
 use OCA\Versioniq\Service\Discovery\GithubPrivateDiscovery;
 use OCA\Versioniq\Service\Discovery\GithubSearchDiscovery;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -110,9 +111,7 @@ final class DiscoveryAggregatorGoldenTest extends TestCase {
 		return $aggregator->search('needle', new DiscoveryFilter($sourceIds, $installedOnly));
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$spec = self::cases()[$name];
 		$this->calls = [];

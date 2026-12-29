@@ -9,12 +9,15 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
+require_once __DIR__ . '/InMemoryAppConfig.php';
+
 use OCA\Versioniq\AppInfo\Application;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSchedule;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateWindow;
 use OCA\Versioniq\Service\Policy\Policy;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -368,9 +371,9 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	/**
 	 * @param array{patch: bool, minor: bool, major: bool} $expected
 	 *
-	 * @dataProvider approvalRules
 	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
+	#[DataProvider('approvalRules')]
 	public function testTheRuleHoldsTheKindsItNames(string $rule, bool $applyPatches, array $expected): void {
 		$store = $this->memoryStore();
 		$store->setApprovalRequiredFor($rule);

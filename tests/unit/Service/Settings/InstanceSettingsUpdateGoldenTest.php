@@ -14,6 +14,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Settings;
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Settings\InstanceSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,9 +65,7 @@ final class InstanceSettingsUpdateGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$this->writes = [];
 		$config = $this->createMock(IAppConfig::class);

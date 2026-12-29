@@ -36,6 +36,7 @@ use OCP\IConfig;
 use OCP\ITempManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -222,9 +223,8 @@ final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 
 	/**
 	 * The token only travels over https to the forge's own port.
-	 *
-	 * @dataProvider urlsOnTheForgeHostThatMustNotGetTheToken
 	 */
+	#[DataProvider('urlsOnTheForgeHostThatMustNotGetTheToken')]
 	public function testTheForgeHostAloneDoesNotGetTheToken(string $url): void {
 		$this->install(['download' => $url]);
 
@@ -245,9 +245,7 @@ final class ExternalReleaseInstallerTokenHostTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider urlsOnTheForgeThatKeepTheToken
-	 */
+	#[DataProvider('urlsOnTheForgeThatKeepTheToken')]
 	public function testTheForgeKeepsTheTokenOverHttpsOnItsOwnPort(string $url): void {
 		$this->install(['download' => $url]);
 
