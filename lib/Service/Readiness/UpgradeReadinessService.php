@@ -110,12 +110,12 @@ class UpgradeReadinessService {
 	 */
 	private function fromNewerVersions(array $row, array $targets): array {
 		$listing = $this->installer->getAppVersions($row['id']);
-		$found = self::firstAdmitted(self::newerAscending($listing['versions'] ?? [], $row['installedVersion']), $targets);
+		$found = self::firstAdmitted(self::newerAscending($listing['versions'], $row['installedVersion']), $targets);
 		$unknownNow = $row['unknownNow'];
 		if ($found['version'] !== null) {
 			return ['verdict' => 'updateFirst', 'version' => $found['version']];
 		}
-		$unknown = $found['unknown'] || $unknownNow || ($listing['statusCode'] ?? 0) !== 200;
+		$unknown = $found['unknown'] || $unknownNow || $listing['statusCode'] !== 200;
 
 		return ['verdict' => $unknown ? 'unknown' : 'blocked', 'version' => null];
 	}
