@@ -251,4 +251,17 @@ final class PatValidatorTest extends TestCase {
 			$this->buildValidator(200, [], '{"scopes":"read_api"}')->validate('glpat-abc', 'gitlab')->error,
 		);
 	}
+
+	/**
+	 * A GitLab token with the `api` scope beside `read_repository` is refused, and the message names `api`.
+	 *
+	 * @spec openspec/specs/pat-management/spec.md#scenario-a-full-access-gitlab-token-is-refused
+	 */
+	public function testAGitlabTokenWithTheApiScopeIsRefusedNamingIt(): void {
+		$result = $this->buildValidator(200, [], '{"scopes":["api","read_repository"],"expires_at":null}')->validate('glpat-abc', 'gitlab');
+
+		$this->assertFalse($result->ok);
+		$this->assertSame('The token has write or admin scopes (api); create one with only read_api.', $result->error);
+		$this->assertSame([], $result->scopes);
+	}
 }
