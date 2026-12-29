@@ -80,4 +80,19 @@ final class VersionRangesTest extends TestCase {
 		$this->assertTrue(VersionRanges::admits($ranges, ['server' => '32', 'php' => '8.3']));
 		$this->assertFalse(VersionRanges::admits($ranges, ['server' => '32', 'php' => '8.1']));
 	}
+
+	public function testABlankOrNonTextBoundCountsAsNoBound(): void {
+		$info = ['dependencies' => [
+			'nextcloud' => ['@attributes' => ['min-version' => '   ', 'max-version' => 33]],
+		]];
+
+		$this->assertSame(['platformSpec' => '', 'phpSpec' => ''], VersionRanges::fromAppInfo($info));
+	}
+
+	public function testARangeThatCannotBeReadHasNoVerdict(): void {
+		$this->assertNull(VersionRanges::admits(
+			['platformSpec' => 'not-a-range', 'phpSpec' => ''],
+			['server' => '32', 'php' => '8.3']
+		));
+	}
 }
