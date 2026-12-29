@@ -945,6 +945,8 @@ class ApiController extends OCSController {
 	 *
 	 * @param array{statusCode:int, payload:array<string, mixed>} $result The installer's result.
 	 * @param array<string, string> $echo The request fields to echo.
+	 *
+	 * @return DataResponse<Http::STATUS_*, array<string, mixed>, array<string, mixed>>
 	 */
 	private function installResponse(array $result, array $echo): DataResponse {
 		$payload = $result['payload'];
