@@ -50,7 +50,7 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: A stale listing does not bring a withdrawn version back
 
-@e2e exclude covered by tests/unit/Service/InstallerServiceInstallGoldenTest.php::testAWithdrawnTargetIsRefusedBeforeTheSourceIsAsked (phpunit: 409, category `withdrawn`, no source is asked) and testAnotherWithdrawnVersionDoesNotBlockTheInstall
+@e2e tests/e2e/withdrawn.spec.ts; unit: tests/unit/Service/InstallerServiceInstallGoldenTest.php::testAWithdrawnTargetIsRefusedBeforeTheSourceIsAsked (phpunit: 409, category `withdrawn`, no source is asked) and testAnotherWithdrawnVersionDoesNotBlockTheInstall
 
 - **GIVEN** the App Store withdrew `openregister` 2.4.0, and the store is unreachable so the stale cached catalogue still lists 2.4.0
 - **WHEN** an admin tries to install `openregister` 2.4.0
@@ -58,7 +58,7 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: A listing that fails marks nothing withdrawn
 
-@e2e exclude covered by tests/unit/Service/Availability/WithdrawnVersionsTest.php::testAFailedListingNeverMarksAVersionWithdrawn and testAnEmptyListingIsNotTakenAsEveryVersionWithdrawn (phpunit)
+@e2e tests/e2e/withdrawn.spec.ts; unit: tests/unit/Service/Availability/WithdrawnVersionsTest.php::testAFailedListingNeverMarksAVersionWithdrawn and testAnEmptyListingIsNotTakenAsEveryVersionWithdrawn (phpunit)
 
 - GIVEN the app's source cannot be listed
 - WHEN Versioniq rechecks the installed version

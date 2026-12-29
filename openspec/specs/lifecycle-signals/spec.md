@@ -40,7 +40,7 @@ The system MUST read the end-of-life date of each Nextcloud major from a feed ad
 
 #### Scenario: Admins get a 90-day warning
 
-@e2e exclude covered by tests/unit/BackgroundJob/ServerEolWarningJobTest.php::testEveryAdminIsWarnedOnceAtNinetyDays (phpunit)
+@e2e tests/e2e/server-eol-warning.spec.ts; unit: tests/unit/BackgroundJob/ServerEolWarningJobTest.php::testEveryAdminIsWarnedOnceAtNinetyDays (phpunit)
 
 - **GIVEN** the running Nextcloud major reaches end of life in 90 days according to the feed
 - **WHEN** the daily warning job runs
@@ -60,7 +60,7 @@ The system MUST keep a successor list of `{from, to, source}` entries, shipped w
 
 #### Scenario: A failed successor install leaves the old app running
 
-@e2e exclude covered by tests/unit/Service/Lifecycle/AppReplacerTest.php::testAFailedSuccessorInstallLeavesTheOldAppEnabled (phpunit)
+@e2e tests/e2e/lifecycle.spec.ts; unit: tests/unit/Service/Lifecycle/AppReplacerTest.php::testAFailedSuccessorInstallLeavesTheOldAppEnabled (phpunit)
 
 - **GIVEN** the same successor entry and the `newname` download fails its checksum
 - **WHEN** an admin replaces `oldname`

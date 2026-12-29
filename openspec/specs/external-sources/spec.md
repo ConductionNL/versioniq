@@ -210,8 +210,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: Rewritten release fails closed
 
-@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testRewrittenReleaseFailsClosedEvenWithARewrittenSiblingDigest (phpunit: a recorded digest that no longer matches throws ShaMismatchException naming the expected and actual digests, the finalizer and app manager are never called, nothing is extracted, and the rewritten sibling is never fetched)
-@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testRewrittenReleaseFailsClosedEvenWithARewrittenSiblingDigest (phpunit)
+@e2e tests/e2e/source-integrity-ui.spec.ts; unit: tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testRewrittenReleaseFailsClosedEvenWithARewrittenSiblingDigest (phpunit: a recorded digest that no longer matches throws ShaMismatchException naming the expected and actual digests, the finalizer and app manager are never called, nothing is extracted, and the rewritten sibling is never fetched)
 
 - GIVEN the binding records `sha256["2.3.0"]` and the upstream release asset has since been replaced with different bytes
 - WHEN the admin attempts to reinstall 2.3.0 without `acceptNewSha`
@@ -553,7 +552,7 @@ An admin MUST be able to upload a `.tar.gz` app archive and see its app id, vers
 
 #### Scenario: An admin installs a supplier build
 
-@e2e exclude covered by tests/unit/Service/InstallerServiceUploadTest.php::testAnUnsignedUploadWithTheMatchingShaInstallsThroughTheExternalInstaller (the install, with the binding left alone) and tests/unit/Service/Installer/UploadInstallRecordTest.php::testAnUnsignedUploadIsAuditedAndCachedUnderTheUploadSource (the audit row with source `upload` and the SHA-256) (phpunit)
+@e2e tests/e2e/upload.spec.ts; unit: tests/unit/Service/InstallerServiceUploadTest.php::testAnUnsignedUploadWithTheMatchingShaInstallsThroughTheExternalInstaller (the install, with the binding left alone) and tests/unit/Service/Installer/UploadInstallRecordTest.php::testAnUnsignedUploadIsAuditedAndCachedUnderTheUploadSource (the audit row with source `upload` and the SHA-256) (phpunit)
 
 - **GIVEN** unsigned uploads are on, and the admin has `hermiq-1.4.1.tar.gz` from the supplier with a known SHA-256
 - **WHEN** the admin opens `hermiq`, picks "Install from a file", uploads the archive, pastes the SHA-256 and clicks Install
@@ -563,7 +562,7 @@ An admin MUST be able to upload a `.tar.gz` app archive and see its app id, vers
 
 #### Scenario: An unsigned upload is refused by default
 
-@e2e exclude covered by tests/unit/Service/InstallerServiceUploadTest.php::testAnUnsignedUploadIsRefusedWhileTheSettingIsOff (phpunit)
+@e2e tests/e2e/upload.spec.ts; unit: tests/unit/Service/InstallerServiceUploadTest.php::testAnUnsignedUploadIsRefusedWhileTheSettingIsOff (phpunit)
 
 - **GIVEN** unsigned uploads are off, and the uploaded archive is not a version the App Store signs
 - **WHEN** the admin clicks Install

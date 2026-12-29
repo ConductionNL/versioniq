@@ -45,7 +45,7 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 
 #### Scenario: An app without a policy follows the default
 
-@e2e exclude a nightly cron job has no browser flow; covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php ::testWithTheDefaultAtPatchAnAppWithoutAPolicyGetsAPatchUpdate (phpunit)
+@e2e tests/e2e/jobs.spec.ts; unit: tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtPatchAnAppWithoutAPolicyGetsAPatchUpdate (phpunit)
 
 - GIVEN the instance default level is `patch` and an app has no stored policy
 - WHEN the nightly job runs in the window and a patch release of that app is available
@@ -53,7 +53,7 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 
 #### Scenario: The default at none changes nothing
 
-@e2e exclude a nightly cron job has no browser flow; covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited (phpunit)
+@e2e tests/e2e/jobs.spec.ts; unit: tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited (phpunit)
 
 - GIVEN the instance default level is `none` and an app has no stored policy
 - WHEN the nightly job runs in the window and a newer release of that app is available
@@ -570,7 +570,7 @@ An admin MUST be able to record on the Settings tab, through `PUT /api/patch-pol
 - **GIVEN** critical fixes are set to `next_window`, minor updates do not run today, and `openregister` on level `minor` is affected by a critical advisory fixed in 2.4.0
 - **WHEN** the job runs inside the window today
 - **THEN** it MUST install 2.4.0 before any other update in that run
-- @e2e exclude the nightly job has no screen of its own; asserted by phpunit:BackgroundJob\AutoUpdateJobPatchPolicyTest::testACriticalFixDoesNotWaitForItsKindsDay
+- @e2e tests/e2e/jobs.spec.ts; unit: phpunit:BackgroundJob\AutoUpdateJobPatchPolicyTest::testACriticalFixDoesNotWaitForItsKindsDay
 
 #### Scenario: A by-hand kind is never automatic
 

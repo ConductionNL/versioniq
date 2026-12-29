@@ -20,7 +20,7 @@ After each availability sweep has been stored, the system MUST compare, for ever
 
 #### Scenario: A forge release is logged
 
-@e2e exclude covered by tests/unit/Service/ReleaseAlert/ReleaseSweepRecorderTest.php::testANewReleaseIsStoredLoggedAndAnnounced (hermiq 1.4.0 to 1.5.0 from `github:ConductionNL/hermiq`: the event carries app, version, source, compatibility and detection time) (phpunit)
+@e2e tests/e2e/alerts.spec.ts; unit: tests/unit/Service/ReleaseAlert/ReleaseSweepRecorderTest.php::testANewReleaseIsStoredLoggedAndAnnounced (hermiq 1.4.0 to 1.5.0 from `github:ConductionNL/hermiq`: the event carries app, version, source, compatibility and detection time) (phpunit)
 
 - **GIVEN** the previous sweep recorded `hermiq` newest 1.4.0 from `github:ConductionNL/hermiq`, and 1.5.0 is published
 - **WHEN** the next availability sweep is stored
@@ -28,7 +28,7 @@ After each availability sweep has been stored, the system MUST compare, for ever
 
 #### Scenario: The first sweep announces nothing
 
-@e2e exclude covered by tests/unit/Service/ReleaseAlert/ReleaseSweepRecorderTest.php::testTheFirstSweepAnnouncesNothing (phpunit)
+@e2e tests/e2e/release-alerts-first-sweep.spec.ts; unit: tests/unit/Service/ReleaseAlert/ReleaseSweepRecorderTest.php::testTheFirstSweepAnnouncesNothing (phpunit)
 
 - **GIVEN** a fresh install where no sweep was stored before
 - **WHEN** the first availability sweep is stored
@@ -40,7 +40,7 @@ For every logged release inside the scope, the system MUST send every admin a Ne
 
 #### Scenario: A forge release reaches the bell
 
-@e2e exclude covered by tests/unit/Service/ReleaseAlert/ReleaseNotifierTest.php::testForgeNotifiesEveryAdminOfForgeAppsOnly (every admin gets `new_release` for the forge app, none for the others) and tests/unit/Notification/NotifierTest.php::testNewReleaseNamesTheAppAndVersionAndSaysWhenItDoesNotRunHere, which asserts the parsed subject "New version of hermiq: 1.5.0" (phpunit)
+@e2e tests/e2e/alerts.spec.ts; unit: tests/unit/Service/ReleaseAlert/ReleaseNotifierTest.php::testForgeNotifiesEveryAdminOfForgeAppsOnly (every admin gets `new_release` for the forge app, none for the others) and tests/unit/Notification/NotifierTest.php::testNewReleaseNamesTheAppAndVersionAndSaysWhenItDoesNotRunHere, which asserts the parsed subject "New version of hermiq: 1.5.0" (phpunit)
 
 - **GIVEN** the scope is `forge` and `hermiq` 1.5.0 was just logged
 - **WHEN** admin `alice` opens her notifications
@@ -74,7 +74,7 @@ An admin MUST be able to follow an app that is not installed, with its source, f
 
 #### Scenario: A feed reader signs in with an app password
 
-@e2e exclude covered by tests/unit/Controller/FeedControllerTest.php::testAnAdminGetsRss2WithOneItemPerRelease (RSS 2.0, `application/rss+xml`, an item titled "hermiq 1.5.0"); the Basic authentication step itself is Nextcloud core's, and the route stays admin-only per testTheRouteIsAFrontpageGetThatRequiresAnAdmin (phpunit)
+@e2e tests/e2e/alerts.spec.ts, tests/e2e/shell.spec.ts; unit: tests/unit/Controller/FeedControllerTest.php::testAnAdminGetsRss2WithOneItemPerRelease (RSS 2.0, `application/rss+xml`, an item titled "hermiq 1.5.0"); the Basic authentication step itself is Nextcloud core's, and the route stays admin-only per testTheRouteIsAFrontpageGetThatRequiresAnAdmin (phpunit)
 
 - **GIVEN** alice created an app password and the log holds `hermiq` 1.5.0
 - **WHEN** her feed reader requests the feed with Basic authentication
@@ -82,7 +82,7 @@ An admin MUST be able to follow an app that is not installed, with its source, f
 
 #### Scenario: The feed is not public
 
-@e2e exclude covered by tests/unit/Controller/FeedControllerTest.php::testANonAdminOrAnonymousCallerGets403AndNoRelease (anonymous and non-admin callers get 403 and no release) (phpunit)
+@e2e tests/e2e/alerts.spec.ts, tests/e2e/shell.spec.ts; unit: tests/unit/Controller/FeedControllerTest.php::testANonAdminOrAnonymousCallerGets403AndNoRelease (anonymous and non-admin callers get 403 and no release) (phpunit)
 
 - **GIVEN** a request without credentials, or with those of a user who is not an admin
 - **WHEN** it asks for the feed

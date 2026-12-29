@@ -262,7 +262,7 @@ Every Discover hit and every app card MUST name the app's publisher: the App Sto
 
 #### Scenario: An admin tells two whiteboard apps apart
 
-@e2e exclude covered by tests/unit/Service/Discovery/DiscoveryPublisherTest.php::testLookAlikeNamesFromTwoPublishersPointAtEachOther (the `whiteboard` hit carries publisher "Nextcloud GmbH" and the `featured` mark, and both hits list the other under `similarTo` with its publisher; the wording "Featured in the App Store" is the UI label of that mark and is not driven here) (phpunit)
+@e2e tests/e2e/discovery-publisher.spec.ts; unit: tests/unit/Service/Discovery/DiscoveryPublisherTest.php::testLookAlikeNamesFromTwoPublishersPointAtEachOther (the `whiteboard` hit carries publisher "Nextcloud GmbH" and the `featured` mark, and both hits list the other under `similarTo` with its publisher; the wording "Featured in the App Store" is the UI label of that mark and is not driven here) (phpunit)
 
 - **GIVEN** the App Store lists `whiteboard` by Nextcloud GmbH, marked featured, and `white-board` by another author
 - **WHEN** an admin searches Discover for "whiteboard"
