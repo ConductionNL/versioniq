@@ -49,11 +49,13 @@ final class ListSnapshotsTest extends TestCase {
 	}
 
 	public function testJsonPrintsTheIndexAsTheStoreGivesIt(): void {
-		$tester = $this->tester(self::INDEX);
+		$index = self::INDEX;
+		$index[1]['name'] = 'Before the 1.2/1.3 upgrade';
+		$tester = $this->tester($index);
 
 		self::assertSame(InstallExitCode::OK, $tester->execute(['--json' => true]));
-		self::assertSame(self::INDEX, json_decode(trim($tester->getDisplay()), true));
-		self::assertStringNotContainsString('\/', $tester->getDisplay(), 'slashes are not escaped');
+		self::assertSame($index, json_decode(trim($tester->getDisplay()), true));
+		self::assertStringContainsString('1.2/1.3', $tester->getDisplay(), 'slashes are not escaped');
 	}
 
 	public function testTheTableHasOneRowPerSnapshotInIndexOrder(): void {
