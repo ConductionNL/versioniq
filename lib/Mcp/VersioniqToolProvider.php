@@ -160,7 +160,7 @@ class VersioniqToolProvider implements IMcpToolProvider {
 	 *
 	 * @param string|null $severity The severity, or null for all.
 	 *
-	 * @return array{advisories: array<string, mixed>, checkedAt: mixed}
+	 * @return array{advisories: array<string, mixed>, checkedAt: ?int, failedAt?: ?int, status?: ?string, errors?: list<string>} The stored results in full, or with a severity only the advisories and when they were checked.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/tasks.md#task-1.3
 	 */
@@ -173,12 +173,16 @@ class VersioniqToolProvider implements IMcpToolProvider {
 		$wanted = strtolower($severity);
 		$kept = [];
 		foreach ($stored['advisories'] as $key => $result) {
+			if (is_array($result) === false) {
+				continue;
+			}
+
 			$matching = array_values(array_filter(
 				(array)($result['advisories'] ?? []),
 				static fn (mixed $advisory): bool => is_array($advisory) && strtolower((string)($advisory['severity'] ?? '')) === $wanted
 			));
 			if ($matching !== []) {
-				$kept[$key] = array_replace((array)$result, ['advisories' => $matching]);
+				$kept[$key] = array_replace($result, ['advisories' => $matching]);
 			}
 		}
 
