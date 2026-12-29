@@ -97,6 +97,7 @@ final class ApiNonAdminRefusalTest extends TestCase {
 			'cacheSummary' => ['cacheSummary', []],
 			'clearCache' => ['clearCache', []],
 			'installProgress' => ['installProgress', ['progress-token-for-tests-0001']],
+			'appOutcomes' => ['appOutcomes', ['openregister']],
 		];
 	}
 
