@@ -105,6 +105,33 @@ final class UpgradeReadinessServiceTest extends TestCase {
 		self::assertSame(['id' => 'openregister', 'label' => 'Openregister', 'installedVersion' => '2.3.0', 'verdict' => 'updateFirst', 'version' => '2.5.0'], $report['apps'][2]);
 	}
 
+	public function testTheRunningMajorListsEveryInstalledAppWithItsVerdict(): void {
+		$report = $this->service(
+			[
+				self::app('files', '2.0.0', true),
+				self::app('calendar', '5.0.0'),
+				self::app('outdated', '1.0.0'),
+				self::app('notinstalled', null),
+			],
+			[
+				'calendar' => self::info('31', '34'),
+				'outdated' => self::info('28', '30'),
+			],
+			[],
+		)->check('32', '8.2');
+
+		self::assertSame('32', $report['server']);
+		self::assertSame(
+			['files' => 'shipped', 'calendar' => 'ready', 'outdated' => 'blocked'],
+			array_column($report['apps'], 'verdict', 'id'),
+			'every installed app is listed once, an app that is not installed is not'
+		);
+
+		foreach ($report['apps'] as $row) {
+			self::assertContains($row['verdict'], UpgradeReadinessService::VERDICTS);
+		}
+	}
+
 	public function testAPhpUpgradeIsCheckedTheSameWay(): void {
 		$service = $this->service(
 			[self::app('calendar', '5.0.0')],
