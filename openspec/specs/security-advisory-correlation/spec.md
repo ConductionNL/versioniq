@@ -20,6 +20,8 @@ version.
 
 #### Scenario: A pinned older version with an open advisory is flagged
 
+@e2e tests/e2e/advisories-app-history.spec.ts
+
 - **GIVEN** an app the admin has pinned to an older version that has a published security advisory
 - **WHEN** the version list is shown
 - **THEN** that app MUST be marked `pinned-to-vulnerable`, with the advisory id, severity, and summary
@@ -27,6 +29,8 @@ version.
 - **AND** the system MUST NOT change the pin automatically
 
 #### Scenario: An app with no advisory shows a clean state
+
+@e2e tests/e2e/advisories-app-history.spec.ts
 
 - **GIVEN** an installed app whose current version has no known advisory from its bound source
 - **THEN** its advisory state MUST be `none`
@@ -76,6 +80,8 @@ administrator decides.
 
 @e2e tests/e2e/jobs.spec.ts
 
+<!-- unit: tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited (an app with no stored policy and the default at none is never looked up, mutation-checked) and tests/e2e/jobs.spec.ts "the advisory check alone changes no version, nor does the job without a policy" (an app with no policy keeps its installed version); the admin notification is tests/unit/Service/Advisory/AdvisoryNotifierTest.php::testFiresNotificationForNewlyVulnerableApp (phpunit, playwright) -->
+
 - **GIVEN** `calendar` has no auto-update policy and the advisory refresh finds its installed version affected
 - **WHEN** the refresh runs and the nightly window passes
 - **THEN** `calendar` MUST keep its installed version
@@ -84,6 +90,8 @@ administrator decides.
 #### Scenario: A policy set in advance lets the fix install in the window
 
 @e2e tests/e2e/jobs.spec.ts
+
+<!-- unit: tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOutsideTheWindowIsANoOpWithNoSourceQueries (nothing changes outside the window), ::testSuccessfulInstallRecordsTheAttemptAndNotifies (the install through the standard installer, and the notification) and tests/e2e/jobs.spec.ts "on level security the job installs the fix" (phpunit, playwright) -->
 
 - **GIVEN** `openregister` is on level `security` and the refresh finds 2.3.0 affected with recommended version 2.3.5
 - **WHEN** the refresh runs at 14:00
@@ -231,6 +239,8 @@ The advisory feed setting MUST offer to import a local copy: an admin uploads a 
 
 #### Scenario: An offline instance checks advisories from an imported copy
 
+@e2e tests/e2e/advisory-feed-copy.spec.ts
+
 - **GIVEN** an instance with no internet access and a feed file downloaded elsewhere on 20 October
 - **WHEN** an admin imports the file and sets the feed source to the local copy
 - **THEN** the next advisory sweep MUST correlate installed versions against that copy
@@ -238,6 +248,8 @@ The advisory feed setting MUST offer to import a local copy: an admin uploads a 
 - **AND** the setting MUST show "Local copy of 20 Oct"
 
 #### Scenario: A broken file
+
+@e2e tests/e2e/advisory-feed-copy.spec.ts
 
 - **WHEN** an admin imports a file that is not a valid feed
 - **THEN** the import MUST be refused with a message saying why
@@ -280,6 +292,8 @@ When an admin switched on the library check (off by default, with the setting st
 - **AND** the next step MUST tell the admin to remove or replace the app
 
 #### Scenario: An app without a manifest is named, not skipped silently
+
+@e2e tests/e2e/bundled-libraries-no-manifest.spec.ts
 
 
 - **GIVEN** the library check is on and `calendar` ships no `vendor/composer/installed.json`
@@ -326,6 +340,8 @@ When an admin switched on NCSC-NL checks (off by default), the advisory sweep MU
 
 #### Scenario: Off by default
 
+@e2e tests/e2e/advisories.spec.ts
+
 - **GIVEN** an admin never switched on NCSC-NL checks
 - **WHEN** the advisory sweep runs
 - **THEN** no request MUST be sent to the NCSC-NL directory
@@ -344,6 +360,8 @@ The advisory sweep MUST keep, for every stored advisory, its CVE ids, its public
 - **AND** the list MUST show CVE-2026-1111 first with its date and "Affects the installed version", and the 2025 advisory second with "Fixed in the installed version"
 
 #### Scenario: An advisory without a CVE id says so
+
+@e2e tests/e2e/advisories.spec.ts
 
 
 - **GIVEN** a stored advisory with a GHSA id and no CVE id
@@ -386,6 +404,8 @@ For every target whose installed version is affected, the sweep MUST record a fi
 
 #### Scenario: An old check is not reported as compliant
 
+@e2e tests/e2e/advisories.spec.ts
+
 
 - **GIVEN** the advisory interval is 6 hours and the last check completed 13 hours ago with nothing affected
 - **WHEN** the admin opens the Apps tab
@@ -415,6 +435,8 @@ An admin MUST be able to dismiss one stored advisory for one app, or for the ser
 
 #### Scenario: A planned fix needs an end date
 
+@e2e tests/e2e/advisory-triage-guards.spec.ts
+
 - **GIVEN** an admin dismisses an advisory with reason `fix_planned` and no end date
 - **WHEN** the request reaches `POST /api/advisory-triage/dismiss`
 - **THEN** the response MUST be 400 and nothing MUST be stored
@@ -433,6 +455,8 @@ An admin MUST be able to assign a stored advisory to a user in the admin group o
 - **AND** bob MUST see it when he filters the Advisories tab on "Assigned to me"
 
 #### Scenario: A non-admin cannot be the owner
+
+@e2e tests/e2e/advisory-triage-guards.spec.ts
 
 - **GIVEN** `carol` is not an admin
 - **WHEN** an admin assigns an advisory to `user:carol`

@@ -645,6 +645,8 @@ A card whose app has a newer version this server can run MUST offer "Update to {
 
 #### Scenario: An admin updates all apps and one fails
 
+@e2e exclude covered by src/App.oneClickUpdates.spec.ts::updates all ticked apps one after the other, skips the pinned one and keeps going after a failure, and ::asks for the password once for the whole run while the confirmation window is open (vitest)
+
 - **GIVEN** `openregister`, `calendar` and `hermiq` have newer versions, `hermiq` is pinned, and the `calendar` download fails its checksum
 - **WHEN** an admin clicks "Update all", keeps the default ticks, and confirms their password once
 - **THEN** `hermiq` MUST be listed unticked as pinned and MUST NOT be installed
@@ -748,6 +750,8 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 - **AND** the card MUST read "Forced to run on Nextcloud 33. Lifted at the next major upgrade."
 
 #### Scenario: A version that needs a newer server cannot be forced
+
+@e2e exclude covered by src/components/ServerCompatBadge.spec.ts: says a version that needs a newer Nextcloud cannot be forced (vitest), and tests/unit/Command/InstallVersionTest.php::testAForcedVersionThatNeedsANewerServerExitsSevenAndSaysWhy (phpunit) for the same refusal on the command line
 
 - **GIVEN** the server runs Nextcloud 32.0.5 and `openregister` 3.0.0 declares `min-version="33"`
 - **WHEN** alice opens its version list

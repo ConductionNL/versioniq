@@ -68,6 +68,9 @@ final class ExternalReleaseInstallerRecordedShaTest extends TestCase {
 		@rmdir($this->tempDir);
 	}
 
+	/**
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
 	public function testRewrittenReleaseFailsClosedEvenWithARewrittenSiblingDigest(): void {
 		$recorded = hash('sha256', self::ORIGINAL);
 		$actual = hash('sha256', self::REWRITTEN);

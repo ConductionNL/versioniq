@@ -49,7 +49,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: Audit write failure does not break the install
 
-@e2e exclude requires injecting an audit-store write failure; the best-effort write path is unit-tested.
+@e2e exclude covered by tests/unit/Service/Audit/AuditLoggerTest.php::testThrowingMapperDoesNotPropagateOutOfRecord and ::testTheRejectionAndTheWriteFailureAreLoggedWithTheirContext (phpunit: a mapper that throws never reaches the caller and the failure is logged once through `LoggerInterface::error` with the app id and operation). The install response itself is not driven here.
 
 - GIVEN the audit table is unavailable (e.g. migration not yet run)
 - WHEN an admin installs a version and the install itself succeeds
@@ -59,7 +59,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: No secrets in audit entries
 
-@e2e exclude entries never carry token material by construction; asserted in AuditLogger unit tests.
+@e2e exclude covered by tests/unit/Service/Audit/AuditLoggerTest.php::testBearerTokenIsRedactedFromMessage (phpunit: a failure message carrying `Authorization: Bearer <token>` is stored with the token replaced by `[redacted]`). It asserts the message column; the other columns hold ids, not request data, and are not asserted.
 
 - GIVEN an external install for a private repo authenticates with a stored PAT
 - WHEN the audit entry is written (success or failure)
@@ -73,7 +73,7 @@ The system MUST write an audit entry with `operation=bind_source` whenever a sou
 
 #### Scenario: Explicit bind is recorded
 
-@e2e exclude the bind_source audit row is unit-tested; e2e covers binding via re-bind without asserting the row.
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testSetRecordsABindSourceAuditEntryWithoutAPreviousMessage (phpunit: binding records one `bind_source` entry for the acting admin with the app id, `source_id=github:ConductionNL/openregister` and status success)
 
 - GIVEN admin `alice` calls `POST /api/source/openregister/bind` with `{kind: "github-release", owner: "ConductionNL", repo: "openregister"}`
 - WHEN the binding is persisted
@@ -81,7 +81,7 @@ The system MUST write an audit entry with `operation=bind_source` whenever a sou
 
 #### Scenario: Rebinding records the previous source
 
-@e2e exclude the previous-source capture on rebind is unit-tested in AuditLogger.
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testSetOnRebindNamesThePreviousSourceIdInTheMessage (phpunit: rebinding to the App Store records `source_id=appstore` with a message naming `github:ConductionNL/openregister`)
 
 - GIVEN `openregister` is bound to `github:ConductionNL/openregister`
 - WHEN an admin rebinds it to the App Store
@@ -164,7 +164,7 @@ The system MUST prune audit entries older than `versioniq.audit_retention_days` 
 
 #### Scenario: Old entries are pruned
 
-@e2e exclude retention pruning runs in a daily TimedJob over aged rows; time cannot be advanced in e2e — unit-tested.
+@e2e exclude covered by tests/unit/BackgroundJob/PruneAuditJobTest.php::testDefaultRetentionDeletesEntriesOlderThan365Days (phpunit: with nothing configured the job deletes entries older than 365 days) and tests/unit/Db/AuditEntryMapperTest.php::testRetentionDeletesOneOldestFirstBatchById (phpunit: the delete is bounded by the cutoff and takes the oldest rows first)
 
 - GIVEN `audit_retention_days` is unset (default 365)
 - AND an audit entry is 400 days old
@@ -174,7 +174,7 @@ The system MUST prune audit entries older than `versioniq.audit_retention_days` 
 
 #### Scenario: Retention floor is enforced
 
-@e2e exclude the retention floor is a config-bounded prune rule, unit-tested.
+@e2e exclude covered by tests/unit/BackgroundJob/PruneAuditJobTest.php::testRetentionFloorIsEnforcedAndClampIsLogged (phpunit: a configured 7 days is clamped to 30 and the clamp is logged)
 
 - GIVEN an admin sets `audit_retention_days` to `7`
 - WHEN the prune job runs
@@ -235,7 +235,7 @@ The system MUST write audit entries for pin operations: `pin` (on pin creation, 
 
 #### Scenario: Drift is audited as system action
 
-@e2e exclude drift requires the NC updater to change a pinned app out-of-band; not reproducible in e2e (pinning is monitored-not-enforced) — unit-tested.
+@e2e exclude covered by tests/unit/Service/Pin/PinStoreTest.php::testMarkDriftRecordsANewDriftAndAuditsAsSystem (phpunit: one `pin_drift` entry as `system` from 2.3.0 to 2.5.0) and ::testMarkDriftIsIdempotentForTheSameDriftedVersion (phpunit: a repeated reconcile for the same drifted version records nothing more). The Nextcloud updater changing the app is not driven.
 
 - GIVEN `openregister` pinned at 2.3.0 drifts to 2.5.0 via Nextcloud's own updater
 - WHEN the drift handler records the drift
@@ -290,6 +290,7 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 - **WHEN** an admin installs `openregister` 2.4.0 through Versioniq
 - **THEN** the History tab MUST show the `install` entry only, and no `external_update` entry for it
+- @e2e exclude a drift listener rule with no screen of its own; asserted by phpunit:Listener\OwnInstallNotRecordedTwiceTest::testAnInstallThroughVersioniqIsNotAlsoAnExternalUpdate and testTheSameEventWithoutAVersioniqInstallIsAnExternalUpdate
 
 ### Requirement: Every audit row says where it came from
 
