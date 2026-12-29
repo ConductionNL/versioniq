@@ -45,7 +45,9 @@ The system MUST let an admin check every installed app against a target Nextclou
 - **THEN** the response MUST be 403 and no job MUST be queued
 
 #### Scenario: An admin checks readiness for the running major
+
 @e2e tests/e2e/readiness.spec.ts
+
 - GIVEN an admin on the readiness page
 - WHEN they check against the server major that is running
 - THEN every installed app is listed, each in a group by its result
