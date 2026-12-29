@@ -166,15 +166,12 @@ class AvailabilityService implements AvailabilityServiceInterface {
 			return [[], $error->getMessage(), $sourceId];
 		}
 
-		if (($listing['hasError'] ?? false) === true) {
-			return [[], $listing['error'] ?? 'The source did not answer.', $sourceId];
+		$error = self::listingError($listing);
+		if ($error !== null) {
+			return [[], $error, $sourceId];
 		}
 
-		// array_values: getAppVersions() declares a list but its filters keep keys.
-		/** @psalm-suppress RedundantFunctionCallGivenDocblockType The declared list is not one at runtime. */
-		$versions = is_array($listing['availableVersions'] ?? null) ? array_values($listing['availableVersions']) : [];
-
-		return [$versions, null, is_string($listing['sourceId'] ?? null) ? $listing['sourceId'] : $sourceId];
+		return [self::listedRows($listing), null, self::listedSourceId($listing, $sourceId)];
 	}
 
 	/**
@@ -209,15 +206,10 @@ class AvailabilityService implements AvailabilityServiceInterface {
 		}
 
 		$error = self::listingError($listing);
-		$versions = $error === null && is_array($listing['availableVersions'] ?? null) ? $listing['availableVersions'] : [];
-		$sourceId = is_string($listing['sourceId'] ?? null) ? $listing['sourceId'] : $check->sourceId;
+		$versions = $error === null ? self::listedRows($listing) : [];
+		$sourceId = self::listedSourceId($listing, $check->sourceId);
 		if ($error === null) {
-			// array_values: the listing's filters keep keys although it is declared a list.
-			/**
-			 * @var list<array<string, mixed>> $versions
-			 * @psalm-suppress RedundantFunctionCallGivenDocblockType The declared list is not one at runtime.
-			 */
-			$this->listings[$appId] = ['installedVersion' => $check->installedVersion, 'versions' => array_values($versions)];
+			$this->listings[$appId] = ['installedVersion' => $check->installedVersion, 'versions' => $versions];
 		}
 
 		$judged = $this->recordWithdrawals($appId, $error === null ? $versions : []);
@@ -242,7 +234,35 @@ class AvailabilityService implements AvailabilityServiceInterface {
 			return null;
 		}
 
-		return is_string($listing['error'] ?? null) ? (string)$listing['error'] : 'The source did not answer.';
+		return is_string($listing['error'] ?? null) ? $listing['error'] : 'The source did not answer.';
+	}
+
+	/**
+	 * The version rows of a listing, renumbered: getAppVersions() declares a
+	 * list but its filters keep keys, and a source can return rows that are
+	 * not arrays, which are skipped.
+	 *
+	 * @param array<string, mixed> $listing
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function listedRows(array $listing): array {
+		$rows = $listing['availableVersions'] ?? null;
+		if (!is_array($rows)) {
+			return [];
+		}
+
+		/** @var list<array<string, mixed>> */
+		return array_values(array_filter($rows, 'is_array'));
+	}
+
+	/**
+	 * The source a listing names, or the fallback when it names none.
+	 *
+	 * @param array<string, mixed> $listing
+	 */
+	private static function listedSourceId(array $listing, ?string $fallback): ?string {
+		return isset($listing['sourceId']) && is_string($listing['sourceId']) ? $listing['sourceId'] : $fallback;
 	}
 
 	/**
@@ -389,7 +409,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	private static function listedVersions(array $versions): array {
 		$listed = [];
 		foreach ($versions as $entry) {
-			$version = is_string($entry['version'] ?? null) ? trim((string)$entry['version']) : '';
+			$version = is_string($entry['version'] ?? null) ? trim($entry['version']) : '';
 			if ($version !== '') {
 				$listed[] = $version;
 			}
@@ -437,7 +457,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	private function parsedVersions(array $versions): array {
 		$parsed = [];
 		foreach ($versions as $entry) {
-			$version = is_string($entry['version'] ?? null) ? trim((string)$entry['version']) : '';
+			$version = is_string($entry['version'] ?? null) ? trim($entry['version']) : '';
 			$parts = self::countedParts($version, $entry['onChannel'] ?? null);
 			if ($parts !== null) {
 				$parsed[] = [$version, $parts, ($entry['serverCompatible'] ?? null) !== false];
