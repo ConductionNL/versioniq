@@ -17,52 +17,65 @@ use OCA\Versioniq\Service\Pat\ValidationResult;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A new token is described step by step without changing the value it was built
- * from, and the validation it passed is recorded on the row.
+ * A personal access token being added: what it writes onto the stored record.
  *
  * @covers \OCA\Versioniq\Service\Pat\NewPat
  * @uses \OCA\Versioniq\Service\Pat\ValidationResult
  */
 final class NewPatTest extends TestCase {
 	private function validation(): ValidationResult {
-		return new ValidationResult(true, ['repo'], ['expires soon'], '2027-01-31T00:00:00Z', null);
+		return ValidationResult::accepted(['repo', 'read:org'], ['broad scope'], '2027-03-01T00:00:00+00:00');
 	}
 
-	public function testDescribeWritesEveryFieldOntoTheRow(): void {
-		$pat = (new NewPat('alice', $this->validation()))
+	public function testDescribeWritesTheDefaultsForAForgeAndNoLabel(): void {
+		$pat = new Pat();
+
+		(new NewPat('alice', $this->validation()))->describe($pat);
+
+		$this->assertSame('alice', $pat->getOwnerUid());
+		$this->assertSame('github', $pat->getForge());
+		$this->assertSame('', $pat->getLabel());
+		$this->assertSame('', $pat->getTargetPattern());
+		$this->assertSame('', $pat->getKind());
+	}
+
+	public function testTheBuilderMethodsReturnCopiesAndLeaveTheOriginalAlone(): void {
+		$base = new NewPat('alice', $this->validation());
+		$described = $base
 			->withForge('gitlab')
-			->describedAs('CI token', 'acme/*')
+			->describedAs('CI token', 'example/*')
 			->ofKind('fine-grained');
 
-		$row = new Pat();
-		$pat->describe($row);
+		$basePat = new Pat();
+		$base->describe($basePat);
+		$this->assertSame('github', $basePat->getForge());
+		$this->assertSame('', $basePat->getLabel());
 
-		$this->assertSame('alice', $row->getOwnerUid());
-		$this->assertSame('CI token', $row->getLabel());
-		$this->assertSame('fine-grained', $row->getKind());
-		$this->assertSame('gitlab', $row->getForge());
-		$this->assertSame('acme/*', $row->getTargetPattern());
+		$pat = new Pat();
+		$described->describe($pat);
+		$this->assertSame('gitlab', $pat->getForge());
+		$this->assertSame('CI token', $pat->getLabel());
+		$this->assertSame('example/*', $pat->getTargetPattern());
+		$this->assertSame('fine-grained', $pat->getKind());
 	}
 
-	public function testTheForgeDefaultsToGithubAndTheBuilderIsImmutable(): void {
-		$base = new NewPat('alice', $this->validation());
-		$base->withForge('gitlab');
+	public function testRecordValidationStoresScopesWarningsAndTheTimeItWasChecked(): void {
+		$pat = new Pat();
 
-		$row = new Pat();
-		$base->describe($row);
-
-		$this->assertSame('github', $row->getForge());
-		$this->assertSame('', $row->getLabel());
-	}
-
-	public function testRecordValidationStoresTheScopesAndExpiry(): void {
-		$row = new Pat();
-		(new NewPat('alice', $this->validation()))->recordValidation($row, '2026-12-29T01:00:00Z');
+		(new NewPat('alice', $this->validation()))->recordValidation($pat, '2026-12-29T14:00:00+00:00');
 
 		$this->assertSame(
-			['scopes' => ['repo'], 'warnings' => ['expires soon'], 'validatedAt' => '2026-12-29T01:00:00Z'],
-			json_decode((string) $row->getLastValidatedScopes(), true),
+			['scopes' => ['repo', 'read:org'], 'warnings' => ['broad scope'], 'validatedAt' => '2026-12-29T14:00:00+00:00'],
+			json_decode((string)$pat->getLastValidatedScopes(), true)
 		);
-		$this->assertSame('2027-01-31T00:00:00Z', $row->getExpiresAt());
+		$this->assertSame('2027-03-01T00:00:00+00:00', $pat->getExpiresAt());
+	}
+
+	public function testATokenWithoutAnExpiryStoresNone(): void {
+		$pat = new Pat();
+
+		(new NewPat('alice', ValidationResult::accepted([], [], null)))->recordValidation($pat, '2026-12-29T14:00:00+00:00');
+
+		$this->assertNull($pat->getExpiresAt());
 	}
 }
