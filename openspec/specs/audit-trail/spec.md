@@ -248,11 +248,15 @@ Adding a trusted-source pattern MUST write an audit entry with operation `trust_
 
 #### Scenario: An admin adds a trusted source
 
+@e2e tests/e2e/audit-trail.spec.ts
+
 - **WHEN** an admin adds the pattern `codeberg.org/zuiddrecht/*` and confirms their password
 - **THEN** the audit trail MUST hold a `trust_source` entry with that pattern and the admin's user id
 - **AND** the History tab MUST show "Trusted source added: codeberg.org/zuiddrecht"
 
 #### Scenario: An admin clears a binding
+
+@e2e tests/e2e/audit-trail.spec.ts
 
 - **GIVEN** Dossiq is bound to GitHub `ConductionNL/dossiq`
 - **WHEN** an admin clears the binding
@@ -298,6 +302,8 @@ Every audit row MUST record its origin: `web` for the admin page, `cli` for `occ
 
 #### Scenario: An admin tells an automatic update from a command-line one
 
+@e2e tests/e2e/audit-origin.spec.ts
+
 - **GIVEN** the nightly job updated `openregister` and an admin ran `occ versioniq:install calendar 5.1.0`
 - **WHEN** the admin opens the History tab
 - **THEN** the `openregister` row MUST read "Automatic" and the `calendar` row "Command line"
@@ -308,6 +314,8 @@ Every audit row MUST record its origin: `web` for the admin page, `cli` for `occ
 Setting or clearing an app's policy, changing the automatic update switch or window, and changing the advisory settings MUST each write an audit row with the actor, the origin and the value before and after. The policy selector MUST show who set the app's policy and when.
 
 #### Scenario: Turning automatic updates on leaves a trace
+
+@e2e tests/e2e/audit-trail.spec.ts
 
 - **GIVEN** automatic updates are off
 - **WHEN** admin `alice` turns them on and sets the window to 02:00-04:00
