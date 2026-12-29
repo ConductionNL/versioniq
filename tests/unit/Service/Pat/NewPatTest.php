@@ -17,60 +17,66 @@ use OCA\Versioniq\Service\Pat\ValidationResult;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A new PAT describes itself onto its record (owner, label, kind, forge, target)
- * and records its validation scopes, warnings and expiry; the builders leave the
- * original untouched.
+ * A personal access token being added: what it writes onto the stored record.
  *
  * @covers \OCA\Versioniq\Service\Pat\NewPat
  * @uses \OCA\Versioniq\Service\Pat\ValidationResult
  * @spec openspec/specs/pat-management/spec.md
  */
 final class NewPatTest extends TestCase {
-	public function testItDescribesTheRecordWithItsOwnerLabelKindForgeAndTarget(): void {
-		$new = (new NewPat('admin', ValidationResult::accepted([], [], null)))
-			->withForge('codeberg')
-			->describedAs('Release token', 'conduction/*')
-			->ofKind('fine-grained');
-
-		$pat = new Pat();
-		$new->describe($pat);
-
-		$this->assertSame('admin', $pat->getOwnerUid());
-		$this->assertSame('Release token', $pat->getLabel());
-		$this->assertSame('conduction/*', $pat->getTargetPattern());
-		$this->assertSame('fine-grained', $pat->getKind());
-		$this->assertSame('codeberg', $pat->getForge());
+	private function validation(): ValidationResult {
+		return ValidationResult::accepted(['repo', 'read:org'], ['broad scope'], '2027-03-01T00:00:00+00:00');
 	}
 
-	public function testTheForgeDefaultsToGithub(): void {
+	public function testDescribeWritesTheDefaultsForAForgeAndNoLabel(): void {
 		$pat = new Pat();
-		(new NewPat('admin', ValidationResult::accepted([], [], null)))->describe($pat);
 
-		$this->assertSame('github', $pat->getForge());
-	}
+		(new NewPat('alice', $this->validation()))->describe($pat);
 
-	public function testTheBuildersDoNotChangeTheOriginal(): void {
-		$original = new NewPat('admin', ValidationResult::accepted([], [], null));
-		$original->withForge('codeberg')->describedAs('Label', 'a/*')->ofKind('classic');
-
-		$pat = new Pat();
-		$original->describe($pat);
-
+		$this->assertSame('alice', $pat->getOwnerUid());
 		$this->assertSame('github', $pat->getForge());
 		$this->assertSame('', $pat->getLabel());
+		$this->assertSame('', $pat->getTargetPattern());
 		$this->assertSame('', $pat->getKind());
 	}
 
-	public function testItRecordsTheValidationScopesWarningsAndExpiry(): void {
-		$new = new NewPat('admin', ValidationResult::accepted(['repo', 'read:org'], ['unverifiable_scope'], '2027-01-01 00:00:00 UTC'));
+	public function testTheBuilderMethodsReturnCopiesAndLeaveTheOriginalAlone(): void {
+		$base = new NewPat('alice', $this->validation());
+		$described = $base
+			->withForge('gitlab')
+			->describedAs('CI token', 'example/*')
+			->ofKind('fine-grained');
+
+		$basePat = new Pat();
+		$base->describe($basePat);
+		$this->assertSame('github', $basePat->getForge());
+		$this->assertSame('', $basePat->getLabel());
 
 		$pat = new Pat();
-		$new->recordValidation($pat, '2026-12-29T04:00:00+00:00');
+		$described->describe($pat);
+		$this->assertSame('gitlab', $pat->getForge());
+		$this->assertSame('CI token', $pat->getLabel());
+		$this->assertSame('example/*', $pat->getTargetPattern());
+		$this->assertSame('fine-grained', $pat->getKind());
+	}
+
+	public function testRecordValidationStoresScopesWarningsAndTheTimeItWasChecked(): void {
+		$pat = new Pat();
+
+		(new NewPat('alice', $this->validation()))->recordValidation($pat, '2026-12-29T14:00:00+00:00');
 
 		$this->assertSame(
-			['scopes' => ['repo', 'read:org'], 'warnings' => ['unverifiable_scope'], 'validatedAt' => '2026-12-29T04:00:00+00:00'],
-			json_decode((string)$pat->getLastValidatedScopes(), true),
+			['scopes' => ['repo', 'read:org'], 'warnings' => ['broad scope'], 'validatedAt' => '2026-12-29T14:00:00+00:00'],
+			json_decode((string)$pat->getLastValidatedScopes(), true)
 		);
-		$this->assertSame('2027-01-01 00:00:00 UTC', $pat->getExpiresAt());
+		$this->assertSame('2027-03-01T00:00:00+00:00', $pat->getExpiresAt());
+	}
+
+	public function testATokenWithoutAnExpiryStoresNone(): void {
+		$pat = new Pat();
+
+		(new NewPat('alice', ValidationResult::accepted([], [], null)))->recordValidation($pat, '2026-12-29T14:00:00+00:00');
+
+		$this->assertNull($pat->getExpiresAt());
 	}
 }
