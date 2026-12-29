@@ -230,16 +230,15 @@ class VersioniqToolProvider implements IMcpToolProvider {
 	/**
 	 * Why an advisory result names no version to move to.
 	 *
-	 * @param array<string, mixed> $result The stored result for one app.
+	 * @param array<array-key, mixed> $result The stored result for one app.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/tasks.md#task-1.3
 	 */
 	private static function noRecommendationReason(array $result): string {
-		$error = $result['error'] ?? null;
-		if (is_string($error) && $error !== '') {
-			return 'The advisory check could not finish for this app: ' . $error;
+		if (isset($result['error']) && is_string($result['error']) && $result['error'] !== '') {
+			return 'The advisory check could not finish for this app: ' . $result['error'];
 		}
 
 		return match ($result['state'] ?? null) {
@@ -261,11 +260,7 @@ class VersioniqToolProvider implements IMcpToolProvider {
 	private function listVersions(string $appId): array {
 		$listing = $this->installer->getAppVersions($appId);
 		$versions = [];
-		foreach ((array)($listing['versions'] ?? []) as $version) {
-			if (!is_array($version)) {
-				continue;
-			}
-
+		foreach (self::arrayRows($listing['versions']) as $version) {
 			$versions[] = [
 				'version' => (string)($version['version'] ?? ''),
 				'serverCompatible' => $version['serverCompatible'] ?? null,
@@ -276,14 +271,28 @@ class VersioniqToolProvider implements IMcpToolProvider {
 		$answer = [
 			'appId' => $appId,
 			'installedVersion' => $listing['installedVersion'] ?? null,
-			'source' => $listing['source'] ?? null,
+			'source' => $listing['source'],
 			'versions' => $versions,
 		];
-		if (isset($listing['error']) && is_string($listing['error'])) {
+		if (array_key_exists('error', $listing)) {
 			$answer['error'] = $listing['error'];
 		}
 
 		return $answer;
+	}
+
+	/**
+	 * The rows of a listing that are arrays; a source can break its declared
+	 * row shape, so anything else is skipped rather than read.
+	 *
+	 * @param list<mixed> $rows The listed rows.
+	 *
+	 * @return list<array<array-key, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/tasks.md#task-1.3
+	 */
+	private static function arrayRows(array $rows): array {
+		return array_values(array_filter($rows, 'is_array'));
 	}
 
 	/**
