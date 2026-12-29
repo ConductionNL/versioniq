@@ -5,11 +5,12 @@ declare(strict_types=1);
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Safety;
 
-use OCA\Versioniq\Service\AdminNotice;
 use OCA\Versioniq\Service\AdminNotificationServices;
 use OCA\Versioniq\Service\Safety\RevokedAppDisabler;
 use OCA\Versioniq\Service\Safety\RevokedAppResponder;
@@ -21,150 +22,162 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * What the recheck does with a revoked certificate (safety-withdrawn-and-revoked,
- * design D2): a cleared app is forgotten, only a newly revoked app is reported
- * and notified, and the app is disabled only when the admin switch is on.
+ * What the recheck does with each result: clear, record and notify, and disable only when switched on.
  *
- * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @covers \OCA\Versioniq\Service\Safety\RevokedAppResponder
+ * @uses \OCA\Versioniq\Service\AdminNotificationServices
+ * @uses \OCA\Versioniq\Service\AdminNotice
  */
-#[CoversClass(RevokedAppResponder::class)]
-#[UsesClass(AdminNotice::class)]
-#[UsesClass(AdminNotificationServices::class)]
 final class RevokedAppResponderTest extends TestCase {
-	/** @var list<array{0: string, 1: array<string, string>}> The subjects raised, one per admin. */
-	private array $subjects = [];
-
 	private RevokedCertificateStore&MockObject $store;
 
 	private RevokedAppDisabler&MockObject $disabler;
 
+	private LoggerInterface&MockObject $logger;
+
+	/** @var list<array{user: string, object: array{0: string, 1: string}, subject: string, parameters: array<string, string>}> */
+	private array $sent = [];
+
 	protected function setUp(): void {
-		$this->subjects = [];
 		$this->store = $this->createMock(RevokedCertificateStore::class);
 		$this->disabler = $this->createMock(RevokedAppDisabler::class);
-	}
-
-	public function testAClearedAppIsForgottenAndNobodyIsTold(): void {
-		$this->store->expects($this->once())->method('clear')->with('files_pdfviewer');
-		$this->store->expects($this->never())->method('mark');
-		$this->disabler->expects($this->never())->method('disable');
-
-		$this->assertSame([], $this->responder(['alice'])->respond(['files_pdfviewer' => null]));
-		$this->assertSame([], $this->subjects);
-	}
-
-	public function testAnAppAlreadyKnownToBeRevokedIsNotReportedAgain(): void {
-		$this->store->expects($this->once())->method('mark')->with('calendar', '0A1B')->willReturn(false);
-		$this->store->expects($this->never())->method('disablesRevoked');
-		$this->disabler->expects($this->never())->method('disable');
-
-		$this->assertSame([], $this->responder(['alice'])->respond(['calendar' => '0A1B']));
-		$this->assertSame([], $this->subjects);
-	}
-
-	public function testANewlyRevokedAppIsReportedAndEveryAdminIsNotifiedWithoutDisablingIt(): void {
-		$this->store->method('mark')->willReturn(true);
-		$this->store->method('disablesRevoked')->willReturn(false);
-		$this->disabler->expects($this->never())->method('disable');
-
-		$newlyRevoked = $this->responder(['alice', 'bob'])->respond(['calendar' => '0A1B']);
-
-		$this->assertSame(['calendar'], $newlyRevoked);
-		$this->assertSame(
-			[
-				['certificate_revoked', ['app' => 'calendar', 'serial' => '0A1B', 'disabled' => '0']],
-				['certificate_revoked', ['app' => 'calendar', 'serial' => '0A1B', 'disabled' => '0']],
-			],
-			$this->subjects,
-		);
-	}
-
-	public function testTheAppIsDisabledOnceWhenTheSwitchIsOnAndTheNoticeSaysSo(): void {
-		$this->store->method('mark')->willReturn(true);
-		$this->store->method('disablesRevoked')->willReturn(true);
-		$this->disabler->expects($this->once())->method('disable')->with('calendar', '0A1B')->willReturn(true);
-
-		$this->responder(['alice', 'bob'])->respond(['calendar' => '0A1B']);
-
-		$this->assertCount(2, $this->subjects);
-		$this->assertSame('1', $this->subjects[0][1]['disabled']);
-	}
-
-	public function testTheNoticeSaysNotDisabledWhenTheDisablerRefuses(): void {
-		$this->store->method('mark')->willReturn(true);
-		$this->store->method('disablesRevoked')->willReturn(true);
-		$this->disabler->method('disable')->willReturn(false);
-
-		$this->responder(['alice'])->respond(['calendar' => '0A1B']);
-
-		$this->assertSame('0', $this->subjects[0][1]['disabled']);
-	}
-
-	public function testEachAppOfTheRecheckIsHandledOnItsOwn(): void {
-		$this->store->expects($this->once())->method('clear')->with('mail');
-		$this->store->method('mark')->willReturnCallback(static fn (string $appId): bool => $appId === 'calendar');
-		$this->store->method('disablesRevoked')->willReturn(false);
-
-		$newlyRevoked = $this->responder(['alice'])->respond([
-			'mail' => null,
-			'contacts' => '0C',
-			'calendar' => '0A',
-		]);
-
-		$this->assertSame(['calendar'], $newlyRevoked);
-		$this->assertSame([['certificate_revoked', ['app' => 'calendar', 'serial' => '0A', 'disabled' => '0']]], $this->subjects);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
 	/**
-	 * @param list<string> $adminUids The members of the admin group.
+	 * @param list<string> $admins
 	 */
-	private function responder(array $adminUids): RevokedAppResponder {
+	private function responder(array $admins = ['alice', 'bob'], bool $failNotify = false): RevokedAppResponder {
 		$members = [];
-		foreach ($adminUids as $uid) {
-			$user = $this->createStub(IUser::class);
+		foreach ($admins as $uid) {
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$members[] = $user;
 		}
-		$group = $this->createStub(IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($members);
-		$groups = $this->createStub(IGroupManager::class);
-		$groups->method('get')->willReturnCallback(static fn (string $gid): ?IGroup => $gid === 'admin' ? $group : null);
-		$urls = $this->createStub(IURLGenerator::class);
-		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/settings/admin/versioniq');
-		$time = $this->createStub(ITimeFactory::class);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('get')->with('admin')->willReturn($group);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/admin/versioniq');
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-09-27T10:00:00+00:00'));
 
-		return new RevokedAppResponder(
-			$this->store,
-			$this->disabler,
-			new AdminNotificationServices($this->manager(), $groups, $time, $urls),
-			$this->createStub(LoggerInterface::class),
-		);
-	}
-
-	private function manager(): IManager {
-		$manager = $this->createStub(IManager::class);
+		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturnCallback(function (): INotification {
-			$notification = $this->createStub(INotification::class);
-			foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setLink'] as $setter) {
-				$notification->method($setter)->willReturnSelf();
-			}
-			$notification->method('setSubject')->willReturnCallback(function (string $subject, array $parameters) use ($notification): INotification {
-				$this->subjects[] = [$subject, $parameters];
+			$entry = ['user' => '', 'object' => ['', ''], 'subject' => '', 'parameters' => []];
+			$index = count($this->sent);
+			$this->sent[$index] = $entry;
+			$notification = $this->createMock(INotification::class);
+			$notification->method('setApp')->willReturnSelf();
+			$notification->method('setDateTime')->willReturnSelf();
+			$notification->method('setLink')->willReturnSelf();
+			$notification->method('setUser')->willReturnCallback(function (string $uid) use ($index, $notification): INotification {
+				$this->sent[$index]['user'] = $uid;
+
+				return $notification;
+			});
+			$notification->method('setObject')->willReturnCallback(function (string $type, string $id) use ($index, $notification): INotification {
+				$this->sent[$index]['object'] = [$type, $id];
+
+				return $notification;
+			});
+			$notification->method('setSubject')->willReturnCallback(function (string $subject, array $parameters) use ($index, $notification): INotification {
+				$this->sent[$index]['subject'] = $subject;
+				$this->sent[$index]['parameters'] = $parameters;
 
 				return $notification;
 			});
 
 			return $notification;
 		});
+		if ($failNotify) {
+			$manager->method('notify')->willThrowException(new \RuntimeException('bell down'));
+		}
 
-		return $manager;
+		return new RevokedAppResponder(
+			$this->store,
+			$this->disabler,
+			new AdminNotificationServices($manager, $groups, $time, $urls),
+			$this->logger,
+		);
+	}
+
+	public function testAnAppWithNoRevokedSerialIsClearedAndNobodyIsNotified(): void {
+		$this->store->expects($this->once())->method('clear')->with('mail');
+		$this->store->expects($this->never())->method('mark');
+		$this->disabler->expects($this->never())->method('disable');
+
+		$this->assertSame([], $this->responder()->respond(['mail' => null]));
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testAnAppAlreadyKnownAsRevokedIsNotAnnouncedAgain(): void {
+		$this->store->method('mark')->with('mail', 'AB12')->willReturn(false);
+		$this->disabler->expects($this->never())->method('disable');
+
+		$this->assertSame([], $this->responder()->respond(['mail' => 'AB12']));
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testANewlyRevokedAppIsReportedAndEveryAdminGetsOneNotificationWithoutDisablingIt(): void {
+		$this->store->method('mark')->willReturn(true);
+		$this->store->method('disablesRevoked')->willReturn(false);
+		$this->disabler->expects($this->never())->method('disable');
+
+		$this->assertSame(['mail'], $this->responder()->respond(['mail' => 'AB12']));
+
+		$this->assertCount(2, $this->sent);
+		$this->assertSame(['alice', 'bob'], array_column($this->sent, 'user'));
+		$this->assertSame(['certificate_revoked', 'mail'], $this->sent[0]['object']);
+		$this->assertSame('certificate_revoked', $this->sent[0]['subject']);
+		$this->assertSame(['app' => 'mail', 'serial' => 'AB12', 'disabled' => '0'], $this->sent[0]['parameters']);
+	}
+
+	public function testWhenTheSwitchIsOnTheAppIsDisabledAndTheNotificationSaysSo(): void {
+		$this->store->method('mark')->willReturn(true);
+		$this->store->method('disablesRevoked')->willReturn(true);
+		$this->disabler->expects($this->once())->method('disable')->with('mail', 'AB12')->willReturn(true);
+
+		$this->responder(['alice'])->respond(['mail' => 'AB12']);
+
+		$this->assertSame('1', $this->sent[0]['parameters']['disabled']);
+	}
+
+	public function testAnAppTheDisablerCouldNotDisableIsAnnouncedAsNotDisabled(): void {
+		$this->store->method('mark')->willReturn(true);
+		$this->store->method('disablesRevoked')->willReturn(true);
+		$this->disabler->method('disable')->willReturn(false);
+
+		$this->responder(['alice'])->respond(['mail' => 'AB12']);
+
+		$this->assertSame('0', $this->sent[0]['parameters']['disabled']);
+	}
+
+	public function testEachResultIsHandledOnItsOwn(): void {
+		$this->store->method('mark')->willReturnCallback(static fn (string $appId): bool => $appId !== 'deck');
+		$this->store->method('disablesRevoked')->willReturn(false);
+		$this->store->expects($this->once())->method('clear')->with('files');
+
+		$revoked = $this->responder(['alice'])->respond(['mail' => 'A1', 'deck' => 'B2', 'files' => null, 'talk' => 'C3']);
+
+		$this->assertSame(['mail', 'talk'], $revoked);
+		$this->assertSame(['mail', 'talk'], array_column(array_column($this->sent, 'object'), 1));
+	}
+
+	public function testAFailingBellForOneAdminIsLoggedAndTheAppStillCountsAsRevoked(): void {
+		$this->store->method('mark')->willReturn(true);
+		$this->store->method('disablesRevoked')->willReturn(false);
+		$this->logger->expects($this->once())->method('warning')->with(
+			'RevokedAppResponder: failed to raise the revoked certificate notification',
+			$this->anything()
+		);
+
+		$this->assertSame(['mail'], $this->responder(['alice'], true)->respond(['mail' => 'AB12']));
 	}
 }
