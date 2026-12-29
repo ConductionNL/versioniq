@@ -75,6 +75,46 @@ final class PatDeeplinkBuilderTest extends TestCase {
 		self::assertSame('Nextcloud Versioniq', $query['name']);
 	}
 
+	public function testAForgejoTokenLinkPointsAtTheConfiguredHost(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'forge.forgejo.web_base' ? 'https://git.example.org' : $default,
+		);
+		$builder = new PatDeeplinkBuilder($this->createMock(IRequest::class), new ForgeRegistry($appConfig));
+
+		$link = $builder->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_FORGEJO);
+
+		self::assertSame(Pat::KIND_FORGE_TOKEN, $link['kind']);
+		self::assertSame('https://git.example.org/user/settings/applications', $link['url']);
+		self::assertStringNotContainsString('Codeberg', implode(' ', $link['instructions']));
+	}
+
+	public function testAForgejoTokenLinkWithoutAHostIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+
+		$this->builder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_FORGEJO);
+	}
+
+	public function testAGitlabTokenLinkPointsAtTheSelfManagedHost(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'forge.gitlab.web_base' ? 'https://gitlab.example.org' : $default,
+		);
+		$builder = new PatDeeplinkBuilder($this->createMock(IRequest::class), new ForgeRegistry($appConfig));
+
+		$link = $builder->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
+
+		self::assertStringStartsWith('https://gitlab.example.org/-/user_settings/personal_access_tokens?', $link['url']);
+	}
+
+	public function testTheCodebergInstructionsAskForReadOnlyScopesAndAPasteBack(): void {
+		$link = $this->builder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_CODEBERG);
+
+		$text = implode(' ', $link['instructions']);
+		self::assertStringContainsString('read-only', $text);
+		self::assertStringContainsString('paste the resulting value back into Versioniq', $text);
+	}
+
 	public function testAForgeTokenLinkIsRefusedForGithub(): void {
 		$this->expectException(InvalidArgumentException::class);
 
