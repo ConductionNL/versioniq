@@ -60,16 +60,16 @@ class ListVersions extends Command {
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$appId = trim((string)$input->getArgument('appId'));
+		$appId = trim($input->getArgument('appId'));
 
 		/** @var mixed $sourceOption */
 		$sourceOption = $input->getOption('source');
 		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
-		$json = (bool)$input->getOption('json');
+		$json = $input->getOption('json');
 
 		$result = $this->installerService->getAppVersions($appId, $sourceOverride);
-		$statusCode = $result['statusCode'] ?? Http::STATUS_OK;
-		$hasError = $result['hasError'] ?? false;
+		$statusCode = $result['statusCode'];
+		$hasError = $result['hasError'];
 		$error = $result['error'] ?? null;
 		unset($result['statusCode'], $result['hasError']);
 
@@ -96,7 +96,7 @@ class ListVersions extends Command {
 		$output->writeln(sprintf('App: %s', $appId));
 		$this->renderSummary($output, $result);
 
-		$availableVersions = $result['availableVersions'] ?? [];
+		$availableVersions = $result['availableVersions'];
 		if ($availableVersions === []) {
 			$output->writeln('No versions available.');
 
@@ -135,7 +135,7 @@ class ListVersions extends Command {
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
 	private function versionRow(array $entry, ?string $installedVersion): array {
-		$version = is_string($entry['version'] ?? null) ? $entry['version'] : '';
+		$version = $entry['version'];
 
 		return [
 			$version,
