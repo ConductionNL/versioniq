@@ -44,11 +44,13 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 - **AND** the card MUST show the policy as security fixes only
 
 #### Scenario: An app without a policy follows the default
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtPatchAnAppWithoutAPolicyGetsAPatchUpdate (phpunit): the job asks the candidate selector for the patch level for an app without a stored policy and installs the patch release; an app with its own none policy and a pinned app are left alone
 - GIVEN the instance default level is `patch` and an app has no stored policy
 - WHEN the nightly job runs in the window and a patch release of that app is available
 - THEN the job installs the patch release, as for a patch policy
 
 #### Scenario: The default at none changes nothing
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited (phpunit): with the default at none the job never lists enabled apps or looks up a version source for an app without a stored policy, so nothing is installed
 - GIVEN the instance default level is `none` and an app has no stored policy
 - WHEN the nightly job runs in the window and a newer release of that app is available
 - THEN the app is left at its installed version
