@@ -40,7 +40,7 @@ The Apps tab MUST show the installed version on every card of an installed app. 
 
 #### Scenario: An admin sees which apps are behind
 
-@e2e exclude covered by src/utils/pendingUpdates.spec.ts: names the newest version this server can run, and shows no badge for an app that is up to date (vitest); the "Installed" line is the card rendering the snapshot's installedVersion
+@e2e exclude covered by src/utils/pendingUpdates.spec.ts "names the newest version this server can run" and "shows no badge for an app that is up to date" (vitest: the badge text and the absent badge); the card renders what `updateBadge` returns
 
 - **GIVEN** the last sweep recorded `openregister` 2.3.0 with 2.4.1 available, and `calendar` up to date
 - **WHEN** an admin opens the Apps tab
@@ -49,7 +49,7 @@ The Apps tab MUST show the installed version on every card of an installed app. 
 
 #### Scenario: A pinned app still shows its update
 
-@e2e exclude covered by src/utils/pendingUpdates.spec.ts: keeps the badge on a pinned app and says the pin holds it (vitest)
+@e2e exclude covered by src/utils/pendingUpdates.spec.ts "keeps the badge on a pinned app and says the pin holds it" (vitest)
 
 - **GIVEN** `openregister` is pinned to 2.3.0 and the last sweep recorded 2.4.1 available
 - **WHEN** an admin opens the Apps tab
@@ -57,7 +57,7 @@ The Apps tab MUST show the installed version on every card of an installed app. 
 
 #### Scenario: No sweep has run yet
 
-@e2e exclude covered by src/utils/pendingUpdates.spec.ts: says plainly when no check has run, and shows nothing when the app is not in the snapshot, so no card reads as up to date before a sweep (vitest)
+@e2e exclude covered by src/utils/pendingUpdates.spec.ts "shows nothing when the app is not in the snapshot, so no card reads as up to date before a sweep" and "says plainly when no check has run" (vitest)
 
 - **GIVEN** a fresh install where the availability sweep has not completed
 - **WHEN** an admin opens the Apps tab
@@ -69,7 +69,7 @@ An admin MUST be able to set, on the Settings tab, how many release lines an app
 
 #### Scenario: An app outside an N-1 policy is flagged
 
-@e2e exclude covered by src/utils/pendingUpdates.spec.ts: isOutsidePolicy flags an app more release lines behind than the limit, filterByUpdates keeps only apps past the limit, and the policy label uses the plural for more than one release (vitest)
+@e2e exclude covered by src/utils/pendingUpdates.spec.ts "flags an app more release lines behind than the limit", "keeps only apps past the limit" and "uses the plural for more than one release" (vitest: the flag, the filter and the label "Outside the update policy: 2 releases behind")
 
 - **GIVEN** the limit is 1 and the last sweep recorded `openregister` 2 release lines behind
 - **WHEN** an admin opens the Apps tab and picks "Outside the update policy" in the filter
@@ -77,7 +77,7 @@ An admin MUST be able to set, on the Settings tab, how many release lines an app
 
 #### Scenario: A non-admin cannot read the snapshot
 
-@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php with the `updates` case (phpunit): a signed-in non-admin and an anonymous caller get 403 with only the Forbidden message, and the update snapshot store is never read
+@e2e exclude covered by tests/unit/Controller/ApiUpdatesTest.php::testANonAdminGets403AndNoAppData (phpunit)
 
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/updates`
