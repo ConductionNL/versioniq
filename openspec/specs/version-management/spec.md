@@ -734,6 +734,8 @@ Every forge version entry MUST carry `downloads`: the download count of the rele
 
 #### Scenario: A non-admin cannot read outcomes
 
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testAppOutcomesForbiddenForNonAdmin (phpunit)
+
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/app/openregister/outcomes`
 - **THEN** the response MUST be 403 and carry no counts
