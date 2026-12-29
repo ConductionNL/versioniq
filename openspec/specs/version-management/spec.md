@@ -45,6 +45,8 @@ The system MUST display all currently installed Nextcloud apps with their name, 
 
 #### Scenario: One-click enable through Nextcloud's own endpoint
 
+@e2e exclude covered by src/App.appList.spec.ts::"enables with the password as Basic credentials of the current user, then reloads the app list" and "keeps the dialog open with the refusal when enabling fails", and src/utils/enableApp.spec.ts::"enables through Nextcloud's own OCS apps endpoint with the password it requires" (vitest); tests/e2e/version-management-ui.spec.ts drives the click and asserts the POST request
+
 - GIVEN `calendar` is installed and disabled, or was just installed and Nextcloud has not enabled it
 - WHEN the admin clicks Enable on its card or in the install result, and enters their password
 - THEN the page MUST call Nextcloud's own `POST /ocs/v2.php/cloud/apps/calendar` (provisioning API, admin-only) with the password as the Basic credentials its strict password confirmation requires
