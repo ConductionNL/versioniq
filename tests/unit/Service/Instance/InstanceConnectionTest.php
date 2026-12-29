@@ -177,4 +177,13 @@ final class InstanceConnectionTest extends TestCase {
 		$this->assertSame($expected, $public);
 		$this->assertStringNotContainsString('cipher-text', (string)json_encode($public));
 	}
+
+	public function testFromJsonIgnoresUnknownKeys(): void {
+		$data = self::fields() + ['password' => 'clear-text'];
+
+		$read = InstanceConnection::fromJson((string)json_encode($data));
+
+		$this->assertInstanceOf(InstanceConnection::class, $read);
+		$this->assertStringNotContainsString('clear-text', $read->toJson());
+	}
 }

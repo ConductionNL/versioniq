@@ -42,7 +42,7 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: An admin learns the running version was withdrawn
 
-@e2e exclude covered by tests/unit/Service/Availability/WithdrawnVersionsTest.php::testTheSweepMarksAnInstalledVersionThatASuccessfulListingNoLongerOffers (phpunit) and src/App.safetyBadges.spec.ts: shows "Version withdrawn by the publisher" on the card whose installed version was withdrawn, and only there (vitest); also driven end to end by tests/e2e/withdrawn.spec.ts
+@e2e tests/e2e/withdrawn.spec.ts; unit: tests/unit/Service/Availability/WithdrawnVersionsTest.php::testTheSweepMarksAnInstalledVersionThatASuccessfulListingNoLongerOffers and src/components/SafetyBadges.spec.ts (the badge text) (phpunit, vitest)
 
 - **GIVEN** `hermiq` 1.4.0 is installed and the publisher deleted the 1.4.0 release on GitHub
 - **WHEN** the availability sweep has run and the admin opens the Apps tab
@@ -50,7 +50,7 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: A stale listing does not bring a withdrawn version back
 
-@e2e exclude covered by tests/unit/Service/InstallerServiceInstallGoldenTest.php::testAWithdrawnTargetIsRefusedBeforeTheSourceIsAsked (phpunit): category `withdrawn`, the hint to choose another version, and no source or installer is asked; also driven end to end by tests/e2e/withdrawn.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceInstallGoldenTest.php::testAWithdrawnTargetIsRefusedBeforeTheSourceIsAsked (phpunit: 409, category `withdrawn`, no source is asked) and testAnotherWithdrawnVersionDoesNotBlockTheInstall
 
 - **GIVEN** the App Store withdrew `openregister` 2.4.0, and the store is unreachable so the stale cached catalogue still lists 2.4.0
 - **WHEN** an admin tries to install `openregister` 2.4.0
@@ -58,7 +58,7 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: A listing that fails marks nothing withdrawn
 
-@e2e exclude covered by tests/unit/Service/Availability/WithdrawnVersionsTest.php::testAFailedListingNeverMarksAVersionWithdrawn (phpunit); also driven end to end by tests/e2e/withdrawn.spec.ts
+@e2e exclude covered by tests/unit/Service/Availability/WithdrawnVersionsTest.php::testAFailedListingNeverMarksAVersionWithdrawn and testAnEmptyListingIsNotTakenAsEveryVersionWithdrawn (phpunit)
 
 - GIVEN the app's source cannot be listed
 - WHEN Versioniq rechecks the installed version

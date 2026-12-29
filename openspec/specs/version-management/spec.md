@@ -45,6 +45,8 @@ The system MUST display all currently installed Nextcloud apps with their name, 
 
 #### Scenario: One-click enable through Nextcloud's own endpoint
 
+@e2e exclude covered by src/App.appList.spec.ts::"enables with the password as Basic credentials of the current user, then reloads the app list" and "keeps the dialog open with the refusal when enabling fails", and src/utils/enableApp.spec.ts::"enables through Nextcloud's own OCS apps endpoint with the password it requires" (vitest); tests/e2e/version-management-ui.spec.ts drives the click and asserts the POST request
+
 - GIVEN `calendar` is installed and disabled, or was just installed and Nextcloud has not enabled it
 - WHEN the admin clicks Enable on its card or in the install result, and enters their password
 - THEN the page MUST call Nextcloud's own `POST /ocs/v2.php/cloud/apps/calendar` (provisioning API, admin-only) with the password as the Basic credentials its strict password confirmation requires
@@ -506,6 +508,8 @@ the browser over lists already loaded; no request is sent. Code: `src/App.vue` (
 
 #### Scenario: Filtering the app list by name or id
 
+@e2e tests/e2e/app-list-filter.spec.ts "typing in the search field narrows the list; hiding core apps drops every core card"
+
 - **GIVEN** the Apps tab lists `calendar`, `contacts` and `openregister`
 - **WHEN** the admin types `REG` in the app search field
 - **THEN** only `openregister` MUST stay in the list
@@ -541,6 +545,8 @@ accessible name, and every data table MUST mark its column headers with `scope="
 - **AND** its tab panel MUST be shown
 
 #### Scenario: The skip link reaches the content
+
+@e2e tests/e2e/app-list-filter.spec.ts "Tab then Enter on the skip link moves focus to the content"
 
 - **GIVEN** a keyboard user lands on the settings page
 - **WHEN** they press Tab once and then Enter
@@ -619,6 +625,8 @@ When an admin opens an app's versions, the page MUST show an "About <app>" card 
 
 #### Scenario: An app without a bug tracker
 
+@e2e tests/e2e/version-picker-facts.spec.ts "shows the website and no Report a problem link"; unit: src/components/AppAboutCard.spec.ts "leaves out a link the app does not declare" (vitest)
+
 - **GIVEN** an installed app whose `info.xml` declares a website but no `bugs` element
 - **WHEN** the admin opens its versions
 - **THEN** the card MUST show the website link
@@ -637,6 +645,8 @@ When an admin opens an app's versions, the page MUST show an "About <app>" card 
 A card whose app has a newer version this server can run MUST offer "Update to {version}", which MUST show the move and the release notes in between and install that version through the normal install endpoint after one confirmation. The Apps tab MUST offer "Update all" when any app has such a version: it MUST list those apps, leave pinned apps unticked with the reason, ask for the password at most once for the run, install the ticked apps one after the other through the same endpoint, show each outcome as it lands, and continue after a failure. No action here MAY bypass a guard of the install endpoint.
 
 #### Scenario: An admin updates one app from its card
+
+@e2e exclude covered by src/App.oneClickUpdates.spec.ts "offers \"Update to {version}\" from the snapshot and installs it after one confirmation" (vitest: the card button, one confirmation, the install endpoint)
 
 - **GIVEN** `openregister` 2.3.0 is installed and the last sweep recorded 2.4.1 as the newest version this server can run
 - **WHEN** an admin clicks "Update to 2.4.1" on the card and confirms
