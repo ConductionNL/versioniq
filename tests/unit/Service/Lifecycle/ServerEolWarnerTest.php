@@ -126,6 +126,14 @@ final class ServerEolWarnerTest extends TestCase {
 		$this->assertSame(['alice', 'bob'], $this->notified);
 	}
 
+	public function testNoAdminsStillRecordsTheThreshold(): void {
+		$warner = $this->warner('31', '2027-01-20', []);
+
+		$this->assertSame(90, $warner->warnIfDue());
+		$this->assertSame([], $this->notified);
+		$this->assertSame('["31|2027-01-20|90"]', $this->store->values[ServerEolWarner::KEY_WARNED]);
+	}
+
 	/**
 	 * @return array<string, array{string, ?string}>
 	 */
