@@ -55,6 +55,28 @@ final class SbomExporterTest extends TestCase {
 		self::assertSame('pkg:github/conductionnl/hermiq@1.4.0', $bom['components'][1]['purl']);
 	}
 
+	public function testTheCycloneDxFileListsTheServerAndEveryInstalledAppAtItsVersion(): void {
+		$builder = $this->createMock(InventoryBuilder::class);
+		$builder->method('build')->willReturn([
+			'server' => ['name' => 'nextcloud-server', 'version' => '32.0.1', 'purl' => 'pkg:generic/nextcloud-server@32.0.1'],
+			'apps' => [
+				['id' => 'openregister', 'name' => 'OpenRegister', 'version' => '2.3.0', 'licence' => 'EUPL-1.2', 'shipped' => false,
+					'source' => 'appstore', 'sha256' => null, 'purl' => 'pkg:generic/nextcloud-app/openregister@2.3.0'],
+				['id' => 'hermiq', 'name' => 'Hermiq', 'version' => '1.4.0', 'licence' => 'EUPL-1.2', 'shipped' => false,
+					'source' => 'github:ConductionNL/hermiq', 'sha256' => null, 'purl' => 'pkg:github/conductionnl/hermiq@1.4.0'],
+			],
+		]);
+
+		$bom = json_decode($this->exporter(builder: $builder)->export('cyclonedx'), true, 512, JSON_THROW_ON_ERROR);
+
+		self::assertSame(['CycloneDX', '1.5'], [$bom['bomFormat'], $bom['specVersion']]);
+		self::assertSame(
+			['nextcloud-server@32.0.1', 'openregister@2.3.0', 'hermiq@1.4.0'],
+			array_map(static fn (array $c): string => $c['name'] . '@' . $c['version'], $bom['components'])
+		);
+		self::assertSame('pkg:github/conductionnl/hermiq@1.4.0', $bom['components'][2]['purl']);
+	}
+
 	public function testTheSpdxExportNamesTheInstance(): void {
 		$doc = json_decode($this->exporter('oc 1/2')->export('spdx'), true, 512, JSON_THROW_ON_ERROR);
 
