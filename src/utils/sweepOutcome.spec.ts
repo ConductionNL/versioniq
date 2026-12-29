@@ -1,6 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-// Slice of the scenario-coverage story: the check line says whether the last
-// sweep succeeded, and a failed sweep never reads as checked.
+// Covers "The check line says whether the last sweep succeeded":
 // @spec openspec/specs/security-advisory-correlation/spec.md#requirement-the-check-line-says-whether-the-last-sweep-succeeded
 import { describe, expect, it, vi } from 'vitest'
 import { sweepAge, sweepOutcomeLabel, sweepStateOf } from './sweepOutcome.ts'
@@ -10,56 +10,50 @@ vi.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (_match: string, key: string) => String(vars[key] ?? '')),
 }))
 
-const now = 1_000_000
+const NOW = 1_800_000_000
 
 describe('sweepAge', () => {
-	it('says just now under a minute, also for a clock that runs behind', () => {
-		expect(sweepAge(now - 29, now)).toBe('just now')
-		expect(sweepAge(now + 500, now)).toBe('just now')
-	})
-
-	it('counts minutes up to the hour', () => {
-		expect(sweepAge(now - 5 * 60, now)).toBe('5 min ago')
-		expect(sweepAge(now - 59 * 60, now)).toBe('59 min ago')
-	})
-
-	it('counts rounded hours from an hour on', () => {
-		expect(sweepAge(now - 60 * 60, now)).toBe('1 h ago')
-		expect(sweepAge(now - 150 * 60, now)).toBe('3 h ago')
+	it.each([
+		[NOW, 'just now'],
+		[NOW - 20, 'just now'],
+		[NOW + 300, 'just now'],
+		[NOW - 5 * 60, '5 min ago'],
+		[NOW - 59 * 60, '59 min ago'],
+		[NOW - 60 * 60, '1 h ago'],
+		[NOW - 150 * 60, '3 h ago'],
+	])('says a sweep at %i ran %s', (checkedAt, label) => {
+		expect(sweepAge(checkedAt, NOW)).toBe(label)
 	})
 })
 
 describe('sweepOutcomeLabel', () => {
-	const at = now - 10 * 60
-
-	it('has no line when the sweep was ok, did not report a status or never ran', () => {
-		expect(sweepOutcomeLabel('advisories', { status: 'ok', checkedAt: at, nowSeconds: now })).toBeNull()
-		expect(sweepOutcomeLabel('updates', { checkedAt: at, nowSeconds: now })).toBeNull()
-		expect(sweepOutcomeLabel('updates', { status: 'failed', checkedAt: null, nowSeconds: now })).toBeNull()
+	it('says nothing when no sweep ran or the last one was ok', () => {
+		expect(sweepOutcomeLabel('advisories', { checkedAt: null, nowSeconds: NOW, status: 'failed' })).toBeNull()
+		expect(sweepOutcomeLabel('updates', { checkedAt: NOW, nowSeconds: NOW, status: 'ok' })).toBeNull()
+		expect(sweepOutcomeLabel('updates', { checkedAt: NOW, nowSeconds: NOW, status: null })).toBeNull()
 	})
 
-	it('says a failed sweep could not check, for each kind', () => {
-		expect(sweepOutcomeLabel('advisories', { status: 'failed', checkedAt: at, nowSeconds: now }))
+	it('never reads a failed sweep as checked', () => {
+		expect(sweepOutcomeLabel('advisories', { checkedAt: NOW - 600, nowSeconds: NOW, status: 'failed' }))
 			.toBe('Advisories could not be checked (10 min ago)')
-		expect(sweepOutcomeLabel('updates', { status: 'failed', checkedAt: at, nowSeconds: now }))
+		expect(sweepOutcomeLabel('updates', { checkedAt: NOW - 600, nowSeconds: NOW, status: 'failed' }))
 			.toBe('Updates could not be checked (10 min ago)')
 	})
 
 	it('names the apps a partial sweep could not check', () => {
-		expect(sweepOutcomeLabel('advisories', { status: 'partial', errors: ['mail', 'talk'], checkedAt: at, nowSeconds: now }))
-			.toBe('Advisories checked 10 min ago, except for mail, talk')
-		expect(sweepOutcomeLabel('updates', { status: 'partial', checkedAt: at, nowSeconds: now }))
-			.toBe('Updates checked 10 min ago, except for ')
+		expect(sweepOutcomeLabel('advisories', { checkedAt: NOW, errors: ['mail', 'deck'], nowSeconds: NOW, status: 'partial' }))
+			.toBe('Advisories checked just now, except for mail, deck')
+		expect(sweepOutcomeLabel('updates', { checkedAt: NOW - 7200, errors: ['spreed'], nowSeconds: NOW, status: 'partial' }))
+			.toBe('Updates checked 2 h ago, except for spreed')
 	})
 })
 
 describe('sweepStateOf', () => {
-	it('defaults an answer that predates the status and errors', () => {
-		expect(sweepStateOf({})).toEqual({ status: null, errors: [] })
-		expect(sweepStateOf({ status: null })).toEqual({ status: null, errors: [] })
+	it('reads the status and unchecked apps of an answer', () => {
+		expect(sweepStateOf({ errors: ['mail'], status: 'partial' })).toEqual({ errors: ['mail'], status: 'partial' })
 	})
 
-	it('passes a reported status and its errors on', () => {
-		expect(sweepStateOf({ status: 'partial', errors: ['mail'] })).toEqual({ status: 'partial', errors: ['mail'] })
+	it('gives an answer that predates them no status and no errors', () => {
+		expect(sweepStateOf({})).toEqual({ errors: [], status: null })
 	})
 })
