@@ -5,111 +5,85 @@ declare(strict_types=1);
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/pat-management/spec.md
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Pat;
 
+use DateTime;
+use DateTimeZone;
 use OCA\Versioniq\Service\Pat\PatExpiryEvaluator;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The expiry state and warning threshold of a token follow from the days that remain, rounded up.
+ */
+#[CoversClass(PatExpiryEvaluator::class)]
 final class PatExpiryEvaluatorTest extends TestCase {
-	private const NOW = '2026-07-23 00:00:00';
+	private const NOW = '2026-06-01 12:00:00';
 
 	private function evaluator(): PatExpiryEvaluator {
-		$time = $this->createMock(ITimeFactory::class);
-		$time->method('getDateTime')->willReturnCallback(
-			fn (string $when = 'now', ?\DateTimeZone $tz = null): \DateTime => new \DateTime(self::NOW, $tz ?? new \DateTimeZone('UTC'))
+		$timeFactory = $this->createMock(ITimeFactory::class);
+		$timeFactory->method('getDateTime')->willReturnCallback(
+			static fn (): DateTime => new DateTime(self::NOW, new DateTimeZone('UTC'))
 		);
 
-		return new PatExpiryEvaluator($time);
+		return new PatExpiryEvaluator($timeFactory);
 	}
 
-	private function daysFromNow(int $days): string {
-		return (new \DateTimeImmutable(self::NOW))->modify(sprintf('%+d days', $days))->format('Y-m-d H:i:s');
+	public function testAPartialDayCountsAsOneDayRemaining(): void {
+		self::assertSame(1, $this->evaluator()->daysRemaining('2026-06-01 12:30:00'));
 	}
 
-	public function testTwelveDaysRemainingCrosses14dThreshold(): void {
-		$evaluator = $this->evaluator();
-		$expiresAt = $this->daysFromNow(12);
-
-		$this->assertSame(12, $evaluator->daysRemaining($expiresAt));
-		$this->assertSame(PatExpiryEvaluator::THRESHOLD_14D, $evaluator->highestCrossedThreshold($expiresAt));
+	public function testAnExpiredTokenHasNegativeOrZeroDays(): void {
+		self::assertSame(0, $this->evaluator()->daysRemaining('2026-06-01 12:00:00'));
+		self::assertSame(-2, $this->evaluator()->daysRemaining('2026-05-30 12:00:00'));
 	}
 
-	public function testTwoDaysRemainingCrosses3dThresholdNot14d(): void {
-		$evaluator = $this->evaluator();
-		$expiresAt = $this->daysFromNow(2);
-
-		$this->assertSame(PatExpiryEvaluator::THRESHOLD_3D, $evaluator->highestCrossedThreshold($expiresAt));
-	}
-
-	public function testExpiredCrossesExpiredThreshold(): void {
-		$evaluator = $this->evaluator();
-		$expiresAt = $this->daysFromNow(-1);
-
-		$this->assertSame(PatExpiryEvaluator::THRESHOLD_EXPIRED, $evaluator->highestCrossedThreshold($expiresAt));
-	}
-
-	public function testUnknownExpiryHasNoThreshold(): void {
-		$evaluator = $this->evaluator();
-
-		$this->assertNull($evaluator->highestCrossedThreshold(null));
-	}
-
-	public function testComfortablyValidTokenHasNoThreshold(): void {
-		$evaluator = $this->evaluator();
-		$expiresAt = $this->daysFromNow(30);
-
-		$this->assertNull($evaluator->highestCrossedThreshold($expiresAt));
+	public function testAnUnknownExpiryHasUnknownStateAndNoThreshold(): void {
+		self::assertSame(['state' => 'unknown', 'daysRemaining' => null], $this->evaluator()->evaluate(null));
+		self::assertNull($this->evaluator()->highestCrossedThreshold(null));
 	}
 
 	/**
-	 * A token first observed at 2 days remaining (e.g. late-added / late
-	 * validated) MUST get only the 3d threshold, never a retroactive 14d one.
+	 * @return array<string, array{string, string, int}>
 	 */
-	public function testLateAddedTokenNeverGetsRetroactive14d(): void {
-		$evaluator = $this->evaluator();
-		$expiresAt = $this->daysFromNow(2);
-
-		$threshold = $evaluator->highestCrossedThreshold($expiresAt);
-
-		$this->assertSame(PatExpiryEvaluator::THRESHOLD_3D, $threshold);
-		$this->assertNotSame(PatExpiryEvaluator::THRESHOLD_14D, $threshold);
+	public static function states(): array {
+		return [
+			'expired a day ago' => ['2026-05-31 12:00:00', PatExpiryEvaluator::STATE_EXPIRED, -1],
+			'expires right now' => ['2026-06-01 12:00:00', PatExpiryEvaluator::STATE_EXPIRED, 0],
+			'expires in 30 minutes' => ['2026-06-01 12:30:00', PatExpiryEvaluator::STATE_EXPIRING, 1],
+			'expires in 14 days' => ['2026-06-15 12:00:00', PatExpiryEvaluator::STATE_EXPIRING, 14],
+			'expires in 15 days' => ['2026-06-16 12:00:00', PatExpiryEvaluator::STATE_OK, 15],
+		];
 	}
 
-	public function testEvaluateStateOk(): void {
-		$evaluator = $this->evaluator();
-
-		$result = $evaluator->evaluate($this->daysFromNow(30));
-
-		$this->assertSame('ok', $result['state']);
-		$this->assertSame(30, $result['daysRemaining']);
+	#[DataProvider('states')]
+	public function testTheStateFollowsTheDaysRemaining(string $expiresAt, string $state, int $days): void {
+		self::assertSame(['state' => $state, 'daysRemaining' => $days], $this->evaluator()->evaluate($expiresAt));
 	}
 
-	public function testEvaluateStateExpiring(): void {
-		$evaluator = $this->evaluator();
-
-		$result = $evaluator->evaluate($this->daysFromNow(5));
-
-		$this->assertSame('expiring', $result['state']);
-		$this->assertSame(5, $result['daysRemaining']);
+	/**
+	 * @return array<string, array{string, ?string}>
+	 */
+	public static function thresholds(): array {
+		return [
+			'already expired' => ['2026-05-31 12:00:00', PatExpiryEvaluator::THRESHOLD_EXPIRED],
+			'expires right now' => ['2026-06-01 12:00:00', PatExpiryEvaluator::THRESHOLD_EXPIRED],
+			'one day left' => ['2026-06-02 12:00:00', PatExpiryEvaluator::THRESHOLD_3D],
+			'three days left' => ['2026-06-04 12:00:00', PatExpiryEvaluator::THRESHOLD_3D],
+			'four days left' => ['2026-06-05 12:00:00', PatExpiryEvaluator::THRESHOLD_14D],
+			'fourteen days left' => ['2026-06-15 12:00:00', PatExpiryEvaluator::THRESHOLD_14D],
+			'fifteen days left' => ['2026-06-16 12:00:00', null],
+		];
 	}
 
-	public function testEvaluateStateExpired(): void {
-		$evaluator = $this->evaluator();
-
-		$result = $evaluator->evaluate($this->daysFromNow(-3));
-
-		$this->assertSame('expired', $result['state']);
-	}
-
-	public function testEvaluateStateUnknown(): void {
-		$evaluator = $this->evaluator();
-
-		$result = $evaluator->evaluate(null);
-
-		$this->assertSame('unknown', $result['state']);
-		$this->assertNull($result['daysRemaining']);
+	#[DataProvider('thresholds')]
+	public function testTheHighestCrossedThreshold(string $expiresAt, ?string $threshold): void {
+		self::assertSame($threshold, $this->evaluator()->highestCrossedThreshold($expiresAt));
 	}
 }
