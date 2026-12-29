@@ -60,4 +60,9 @@ final class AuditNoteTest extends TestCase {
 
 		$this->assertNull(AuditNote::current());
 	}
+
+	public function testTheResultOfTheWorkIsReturned(): void {
+		$this->assertSame(42, AuditNote::during('any', static fn (): int => 42));
+		$this->assertNull(AuditNote::current());
+	}
 }
