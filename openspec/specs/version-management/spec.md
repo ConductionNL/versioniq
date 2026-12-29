@@ -694,6 +694,8 @@ Each listed version MUST carry, next to `serverCompatible`, whether it runs on t
 
 #### Scenario: An admin sees a PHP mismatch before installing
 
+@e2e exclude covered by src/components/ServerCompatBadge.spec.ts: shows a version that does not run on this PHP as such (vitest) and tests/unit/Service/Source/AppStorePhpRangeTest.php for the range the flag comes from (phpunit)
+
 - **GIVEN** the server runs PHP 8.1 and `openregister` 3.0.0 declares PHP 8.2 or higher
 - **WHEN** an admin opens the `openregister` version list
 - **THEN** 3.0.0 MUST show that it does not run on this PHP version
@@ -733,6 +735,8 @@ Every forge version entry MUST carry `downloads`: the download count of the rele
 - **THEN** 2.4.1 MUST read "Installed 2 times on 2 instances, 1 failure"
 
 #### Scenario: A non-admin cannot read outcomes
+
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused with the `appOutcomes` case (phpunit): the response is 403 with only the Forbidden message, and the audit mapper that counts outcomes is never touched
 
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/app/openregister/outcomes`
