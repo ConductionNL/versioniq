@@ -11,9 +11,9 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Readiness;
 
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCP\App\IAppManager;
 use Throwable;
-use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 
 /**
  * Checks every installed app against a target Nextcloud major and a target
