@@ -23,7 +23,6 @@ final class InstalledApp {
 	 */
 	public function __construct(
 		public readonly string $appId,
-		public readonly string $appPath,
 		public readonly array $info,
 		public readonly string $version,
 		public readonly string $enabled,
