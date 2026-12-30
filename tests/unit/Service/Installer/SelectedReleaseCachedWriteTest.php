@@ -118,7 +118,7 @@ final class SelectedReleaseCachedWriteTest extends TestCase {
 	 */
 	private function cachedRelease(string $file): array {
 		$cache = $this->createMock(ArtifactCache::class);
-		$cache->method('fetch')->with('someapp', '2.0.0')->willReturn([
+		$cache->method('fetch')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['someapp', '2.0.0'], $args) ?? [
 			'content' => 'cached bytes',
 			'meta' => ['certificate' => self::$certificate, 'signature' => 'stored-signature'],
 		]);

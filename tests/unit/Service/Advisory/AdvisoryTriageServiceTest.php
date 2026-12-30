@@ -157,7 +157,7 @@ final class AdvisoryTriageServiceTest extends TestCase {
 
 	public function testUnassignRemovesTheEntryAndNotifiesNobody(): void {
 		$this->snapshot(self::row());
-		$this->owners->method('parse')->with('')->willReturn(null);
+		$this->owners->method('parse')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([''], $args) ?? null);
 		$this->store->method('read')->willReturn(['openregister|GHSA-1111' => ['assignee' => ['type' => 'user', 'id' => 'old'], 'assignedBy' => 'x', 'assignedAt' => 'y']]);
 		$this->store->expects($this->once())->method('write')->with([]);
 		$this->expectAudit(AuditLogger::OPERATION_ADVISORY_ASSIGN, 'GHSA-1111: unassigned', '2.3.0');

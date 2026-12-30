@@ -63,9 +63,9 @@ final class ManifestBuilderTest extends TestCase {
 		$audit->method('findNewestSuccessTo')->willReturnCallback(fn (string $appId, string $version): ?AuditEntry => $this->auditRows[$appId . ':' . $version] ?? null);
 
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getAppVersion')->with('versioniq')->willReturn('1.9.0');
+		$apps->method('getAppVersion')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq'], array_slice($args, 0, count(['versioniq']))) ?? '1.9.0');
 		$url = $this->createMock(IURLGenerator::class);
-		$url->method('getAbsoluteURL')->with('/')->willReturn('https://test.example.org/');
+		$url->method('getAbsoluteURL')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['/'], array_slice($args, 0, count(['/']))) ?? 'https://test.example.org/');
 		$server = $this->createMock(ServerVersionProvider::class);
 		$server->method('current')->willReturn('32.0.1');
 

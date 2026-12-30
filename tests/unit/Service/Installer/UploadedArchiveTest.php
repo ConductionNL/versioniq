@@ -450,7 +450,11 @@ final class UploadedArchiveTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$random = $this->createMock(ISecureRandom::class);
-		$random->method('generate')->with(32, ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS)->willReturn('abcdefghijklmnopqrstuvwxyz012345');
+		$random->method('generate')->willReturnCallback(function (int $length, string $characters): string {
+			$this->assertSame(32, $length);
+			$this->assertSame(ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS, $characters);
+			return 'abcdefghijklmnopqrstuvwxyz012345';
+		});
 
 		$appData = $this->createMock(IAppData::class);
 		$appData->method('getFolder')->willReturnCallback(function (string $name): ISimpleFolder {

@@ -38,7 +38,7 @@ final class SbomControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn ? $user : null);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 
 		return new SbomController('versioniq', $this->createMock(IRequest::class), $exporter ?? $this->createMock(SbomExporter::class), $groups, $session, $archive ?? $this->createMock(SbomArchive::class));
 	}
@@ -56,7 +56,7 @@ final class SbomControllerTest extends TestCase {
 	public function testAnAdminDownloadsTheSbom(): void {
 		$exporter = $this->createMock(SbomExporter::class);
 		$exporter->expects(self::once())->method('export')->with('spdx')->willReturn('{"spdxVersion":"SPDX-2.3"}');
-		$exporter->method('fileName')->with('spdx')->willReturn('nextcloud-sbom-20261114-100000.spdx.json');
+		$exporter->method('fileName')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['spdx'], $args) ?? 'nextcloud-sbom-20261114-100000.spdx.json');
 
 		$response = $this->controller(true, $exporter)->export('spdx');
 
@@ -97,7 +97,7 @@ final class SbomControllerTest extends TestCase {
 
 	public function testAnAdminDownloadsTheCopyKeptForAnInstall(): void {
 		$archive = $this->createMock(SbomArchive::class);
-		$archive->method('read')->with(42)->willReturn('{"bomFormat":"CycloneDX"}');
+		$archive->method('read')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([42], $args) ?? '{"bomFormat":"CycloneDX"}');
 
 		$response = $this->controller(true, null, true, $archive)->archived(42);
 

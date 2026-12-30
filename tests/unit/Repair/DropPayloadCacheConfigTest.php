@@ -52,7 +52,7 @@ final class DropPayloadCacheConfigTest extends TestCase {
 		$deleted = [];
 
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getKeys')->with('versioniq')->willReturn([
+		$appConfig->expects($this->atLeastOnce())->method('getKeys')->with('versioniq')->willReturn([
 			'appstore.payload.mail',
 			'appstore.payload_ts.mail',
 			'appstore.payload.calendar',

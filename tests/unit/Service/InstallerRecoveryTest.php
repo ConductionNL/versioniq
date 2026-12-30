@@ -134,9 +134,9 @@ final class InstallerRecoveryTest extends TestCase {
 		}
 
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppVersion')->with('notes')->willReturn('1.0.0');
+		$appManager->expects($this->once())->method('getAppVersion')->with('notes')->willReturn('1.0.0');
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->with('notes', 'enabled', 'no')->willReturn('yes');
+		$appConfig->expects($this->once())->method('getValueString')->with('notes', 'enabled', 'no')->willReturn('yes');
 		$savedServer = \OC::$server;
 		\OC::$server = new class([IAppManager::class => $appManager, IAppConfig::class => $appConfig]) {
 			public function __construct(private array $services) {

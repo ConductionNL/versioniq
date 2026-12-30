@@ -80,7 +80,8 @@ final class SbomArchiveTest extends TestCase {
 	private function archive(?AuditEntry $latest, int $keep = 200, ?SbomExporter $exporter = null, ?LoggerInterface $log = null): SbomArchive {
 		$folder = $this->folder();
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with('sbom')->willReturnCallback(function () use ($folder): ISimpleFolder {
+		$appData->method('getFolder')->willReturnCallback(function (mixed ...$args) use ($folder): ISimpleFolder {
+			$this->assertSame(['sbom'], array_slice($args, 0, 1));
 			if ($this->folderUnreadable) {
 				throw new \RuntimeException('storage offline');
 			}
@@ -90,24 +91,25 @@ final class SbomArchiveTest extends TestCase {
 
 			return $folder;
 		});
-		$appData->method('newFolder')->with('sbom')->willReturnCallback(function () use ($folder): ISimpleFolder {
+		$appData->method('newFolder')->willReturnCallback(function (mixed ...$args) use ($folder): ISimpleFolder {
+			$this->assertSame(['sbom'], array_slice($args, 0, 1));
 			$this->folderExists = true;
 
 			return $folder;
 		});
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('versioniq')->willReturn($appData);
+		$factory->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq'], array_slice($args, 0, count(['versioniq']))) ?? $appData);
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueInt')->with('versioniq', 'sbom.keep', 200)->willReturn($keep);
+		$config->method('getValueInt')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq', 'sbom.keep', 200], array_slice($args, 0, count(['versioniq', 'sbom.keep', 200]))) ?? $keep);
 		if ($exporter === null) {
 			$exporter = $this->createMock(SbomExporter::class);
-			$exporter->method('export')->with('cyclonedx')->willReturn('{"bomFormat":"CycloneDX"}');
+			$exporter->method('export')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['cyclonedx'], array_slice($args, 0, count(['cyclonedx']))) ?? '{"bomFormat":"CycloneDX"}');
 		}
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$mapper->method('findLatestSuccessfulInstall')->willReturn($latest);
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(SbomExporter::class)->willReturn($exporter);
+		$container->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([SbomExporter::class], array_slice($args, 0, count([SbomExporter::class]))) ?? $exporter);
 
 		return new SbomArchive($factory, $config, $container, $mapper, $log ?? $this->createMock(LoggerInterface::class));
 	}

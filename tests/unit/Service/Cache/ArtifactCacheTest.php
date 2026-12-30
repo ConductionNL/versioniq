@@ -67,7 +67,7 @@ final class ArtifactCacheTest extends TestCase {
 
 	private function appConfig(int $keep = 3): IAppConfig {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueInt')
+		$config->expects($this->atLeastOnce())->method('getValueInt')
 			->with(Application::APP_ID, 'artifact_cache_keep', 3)
 			->willReturn($keep);
 
@@ -76,7 +76,10 @@ final class ArtifactCacheTest extends TestCase {
 
 	private function build(FakeAppData $appData, int $keep = 3, array $timestamps = ['2026-07-24T00:00:00+00:00']): ArtifactCache {
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with(Application::APP_ID)->willReturn($appData);
+		$factory->method('get')->willReturnCallback(function (string $app) use ($appData) {
+			$this->assertSame(Application::APP_ID, $app);
+			return $appData;
+		});
 
 		return new ArtifactCache($factory, $this->appConfig($keep), $this->timeFactory($timestamps), $this->logger());
 	}
@@ -254,7 +257,10 @@ final class ArtifactCacheTest extends TestCase {
 
 	private function factoryFor(FakeAppData $appData): IAppDataFactory {
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with(Application::APP_ID)->willReturn($appData);
+		$factory->method('get')->willReturnCallback(function (string $app) use ($appData) {
+			$this->assertSame(Application::APP_ID, $app);
+			return $appData;
+		});
 
 		return $factory;
 	}

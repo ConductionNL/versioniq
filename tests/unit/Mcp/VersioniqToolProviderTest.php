@@ -55,7 +55,7 @@ final class VersioniqToolProviderTest extends TestCase {
 			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('alice');
 			$session->method('getUser')->willReturn($user);
-			$groups->method('isAdmin')->with('alice')->willReturn($admin);
+			$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 		}
 
 		return new VersioniqToolProvider($this->installer, $this->advisories, $this->availability, $session, $groups);

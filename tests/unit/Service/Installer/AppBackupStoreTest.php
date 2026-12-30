@@ -188,9 +188,9 @@ final class AppBackupStoreTest extends TestCase {
 		$file = $this->createMock(ISimpleFile::class);
 		$file->method('read')->willReturn(false);
 		$folder = $this->createMock(ISimpleFolder::class);
-		$folder->method('getFile')->with('app.zip')->willReturn($file);
+		$folder->method('getFile')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['app.zip'], array_slice($args, 0, count(['app.zip']))) ?? $file);
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with('backup-' . self::OCT_1 . '-notes')->willReturn($folder);
+		$appData->method('getFolder')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['backup-' . self::OCT_1 . '-notes'], array_slice($args, 0, count(['backup-' . self::OCT_1 . '-notes']))) ?? $folder);
 
 		try {
 			$this->store(14, $appData)->restoreFolder(['appId' => 'notes', 'createdAt' => self::OCT_1], $this->root . '/apps/notes');
@@ -289,9 +289,9 @@ final class AppBackupStoreTest extends TestCase {
 
 	private function store(int $keepDays, ?IAppData $appData = null, string|false|null $tempFile = null): AppBackupStore {
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('versioniq')->willReturn($appData ?? $this->appData);
+		$factory->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq'], array_slice($args, 0, count(['versioniq']))) ?? $appData ?? $this->appData);
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueInt')->with('versioniq', 'backup.keep_days', 14)->willReturn($keepDays);
+		$config->method('getValueInt')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq', 'backup.keep_days', 14], array_slice($args, 0, count(['versioniq', 'backup.keep_days', 14]))) ?? $keepDays);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$temp = $this->createMock(ITempManager::class);

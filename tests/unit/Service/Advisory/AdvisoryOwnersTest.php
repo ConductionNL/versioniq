@@ -51,7 +51,7 @@ final class AdvisoryOwnersTest extends TestCase {
 		$groups->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'ops');
 		$groups->method('get')->willReturnCallback(static fn (string $gid): ?IGroup => $gid === 'ops' ? $group : null);
 		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('linkToRouteAbsolute')->with('settings.AdminSettings.index', ['section' => 'versioniq'])->willReturn('https://cloud/settings/admin/versioniq');
+		$urls->method('linkToRouteAbsolute')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['settings.AdminSettings.index', ['section' => 'versioniq']], $args) ?? 'https://cloud/settings/admin/versioniq');
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-09-27T10:00:00+00:00'));
 

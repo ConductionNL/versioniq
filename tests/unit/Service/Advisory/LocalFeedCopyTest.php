@@ -75,7 +75,10 @@ final class LocalFeedCopyTest extends TestCase {
 			return $folder;
 		});
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('versioniq')->willReturn($appData);
+		$factory->method('get')->willReturnCallback(function (string $app) use ($appData) {
+			$this->assertSame('versioniq', $app);
+			return $appData;
+		});
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(

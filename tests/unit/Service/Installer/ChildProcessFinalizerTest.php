@@ -410,7 +410,7 @@ final class ChildProcessFinalizerTest extends TestCase {
 			return 'openregister';
 		});
 		$appPath = $this->appWithInfoXml();
-		$this->appManager->method('getAppInfoByPath')->with($appPath . '/appinfo/info.xml')->willReturn(['id' => 'openregister']);
+		$this->appManager->expects($this->once())->method('getAppInfoByPath')->with($appPath . '/appinfo/info.xml')->willReturn(['id' => 'openregister']);
 		$this->expectOutputRegex('/^VERSIONIQ_FINALIZE_RESULT \{"ok":true/');
 
 		$exitCode = $this->withServices([IAppManager::class => $this->appManager, InstallFinalizer::class => $finalizer], static fn (): int => ChildProcessFinalizer::main(['openregister', $appPath, 'yes', 'github:o/r']));

@@ -55,7 +55,10 @@ final class ExternalChangeReconcileJobTest extends TestCase {
 
 			return true;
 		});
-		$config->method('searchValues')->with('installed_version')->willReturn($versions);
+		$config->method('searchValues')->willReturnCallback(function (mixed ...$args) use ($versions): array {
+			$this->assertSame('installed_version', $args[0]);
+			return $versions;
+		});
 
 		$recorder = $this->createMock(ExternalChangeRecorder::class);
 		$recorder->method('recordUpdate')->willReturnCallback(function (AppVersionChange $change, ChangeOrigin $origin): void {

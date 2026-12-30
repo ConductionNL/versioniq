@@ -76,7 +76,7 @@ final class ApiControllerBranchesTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('admin')->willReturn(true);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? true);
 
 		return $this->buildByName(ApiController::class, $collaborators + [
 			'appName' => 'versioniq',
@@ -134,7 +134,7 @@ final class ApiControllerBranchesTest extends TestCase {
 	 */
 	public function testAnInstalledVersionAPinCannotHoldIsABadRequest(): void {
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getAppVersion')->with('mail', false)->willReturn('1.0 beta');
+		$apps->method('getAppVersion')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['mail', false], $args) ?? '1.0 beta');
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-13T10:00:00+00:00'));
 		$pins = $this->createMock(PinStore::class);
@@ -162,11 +162,11 @@ final class ApiControllerBranchesTest extends TestCase {
 		$pat->setLabel('old label');
 		$pat->setSharedWithAdmins(true);
 		$mapper = $this->createMock(PatMapper::class);
-		$mapper->method('findById')->with(9)->willReturn($pat);
+		$mapper->method('findById')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([9], $args) ?? $pat);
 		$manager = $this->createMock(PatManager::class);
 		$manager->expects($this->once())->method('update')->with($this->identicalTo($pat))->willReturnArgument(0);
 		$expiry = $this->createMock(PatExpiryEvaluator::class);
-		$expiry->method('evaluate')->with(null)->willReturn(['state' => 'none', 'daysRemaining' => null]);
+		$expiry->method('evaluate')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([null], $args) ?? ['state' => 'none', 'daysRemaining' => null]);
 
 		$response = $this->controller([], ['patMapper' => $mapper, 'patManager' => $manager, 'patExpiryEvaluator' => $expiry])
 			->patchPat(9, $label, $shared);

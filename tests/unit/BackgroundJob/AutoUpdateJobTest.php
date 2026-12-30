@@ -185,7 +185,7 @@ final class AutoUpdateJobTest extends TestCase {
 			'availableVersions' => [['version' => '2.3.0'], ['version' => '2.4.0']],
 			'hasError' => false,
 		]);
-		$mocks['candidateSelector']->method('select')->with('2.3.0', ['2.3.0', '2.4.0'], Policy::LEVEL_PATCH)->willReturn(null);
+		$mocks['candidateSelector']->method('select')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['2.3.0', ['2.3.0', '2.4.0'], Policy::LEVEL_PATCH], $args) ?? null);
 		$mocks['installerService']->expects($this->never())->method('installAppVersion');
 		$mocks['notifier']->expects($this->never())->method('notifySuccess');
 		$mocks['notifier']->expects($this->never())->method('notifyFailure');
@@ -251,7 +251,7 @@ final class AutoUpdateJobTest extends TestCase {
 			'hasError' => false,
 		]);
 		$mocks['candidateSelector']->method('select')->willReturn('2.3.4');
-		$mocks['attemptLedger']->method('hasAttempted')->with('openregister', '2.3.4')->willReturn(true);
+		$mocks['attemptLedger']->method('hasAttempted')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister', '2.3.4'], $args) ?? true);
 		$mocks['installerService']->expects($this->never())->method('installAppVersion');
 
 		$job = $this->buildJob($mocks, $this->timeFactory());
@@ -646,7 +646,7 @@ final class AutoUpdateJobTest extends TestCase {
 		file_put_contents($path, $json);
 		register_shutdown_function(static fn () => @unlink($path));
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->with(PolicySource::SYSTEM_KEY, '')->willReturn($path);
+		$config->method('getSystemValueString')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([PolicySource::SYSTEM_KEY, ''], $args) ?? $path);
 
 		return new PolicySource($config, $policyStore, $settingsStore);
 	}
@@ -735,7 +735,7 @@ final class AutoUpdateJobTest extends TestCase {
 		$mocks['candidateSelector']->method('select')->willReturn('2.3.4');
 		$mocks['attemptLedger']->method('hasAttempted')->willReturn(false);
 		$mocks['checkRunner'] = $this->createMock(CheckRunner::class);
-		$mocks['checkRunner']->method('matches')->with('openregister')->willReturn($checkMatches);
+		$mocks['checkRunner']->method('matches')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister'], $args) ?? $checkMatches);
 
 		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));

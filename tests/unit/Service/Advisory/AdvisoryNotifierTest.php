@@ -55,7 +55,7 @@ final class AdvisoryNotifierTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn([$user]);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('get')->with('admin')->willReturn($group);
+		$groupManager->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $group);
 
 		return $groupManager;
 	}

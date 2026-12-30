@@ -48,12 +48,10 @@ final class ReactivationReporterTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $group);
 
 		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('linkToRouteAbsolute')
-			->with('settings.AdminSettings.index', ['section' => 'versioniq'])
-			->willReturn('https://cloud.example/settings/admin/versioniq');
+		$urls->method('linkToRouteAbsolute')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['settings.AdminSettings.index', ['section' => 'versioniq']], $args) ?? 'https://cloud.example/settings/admin/versioniq');
 
 		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturnCallback(function (): INotification {

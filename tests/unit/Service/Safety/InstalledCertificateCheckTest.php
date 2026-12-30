@@ -26,9 +26,12 @@ use PHPUnit\Framework\TestCase;
 final class InstalledCertificateCheckTest extends TestCase {
 	public function testAnAppWithoutAFolderHasNoSerialAndIsLeftOutOfTheCheck(): void {
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getAppInstalledVersions')->with(false)->willReturn(['ghost' => '1.0.0']);
+		$apps->method('getAppInstalledVersions')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([false], $args) ?? ['ghost' => '1.0.0']);
 		$apps->method('isShipped')->willReturn(false);
-		$apps->method('getAppPath')->with('ghost')->willThrowException(new AppPathNotFoundException('ghost'));
+		$apps->method('getAppPath')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals(['ghost'], $args);
+			throw new AppPathNotFoundException('ghost');
+		});
 		$bindings = $this->createMock(SourceBindingStore::class);
 		$bindings->method('get')->willReturn(null);
 		// Never consulted: there is no serial to look up.

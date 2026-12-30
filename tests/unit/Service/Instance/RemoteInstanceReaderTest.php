@@ -88,7 +88,7 @@ final class RemoteInstanceReaderTest extends TestCase {
 		$clients->method('newClient')->willReturn($client);
 
 		$system = $this->createMock(IConfig::class);
-		$system->method('getSystemValueBool')->with('allow_local_remote_servers', false)->willReturn($allowLocal);
+		$system->method('getSystemValueBool')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['allow_local_remote_servers', false], $args) ?? $allowLocal);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default);

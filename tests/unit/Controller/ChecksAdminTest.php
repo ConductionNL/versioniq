@@ -70,7 +70,7 @@ class ChecksAdminTest extends TestCase {
 
 	public function testASignedInUserOutsideTheAdminGroupIsNotAnAdmin(): void {
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('bob')->willReturn(false);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['bob'], $args) ?? false);
 
 		$this->assertFalse($this->guard($this->session('bob'), $groups)->ask());
 	}

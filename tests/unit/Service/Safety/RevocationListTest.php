@@ -334,9 +334,9 @@ final class RevocationListTest extends TestCase {
 			return $file;
 		});
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with(RevocationList::FOLDER)->willReturn($folder);
+		$appData->method('getFolder')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([RevocationList::FOLDER], $args) ?? $folder);
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('versioniq')->willReturn($appData);
+		$factory->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq'], $args) ?? $appData);
 
 		return $factory;
 	}

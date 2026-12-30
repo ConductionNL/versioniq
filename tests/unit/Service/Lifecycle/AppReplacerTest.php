@@ -65,7 +65,7 @@ final class AppReplacerTest extends TestCase {
 	}
 
 	public function testASuccessfulInstallEnablesTheSuccessorThenDisablesTheOldAppAndAuditsIt(): void {
-		$this->successors->method('offerFor')->with('oldname')->willReturn(self::OFFER);
+		$this->successors->expects($this->atLeastOnce())->method('offerFor')->with('oldname')->willReturn(self::OFFER);
 		$this->installer->expects($this->once())->method('installAppVersion')
 			->with($this->callback(static fn (InstallRequest $request): bool => $request->target->appId === 'newname'
 				&& $request->target->version === '1.0.0'

@@ -28,7 +28,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 final class InstallVersionTest extends TestCase {
 	public function testSelfManagementIsRefusedWithoutCallingInstallAppVersion(): void {
 		$installer = $this->createMock(InstallerService::class);
-		$installer->method('isManageableApp')->with('versioniq')->willReturn(false);
+		$installer->expects(self::atLeastOnce())->method('isManageableApp')->with('versioniq')->willReturn(false);
 		$installer->expects(self::never())->method('installAppVersion');
 
 		$tester = new CommandTester(new InstallVersion($installer));
