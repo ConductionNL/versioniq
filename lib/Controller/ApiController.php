@@ -634,7 +634,7 @@ class ApiController extends OCSController {
 		$sourceOverride = ($source !== null && trim($source) !== '') ? trim($source) : null;
 
 		$result = $this->install->installerService->getAppVersions($appId, $sourceOverride);
-		$statusCode = $result['statusCode'] ?? Http::STATUS_OK;
+		$statusCode = $result['statusCode'];
 		unset($result['statusCode'], $result['hasError']);
 
 		/** @psalm-suppress InvalidReturnStatement Dynamic status passthrough — see the docblock. */
@@ -814,7 +814,7 @@ class ApiController extends OCSController {
 		$request = $this->installRequest($fields, $target);
 		$this->startProgress($fields->progressToken);
 		$result = $this->install->installerService->installAppVersion($request);
-		$this->install->progress?->finish(($result['statusCode'] ?? 500) < 400 ? (string)($result['payload']['status'] ?? 'installed') : 'failed');
+		$this->install->progress?->finish($result['statusCode'] < 400 ? (string)($result['payload']['status'] ?? 'installed') : 'failed');
 		$echo = ['requestedVersion' => $target->version, 'routeVersion' => $version] + self::deprecationNotice($fields, $request);
 
 		/** @psalm-suppress InvalidReturnStatement Dynamic status passthrough — see the docblock. */
@@ -945,16 +945,18 @@ class ApiController extends OCSController {
 	 *
 	 * @param array{statusCode:int, payload:array<string, mixed>} $result The installer's result.
 	 * @param array<string, string> $echo The request fields to echo.
+	 *
+	 * @return DataResponse<Http::STATUS_*, array<string, mixed>, array<string, mixed>>
 	 */
 	private function installResponse(array $result, array $echo): DataResponse {
-		$payload = $result['payload'] ?? [];
+		$payload = $result['payload'];
 		foreach ($echo as $key => $value) {
 			$payload[$key] = $value;
 		}
 
 		return new DataResponse(
 			$payload,
-			$this->toHttpStatus($result['statusCode'] ?? Http::STATUS_INTERNAL_SERVER_ERROR, Http::STATUS_INTERNAL_SERVER_ERROR)
+			$this->toHttpStatus($result['statusCode'], Http::STATUS_INTERNAL_SERVER_ERROR)
 		);
 	}
 
@@ -1446,12 +1448,12 @@ class ApiController extends OCSController {
 		// level change from an older client never drops the approval step.
 		$approval = $this->readBinaryBool(
 			$requireApproval === '' ? '0' : $requireApproval,
-			$this->autoUpdate->policyStore->get($appId)?->requireApproval ?? false,
+			$this->autoUpdate->policyStore->get($appId)->requireApproval ?? false,
 		);
 		// Left out, the switch keeps its stored value (pinning-ranges-and-skips).
 		$holdManual = $this->readBinaryBool(
 			$holdManual ?? $this->rawParam('holdManual'),
-			$this->autoUpdate->policyStore->get($appId)?->holdManual ?? false
+			$this->autoUpdate->policyStore->get($appId)->holdManual ?? false
 		);
 		$minAgeDays = $this->optionalMinAgeDays();
 		if ($minAgeDays === false) {

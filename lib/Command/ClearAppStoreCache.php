@@ -45,7 +45,6 @@ class ClearAppStoreCache extends Command {
 	 * @spec openspec/specs/version-management/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		/** @var string|null $app */
 		$app = $input->getArgument('app');
 		$app = is_string($app) && $app !== '' ? $app : null;
 		$removed = $this->cache->clear($app);

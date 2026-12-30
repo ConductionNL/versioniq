@@ -62,7 +62,7 @@ class PolicyStore {
 	 * @spec openspec/specs/auto-update-policies/spec.md
 	 */
 	public function levelFor(string $appId): string {
-		return $this->get($appId)?->level ?? Policy::LEVEL_NONE;
+		return $this->get($appId)->level ?? Policy::LEVEL_NONE;
 	}
 
 	/**
@@ -71,7 +71,7 @@ class PolicyStore {
 	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	 */
 	public function effectiveLevelFor(string $appId): string {
-		return $this->get($appId)?->level ?? $this->defaultLevel();
+		return $this->get($appId)->level ?? $this->defaultLevel();
 	}
 
 	/**

@@ -102,7 +102,7 @@ class DiscoveryAggregator {
 			$results[$index]['marks'] = array_values(array_intersect(PublisherTrust::MARKS, $marks));
 		}
 
-		return array_values($results);
+		return $results;
 	}
 
 	/**
@@ -133,7 +133,7 @@ class DiscoveryAggregator {
 			$results[$index]['similarTo'] = $similar;
 		}
 
-		return array_values($results);
+		return $results;
 	}
 
 	/**

@@ -65,8 +65,8 @@ class ListUpdates extends Command {
 			return $this->neverChecked($output);
 		}
 
-		$view = $this->view(['updates' => $snapshot['updates'], 'checkedAt' => $snapshot['checkedAt']], (bool)$input->getOption('outside-policy'));
-		if ((bool)$input->getOption('json')) {
+		$view = $this->view(['updates' => $snapshot['updates'], 'checkedAt' => $snapshot['checkedAt']], $input->getOption('outside-policy'));
+		if ($input->getOption('json')) {
 			$output->writeln(json_encode($view, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 		} else {
 			$this->printTable($output, $view);
@@ -79,7 +79,7 @@ class ListUpdates extends Command {
 	 * Sweeps and stores a fresh snapshot first when --refresh is given.
 	 */
 	private function refreshIfAsked(InputInterface $input): void {
-		if ((bool)$input->getOption('refresh')) {
+		if ($input->getOption('refresh')) {
 			$this->recorder->record($this->availabilityService->sweep(self::REFRESH_BUDGET_SECONDS, $this->recorder->followed()), $this->time->getTime());
 		}
 	}
@@ -161,7 +161,7 @@ class ListUpdates extends Command {
 	 */
 	private function statusOf(array $entry): string {
 		if (is_string($entry['error'] ?? null)) {
-			return 'not checked: ' . (string)$entry['error'];
+			return 'not checked: ' . $entry['error'];
 		}
 		if (($entry['updateAvailable'] ?? false) === true) {
 			return (string)($entry['newestCompatibleVersion'] ?? '');

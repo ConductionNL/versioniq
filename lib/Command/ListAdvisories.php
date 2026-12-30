@@ -77,7 +77,7 @@ class ListAdvisories extends Command {
 
 		$rows = self::onlyApp($rows, $input->getOption('app'));
 
-		if ((bool)$input->getOption('json')) {
+		if ($input->getOption('json')) {
 			$output->writeln(json_encode([
 				'compliance' => $compliance,
 				'checkedAt' => $snapshot['checkedAt'],
@@ -88,7 +88,7 @@ class ListAdvisories extends Command {
 			$this->printTable($output, $rows);
 		}
 
-		return (bool)$input->getOption('check') ? self::exitCode($compliance['status']) : 0;
+		return $input->getOption('check') ? self::exitCode($compliance['status']) : 0;
 	}
 
 	/**

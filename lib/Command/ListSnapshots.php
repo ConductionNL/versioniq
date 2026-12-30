@@ -46,7 +46,7 @@ class ListSnapshots extends Command {
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$index = $this->store->index();
-		if ((bool)$input->getOption('json')) {
+		if ($input->getOption('json')) {
 			$output->writeln(json_encode($index, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 
 			return InstallExitCode::OK;

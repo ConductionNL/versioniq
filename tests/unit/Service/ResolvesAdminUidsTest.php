@@ -13,13 +13,13 @@ use OCA\Versioniq\Service\ResolvesAdminUids;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The uids of the admin group, each once, in group order.
  */
-#[CoversClass(ResolvesAdminUids::class)]
+#[CoversTrait(ResolvesAdminUids::class)]
 final class ResolvesAdminUidsTest extends TestCase {
 	private function user(string $uid): IUser {
 		$user = $this->createMock(IUser::class);

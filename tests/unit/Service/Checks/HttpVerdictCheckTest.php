@@ -17,6 +17,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IConfig;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -85,9 +86,7 @@ final class HttpVerdictCheckTest extends TestCase {
 		$this->assertSame(['passed' => true, 'detail' => 'HTTP 204'], $this->check()->run($this->verdict('https://ok.example/c'), $this->subject()));
 	}
 
-	/**
-	 * @dataProvider provideFailingStatuses
-	 */
+	#[DataProvider('provideFailingStatuses')]
 	public function testAnythingOutsideTheTwoHundredsFails(int $status): void {
 		$this->allowLocal(false);
 		$this->clientAnswering($status);

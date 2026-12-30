@@ -90,7 +90,6 @@ final class AutoUpdateSchedule {
 		}
 
 		/**
-		 * @var array-key $kind
 		 * @var mixed $entry
 		 */
 		foreach ($value as $kind => $entry) {
@@ -198,6 +197,8 @@ final class AutoUpdateSchedule {
 
 	/**
 	 * The window's openings that have not started yet, daily from the next one up to the horizon.
+	 *
+	 * @return \DatePeriod<\DateTimeImmutable, \DateTimeImmutable>
 	 */
 	private static function upcomingOpenings(string $window, \DateTimeImmutable $now): \DatePeriod {
 		[$hour, $minute] = array_map('intval', explode(':', explode('-', trim($window))[0]));
@@ -212,10 +213,12 @@ final class AutoUpdateSchedule {
 
 	/**
 	 * The first of `$openings` on which `$kind` is due, or null.
+	 *
+	 * @param \DatePeriod<\DateTimeImmutable, \DateTimeImmutable> $openings
 	 */
 	private function firstDueOpening(string $kind, \DatePeriod $openings): ?\DateTimeImmutable {
 		foreach ($openings as $opening) {
-			if ($opening instanceof \DateTimeImmutable && $this->isDue($kind, $opening)) {
+			if ($this->isDue($kind, $opening)) {
 				return $opening;
 			}
 		}

@@ -453,7 +453,7 @@ class ExternalReleaseInstallerService {
 		]);
 
 		$previousPath = $this->previousAppPath($run->request->appId);
-		$destination = $previousPath ?? AppsRoot::writablePath() . '/' . $run->request->appId;
+		$destination = $previousPath ?? AppsRoot::folderOf($run->request->appId);
 
 		if (!is_dir(dirname($destination))) {
 			throw new Exception('Could not resolve app install folder.');
@@ -938,7 +938,7 @@ class ExternalReleaseInstallerService {
 
 		$l = Server::get(IFactory::class)->get('core');
 		$info = $this->appManager->getAppInfoByPath($infoXml, $l->getLanguageCode());
-		if (!is_array($info) || ($info['id'] ?? null) !== $request->appId) {
+		if (!is_array($info) || $info['id'] !== $request->appId) {
 			throw new Exception('appinfo/info.xml could not be loaded by app manager.');
 		}
 		/** @var array<string, mixed> $info */

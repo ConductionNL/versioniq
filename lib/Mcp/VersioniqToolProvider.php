@@ -143,11 +143,11 @@ class VersioniqToolProvider implements IMcpToolProvider {
 		$apps = [];
 		foreach ($this->installer->getInstalledApps() as $app) {
 			$apps[] = [
-				'id' => (string)($app['id'] ?? ''),
-				'name' => (string)($app['label'] ?? ($app['id'] ?? '')),
-				'installedVersion' => isset($app['installedVersion']) ? (string)$app['installedVersion'] : null,
-				'state' => (string)($app['state'] ?? ''),
-				'source' => isset($app['boundSourceId']) ? (string)$app['boundSourceId'] : null,
+				'id' => $app['id'] ?? '',
+				'name' => $app['label'] ?? ($app['id'] ?? ''),
+				'installedVersion' => $app['installedVersion'] ?? null,
+				'state' => $app['state'] ?? '',
+				'source' => $app['boundSourceId'] ?? null,
 			];
 		}
 
@@ -160,7 +160,7 @@ class VersioniqToolProvider implements IMcpToolProvider {
 	 *
 	 * @param string|null $severity The severity, or null for all.
 	 *
-	 * @return array{advisories: array<string, mixed>, checkedAt: mixed}
+	 * @return array{advisories: array<string, mixed>, checkedAt: ?int, failedAt?: ?int, status?: ?string, errors?: list<string>} The stored results in full, or with a severity only the advisories and when they were checked.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/tasks.md#task-1.3
 	 */
@@ -173,16 +173,34 @@ class VersioniqToolProvider implements IMcpToolProvider {
 		$wanted = strtolower($severity);
 		$kept = [];
 		foreach ($stored['advisories'] as $key => $result) {
-			$matching = array_values(array_filter(
-				(array)($result['advisories'] ?? []),
-				static fn (mixed $advisory): bool => is_array($advisory) && strtolower((string)($advisory['severity'] ?? '')) === $wanted
-			));
+			if (is_array($result) === false) {
+				continue;
+			}
+
+			$matching = self::advisoriesOfSeverity($result, $wanted);
 			if ($matching !== []) {
-				$kept[$key] = array_replace((array)$result, ['advisories' => $matching]);
+				$kept[$key] = array_replace($result, ['advisories' => $matching]);
 			}
 		}
 
 		return ['advisories' => $kept, 'checkedAt' => $stored['checkedAt']];
+	}
+
+	/**
+	 * The advisories of one app's result that carry the given severity.
+	 *
+	 * @param array<array-key, mixed> $result The app's stored result.
+	 * @param string $wanted The severity, lower case.
+	 *
+	 * @return list<mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/tasks.md#task-1.3
+	 */
+	private static function advisoriesOfSeverity(array $result, string $wanted): array {
+		return array_values(array_filter(
+			(array)($result['advisories'] ?? []),
+			static fn (mixed $advisory): bool => is_array($advisory) && strtolower((string)($advisory['severity'] ?? '')) === $wanted
+		));
 	}
 
 	/**
@@ -226,16 +244,15 @@ class VersioniqToolProvider implements IMcpToolProvider {
 	/**
 	 * Why an advisory result names no version to move to.
 	 *
-	 * @param array<string, mixed> $result The stored result for one app.
+	 * @param array<array-key, mixed> $result The stored result for one app.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/tasks.md#task-1.3
 	 */
 	private static function noRecommendationReason(array $result): string {
-		$error = $result['error'] ?? null;
-		if (is_string($error) && $error !== '') {
-			return 'The advisory check could not finish for this app: ' . $error;
+		if (isset($result['error']) && is_string($result['error']) && $result['error'] !== '') {
+			return 'The advisory check could not finish for this app: ' . $result['error'];
 		}
 
 		return match ($result['state'] ?? null) {
@@ -257,11 +274,7 @@ class VersioniqToolProvider implements IMcpToolProvider {
 	private function listVersions(string $appId): array {
 		$listing = $this->installer->getAppVersions($appId);
 		$versions = [];
-		foreach ((array)($listing['versions'] ?? []) as $version) {
-			if (!is_array($version)) {
-				continue;
-			}
-
+		foreach (self::arrayRows($listing['versions']) as $version) {
 			$versions[] = [
 				'version' => (string)($version['version'] ?? ''),
 				'serverCompatible' => $version['serverCompatible'] ?? null,
@@ -272,14 +285,28 @@ class VersioniqToolProvider implements IMcpToolProvider {
 		$answer = [
 			'appId' => $appId,
 			'installedVersion' => $listing['installedVersion'] ?? null,
-			'source' => $listing['source'] ?? null,
+			'source' => $listing['source'],
 			'versions' => $versions,
 		];
-		if (isset($listing['error']) && is_string($listing['error'])) {
+		if (array_key_exists('error', $listing)) {
 			$answer['error'] = $listing['error'];
 		}
 
 		return $answer;
+	}
+
+	/**
+	 * The rows of a listing that are arrays; a source can break its declared
+	 * row shape, so anything else is skipped rather than read.
+	 *
+	 * @param list<mixed> $rows The listed rows.
+	 *
+	 * @return list<array<array-key, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/tasks.md#task-1.3
+	 */
+	private static function arrayRows(array $rows): array {
+		return array_values(array_filter($rows, 'is_array'));
 	}
 
 	/**

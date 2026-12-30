@@ -71,7 +71,7 @@ class ReleaseSweepRecorder implements ReleaseSweepRecorderInterface {
 		$previous = $this->store->read();
 		$this->store->save($updates, $checkedAt);
 
-		$events = (new ReleaseEventDetector($checkedAt))->detect($previous['updates'] ?? [], $updates);
+		$events = (new ReleaseEventDetector($checkedAt))->detect($previous['updates'], $updates);
 		if ($events !== []) {
 			$this->notifier->notifyReleases($events);
 		}

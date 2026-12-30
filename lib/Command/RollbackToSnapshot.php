@@ -75,13 +75,13 @@ class RollbackToSnapshot extends Command {
 			return InstallExitCode::BAD_ARGUMENTS;
 		}
 
-		$movePins = (bool)$input->getOption('move-pins');
+		$movePins = $input->getOption('move-pins');
 		$steps = $this->plans->planFor($snapshot);
 		$output->writeln(sprintf('Plan to roll back to snapshot %s (%s, %s):', $snapshot->id, $snapshot->takenAt, $snapshot->reason));
 		$this->printPlan($output, $steps);
 		$runnable = self::runnable($steps, $movePins);
 
-		if ((bool)$input->getOption('dry-run')) {
+		if ($input->getOption('dry-run')) {
 			return $this->exitCode($this->runner->run($steps, new RunMode(true, $movePins, true, fn (array $outcome) => $this->printCheck($output, $outcome))));
 		}
 		$refused = $this->refusal($input, $output, $runnable);
@@ -89,7 +89,7 @@ class RollbackToSnapshot extends Command {
 			return $refused;
 		}
 
-		$mode = new RunMode(false, $movePins, (bool)$input->getOption('continue'), fn (array $outcome) => $this->printOutcome($output, $outcome));
+		$mode = new RunMode(false, $movePins, $input->getOption('continue'), fn (array $outcome) => $this->printOutcome($output, $outcome));
 
 		return $this->runPlan($output, $snapshot, $steps, $mode);
 	}
@@ -172,7 +172,7 @@ class RollbackToSnapshot extends Command {
 
 			return InstallExitCode::OK;
 		}
-		if (!(bool)$input->getOption('yes') && !$this->confirmed($input, $output, $runnable)) {
+		if (!$input->getOption('yes') && !$this->confirmed($input, $output, $runnable)) {
 			$output->writeln('Cancelled; nothing changed.');
 
 			return InstallExitCode::BAD_ARGUMENTS;

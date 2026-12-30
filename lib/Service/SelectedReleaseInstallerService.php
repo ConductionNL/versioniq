@@ -620,7 +620,7 @@ class SelectedReleaseInstallerService {
 	private function validatedInfo(string $appId, string $appPath): array {
 		$l = $this->getL10n()->get('core');
 		$info = $this->getAppManager()->getAppInfoByPath($appPath . '/appinfo/info.xml', $l->getLanguageCode());
-		if (!is_array($info) || ($info['id'] ?? null) !== $appId) {
+		if (!is_array($info) || $info['id'] !== $appId) {
 			throw $this->unreadableInfo($appId, $l);
 		}
 		/** @var array<string, mixed> $info */
@@ -1040,7 +1040,7 @@ class SelectedReleaseInstallerService {
 			$previousPath = null;
 		}
 
-		$destination = $previousPath ?? AppsRoot::writablePath() . '/' . $run->appId;
+		$destination = $previousPath ?? AppsRoot::folderOf($run->appId);
 
 		if (!is_dir(dirname($destination))) {
 			throw new Exception('Could not resolve app install folder.');

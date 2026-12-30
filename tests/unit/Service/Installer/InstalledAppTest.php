@@ -42,4 +42,15 @@ final class InstalledAppTest extends TestCase {
 		/** @psalm-suppress InaccessibleProperty */
 		$app->version = '6.0.0';
 	}
+
+	public function testWithVersionKeepsEverythingElse(): void {
+		$app = new InstalledApp('calendar', '/apps/calendar', ['id' => 'calendar'], '', 'yes', 'appstore');
+
+		$later = $app->withVersion('5.2.0');
+
+		self::assertSame('5.2.0', $later->version);
+		self::assertSame('', $app->version);
+		self::assertSame('/apps/calendar', $later->appPath);
+		self::assertSame('appstore', $later->sourceId);
+	}
 }
