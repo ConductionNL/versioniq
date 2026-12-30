@@ -129,7 +129,7 @@ class AutoUpdateJob extends TimedJob {
 
 		$zoneName = $this->stores->settingsStore->getTimeZoneName();
 		$now = $this->time->getDateTime('now', new \DateTimeZone($zoneName !== '' ? $zoneName : 'UTC'));
-		$window = $file?->window ?? $this->stores->settingsStore->getWindow();
+		$window = $file->window ?? $this->stores->settingsStore->getWindow();
 		if (!AutoUpdateWindow::isWithin($window, $now)) {
 			// Outside the configured window — see "Disabled or outside the
 			// window is a no-op".
@@ -242,7 +242,7 @@ class AutoUpdateJob extends TimedJob {
 		$checkedAt = $snapshot['checkedAt'] ?? null;
 
 		return [
-			'rows' => is_array($snapshot['advisories'] ?? null) ? $snapshot['advisories'] : [],
+			'rows' => $snapshot['advisories'],
 			'fresh' => SecurityCandidate::isFresh(
 				is_int($checkedAt) ? $checkedAt : null,
 				$this->time->getTime(),
@@ -404,7 +404,7 @@ class AutoUpdateJob extends TimedJob {
 	 * @return array<string, string>
 	 */
 	private function levelsByApp(?PolicyFileContents $file): array {
-		$levels = $file?->policies ?? PolicyStore::levelsOf($this->stores->policyStore->all());
+		$levels = $file->policies ?? PolicyStore::levelsOf($this->stores->policyStore->all());
 		$default = $this->defaultLevelFor($file);
 		if ($default === Policy::LEVEL_NONE) {
 			return $levels;
@@ -480,8 +480,8 @@ class AutoUpdateJob extends TimedJob {
 		));
 
 		$at = $this->now();
-		$statusCode = $installResult['statusCode'] ?? Http::STATUS_INTERNAL_SERVER_ERROR;
-		$payload = $installResult['payload'] ?? [];
+		$statusCode = $installResult['statusCode'];
+		$payload = $installResult['payload'];
 		$installed = $statusCode >= Http::STATUS_OK && $statusCode < Http::STATUS_MULTIPLE_CHOICES;
 		$outcome = $installed ? AttemptLedgerInterface::OUTCOME_SUCCESS : AttemptLedgerInterface::OUTCOME_FAILURE;
 		$this->stores->attemptLedger->record($target->appId, $target->version, $outcome, $at);

@@ -56,7 +56,7 @@ class AutoUpdate extends Command {
 	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/cli-commands/spec.md#requirement-dry-run-the-automatic-update-policy-from-the-cli
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		if (!(bool)$input->getOption('dry-run')) {
+		if (!$input->getOption('dry-run')) {
 			$this->errorOutput($output)->writeln('<error>Only --dry-run is supported: the nightly job is the only automatic installer.</error>');
 
 			return 2;
@@ -66,7 +66,7 @@ class AutoUpdate extends Command {
 		$opening = $this->nextOpening();
 		$plan = $this->planner->plan($opening ?? $this->now());
 
-		if ((bool)$input->getOption('json')) {
+		if ($input->getOption('json')) {
 			$output->writeln(json_encode([
 				'autoUpdateEnabled' => $enabled,
 				'plannedFor' => $opening?->format(\DateTimeInterface::ATOM),

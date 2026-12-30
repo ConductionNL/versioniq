@@ -57,7 +57,6 @@ class TriggerDescriber {
 			/** @var mixed $argv */
 			$argv = $_SERVER['argv'] ?? [];
 
-			/** @var list<string> $arguments */
 			$arguments = is_array($argv) ? array_values(array_filter($argv, is_string(...))) : [];
 
 			return self::describeCommand($arguments);

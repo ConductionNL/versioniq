@@ -76,7 +76,7 @@ class OpenApiController extends OCSController {
 	 * `info.version` is the installed app version, which is also what every
 	 * API response carries in `API-Version`.
 	 *
-	 * @return JSONResponse The document, or 404 when it is not installed.
+	 * @return JSONResponse<\OCP\AppFramework\Http::STATUS_OK|\OCP\AppFramework\Http::STATUS_NOT_FOUND, stdClass|array{error: string}, array<string, mixed>> The document, or 404 when it is not installed.
 	 *
 	 * @PublicPage
 	 * @NoCSRFRequired

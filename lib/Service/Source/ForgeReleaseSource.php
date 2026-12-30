@@ -102,10 +102,10 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 
 		$result = $this->fetchReleases($forge, $ownerRepo);
 		if ($result['ok'] === false) {
-			return ['versions' => [], 'error' => $result['error'] ?? $this->forgeName($forge) . ' API request failed.'];
+			return ['versions' => [], 'error' => $result['error']];
 		}
 
-		return ['versions' => $this->dedupeAndSort($this->versionEntries($result['releases'] ?? [], $binding->getAssetPattern())), 'error' => null];
+		return ['versions' => $this->dedupeAndSort($this->versionEntries($result['releases'], $binding->getAssetPattern())), 'error' => null];
 	}
 
 	/**
@@ -283,7 +283,7 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 			return null;
 		}
 
-		return $result['releases'] ?? [];
+		return $result['releases'];
 	}
 
 	/**
@@ -344,16 +344,10 @@ class ForgeReleaseSource implements SourceInterface, AdvisorySourceInterface {
 
 		$result = $this->fetchAdvisories($forge, $ownerRepo);
 		if ($result['ok'] === false) {
-			return ['advisories' => [], 'error' => $result['error'] ?? $this->forgeName($forge) . ' advisory request failed.'];
+			return ['advisories' => [], 'error' => $result['error']];
 		}
 
-		// `releases` is present on every ok:true branch of performFetch, but the
-		// union narrows to optional keys through useToken's generic, so Psalm
-		// sees `releases?:` and a possible null. Reading it defensively is
-		// cheaper than a baseline entry and is correct either way: a body that
-		// arrives without the key yields no advisories rather than a
-		// foreach-over-null warning.
-		return ['advisories' => $this->advisoriesIn($result['releases'] ?? []), 'error' => null];
+		return ['advisories' => $this->advisoriesIn($result['releases']), 'error' => null];
 	}
 
 	/**

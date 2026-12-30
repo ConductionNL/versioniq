@@ -189,13 +189,13 @@ class AutoUpdateDryRunPlanner {
 	 */
 	private function availableVersions(string $appId): ?array {
 		$result = $this->install->installerService->getAppVersions($appId);
-		if (($result['hasError'] ?? false) === true) {
+		if ($result['hasError'] === true) {
 			return null;
 		}
 
 		return array_map(
 			static fn (array $entry): string => $entry['version'],
-			$result['availableVersions'] ?? [],
+			$result['availableVersions'],
 		);
 	}
 }

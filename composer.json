@@ -38,6 +38,15 @@
   },
   "require": {
     "php": "^8.4",
+    "ext-dom": "*",
+    "ext-filter": "*",
+    "ext-libxml": "*",
+    "ext-openssl": "*",
+    "ext-pdo": "*",
+    "ext-simplexml": "*",
+    "ext-xmlwriter": "*",
+    "ext-zip": "*",
+    "ext-zlib": "*",
     "bamarni/composer-bin-plugin": "^1.8"
   },
   "require-dev": {

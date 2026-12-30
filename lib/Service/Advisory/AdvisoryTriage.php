@@ -117,7 +117,7 @@ final class AdvisoryTriage {
 		foreach (array_filter($advisories, 'is_array') as $advisory) {
 			$entry = $this->entryFor(row: $row, advisory: $advisory);
 			if (is_array($entry['assignee'] ?? null) === true) {
-				$advisory['assignee'] = (array)$entry['assignee'];
+				$advisory['assignee'] = $entry['assignee'];
 			}
 
 			if ($this->isActive(dismissal: $entry['dismissal'] ?? null, installed: $row['installedVersion'] ?? null) === true) {
@@ -154,7 +154,7 @@ final class AdvisoryTriage {
 	 * @return array<string, mixed>
 	 */
 	private static function settle(array $row): array {
-		$state = (is_string($row['state'] ?? null) === true) ? (string)$row['state'] : null;
+		$state = (is_string($row['state'] ?? null) === true) ? $row['state'] : null;
 		if ($state === AdvisoryService::STATE_VULNERABLE) {
 			$row['state'] = AdvisoryService::STATE_AVAILABLE;
 			$row['recommendedVersion'] = null;

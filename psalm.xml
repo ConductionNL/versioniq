@@ -37,27 +37,22 @@
 		     the Nextcloud versions this app runs on. Same as the rest of the fleet. -->
 		<MissingOverrideAttribute errorLevel="suppress"/>
 		<ClassMustBeFinal errorLevel="suppress"/>
-		<!-- VersioniqToolProvider is called by OpenRegister through IMcpToolProvider
-		     (registered on RegisterMcpToolProvidersEvent), never from this app, so
-		     psalm cannot follow its private helpers. -->
-		<UnusedMethod>
-			<errorLevel type="suppress">
-				<file name="lib/Mcp/VersioniqToolProvider.php" />
-			</errorLevel>
-		</UnusedMethod>
-		<UnusedProperty>
-			<errorLevel type="suppress">
-				<file name="lib/Mcp/VersioniqToolProvider.php" />
-			</errorLevel>
-		</UnusedProperty>
-		<!-- Same reason: invokeTool() is reached only through IMcpToolProvider. -->
-		<PossiblyUnusedParam>
-			<errorLevel type="suppress">
-				<file name="lib/Mcp/VersioniqToolProvider.php" />
-			</errorLevel>
-		</PossiblyUnusedParam>
 		<!-- warnIfDue() reports the threshold it sent for callers and tests that
 		     want it; the background job that drives it needs no value. -->
+		<!-- A kernel contract lists what an implementation offers. The controllers
+		     still call the concrete classes, so Psalm 7 sees no caller of the
+		     contract's methods; the contract is what a second implementation must meet. -->
+		<PossiblyUnusedMethod>
+			<errorLevel type="suppress">
+				<directory name="lib/Kernel/Contracts" />
+				<file name="lib/Service/Audit/AdminChangeAuditInterface.php" />
+				<!-- PatchPolicy and NotesTranslationRequest are built and called only from
+				     controller actions, which Psalm 7 does not follow from the route attributes. -->
+				<referencedMethod name="OCA\Versioniq\Service\Policy\PatchPolicy::recordedBy" />
+				<referencedMethod name="OCA\Versioniq\Service\Policy\PatchPolicy::changedFrom" />
+				<referencedMethod name="OCA\Versioniq\Service\Release\NotesTranslationRequest::__construct" />
+			</errorLevel>
+		</PossiblyUnusedMethod>
 		<PossiblyUnusedReturnValue>
 			<errorLevel type="suppress">
 				<file name="lib/Kernel/Contracts/ServerEolWarnerInterface.php" />

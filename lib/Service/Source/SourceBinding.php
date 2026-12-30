@@ -351,7 +351,6 @@ final class SourceBinding {
 			static fn (int|string $key): bool => is_string($key) && $key !== 'kind' && $key !== 'boundAt',
 			ARRAY_FILTER_USE_KEY,
 		);
-		/** @var array<string, mixed> $config */
 
 		$boundAt = isset($payload['boundAt']) && is_string($payload['boundAt']) ? $payload['boundAt'] : null;
 

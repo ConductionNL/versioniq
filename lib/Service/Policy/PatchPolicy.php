@@ -278,7 +278,7 @@ final class PatchPolicy {
 	public static function kindOf(string $from, string $to): string {
 		$fromParts = explode('.', ltrim($from, 'vV'));
 		$toParts = explode('.', ltrim($to, 'vV'));
-		if (($fromParts[0] ?? '') !== ($toParts[0] ?? '')) {
+		if ($fromParts[0] !== $toParts[0]) {
 			return self::KIND_MAJOR;
 		}
 

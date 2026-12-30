@@ -49,14 +49,14 @@ class ExportSbom extends Command {
 	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$format = (string)$input->getOption('format');
+		$format = $input->getOption('format');
 		if (!in_array($format, SbomWriter::FORMATS, true)) {
 			$this->errorOutput($output)->writeln('<error>--format must be one of: ' . implode(', ', SbomWriter::FORMATS) . '.</error>');
 			return 1;
 		}
 
 		$json = $this->exporter->export($format);
-		$file = (string)($input->getOption('output') ?? '');
+		$file = $input->getOption('output') ?? '';
 		if ($file === '') {
 			$output->writeln($json, OutputInterface::OUTPUT_RAW);
 			return 0;
