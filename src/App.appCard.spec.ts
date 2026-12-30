@@ -99,6 +99,28 @@ describe('App card', () => {
 		expect(labels('calendar')).toEqual([])
 	})
 
+	// @spec openspec/specs/migration-safety/spec.md#requirement-last-known-good-version-record-mvp
+	it('starts the install flow for the last good version when its rollback button is clicked', async () => {
+		const requested: string[] = []
+		vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+			requested.push(`${init?.method ?? 'GET'} ${String(input)}`)
+			return ocsFetch(input)
+		}))
+		const wrapper = mount(App, { global: { stubs: { CachePanel: true, SourcesPanel: true, TokensPanel: true, IntegrationsPanel: true, InstanceSettingsPanel: true, HistoryPanel: true, DiscoverPanel: true, AdvisoriesPanel: true, TrustedSourcesPanel: true, AutoUpdateOverview: true } } })
+		await flushPromises()
+		requested.length = 0
+
+		const buttons = wrapper.find('[data-app-id="drifted"]').findAll('[data-testid="app-rollback-button"]')
+		await buttons[1].trigger('click')
+		await flushPromises()
+
+		const installs = requested.filter((call) => call.startsWith('POST ') && call.includes('/install'))
+		expect(installs).toHaveLength(1)
+		expect(installs[0]).toContain('/api/app/drifted/versions/0.4.46/install?')
+		expect(installs[0]).toContain('targetVersion=0.4.46')
+		expect(installs[0]).toContain('dryRun=0')
+	})
+
 	it('says a known issue is recorded for the installed version, with each workaround in its tooltip (releases-version-facts D4)', async () => {
 		vi.stubGlobal('fetch', vi.fn(ocsFetch))
 		const wrapper = mount(App, { global: { stubs: { CachePanel: true, SourcesPanel: true, TokensPanel: true, IntegrationsPanel: true, InstanceSettingsPanel: true, HistoryPanel: true, DiscoverPanel: true, AdvisoriesPanel: true, TrustedSourcesPanel: true, AutoUpdateOverview: true } } })
