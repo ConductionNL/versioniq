@@ -141,6 +141,22 @@ final class ExternalChangeReconcilerTest extends TestCase {
 		$this->assertSame([['calendar', ['version' => '5.0.0', 'enabled' => true], '35.0.0']], $handed);
 	}
 
+	public function testANewAppThatArrivesDisabledIsNotHandedToReactivation(): void {
+		$this->seen->method('installedApps')->willReturn([
+			'calendar' => ['version' => '5.0.0', 'enabled' => true],
+			'fresh' => ['version' => '1.0.0', 'enabled' => false],
+		]);
+		$this->seen->method('read')->willReturn([
+			'serverVersion' => '35.0.0',
+			'apps' => ['calendar' => ['version' => '5.0.0', 'enabled' => true]],
+			'disabledByUpdate' => [],
+		]);
+
+		$this->reactivation->expects($this->never())->method('appDisabled');
+
+		$this->reconciler->reconcile();
+	}
+
 	public function testNothingChangedRecordsNothing(): void {
 		$apps = ['calendar' => ['version' => '5.0.0', 'enabled' => true]];
 		$this->seen->method('installedApps')->willReturn($apps);
