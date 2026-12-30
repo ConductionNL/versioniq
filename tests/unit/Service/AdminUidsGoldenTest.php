@@ -20,6 +20,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -32,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryNotifier::class)]
 #[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateNotifier::class)]
 #[CoversClass(\OCA\Versioniq\Service\Pin\PinDriftHandler::class)]
-#[CoversClass(\OCA\Versioniq\Service\ResolvesAdminUids::class)]
+#[CoversTrait(\OCA\Versioniq\Service\ResolvesAdminUids::class)]
 #[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
 final class AdminUidsGoldenTest extends TestCase {
 	use BuildsByParameterName;

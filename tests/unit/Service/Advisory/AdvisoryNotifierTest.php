@@ -24,6 +24,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -131,9 +132,8 @@ final class AdvisoryNotifierTest extends TestCase {
 	 * and none when it does not, and the notifier changes no version.
 	 *
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
-	 *
-	 * @dataProvider recommendedVersions
 	 */
+	#[DataProvider('recommendedVersions')]
 	public function testTheNotificationNamesTheRecommendedVersionWhenKnown(?string $recommended, array $expectedExtra): void {
 		$subjects = [];
 		$notification = $this->createMock(INotification::class);
