@@ -181,9 +181,9 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * @param InstalledAppCard $app
 	 */
 	private function checkableVersion(array $app): ?string {
-		$appId = $app['id'] ?? '';
+		$appId = $app['id'];
 		$installedVersion = $app['installedVersion'] ?? null;
-		if ($appId === '' || ($app['state'] ?? '') === 'notInstalled' || !is_string($installedVersion) || $installedVersion === '') {
+		if ($appId === '' || $app['state'] === 'notInstalled' || !is_string($installedVersion) || $installedVersion === '') {
 			return null;
 		}
 
