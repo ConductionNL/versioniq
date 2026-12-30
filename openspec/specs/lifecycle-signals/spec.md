@@ -53,7 +53,7 @@ The system MUST keep a successor list of `{from, to, source}` entries, shipped w
 
 #### Scenario: An admin moves to a renamed app
 
-@e2e exclude covered by tests/unit/Service/Lifecycle/AppReplacerTest.php::testASuccessfulInstallEnablesTheSuccessorThenDisablesTheOldAppAndAuditsIt and ::testASuccessfulReplaceWritesTwoAuditRows (phpunit: the successor is installed and enabled, the old app is disabled, and the History tab gets an install row and a replace row). The card's button and the password prompt are not driven here.
+@e2e tests/e2e/lifecycle.spec.ts
 
 - **GIVEN** the successor list has `{from: "oldname", to: "newname", source: "appstore"}` and the App Store lists `newname` 1.0.0 for this server
 - **WHEN** an admin clicks "Replace with newname" on the `oldname` card and confirms with their password
