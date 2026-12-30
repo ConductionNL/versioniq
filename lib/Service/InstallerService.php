@@ -171,7 +171,7 @@ class InstallerService implements InstallerServiceInterface {
 	 *
 	 * @param AppLists $lists
 	 * @return InstalledAppCard
-	 * @psalm-suppress InvalidReturnType, InvalidReturnStatement The optional flags (forcedOn, serverTooNew, compatibilityOverridden) are added to the row after the literal.
+	 * @psalm-suppress MoreSpecificReturnType, LessSpecificReturnStatement The optional flags (forcedOn, serverTooNew, compatibilityOverridden) are added to the row after the literal.
 	 */
 	private function appCard(string $appId, array $lists): array {
 		$binding = $this->sources->bindingStore->get($appId);
