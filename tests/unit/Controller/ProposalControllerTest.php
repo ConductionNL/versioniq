@@ -203,7 +203,7 @@ final class ProposalControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-10-01T09:00:00+00:00'));
 

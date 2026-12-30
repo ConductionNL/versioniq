@@ -182,9 +182,10 @@ keep:
 - backport.yml
 - container-image.yml
 - documentation.yml
-- issue-triage.yml
 - openapi.yml
 - openspec-sync.yml
 - pull-request-lint-check.yaml
 - scorecard.yml
 - spec-validation.yml
+triage:
+  app-name: app-versions

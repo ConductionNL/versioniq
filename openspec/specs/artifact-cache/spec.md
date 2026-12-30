@@ -27,7 +27,7 @@ After a successful install, the system MUST store the downloaded archive and its
 
 #### Scenario: Retention prunes oldest
 
-@e2e exclude requires artifact_cache_keep bound + several installs; the prune rule is unit-tested.
+@e2e exclude covered by tests/unit/Service/Cache/ArtifactCacheTest.php::testRetentionPrunesOldestBeyondKeep (phpunit: with keep 3, storing a fourth version removes the oldest and keeps the other three)
 
 - GIVEN `artifact_cache_keep` is 3 and versions 2.1.0, 2.2.0, 2.3.0 are cached
 - WHEN 2.4.0 installs successfully
@@ -35,7 +35,7 @@ After a successful install, the system MUST store the downloaded archive and its
 
 #### Scenario: Cache write failure is non-fatal
 
-@e2e exclude a cache write failure cannot be injected in e2e; the best-effort write is unit-tested.
+@e2e exclude covered by tests/unit/Service/Cache/ArtifactCacheTest.php::testStoreFailureIsLoggedAndNonFatal (phpunit: an unavailable app data folder never throws out of `store()` and is logged as a warning). The install outcome itself is not driven here.
 
 - GIVEN app data is unwritable
 - WHEN an install succeeds
@@ -57,7 +57,7 @@ When an install's source download fails (network error, HTTP error, missing rele
 
 #### Scenario: Tampered cache is discarded
 
-@e2e exclude requires tampering the on-disk cache file; the sha re-check is unit-tested.
+@e2e exclude covered by tests/unit/Service/Cache/ArtifactCacheTest.php::testFetchDiscardsAndReturnsNullOnShaMismatch (phpunit: a cached archive that no longer matches its stored sha256 is discarded and `fetch()` returns null). Returning the original download error is the installer's step and is not asserted here.
 
 - GIVEN the cached 2.3.0 archive no longer matches its stored sha256
 - WHEN the fallback is attempted

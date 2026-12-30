@@ -87,7 +87,7 @@ final class ApiInstallProgressTest extends TestCase {
 
 	public function testAnUnknownTokenIsNotFound(): void {
 		$controller = $this->controller();
-		$this->progress->method('read')->with('nope-nope-nope-nope')->willReturn(null);
+		$this->progress->method('read')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['nope-nope-nope-nope'], $args) ?? null);
 
 		$response = $controller->installProgress('nope-nope-nope-nope');
 
@@ -97,7 +97,7 @@ final class ApiInstallProgressTest extends TestCase {
 	public function testAKnownTokenReturnsItsRecord(): void {
 		$controller = $this->controller();
 		$record = ['stages' => [['name' => 'downloaded', 'startedAt' => 1, 'endedAt' => 2, 'detail' => []]], 'outcome' => null];
-		$this->progress->method('read')->with(self::TOKEN)->willReturn($record);
+		$this->progress->method('read')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([self::TOKEN], $args) ?? $record);
 
 		$response = $controller->installProgress(self::TOKEN);
 

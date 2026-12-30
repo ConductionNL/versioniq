@@ -40,6 +40,8 @@ The system MUST read the end-of-life date of each Nextcloud major from a feed ad
 
 #### Scenario: Admins get a 90-day warning
 
+@e2e exclude covered by tests/unit/BackgroundJob/ServerEolWarningJobTest.php::testEveryAdminIsWarnedOnceAtNinetyDays (phpunit)
+
 - **GIVEN** the running Nextcloud major reaches end of life in 90 days according to the feed
 - **WHEN** the daily warning job runs
 - **THEN** every admin MUST receive one notification naming the major and the date
@@ -57,6 +59,8 @@ The system MUST keep a successor list of `{from, to, source}` entries, shipped w
 - **AND** the History tab MUST show an install row for `newname` and a replace row for `oldname`
 
 #### Scenario: A failed successor install leaves the old app running
+
+@e2e exclude covered by tests/unit/Service/Lifecycle/AppReplacerTest.php::testAFailedSuccessorInstallLeavesTheOldAppEnabled (phpunit)
 
 - **GIVEN** the same successor entry and the `newname` download fails its checksum
 - **WHEN** an admin replaces `oldname`

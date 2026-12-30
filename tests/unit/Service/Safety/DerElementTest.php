@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Safety;
 
 use OCA\Versioniq\Service\Safety\DerElement;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -17,9 +18,9 @@ use UnexpectedValueException;
  * Reading DER elements: short and long lengths, children, a tagged child,
  * integers as hex, and every way the bytes can fail to be a whole element.
  *
- * @covers \OCA\Versioniq\Service\Safety\DerElement
  * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
+#[CoversClass(\OCA\Versioniq\Service\Safety\DerElement::class)]
 final class DerElementTest extends TestCase {
 	public function testASequenceIsWalkedIntoItsChildren(): void {
 		// SEQUENCE { INTEGER 0x00 0x1F, OCTET STRING "ab" }

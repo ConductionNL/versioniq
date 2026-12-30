@@ -1248,7 +1248,8 @@
         "Approved by {user} on {date}": "Goedgekeurd door {user} op {date}",
         "a patch update": "een patch-update",
         "a minor update": "een kleine update",
-        "a major update": "een grote update"
+        "a major update": "een grote update",
+        "%1$s is on version %2$s, which is affected by advisory %3$s. Update to version %4$s.": "%1$s draait op versie %2$s, die door advisory %3$s wordt geraakt. Werk bij naar versie %4$s."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": null

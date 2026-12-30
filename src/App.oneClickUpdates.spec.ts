@@ -111,9 +111,38 @@ async function mountApp () {
 	return wrapper
 }
 
+/**
+ * Installs a stand-in for Nextcloud's password confirmation that is open for
+ * `windowSize` installs after each prompt, and counts the prompts shown.
+ *
+ * @param windowSize How many ensure calls one confirmation covers.
+ */
+function stubPasswordConfirmation (windowSize: number) {
+	const state = { prompts: 0, left: 0 }
+	;(window as unknown as { OC: unknown }).OC = {
+		PasswordConfirmation: {
+			// Each check that finds the window open uses one slot of it.
+			requiresPasswordConfirmation: () => {
+				if (state.left <= 0) {
+					return true
+				}
+				state.left -= 1
+				return false
+			},
+			requirePasswordConfirmation: (callback: () => void) => {
+				state.prompts += 1
+				state.left = windowSize
+				callback()
+			},
+		},
+	}
+	return state
+}
+
 afterEach(() => {
 	vi.unstubAllGlobals()
 	window.localStorage.clear()
+	delete (window as unknown as { OC?: unknown }).OC
 })
 
 describe('one-click updates', () => {
@@ -185,5 +214,34 @@ describe('one-click updates', () => {
 		const rows = wrapper.find('[data-dialog="Update all apps"]')
 		expect(rows.find('[data-testid="update-all-row-calendar"]').text()).toContain('Failed (checksum): Re-download the release')
 		expect(rows.find('[data-testid="update-all-row-openregister"]').text()).toContain('Updated to 2.4.1')
+	})
+
+	it('asks for the password once for the whole run while the confirmation window is open', async () => {
+		const prompts = stubPasswordConfirmation(10)
+		const installs = stubFetch({ calendar: [refused({ category: 'checksum', hint: 'Re-download the release' })] })
+		const wrapper = await mountApp()
+
+		await wrapper.find('[data-testid="update-all-button"]').trigger('click')
+		await flushPromises()
+		await wrapper.find('[data-dialog="Update all apps"]').find('[data-label="Update 2 apps"]').trigger('click')
+		await flushPromises()
+
+		expect(installs).toHaveLength(2)
+		expect(prompts.prompts).toBe(1)
+	})
+
+	it('asks again, and waits for it, when the confirmation window runs out mid-run', async () => {
+		const prompts = stubPasswordConfirmation(1)
+		const installs = stubFetch({})
+		const wrapper = await mountApp()
+
+		await wrapper.find('[data-testid="update-all-button"]').trigger('click')
+		await flushPromises()
+		await wrapper.find('[data-dialog="Update all apps"]').find('[data-label="Update 2 apps"]').trigger('click')
+		await flushPromises()
+
+		// The up-front prompt, then the window (one slot) is used by the first install, so the second asks again.
+		expect(installs).toHaveLength(2)
+		expect(prompts.prompts).toBe(2)
 	})
 })

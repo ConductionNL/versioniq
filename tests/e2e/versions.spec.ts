@@ -82,6 +82,45 @@ test.describe("version listing and release notes", () => {
 		await expect(page.getByText("Current installed")).toBeVisible();
 	});
 
+	// @e2e version-management::view-versions-for-an-app
+	test("every listed version shows its number, release date and whether it runs on this server", async ({
+		page,
+	}) => {
+		await openSettings(page);
+		await chooseApp(page, APP);
+		await versionsLoaded(page);
+
+		// The installed version is stated; safe mode hides older releases, so
+		// switch it off to list the whole source.
+		await expect(page.getByText("Current installed")).toBeVisible();
+		await page.getByRole("checkbox", { name: /Safe mode/ }).uncheck();
+		const toggles = page.getByTestId("changelog-toggle");
+		await expect
+			.poll(async () => toggles.count(), { timeout: 45_000 })
+			.toBeGreaterThan(0);
+
+		const rows = page
+			.locator("li")
+			.filter({ has: page.getByTestId("release-date") });
+		const count = await rows.count();
+		expect(count, "the source lists versions").toBeGreaterThan(0);
+		for (let i = 0; i < Math.min(count, 5); i++) {
+			const row = rows.nth(i);
+			await expect(row.getByTestId("release-date")).toHaveAttribute(
+				"datetime",
+				/^\d{4}-\d{2}-\d{2}/,
+			);
+			await expect(row.getByTestId("server-compat-badge")).toHaveAttribute(
+				"data-compatible",
+				/^(yes|no)$/,
+			);
+			await expect(row).toContainText(/\d+\.\d+\.\d+/);
+		}
+
+		// Restore the safer default for subsequent specs.
+		await page.getByRole("checkbox", { name: /Safe mode/ }).check();
+	});
+
 	test("safe mode hides older releases until it is switched off", async ({
 		page,
 	}) => {

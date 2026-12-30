@@ -11,14 +11,15 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use OCA\Versioniq\Service\AutoUpdate\SecurityHoldStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Why the last run held a security fix back (autoupdate-security-first D1).
  *
- * @covers \OCA\Versioniq\Service\AutoUpdate\SecurityHoldStore
  * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\SecurityHoldStore::class)]
 final class SecurityHoldStoreTest extends TestCase {
 	private string $stored = '';
 

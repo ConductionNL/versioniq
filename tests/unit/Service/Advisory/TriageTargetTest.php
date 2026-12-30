@@ -13,12 +13,12 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisoryTriageStore;
 use OCA\Versioniq\Service\Advisory\TriageTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Advisory\TriageTarget
- * @uses   \OCA\Versioniq\Service\Advisory\AdvisoryTriageStore
- */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\TriageTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageStore::class)]
 final class TriageTargetTest extends TestCase {
 	public function testItCarriesTheTargetAndKeysItLikeTheTriageMap(): void {
 		$target = new TriageTarget(':server', 'GHSA-aaaa-bbbb-cccc', 'alice');

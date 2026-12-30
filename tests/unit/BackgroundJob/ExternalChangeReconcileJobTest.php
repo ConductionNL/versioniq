@@ -21,18 +21,18 @@ use OCA\Versioniq\Service\Reactivation\ReactivationService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\BackgroundJob\ExternalChangeReconcileJob
- * @covers \OCA\Versioniq\Service\Audit\ExternalChangeReconciler
- * @uses \OCA\Versioniq\Service\Audit\SeenStateStore
- * @uses \OCA\Versioniq\Service\Audit\AppVersionChange
- * @uses \OCA\Versioniq\Service\Audit\ChangeOrigin
- * @uses \OCA\Versioniq\Service\Reactivation\DisabledApp
- */
+#[CoversClass(\OCA\Versioniq\BackgroundJob\ExternalChangeReconcileJob::class)]
+#[CoversClass(\OCA\Versioniq\Service\Audit\ExternalChangeReconciler::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\SeenStateStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AppVersionChange::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\ChangeOrigin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Reactivation\DisabledApp::class)]
 final class ExternalChangeReconcileJobTest extends TestCase {
 	private string $stored = '';
 	/** @var list<array{0: string, 1: ?string, 2: ?string}> */
@@ -55,7 +55,10 @@ final class ExternalChangeReconcileJobTest extends TestCase {
 
 			return true;
 		});
-		$config->method('searchValues')->with('installed_version')->willReturn($versions);
+		$config->method('searchValues')->willReturnCallback(function (mixed ...$args) use ($versions): array {
+			$this->assertSame('installed_version', $args[0]);
+			return $versions;
+		});
 
 		$recorder = $this->createMock(ExternalChangeRecorder::class);
 		$recorder->method('recordUpdate')->willReturnCallback(function (AppVersionChange $change, ChangeOrigin $origin): void {

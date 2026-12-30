@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisoryPackageMap;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -19,9 +20,8 @@ use RuntimeException;
  * Unit test for AdvisoryPackageMap when an app's info cannot be read: the
  * app still resolves by id, its display name is simply unknown, the failure
  * is logged at debug level, and the index is built once per instance.
- *
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryPackageMap
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryPackageMap::class)]
 final class AdvisoryPackageMapAppInfoTest extends TestCase {
 	public function testAnUnreadableAppInfoIsLoggedAndTheAppResolvesByIdOnly(): void {
 		$apps = $this->createMock(IAppManager::class);

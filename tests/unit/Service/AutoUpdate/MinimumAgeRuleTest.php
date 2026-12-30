@@ -14,12 +14,11 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 use OCA\Versioniq\Service\AutoUpdate\FirstSeenStore;
 use OCA\Versioniq\Service\AutoUpdate\MinimumAgeRule;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\AutoUpdate\MinimumAgeRule
- * @covers \OCA\Versioniq\Service\AutoUpdate\FirstSeenStore
- */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\MinimumAgeRule::class)]
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\FirstSeenStore::class)]
 class MinimumAgeRuleTest extends TestCase {
 	/** @var array<string, string> In-memory app config. */
 	private array $stored = [];

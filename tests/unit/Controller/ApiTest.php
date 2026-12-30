@@ -58,6 +58,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -142,7 +143,10 @@ final class ApiTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->with($uid)->willReturn(true);
+		$groupManager->method('isAdmin')->willReturnCallback(function (string $checked) use ($uid): bool {
+			$this->assertSame($uid, $checked);
+			return true;
+		});
 
 		return $this->buildByName(ApiController::class, [
 			'appName' => 'versioniq',
@@ -792,9 +796,8 @@ final class ApiTest extends TestCase {
 	/**
 	 * autoupdate-run-batching D4: a cap outside 1 to 50 (per run) or 1 to 200
 	 * (per week) is refused with 400 and nothing is stored.
-	 *
-	 * @dataProvider badCapProvider
 	 */
+	#[DataProvider('badCapProvider')]
 	public function testUpdateAutoUpdateSettingsRefusesACapOutOfRange(string $name, mixed $value): void {
 		$settingsStore = $this->createMock(AutoUpdateSettingsStore::class);
 		$settingsStore->expects($this->never())->method('setMaxPerRun');
@@ -881,9 +884,8 @@ final class ApiTest extends TestCase {
 	/**
 	 * autoupdate-run-batching D2: the whole list is refused with 400 and
 	 * nothing is stored.
-	 *
-	 * @dataProvider badGroupsProvider
 	 */
+	#[DataProvider('badGroupsProvider')]
 	public function testUpdateAutoUpdateGroupsRefusesABadList(mixed $groups, string $message): void {
 		$groupStore = $this->createMock(UpdateGroupStore::class);
 		$groupStore->expects($this->never())->method('replaceAll');
@@ -1291,9 +1293,8 @@ final class ApiTest extends TestCase {
 	/**
 	 * An explicit dryRun that is not 1, true, 0 or false is refused: read as
 	 * false it would turn `debug=1&dryRun=yes` into a real install.
-	 *
-	 * @dataProvider unrecognisedDryRuns
 	 */
+	#[DataProvider('unrecognisedDryRuns')]
 	public function testInstallVersionRefusesAnUnrecognisedDryRun(string $dryRun): void {
 		$request = $this->requestWith(['appId' => 'openregister', 'version' => '2.3.0', 'debug' => '1', 'dryRun' => $dryRun]);
 
@@ -1310,9 +1311,8 @@ final class ApiTest extends TestCase {
 	 * A debug that is not 1, true, 0 or false is refused: read as false,
 	 * `debug=yes` without dryRun would be a real install instead of the
 	 * dry run that debug implies.
-	 *
-	 * @dataProvider unrecognisedDryRuns
 	 */
+	#[DataProvider('unrecognisedDryRuns')]
 	public function testInstallVersionRefusesAnUnrecognisedDebug(string $debug): void {
 		$request = $this->requestWith(['appId' => 'openregister', 'version' => '2.3.0', 'debug' => $debug]);
 
@@ -1431,7 +1431,7 @@ final class ApiTest extends TestCase {
 			'openregister' => new \OCA\Versioniq\Service\Policy\Policy('patch', 'alice', '2026-07-23T00:00:00+00:00'),
 		]);
 		$ledger = $this->createMock(AttemptLedger::class);
-		$ledger->method('blockedVersions')->with('openregister')->willReturn([['version' => '2.3.4', 'at' => '2026-07-22T02:00:00+00:00']]);
+		$ledger->expects($this->atLeastOnce())->method('blockedVersions')->with('openregister')->willReturn([['version' => '2.3.4', 'at' => '2026-07-22T02:00:00+00:00']]);
 
 		$response = $this->buildAdminController($this->createMock(InstallerService::class), $this->createMock(IRequest::class), null, null, null, 'admin', $policyStore, null, null, $ledger)->policies();
 
@@ -1633,7 +1633,7 @@ final class ApiTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->with('admin')->willReturn(true);
+		$groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? true);
 
 		$controller = $this->buildByName(ApiController::class, [
 			'appName' => 'versioniq',
@@ -1735,7 +1735,7 @@ final class ApiTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->with('admin')->willReturn($isAdmin);
+		$groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $isAdmin);
 
 		return $this->buildByName(ApiController::class, [
 			'appName' => 'versioniq',

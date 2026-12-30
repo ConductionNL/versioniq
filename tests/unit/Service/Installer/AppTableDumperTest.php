@@ -16,13 +16,14 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IMigrationStep;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @spec openspec/specs/migration-safety/spec.md#requirement-a-real-install-keeps-a-restorable-backup-of-the-app-folder-and-its-tables
- * @covers \OCA\Versioniq\Service\Installer\AppTableDumper
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\AppTableDumper::class)]
 final class AppTableDumperTest extends TestCase {
 	/** @var list<string> */
 	private array $schemaTables = [];

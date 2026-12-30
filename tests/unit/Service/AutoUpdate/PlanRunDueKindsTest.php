@@ -12,13 +12,13 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 use OCA\Versioniq\Service\AutoUpdate\PlanRun;
 use OCA\Versioniq\Service\AutoUpdate\UpdateType;
 use OCA\Versioniq\Service\Policy\PatchPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\AutoUpdate\PlanRun
- * @uses   \OCA\Versioniq\Service\AutoUpdate\UpdateType
- * @uses   \OCA\Versioniq\Service\Policy\PatchPolicy
- */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\PlanRun::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\UpdateType::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\PatchPolicy::class)]
 final class PlanRunDueKindsTest extends TestCase {
 	private function planRun(): PlanRun {
 		return new PlanRun([], false, PatchPolicy::none());
@@ -48,5 +48,12 @@ final class PlanRunDueKindsTest extends TestCase {
 
 		$this->assertTrue($run->isDue('2.3.0', '2.3.4'));
 		$this->assertFalse($run->withDueKinds([])->isDue('2.3.0', '2.3.4'));
+	}
+
+	public function testAVersionThatIsNotPlainSemverCountsAsAMajorStep(): void {
+		$run = $this->planRun()->withDueKinds([UpdateType::PATCH, UpdateType::MINOR]);
+
+		$this->assertFalse($run->isDue('1.0.0', '1.1.0-beta'));
+		$this->assertFalse($run->isDue('dev', '1.0.0'));
 	}
 }
