@@ -250,6 +250,8 @@ An admin MUST be able to skip one version of an app, with an optional reason, an
 
 #### Scenario: A bad release is skipped and the fix still arrives
 
+@e2e exclude covered by tests/unit/Service/AutoUpdate/AutoUpdatePlannerTest.php::testASkippedVersionIsNotChosenAndTheLaterFixIs and ::testWhenTheOnlyNewerVersionIsSkippedThereIsNoCandidate (phpunit: the nightly plan leaves out the skipped version), and src/components/VersionSkipControl.spec.ts "marks a skipped version with its reason and unskips it" (vitest: the picker marks the skipped version with its reason)
+
 - **GIVEN** `openregister` 2.3.3 is installed with policy `patch`, and the admin skipped 2.3.4 with the reason "breaks the import"
 - **WHEN** the source lists 2.3.4 and 2.3.5 and the nightly job runs inside the window
 - **THEN** the job MUST install 2.3.5 and MUST NOT install 2.3.4

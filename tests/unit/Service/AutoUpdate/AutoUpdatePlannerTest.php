@@ -32,6 +32,7 @@ use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCA\Versioniq\Service\Pin\Pin;
 use OCA\Versioniq\Service\Pin\PinStore;
+use OCA\Versioniq\Service\Pin\SkipList;
 use OCA\Versioniq\Service\Policy\PatchPolicy;
 use OCA\Versioniq\Service\Policy\PatchPolicyStore;
 use OCA\Versioniq\Service\Policy\Policy;
@@ -66,7 +67,7 @@ final class AutoUpdatePlannerTest extends TestCase {
 		$this->groups = $this->createMock(UpdateGroupStore::class);
 	}
 
-	private function planner(?AutoUpdateSettingsStore $settings = null): AutoUpdatePlanner {
+	private function planner(?AutoUpdateSettingsStore $settings = null, ?SkipList $skipList = null): AutoUpdatePlanner {
 		return new AutoUpdatePlanner(
 			new AutoUpdateStores(
 				$this->policies,
@@ -80,6 +81,7 @@ final class AutoUpdatePlannerTest extends TestCase {
 					$this->createMock(SecurityHoldStore::class),
 				),
 				$this->groups,
+				skipList: $skipList,
 			),
 			new AutoUpdateInstall($this->installer, $this->apps, new CandidateSelector(), $this->createMock(CheckRunner::class), $this->createMock(FailureClassifier::class), $this->minimumAgePlanner()),
 			$this->logger,
@@ -128,6 +130,62 @@ final class AutoUpdatePlannerTest extends TestCase {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * What the plan says for `openregister` at 2.3.3 on the patch policy.
+	 *
+	 * @param list<string> $available The versions the source lists.
+	 * @param list<string> $skipped   The versions the admin skipped.
+	 *
+	 * @return array{0: ?string, 1: ?string, 2: ?string} Installed, candidate, reason.
+	 */
+	private function plannedWithSkips(array $available, array $skipped): array {
+		$this->policies->method('all')->willReturn(['openregister' => self::policy(Policy::LEVEL_PATCH)]);
+		$this->installer->method('isManageableApp')->willReturn(true);
+		$this->apps->method('getAppVersion')->willReturn('2.3.3');
+		$this->installer->method('getAppVersions')->willReturn([
+			'availableVersions' => array_map(static fn (string $version): array => ['version' => $version], $available),
+			'hasError' => false,
+		]);
+		$skipList = $this->createMock(SkipList::class);
+		$skipList->method('versions')->willReturn($skipped);
+
+		foreach ($this->planner(null, $skipList)->plan()->members as $member) {
+			if ($member->appId === 'openregister') {
+				return [$member->installedVersion, $member->candidate, $member->reason];
+			}
+		}
+
+		$this->fail('The plan has no member for openregister.');
+	}
+
+	/**
+	 * version-pinning "A bad release is skipped and the fix still arrives": the
+	 * skipped 2.3.4 is not chosen and the later 2.3.5 is.
+	 *
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 */
+	public function testASkippedVersionIsNotChosenAndTheLaterFixIs(): void {
+		$this->assertSame(['2.3.3', '2.3.5', null], $this->plannedWithSkips(['2.3.4', '2.3.5'], ['2.3.4']));
+	}
+
+	/**
+	 * When the only newer version is the skipped one, the run has no candidate.
+	 *
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 */
+	public function testWhenTheOnlyNewerVersionIsSkippedThereIsNoCandidate(): void {
+		$this->assertSame(['2.3.3', null, AutoUpdateMember::REASON_NO_CANDIDATE], $this->plannedWithSkips(['2.3.4'], ['2.3.4']));
+	}
+
+	/**
+	 * Without the skip the same version is the candidate.
+	 *
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 */
+	public function testTheSameVersionIsTheCandidateWhenItIsNotSkipped(): void {
+		$this->assertSame(['2.3.3', '2.3.4', null], $this->plannedWithSkips(['2.3.4'], []));
 	}
 
 	public function testEveryReasonAndAnInstallableApp(): void {
