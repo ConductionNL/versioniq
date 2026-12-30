@@ -97,7 +97,6 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 
 #### Scenario: One-click rollback target
 
-@e2e exclude covered by src/App.appCard.spec.ts "starts the install flow for the last good version when its rollback button is clicked" (vitest: the click sends the standard install request for the last good version). The downgrade dialog and its migration diff are not driven here.
 @e2e tests/e2e/rollback-card.spec.ts
 
 - GIVEN installed 2.6.0 (broken) and `lkg.openregister` = 2.5.0
