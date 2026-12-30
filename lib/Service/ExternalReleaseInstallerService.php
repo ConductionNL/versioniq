@@ -453,7 +453,7 @@ class ExternalReleaseInstallerService {
 		]);
 
 		$previousPath = $this->previousAppPath($run->request->appId);
-		$destination = $previousPath ?? AppsRoot::writablePath() . '/' . $run->request->appId;
+		$destination = $previousPath ?? AppsRoot::folderOf($run->request->appId);
 
 		if (!is_dir(dirname($destination))) {
 			throw new Exception('Could not resolve app install folder.');

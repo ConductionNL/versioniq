@@ -1040,7 +1040,7 @@ class SelectedReleaseInstallerService {
 			$previousPath = null;
 		}
 
-		$destination = $previousPath ?? AppsRoot::writablePath() . '/' . $run->appId;
+		$destination = $previousPath ?? AppsRoot::folderOf($run->appId);
 
 		if (!is_dir(dirname($destination))) {
 			throw new Exception('Could not resolve app install folder.');

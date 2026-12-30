@@ -36,4 +36,22 @@ final class AppsRoot {
 
 		throw new Exception('No writable apps directory found.');
 	}
+
+	/**
+	 * The folder an app installs into under the writable root. The id must have
+	 * the shape of an app id, so it cannot name a path outside the root.
+	 *
+	 * @psalm-taint-escape file
+	 * @psalm-taint-escape include
+	 *
+	 * @throws Exception When the root is not usable, or the id is not an app id.
+	 */
+	public static function folderOf(string $appId): string {
+		$root = self::writablePath();
+		if (!AppIdFormat::isValid($appId)) {
+			throw new Exception('The app id is not valid.');
+		}
+
+		return $root . '/' . $appId;
+	}
 }
