@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
+use Error;
 use OCA\Versioniq\Service\Source\Forge;
 use OCA\Versioniq\Service\Source\ForgeUrls;
 use PHPUnit\Framework\TestCase;
@@ -40,5 +41,22 @@ final class ForgeUrlsTest extends TestCase {
 		);
 
 		self::assertSame(Forge::DIALECT_GITHUB, $urls->dialect);
+	}
+
+	public function testTheAddressesCannotBeChangedAfterwards(): void {
+		$urls = new ForgeUrls(
+			api: 'https://api.example.org',
+			web: 'https://example.org',
+			tokenCreate: 'https://example.org/tokens',
+		);
+
+		try {
+			$urls->api = 'https://elsewhere.example.org';
+			self::fail('The API address of a forge must be read-only.');
+		} catch (Error $e) {
+			self::assertStringContainsString('api', $e->getMessage());
+		}
+
+		self::assertSame('https://api.example.org', $urls->api);
 	}
 }
