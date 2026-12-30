@@ -89,6 +89,11 @@ final class ApiReadEndpointsGoldenTest extends TestCase {
 		return $names;
 	}
 
+	/**
+	 * The `apps` case pins the installed-apps answer an administrator's script reads.
+	 *
+	 * @spec openspec/specs/admin-api/spec.md#scenario-a-script-lists-the-installed-apps
+	 */
 	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$this->calls = [];

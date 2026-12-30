@@ -98,6 +98,7 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 #### Scenario: One-click rollback target
 
 @e2e exclude covered by src/App.appCard.spec.ts "starts the install flow for the last good version when its rollback button is clicked" (vitest: the click sends the standard install request for the last good version). The downgrade dialog and its migration diff are not driven here.
+@e2e tests/e2e/rollback-card.spec.ts
 
 - GIVEN installed 2.6.0 (broken) and `lkg.openregister` = 2.5.0
 - WHEN the admin clicks "Roll back to last known good"
@@ -263,6 +264,9 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 - **THEN** the plan MUST be built from the snapshot of 20 September and MUST say so
 
 #### Scenario: An admin rolls back to a snapshot
+
+@e2e tests/e2e/rollback.spec.ts
+
 - GIVEN an admin took a snapshot between two installs of an app
 - WHEN they roll back to that snapshot
 - THEN the app runs the version the snapshot recorded
