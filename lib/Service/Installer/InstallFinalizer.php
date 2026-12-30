@@ -101,7 +101,7 @@ class InstallFinalizer {
 		// The version is read after activation: an info.xml without one asks the
 		// app manager, which must see the migrated app.
 		$this->activateInstalledCode($appId, $appPath, $info, $output);
-		$app = new InstalledApp($appId, $info, $this->installedVersionOf($info), $enabled, $sourceId);
+		$app = new InstalledApp($appId, $appPath, $info, $this->installedVersionOf($info), $enabled, $sourceId);
 		$this->recordInstalledState($app);
 
 		return $appId;

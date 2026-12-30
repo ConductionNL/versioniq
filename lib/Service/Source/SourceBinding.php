@@ -270,7 +270,7 @@ final class SourceBinding {
 		$binding = $this;
 		/** @var mixed $sha */
 		foreach ($map as $version => $sha) {
-			if (is_string($version) && $version !== ''
+			if (is_string($version) && $version !== '' && is_string($sha)
 				&& preg_match(self::SHA256_PATTERN, strtolower($sha)) === 1) {
 				$binding = $binding->withRecordedSha($version, $sha);
 			}

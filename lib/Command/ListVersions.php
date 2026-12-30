@@ -89,7 +89,7 @@ class ListVersions extends Command {
 	}
 
 	/**
-	 * @param array{installedVersion:?string, availableVersions:list<array{version:string,changelog?:?string,changelogLanguage?:?string,recordedSha?:?string,cachedOffline?:bool,serverCompatible?:?bool,preRelease?:bool,lts?:bool,onChannel?:bool,releasedAt?:?string}>, versions:list<array{version:string,changelog?:?string,changelogLanguage?:?string,recordedSha?:?string,cachedOffline?:bool,lts?:bool,onChannel?:bool,preRelease?:bool,releasedAt?:?string}>, source:string, sourceId:string, channel?:string, error?:string} $result
+	 * @param array{installedVersion:?string, availableVersions:list<array{version:string,changelog?:?string,changelogLanguage?:?string,recordedSha?:?string,cachedOffline?:bool,serverCompatible?:?bool,preRelease?:bool,lts?:bool,onChannel?:bool,releasedAt?:?string}>, versions:list<array{version:string,changelog?:?string,changelogLanguage?:?string,recordedSha?:?string,cachedOffline?:bool,serverCompatible?:?bool,lts?:bool,onChannel?:bool,preRelease?:bool,releasedAt?:?string}>, source:string, sourceId:string, channel?:string, error?:string} $result
 	 */
 	private function renderTable(OutputInterface $output, string $appId, array $result): void {
 		$installedVersion = $result['installedVersion'] ?? null;

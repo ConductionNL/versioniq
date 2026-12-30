@@ -23,6 +23,8 @@ final class InstalledApp {
 	 */
 	public function __construct(
 		public readonly string $appId,
+		/** @psalm-suppress PossiblyUnusedProperty The folder is part of what an installed app carries; a test reads it. */
+		public readonly string $appPath,
 		public readonly array $info,
 		public readonly string $version,
 		public readonly string $enabled,
