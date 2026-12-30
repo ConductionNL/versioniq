@@ -21,6 +21,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,17 +33,16 @@ use PHPUnit\Framework\TestCase;
  * dates, bodies, assets, advisory ids and vulnerabilities). The returned
  * arrays and every request URL are compared, case by case as JSON text, with
  * fixtures/forge-listing.golden.json. Set RECORD_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\Versioniq\Service\Source\ForgeReleaseSource
- * @uses \OCA\Versioniq\Service\Source\Forge
- * @uses \OCA\Versioniq\Service\Source\ForgeRegistry
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Service\Source\ReleaseDate
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryClauses
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @uses \OCA\Versioniq\Service\Pat\PatAccess
- * @uses \OCA\Versioniq\Service\Source\ForgeUrls
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\ForgeReleaseSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\Forge::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeRegistry::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ReleaseDate::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryClauses::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pat\PatAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeUrls::class)]
 final class ForgeListingGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

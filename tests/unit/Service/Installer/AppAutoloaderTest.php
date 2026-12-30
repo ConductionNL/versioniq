@@ -73,7 +73,7 @@ class AppAutoloaderTest extends TestCase {
 			$this->assertSame('OCA\\Other', AppAutoloader::resolveNamespace('myapp', $appManager, ['namespace' => 'Other']));
 			return;
 		}
-		$appManager->method('getAppNamespace')->with('myapp')->willReturn('OCA\\MyApp');
+		$appManager->expects($this->atLeastOnce())->method('getAppNamespace')->with('myapp')->willReturn('OCA\\MyApp');
 
 		$this->assertSame('OCA\\MyApp', AppAutoloader::resolveNamespace('myapp', $appManager, ['namespace' => 'Other']));
 	}

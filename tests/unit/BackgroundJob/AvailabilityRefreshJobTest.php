@@ -17,16 +17,16 @@ use OCA\Versioniq\Service\ReleaseAlert\ReleaseNotifier;
 use OCA\Versioniq\Service\ReleaseAlert\ReleaseSweepRecorder;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\Versioniq\Service\ReleaseAlert\FollowList;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @spec openspec/specs/pending-updates/spec.md
- *
- * @uses \OCA\Versioniq\Service\ReleaseAlert\ReleaseSweepRecorder
- * @uses \OCA\Versioniq\Service\ReleaseAlert\ReleaseEventDetector
- * @uses \OCA\Versioniq\Service\ReleaseAlert\FollowList
  */
+#[UsesClass(\OCA\Versioniq\Service\ReleaseAlert\ReleaseSweepRecorder::class)]
+#[UsesClass(\OCA\Versioniq\Service\ReleaseAlert\ReleaseEventDetector::class)]
+#[UsesClass(\OCA\Versioniq\Service\ReleaseAlert\FollowList::class)]
 final class AvailabilityRefreshJobTest extends TestCase {
 	private function runJob(AvailabilityService $service, AvailabilityResultStore $store, ?LoggerInterface $logger = null, ?FollowList $follows = null): AvailabilityRefreshJob {
 		$time = $this->createMock(ITimeFactory::class);

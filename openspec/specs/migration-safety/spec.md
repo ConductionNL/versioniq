@@ -51,7 +51,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: Diff names the orphaned steps
 
-@e2e exclude the fixture app ships no migrations; MigrationDiffer is unit-tested with fabricated Version*.php fixtures.
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testDiffNamesStepsPresentInInstalledButAbsentFromTarget (phpunit: a step in the installed folder and not in the target is returned by name, from fabricated Version*.php files). The dialog rendering the list is not driven here.
 
 - GIVEN installed 2.5.0 contains `Version2040Date20260101000000.php` and target 2.3.0 does not
 - WHEN a dry-run downgrade to 2.3.0 runs
@@ -60,7 +60,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: No schema drift
 
-@e2e exclude the empty-diff case is unit-tested in MigrationDiffer.
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testDiffIsEmptyWhenMigrationSetsAreIdentical (phpunit: identical migration sets give an empty list). The UI sentence is not driven here.
 
 - GIVEN target and installed ship identical migration sets
 - WHEN the dry-run runs
@@ -115,7 +115,7 @@ Code: `lib/Service/SelectedReleaseInstallerService.php` (`verifyCertificate`, th
 
 #### Scenario: A certificate issued to another app is refused
 
-@e2e exclude needs a release signed by the Nextcloud code-signing root for a different app id, which CI cannot produce.
+@e2e exclude needs a release signed by the Nextcloud code-signing root for a different app id, which CI cannot produce. Covered by SelectedReleaseInstallGoldenTest::testACertificateIssuedToAnotherAppIsRefused (phpunit).
 
 - **GIVEN** an App Store release of `openregister` whose certificate CN is `calendar`
 - **WHEN** the admin installs that version
@@ -124,7 +124,7 @@ Code: `lib/Service/SelectedReleaseInstallerService.php` (`verifyCertificate`, th
 
 #### Scenario: A tampered archive is refused
 
-@e2e exclude needs a store archive altered in transit; the signature step is a single openssl_verify call on the downloaded bytes.
+@e2e exclude needs a store archive altered in transit; the signature step is a single openssl_verify call on the downloaded bytes. Covered by SelectedReleaseInstallGoldenTest::testATamperedArchiveIsRefused (phpunit).
 
 - **GIVEN** a valid certificate and an archive whose bytes do not match the release signature
 - **WHEN** the install verifies the download
@@ -164,11 +164,15 @@ The last-known-good record MUST keep the version that ran before the last succes
 
 #### Scenario: An admin undoes an update made through Versioniq
 
+@e2e exclude covered by src/App.appCard.spec.ts "offers the version before the last install, and the last good version when it differs from both" (vitest: the `dossiq` card offers "Roll back to 0.4.44")
+
 - **GIVEN** Dossiq ran 0.4.44 and an admin updated it to 0.4.48 through Versioniq
 - **WHEN** the admin opens the Apps tab
 - **THEN** the Dossiq card MUST offer "Roll back to 0.4.44"
 
 #### Scenario: Two rollback targets
+
+@e2e exclude covered by src/App.appCard.spec.ts "offers the version before the last install, and the last good version when it differs from both" (vitest: the `drifted` card offers both buttons)
 
 - **GIVEN** the last good version of Dossiq is 0.4.46, `previous` is 0.4.44 and 0.4.48 was put in place outside Versioniq
 - **WHEN** the admin opens the Apps tab
@@ -179,6 +183,8 @@ The last-known-good record MUST keep the version that ran before the last succes
 Before a real install replaces an app, Versioniq MUST keep a backup of the old app folder and of the database tables the app's own migrations created. The backup MUST be kept for the number of days set in `backup.keep_days` (default 14) and then removed. The install result MUST say that a backup was made, its size and until when it is kept. With `backup.keep_days` set to 0 no backup is made and the result MUST say so.
 
 #### Scenario: The install result names the backup
+
+@e2e exclude covered by tests/unit/Service/InstallerRecoveryTest.php::testTheSignedInstallerKeepsABackupAndTheResultNamesIt (phpunit: the result carries the backup with its size and keep-until date) and src/components/InstallResultNotices.spec.ts: names the backup with its size and until when it is kept (vitest: the line reads "Backup made: database and app folder, 182.0 MB, kept until 15 Oct.")
 
 - **GIVEN** `backup.keep_days` is 14
 - **WHEN** an admin updates Dossiq on 1 October
@@ -265,6 +271,8 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An admin sees a large table change before the upgrade
 
+@e2e exclude covered by tests/unit/Service/Installer/MigrationPreviewTest.php::testAnUpgradeListsTheNewStepWithItsTableSize and tests/unit/Service/Installer/TableSizeProbeTest.php::testEachSizeClass (phpunit); the preview runs no migration, see tests/unit/Service/InstallerDryRunSideEffectsTest.php
+
 - **GIVEN** `openregister` 2.3.0 is installed, 2.4.0 ships a step declaring an added index on `openregister_objects`, and that table holds 4,200,000 rows
 - **WHEN** admin `alice` selects 2.4.0 and picks "Preview database changes"
 - **THEN** the panel MUST list that step with "adds an index" on `openregister_objects`, 4,200,000 rows, and "may take long; plan a maintenance window"
@@ -280,11 +288,15 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An upgrade without schema steps
 
+@e2e exclude covered by tests/unit/Service/Installer/MigrationPreviewTest.php::testTheRepairStepsAreListedInOrderWithoutSchemaChanges (phpunit)
+
 - **GIVEN** 2.3.1 ships the same migration steps as 2.3.0
 - **WHEN** alice previews the upgrade to 2.3.1
 - **THEN** the panel MUST say there are no database changes, and list any repair steps
 
 #### Scenario: A script reads the preview
+
+@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testTheJsonOutputCarriesTheMigrationPreview (phpunit)
 
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.0 --dry-run --json`
 - **THEN** stdout MUST carry `migrationPreview` with the steps, their tables and size classes

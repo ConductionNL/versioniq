@@ -10,15 +10,15 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Instance;
 
 use OCA\Versioniq\Service\Instance\PromotionOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The choices an admin makes for one promotion.
  *
- * @covers \OCA\Versioniq\Service\Instance\PromotionOptions
- *
  * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Instance\PromotionOptions::class)]
 final class PromotionOptionsTest extends TestCase {
 	public function testByDefaultNothingIsAcknowledgedAndTheCurrentVersionIsTaken(): void {
 		$options = new PromotionOptions();

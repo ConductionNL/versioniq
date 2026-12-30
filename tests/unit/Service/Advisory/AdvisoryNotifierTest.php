@@ -24,6 +24,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -55,7 +56,7 @@ final class AdvisoryNotifierTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn([$user]);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('get')->with('admin')->willReturn($group);
+		$groupManager->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $group);
 
 		return $groupManager;
 	}
@@ -102,6 +103,11 @@ final class AdvisoryNotifierTest extends TestCase {
 		];
 	}
 
+	/**
+	 * A pinned app with a new advisory raises exactly one admin notification.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md#scenario-a-new-advisory-affecting-a-pinned-version-notifies-the-admin
+	 */
 	public function testFiresNotificationForNewlyVulnerableApp(): void {
 		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturn($this->fluentNotification());
@@ -119,6 +125,57 @@ final class AdvisoryNotifierTest extends TestCase {
 		$fired = $notifier->notifyNewAdvisories($this->vulnerableCorrelation());
 
 		$this->assertSame(1, $fired);
+	}
+
+	/**
+	 * The notification carries the recommended version when the correlation row has one,
+	 * and none when it does not, and the notifier changes no version.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md
+	 */
+	#[DataProvider('recommendedVersions')]
+	public function testTheNotificationNamesTheRecommendedVersionWhenKnown(?string $recommended, array $expectedExtra): void {
+		$subjects = [];
+		$notification = $this->createMock(INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setObject'] as $setter) {
+			$notification->method($setter)->willReturnSelf();
+		}
+		$notification->method('setSubject')->willReturnCallback(
+			function (string $subject, array $parameters) use ($notification, &$subjects): INotification {
+				$subjects[] = [$subject, $parameters];
+
+				return $notification;
+			}
+		);
+		$manager = $this->createMock(IManager::class);
+		$manager->method('createNotification')->willReturn($notification);
+
+		$notifier = $this->buildByName(AdvisoryNotifier::class, [
+			'notificationManager' => $manager,
+			'appConfig' => $this->appConfig(),
+			'groupManager' => $this->groupManagerWithAdmin(),
+			'timeFactory' => $this->timeFactory(),
+			'logger' => $this->createMock(LoggerInterface::class),
+		]);
+		$correlations = $this->vulnerableCorrelation();
+		$correlations['openregister']['recommendedVersion'] = $recommended;
+
+		$this->assertSame(1, $notifier->notifyNewAdvisories($correlations));
+		$this->assertSame(
+			[['pinned_to_vulnerable', ['app' => 'openregister', 'version' => '1.0.5', 'advisory' => 'GHSA-xxxx'] + $expectedExtra]],
+			$subjects
+		);
+	}
+
+	/**
+	 * @return array<string, array{0: ?string, 1: array<string, string>}>
+	 */
+	public static function recommendedVersions(): array {
+		return [
+			'a recommended version is known' => ['1.2.3', ['recommended' => '1.2.3']],
+			'none is known' => [null, []],
+			'an empty one is no version' => ['', []],
+		];
 	}
 
 	public function testDoesNotReNotifyAlreadyNotifiedAdvisory(): void {
@@ -168,6 +225,11 @@ final class AdvisoryNotifierTest extends TestCase {
 		$this->assertSame(0, $notifier->notifyNewAdvisories($clean));
 	}
 
+	/**
+	 * The notifier cannot change a version: it has no installer dependency.
+	 *
+	 * @spec openspec/specs/security-advisory-correlation/spec.md#scenario-a-new-advisory-affecting-a-pinned-version-notifies-the-admin
+	 */
 	public function testNotifierHasNoVersionMutationDependency(): void {
 		// Structural guarantee behind "MUST NOT auto-update or auto-unpin":
 		// AdvisoryNotifier's constructor must not depend on any installer /
@@ -222,7 +284,7 @@ final class AdvisoryNotifierTest extends TestCase {
 			['setApp', 'versioniq'],
 			['setUser', 'alice'],
 			['setObject', 'advisory', 'openregister:GHSA-xxxx'],
-			['setSubject', 'pinned_to_vulnerable', ['app' => 'openregister', 'version' => '', 'advisory' => 'GHSA-xxxx']],
+			['setSubject', 'pinned_to_vulnerable', ['app' => 'openregister', 'version' => '', 'advisory' => 'GHSA-xxxx', 'recommended' => '1.2.3']],
 			['warning', 'AdvisoryNotifier: failed to raise notification', ['app' => 'openregister', 'advisory' => 'GHSA-xxxx', 'message' => 'notifications app is gone']],
 		], $calls);
 	}

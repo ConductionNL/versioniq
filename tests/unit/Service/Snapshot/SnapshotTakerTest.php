@@ -17,19 +17,21 @@ use OCA\Versioniq\Service\Snapshot\SnapshotInstaller;
 use OCA\Versioniq\Service\Snapshot\SnapshotStore;
 use OCA\Versioniq\Service\Snapshot\SnapshotTaker;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Taking a snapshot (install-bulk-rollback design D1/D2): the apps installed
  * now, stored, and one `snapshot` audit row with the id and the reason.
  *
- * @covers \OCA\Versioniq\Service\Snapshot\SnapshotTaker
- * @uses \OCA\Versioniq\Service\Snapshot\SnapshotInstaller
- * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\SnapshotTaker::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\SnapshotInstaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\InstanceSnapshot::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class SnapshotTakerTest extends TestCase {
 	/** @var list<InstanceSnapshot> */
 	private array $saved = [];

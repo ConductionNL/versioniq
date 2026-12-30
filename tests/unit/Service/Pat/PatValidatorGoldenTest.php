@@ -17,6 +17,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -27,14 +29,13 @@ use Psr\Log\LoggerInterface;
  * options, every logged warning and the returned ValidationResult are
  * compared, case by case as JSON text, with fixtures/pat-validate.golden.json.
  * Set RECORD_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\Versioniq\Service\Pat\PatValidator
- * @uses \OCA\Versioniq\Service\Pat\ValidationResult
- * @uses \OCA\Versioniq\Service\Source\Forge
- * @uses \OCA\Versioniq\Service\Source\ForgeRegistry
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Source\ForgeUrls
  */
+#[CoversClass(\OCA\Versioniq\Service\Pat\PatValidator::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pat\ValidationResult::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\Forge::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeRegistry::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeUrls::class)]
 final class PatValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/pat-validate.golden.json';
 

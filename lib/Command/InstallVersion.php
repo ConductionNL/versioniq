@@ -220,13 +220,25 @@ class InstallVersion extends Command {
 	 * the outcome names them.
 	 */
 	private static function renderInstalled(OutputInterface $output, array $payload): void {
-		$output->writeln(sprintf('<info>%s</info>', $payload['message'] ?? 'App installed.'));
+		$output->writeln(sprintf('<info>%s</info>', self::text($payload['message'] ?? null, 'App installed.')));
 		if (isset($payload['toVersion'])) {
-			$output->writeln(sprintf('Version: %s', $payload['toVersion']));
+			$output->writeln(sprintf('Version: %s', self::text($payload['toVersion'], '')));
 		}
 		if (isset($payload['updateType'])) {
-			$output->writeln(sprintf('Update type: %s', $payload['updateType']));
+			$output->writeln(sprintf('Update type: %s', self::text($payload['updateType'], '')));
 		}
+	}
+
+	/**
+	 * A payload value as printable text: scalars and stringable objects as
+	 * they print, anything else (an array, null) as the fallback.
+	 */
+	private static function text(mixed $value, string $fallback): string {
+		if (is_scalar($value) || $value instanceof \Stringable) {
+			return (string)$value;
+		}
+
+		return $fallback;
 	}
 
 	/**
@@ -235,14 +247,14 @@ class InstallVersion extends Command {
 	 */
 	private function renderFailure(OutputInterface $output, int $exitCode, array $payload): void {
 		$error = $this->errorOutput($output);
-		$error->writeln(sprintf('<error>%s</error>', $payload['message'] ?? 'Install failed.'));
+		$error->writeln(sprintf('<error>%s</error>', self::text($payload['message'] ?? null, 'Install failed.')));
 		if (isset($payload['hint']) && is_string($payload['hint']) && $payload['hint'] !== '') {
 			$error->writeln($payload['hint']);
 		}
 		if ($exitCode === self::EXIT_FINALIZE && isset($payload['installStatus'])) {
 			// "8 finalize (check installStatus: reverted vs installed-but-broken,
 			// printed explicitly)" — see design.md.
-			$error->writeln(sprintf('installStatus: %s', $payload['installStatus']));
+			$error->writeln(sprintf('installStatus: %s', self::text($payload['installStatus'], '')));
 		}
 	}
 

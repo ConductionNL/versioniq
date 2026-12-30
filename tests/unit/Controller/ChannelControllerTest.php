@@ -66,7 +66,7 @@ final class ChannelControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('beheerder')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['beheerder'], $args) ?? $admin);
 
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppVersion')->willReturnCallback(

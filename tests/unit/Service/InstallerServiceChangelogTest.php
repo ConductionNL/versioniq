@@ -172,7 +172,7 @@ final class InstallerServiceChangelogTest extends TestCase {
 			['version' => '2.2.0', 'changelog' => null],
 		]);
 		$audit = $this->createMock(AuditEntryMapper::class);
-		$audit->method('countOutcomesByVersion')->with('openregister')->willReturn(['2.3.0' => ['succeeded' => 4, 'failed' => 1]]);
+		$audit->method('countOutcomesByVersion')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister'], $args) ?? ['2.3.0' => ['succeeded' => 4, 'failed' => 1]]);
 
 		$result = $this->service(['outcomes' => new InstallOutcomes($audit)])->getAppVersions('openregister');
 

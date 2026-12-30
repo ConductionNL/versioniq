@@ -32,12 +32,12 @@ final class AppRestorerTest extends TestCase {
 		$calls = [];
 		$tables = ['dossiq_cases' => [['id' => 1]], 'dossiq_notes' => []];
 		$store = $this->createMock(AppBackupStore::class);
-		$store->method('latest')->with('dossiq')->willReturn(self::BACKUP);
+		$store->method('latest')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['dossiq'], array_slice($args, 0, count(['dossiq']))) ?? self::BACKUP);
 		$store->expects($this->once())->method('restoreFolder')->with(self::BACKUP, '/apps/dossiq')
 			->willReturnCallback(static function () use (&$calls): void {
 				$calls[] = 'folder';
 			});
-		$store->method('tables')->with(self::BACKUP)->willReturn($tables);
+		$store->method('tables')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([self::BACKUP], array_slice($args, 0, count([self::BACKUP]))) ?? $tables);
 		$dumper = $this->createMock(AppTableDumper::class);
 		$dumper->expects($this->once())->method('restore')->with($tables)
 			->willReturnCallback(static function () use (&$calls): int {
@@ -137,8 +137,8 @@ final class AppRestorerTest extends TestCase {
 
 	private function restorer(AppBackupStore $store, AppTableDumper $dumper, IAppConfig $appConfig, AuditLogger $audit): AppRestorer {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppVersion')->with('dossiq')->willReturn('0.4.50');
-		$appManager->method('getAppPath')->with('dossiq', true)->willReturn('/apps/dossiq');
+		$appManager->method('getAppVersion')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['dossiq'], array_slice($args, 0, count(['dossiq']))) ?? '0.4.50');
+		$appManager->method('getAppPath')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['dossiq', true], array_slice($args, 0, count(['dossiq', true]))) ?? '/apps/dossiq');
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$session = $this->createMock(IUserSession::class);

@@ -17,12 +17,12 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Controller\ReportController
- * @uses   \OCA\Versioniq\Service\Audit\AuditPeriod
- */
+#[CoversClass(\OCA\Versioniq\Controller\ReportController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditPeriod::class)]
 final class ReportControllerTest extends TestCase {
 	private function controller(array $params, bool $admin, SecurityReportService $reports): ReportController {
 		$request = $this->createMock(IRequest::class);
@@ -34,7 +34,7 @@ final class ReportControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('someone')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['someone'], $args) ?? $admin);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-11-14T12:00:00+00:00'));
 

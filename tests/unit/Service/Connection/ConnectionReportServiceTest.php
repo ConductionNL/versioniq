@@ -18,6 +18,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,8 +34,8 @@ use RuntimeException;
  * integriq is not installed.
  *
  * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
- * @covers \OCA\Versioniq\Service\Connection\ConnectionReportService
  */
+#[CoversClass(\OCA\Versioniq\Service\Connection\ConnectionReportService::class)]
 final class ConnectionReportServiceTest extends TestCase {
 	private IEventDispatcher&MockObject $dispatcher;
 	private IAppConfig&MockObject $appConfig;

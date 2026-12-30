@@ -22,16 +22,17 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryOwners
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
- * @uses \OCA\Versioniq\Service\Advisory\TriageRefusal
- * @uses \OCA\Versioniq\Service\Advisory\TriageTarget
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryTriageStore
- */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryOwners::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\TriageRefusal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\TriageTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageStore::class)]
 final class AdvisoryOwnersTest extends TestCase {
 	/** @var list<list<mixed>> */
 	private array $calls = [];
@@ -50,7 +51,7 @@ final class AdvisoryOwnersTest extends TestCase {
 		$groups->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'ops');
 		$groups->method('get')->willReturnCallback(static fn (string $gid): ?IGroup => $gid === 'ops' ? $group : null);
 		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('linkToRouteAbsolute')->with('settings.AdminSettings.index', ['section' => 'versioniq'])->willReturn('https://cloud/settings/admin/versioniq');
+		$urls->method('linkToRouteAbsolute')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['settings.AdminSettings.index', ['section' => 'versioniq']], $args) ?? 'https://cloud/settings/admin/versioniq');
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-09-27T10:00:00+00:00'));
 
@@ -101,9 +102,7 @@ final class AdvisoryOwnersTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unacceptable
-	 */
+	#[DataProvider('unacceptable')]
 	public function testParseRefusesAnythingElseWith400(string $assignee): void {
 		$this->expectException(TriageRefusal::class);
 		$this->expectExceptionCode(400);

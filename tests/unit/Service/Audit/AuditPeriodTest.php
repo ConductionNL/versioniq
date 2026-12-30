@@ -11,11 +11,10 @@ namespace OCA\Versioniq\Tests\Unit\Service\Audit;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Audit\AuditPeriod;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Audit\AuditPeriod
- */
+#[CoversClass(\OCA\Versioniq\Service\Audit\AuditPeriod::class)]
 final class AuditPeriodTest extends TestCase {
 	public function testWholeDaysInTheAdminsTimeZoneBecomeUtcBounds(): void {
 		$period = AuditPeriod::fromDays('2026-11-01', '2026-11-30', 'Europe/Amsterdam');

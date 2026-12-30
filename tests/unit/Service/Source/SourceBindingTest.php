@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Source\SourceBinding;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class SourceBindingTest extends TestCase {
@@ -278,9 +279,7 @@ final class SourceBindingTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unsafeGitlabPaths
-	 */
+	#[DataProvider('unsafeGitlabPaths')]
 	public function testAnUnsafeGitlabPathIsRefused(string $path): void {
 		$this->expectException(InvalidArgumentException::class);
 

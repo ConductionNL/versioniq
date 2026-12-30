@@ -19,15 +19,15 @@ use OCA\Versioniq\Service\Instance\InstanceConnectionStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Connections to other instances: https only, the password stored encrypted and never in the clear,
  * a malformed value read as absent (install-multi-instance-promotion task 1.1).
- *
- * @covers \OCA\Versioniq\Service\Instance\InstanceConnectionStore
- * @covers \OCA\Versioniq\Service\Instance\InstanceConnection
  */
+#[CoversClass(\OCA\Versioniq\Service\Instance\InstanceConnectionStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Instance\InstanceConnection::class)]
 final class InstanceConnectionStoreTest extends TestCase {
 
 	/** @var array<string, string> */

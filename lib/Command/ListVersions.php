@@ -74,7 +74,7 @@ class ListVersions extends Command {
 		unset($result['statusCode'], $result['hasError']);
 
 		if ($json) {
-			$output->writeln((string)json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+			$output->writeln(json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 		} else {
 			$this->renderTable($output, $appId, $result);
 		}
@@ -89,7 +89,7 @@ class ListVersions extends Command {
 	}
 
 	/**
-	 * @param array{installedVersion:?string, availableVersions:list<array{version:string,changelog?:?string,recordedSha?:?string,serverCompatible?:?bool,preRelease?:bool,onChannel?:bool,releasedAt?:?string}>, versions:list<array{version:string,changelog?:?string,recordedSha?:?string}>, source:string, sourceId:string, channel?:string, error?:string} $result
+	 * @param array{installedVersion:?string, availableVersions:list<array{version:string,changelog?:?string,changelogLanguage?:?string,recordedSha?:?string,cachedOffline?:bool,serverCompatible?:?bool,preRelease?:bool,lts?:bool,onChannel?:bool,releasedAt?:?string}>, versions:list<array{version:string,changelog?:?string,changelogLanguage?:?string,recordedSha?:?string,cachedOffline?:bool,lts?:bool,onChannel?:bool,preRelease?:bool,releasedAt?:?string}>, source:string, sourceId:string, channel?:string, error?:string} $result
 	 */
 	private function renderTable(OutputInterface $output, string $appId, array $result): void {
 		$installedVersion = $result['installedVersion'] ?? null;
@@ -128,7 +128,7 @@ class ListVersions extends Command {
 	/**
 	 * One table row for a listed version.
 	 *
-	 * @param array{version:string,recordedSha?:?string,serverCompatible?:?bool,preRelease?:bool,onChannel?:bool,releasedAt?:?string, changelog?:?string} $entry
+	 * @param array{version:string,recordedSha?:?string,cachedOffline?:bool,serverCompatible?:?bool,preRelease?:bool,lts?:bool,onChannel?:bool,releasedAt?:?string, changelog?:?string, changelogLanguage?:?string} $entry
 	 *
 	 * @return list<string>
 	 *

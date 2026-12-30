@@ -11,14 +11,14 @@ namespace OCA\Versioniq\Tests\Unit\Http;
 
 use OCA\Versioniq\Http\InstanceSettingsFields;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only the settings fields a request carries are reported as sent.
- *
- * @covers \OCA\Versioniq\Http\InstanceSettingsFields
- * @covers \OCA\Versioniq\Http\RequestFields
  */
+#[CoversClass(\OCA\Versioniq\Http\InstanceSettingsFields::class)]
+#[CoversClass(\OCA\Versioniq\Http\RequestFields::class)]
 final class InstanceSettingsFieldsTest extends TestCase {
 	private function request(array $params): IRequest {
 		$request = $this->createMock(IRequest::class);
