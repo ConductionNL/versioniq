@@ -20,10 +20,12 @@ The system MUST export the Nextcloud server and every installed app, each with i
 
 #### Scenario: An admin downloads a CycloneDX SBOM
 
+@e2e exclude covered by tests/unit/Controller/SbomControllerTest.php::testAnAdminDownloadsTheSbom (phpunit: the download answers the file) and tests/unit/Service/Inventory/InventoryBuilderTest.php::testAGithubBoundAppCarriesItsRepoShaAndGithubPurl (phpunit: the GitHub-bound app carries its package URL), with tests/unit/Service/Inventory/SbomWriterTest.php for the CycloneDX document. The History tab menu is not driven here.
+
 - **GIVEN** the instance runs `openregister` 2.3.0 from the App Store and `hermiq` 1.4.0 bound to `github:ConductionNL/hermiq`
 - **WHEN** an admin opens the History tab and picks Export SBOM, CycloneDX
 - **THEN** the browser MUST download a CycloneDX 1.5 JSON file that lists the server, `openregister` 2.3.0 and `hermiq` 1.4.0
-- **AND** `hermiq` MUST carry the package URL `pkg:github/ConductionNL/hermiq@1.4.0`
+- **AND** `hermiq` MUST carry the package URL `pkg:github/conductionnl/hermiq@1.4.0` (the package URL standard lowercases a GitHub owner and repository)
 
 #### Scenario: A script writes an SPDX SBOM
 
@@ -45,7 +47,7 @@ After every successful real install, the system MUST write an SBOM of the new st
 
 #### Scenario: An auditor gets the SBOM of one update
 
-@e2e exclude covered by tests/unit/Service/Inventory/SbomArchiveTest.php::testTheSbomIsKeptUnderTheNewestInstallRow (phpunit: the SBOM written after an install is kept under that install's row) and tests/unit/Controller/SbomControllerTest.php::testAnAdminDownloadsTheCopyKeptForAnInstall (phpunit: the install row's link downloads that copy). What the SBOM lists is the inventory of the installed apps, covered by tests/unit/Service/Inventory/InventoryBuilderTest.php; the History tab link is not driven here.
+@e2e tests/e2e/sbom.spec.ts
 
 - **GIVEN** an admin updated `openregister` from 2.3.0 to 2.4.1 through Versioniq
 - **WHEN** the admin opens the History tab and clicks the SBOM link on that install row

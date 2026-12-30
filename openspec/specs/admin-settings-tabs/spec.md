@@ -23,6 +23,8 @@ first tab MUST show the version card, read from the `version` initial state, abo
 
 #### Scenario: The page opens on Apps with the version card
 
+@e2e tests/e2e/shell.spec.ts
+
 - **GIVEN** an administrator opens Settings, Administration, Versioniq with no fragment
 - **WHEN** the page renders
 - **THEN** the Apps tab MUST be open with the version card above the app list
@@ -38,11 +40,15 @@ tab has mounted.
 
 #### Scenario: A link to the Sources tab
 
+@e2e tests/e2e/shell.spec.ts
+
 - **GIVEN** an administrator follows `/settings/admin/versioniq#sources`
 - **WHEN** the page renders
 - **THEN** the Sources tab MUST be open
 
 #### Scenario: Back returns to the tab before
+
+@e2e tests/e2e/shell.spec.ts
 
 - **GIVEN** the Discover tab is open
 - **WHEN** the administrator opens the Sources tab, by its tab or through a Discover hit sent to the bind form
