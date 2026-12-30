@@ -218,7 +218,7 @@ class ChildProcessFinalizer {
 	 */
 	private static function appInfoOf(string $appId, string $appPath): array {
 		$info = Server::get(IAppManager::class)->getAppInfoByPath($appPath . '/appinfo/info.xml');
-		if (!is_array($info) || ($info['id'] ?? null) !== $appId) {
+		if (!is_array($info) || $info['id'] !== $appId) {
 			throw new Exception('appinfo/info.xml of ' . $appId . ' could not be read in the child process.');
 		}
 
