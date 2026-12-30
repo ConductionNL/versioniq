@@ -110,6 +110,7 @@ final class PatDeeplinkBuilderTest extends TestCase {
 	public function testTheCodebergInstructionsAskForReadOnlyScopesAndAPasteBack(): void {
 		$link = $this->builder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_CODEBERG);
 
+		self::assertSame('https://codeberg.org/user/settings/applications', $link['url']);
 		$text = implode(' ', $link['instructions']);
 		self::assertStringContainsString('read-only', $text);
 		self::assertStringContainsString('paste the resulting value back into Versioniq', $text);
