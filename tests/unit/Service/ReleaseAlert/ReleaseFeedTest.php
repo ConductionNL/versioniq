@@ -70,4 +70,12 @@ final class ReleaseFeedTest extends TestCase {
 		$this->assertSame(gmdate(DATE_RSS, 1700000000), (string) $rss->channel->item[0]->pubDate);
 		$this->assertSame(gmdate(DATE_RSS, 1700200000), (string) $rss->channel->item[1]->pubDate);
 	}
+
+	public function testMarkupInAnAppIdIsEscapedAndDoesNotBreakTheDocument(): void {
+		$rss = $this->feed([
+			['appId' => 'a&b<c>', 'version' => '1.0', 'sourceId' => 's', 'detectedAt' => 5],
+		]);
+
+		$this->assertSame('a&b<c> 1.0', (string) $rss->channel->item[0]->title);
+	}
 }

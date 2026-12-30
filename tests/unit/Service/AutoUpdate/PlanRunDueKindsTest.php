@@ -49,4 +49,11 @@ final class PlanRunDueKindsTest extends TestCase {
 		$this->assertTrue($run->isDue('2.3.0', '2.3.4'));
 		$this->assertFalse($run->withDueKinds([])->isDue('2.3.0', '2.3.4'));
 	}
+
+	public function testAVersionThatIsNotPlainSemverCountsAsAMajorStep(): void {
+		$run = $this->planRun()->withDueKinds([UpdateType::PATCH, UpdateType::MINOR]);
+
+		$this->assertFalse($run->isDue('1.0.0', '1.1.0-beta'));
+		$this->assertFalse($run->isDue('dev', '1.0.0'));
+	}
 }

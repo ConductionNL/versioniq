@@ -3,102 +3,95 @@
 declare(strict_types=1);
 
 /**
+ * @license EUPL-1.2
+ * @copyright Copyright (c) 2026, Conduction B.V. <info@conduction.nl>
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use OCA\Versioniq\Service\AutoUpdate\PlanRun;
-use OCA\Versioniq\Service\AutoUpdate\UpdateType;
 use OCA\Versioniq\Service\Policy\PatchPolicy;
 use PHPUnit\Framework\TestCase;
 
 /**
- * What one planning run shares across its apps: the snapshot rows, due kinds and held-back fixes.
+ * What one planning run shares across its apps: the advisory row of an app,
+ * and why a security fix was held back (autoupdate-security-first). The due
+ * kinds are covered by PlanRunDueKindsTest.
  *
  * @covers \OCA\Versioniq\Service\AutoUpdate\PlanRun
- * @uses \OCA\Versioniq\Service\AutoUpdate\UpdateType
  * @uses \OCA\Versioniq\Service\Policy\PatchPolicy
  */
 final class PlanRunTest extends TestCase {
-	/**
-	 * @param array<string, mixed> $rows
-	 */
-	private function planRun(array $rows = []): PlanRun {
-		return new PlanRun($rows, true, PatchPolicy::none());
-	}
-
-	public function testTheRunKeepsWhatItWasBuiltWith(): void {
+	public function testConstructorKeepsTheSnapshotFreshnessAndPolicy(): void {
 		$policy = PatchPolicy::none();
-		$run = new PlanRun(['mail' => ['severity' => 'high']], false, $policy);
+		$rows = ['mail' => ['severity' => 'high']];
 
-		$this->assertSame(['mail' => ['severity' => 'high']], $run->rows);
-		$this->assertFalse($run->fresh);
+		$run = new PlanRun($rows, true, $policy);
+
+		$this->assertSame($rows, $run->rows);
+		$this->assertTrue($run->fresh);
 		$this->assertSame($policy, $run->patchPolicy);
 	}
 
-	public function testAnAppsRowIsReadByItsId(): void {
-		$run = $this->planRun(['mail' => ['severity' => 'high']]);
+	public function testRowOfReturnsTheAppsAdvisoryRow(): void {
+		$run = new PlanRun(['mail' => ['severity' => 'high', 'fixedIn' => '4.1.2']], true, PatchPolicy::none());
 
-		$this->assertSame(['severity' => 'high'], $run->rowOf('mail'));
+		$this->assertSame(['severity' => 'high', 'fixedIn' => '4.1.2'], $run->rowOf('mail'));
 	}
 
-	public function testAnAppWithoutARowOrWithAnUnusableOneReadsAsNull(): void {
-		$run = $this->planRun(['deck' => 'not a row', 'talk' => null]);
+	public function testRowOfReturnsNullForAnAppWithoutRow(): void {
+		$run = new PlanRun(['mail' => ['severity' => 'high']], true, PatchPolicy::none());
+
+		$this->assertNull($run->rowOf('calendar'));
+	}
+
+	public function testRowOfReturnsNullWhenTheRowIsNotAnArray(): void {
+		$run = new PlanRun(['mail' => 'damaged', 'deck' => null], false, PatchPolicy::none());
 
 		$this->assertNull($run->rowOf('mail'));
 		$this->assertNull($run->rowOf('deck'));
-		$this->assertNull($run->rowOf('talk'));
 	}
 
-	public function testEveryKindOfRegularUpdateIsDueUntilTheScheduleNarrowsIt(): void {
-		$run = $this->planRun();
-
-		$this->assertTrue($run->isDue('1.0.0', '1.0.1'));
-		$this->assertTrue($run->isDue('1.0.0', '1.1.0'));
-		$this->assertTrue($run->isDue('1.0.0', '2.0.0'));
+	public function testARunStartsWithoutHolds(): void {
+		$this->assertSame([], (new PlanRun([], true, PatchPolicy::none()))->holds());
 	}
 
-	public function testOnlyTheGivenKindsAreDueAndTheOriginalRunIsLeftAlone(): void {
-		$run = $this->planRun();
+	public function testHoldRecordsTheReasonByAppId(): void {
+		$run = new PlanRun([], true, PatchPolicy::none());
 
-		$narrowed = $run->withDueKinds([UpdateType::PATCH]);
+		$run->hold('mail', 'snapshot-stale');
+		$run->hold('deck', 'outside-window');
 
-		$this->assertTrue($narrowed->isDue('1.0.0', '1.0.9'));
-		$this->assertFalse($narrowed->isDue('1.0.0', '1.1.0'));
-		$this->assertFalse($narrowed->isDue('1.0.0', '2.0.0'));
-		$this->assertTrue($run->isDue('1.0.0', '2.0.0'));
-		$this->assertNotSame($run, $narrowed);
+		$this->assertSame(['mail' => 'snapshot-stale', 'deck' => 'outside-window'], $run->holds());
 	}
 
-	public function testAVersionThatIsNotPlainSemverCountsAsAMajorStep(): void {
-		$run = $this->planRun()->withDueKinds([UpdateType::PATCH, UpdateType::MINOR]);
+	public function testALaterHoldReplacesTheEarlierReasonForTheSameApp(): void {
+		$run = new PlanRun([], true, PatchPolicy::none());
 
-		$this->assertFalse($run->isDue('1.0.0', '1.1.0-beta'));
-		$this->assertFalse($run->isDue('dev', '1.0.0'));
+		$run->hold('mail', 'snapshot-stale');
+		$run->hold('mail', 'outside-window');
+
+		$this->assertSame(['mail' => 'outside-window'], $run->holds());
 	}
 
-	public function testNoDueKindsMeansNothingIsDue(): void {
-		$this->assertFalse($this->planRun()->withDueKinds([])->isDue('1.0.0', '1.0.1'));
+	public function testWithDueKindsCarriesTheSnapshotOver(): void {
+		$rows = ['mail' => ['severity' => 'low']];
+		$run = new PlanRun($rows, false, PatchPolicy::none());
+
+		$copy = $run->withDueKinds(['patch']);
+
+		$this->assertSame($rows, $copy->rows);
+		$this->assertFalse($copy->fresh);
+		$this->assertSame($run->patchPolicy, $copy->patchPolicy);
+		$this->assertSame(['severity' => 'low'], $copy->rowOf('mail'));
 	}
 
-	public function testHeldBackFixesAreRecordedByAppAndTheLastReasonWins(): void {
-		$run = $this->planRun();
-		$this->assertSame([], $run->holds());
-
-		$run->hold('mail', 'outside the window');
-		$run->hold('deck', 'pinned');
-		$run->hold('mail', 'waiting for approval');
-
-		$this->assertSame(['mail' => 'waiting for approval', 'deck' => 'pinned'], $run->holds());
-	}
-
-	public function testHoldsAreNotCarriedIntoANarrowedCopyAfterwards(): void {
-		$run = $this->planRun();
-		$narrowed = $run->withDueKinds([UpdateType::PATCH]);
+	public function testHoldsOfANarrowedCopyAreNotSharedWithTheOriginalRun(): void {
+		$run = new PlanRun([], true, PatchPolicy::none());
+		$narrowed = $run->withDueKinds(['patch']);
 
 		$narrowed->hold('mail', 'pinned');
 
