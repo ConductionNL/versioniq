@@ -68,7 +68,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: Diff failure degrades gracefully
 
-@e2e exclude an unreadable migration directory is not reproducible in e2e; the degrade path is unit-tested.
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testAnUnreadableMigrationDiffDoesNotBlockAnAcknowledgedDowngrade (phpunit: the downgrade installs and the response carries `orphanedMigrations` as null); an unreadable migration directory is not reproducible in e2e.
 
 - GIVEN a target archive whose migration directory cannot be read
 - WHEN an acknowledged downgrade runs
