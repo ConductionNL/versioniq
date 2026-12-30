@@ -120,6 +120,13 @@ final class ServerEolWarnerTest extends TestCase {
 		$this->assertSame(90, $warner->warnIfDue());
 	}
 
+	public function testAnotherMajorWarnsEvenWhenThePreviousOneWasWarnedForTheSameDate(): void {
+		$warner = $this->warner('32', '2027-01-20', ['alice'], [ServerEolWarner::KEY_WARNED => '["31|2027-01-20|90"]']);
+
+		$this->assertSame(90, $warner->warnIfDue());
+		$this->assertSame(['alice'], $this->notified);
+	}
+
 	public function testEveryAdminIsNotifiedOnce(): void {
 		$this->warner('31', '2026-12-01', ['alice', 'bob', 'alice'])->warnIfDue();
 
