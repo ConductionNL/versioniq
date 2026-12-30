@@ -569,7 +569,7 @@ final class AutoUpdateJobTest extends TestCase {
 			['record', 'openregister', '2.3.4', 'success'],
 			['notifySuccess', 'openregister', '2.3.0', '2.3.4'],
 		]];
-		yield 'redirect without payload' => ['2.3.0', $versions, ['statusCode' => 302], [
+		yield 'redirect with an empty payload' => ['2.3.0', $versions, ['statusCode' => 302, 'payload' => []], [
 			['getAppVersions', 'openregister'],
 			['select', '2.3.0', ['2.3.4'], 'patch'],
 			['record', 'openregister', '2.3.4', 'failure'],

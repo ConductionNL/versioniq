@@ -242,7 +242,7 @@ class AutoUpdateJob extends TimedJob {
 		$checkedAt = $snapshot['checkedAt'] ?? null;
 
 		return [
-			'rows' => is_array($snapshot['advisories'] ?? null) ? $snapshot['advisories'] : [],
+			'rows' => $snapshot['advisories'],
 			'fresh' => SecurityCandidate::isFresh(
 				is_int($checkedAt) ? $checkedAt : null,
 				$this->time->getTime(),
@@ -480,8 +480,8 @@ class AutoUpdateJob extends TimedJob {
 		));
 
 		$at = $this->now();
-		$statusCode = $installResult['statusCode'] ?? Http::STATUS_INTERNAL_SERVER_ERROR;
-		$payload = $installResult['payload'] ?? [];
+		$statusCode = $installResult['statusCode'];
+		$payload = $installResult['payload'];
 		$installed = $statusCode >= Http::STATUS_OK && $statusCode < Http::STATUS_MULTIPLE_CHOICES;
 		$outcome = $installed ? AttemptLedgerInterface::OUTCOME_SUCCESS : AttemptLedgerInterface::OUTCOME_FAILURE;
 		$this->stores->attemptLedger->record($target->appId, $target->version, $outcome, $at);
