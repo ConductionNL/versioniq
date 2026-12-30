@@ -14,6 +14,7 @@ use OCA\Versioniq\Controller\SettingsController;
 use OCA\Versioniq\Controller\SnapshotController;
 use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\AppFramework\Http\Attribute\Route;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionAttribute;
 use ReflectionClass;
@@ -27,9 +28,9 @@ use ReflectionMethod;
  * routes, so a route added without `#[PasswordConfirmationRequired]` fails here
  * by name.
  *
- * @coversNothing
  * @spec openspec/changes/archive/2026-11-17-write-guards-and-advisory-alerts/specs/version-management/spec.md
  */
+#[CoversNothing]
 final class PasswordConfirmationTest extends TestCase {
 	private const WRITE_VERBS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 

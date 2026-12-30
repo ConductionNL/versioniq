@@ -16,13 +16,12 @@ use OCA\Versioniq\Kernel\Contracts\WebhookSenderInterface;
 use OCA\Versioniq\Kernel\Contracts\WebhookTargetStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Versioniq\BackgroundJob\WebhookDeliveryJob
- */
+#[CoversClass(\OCA\Versioniq\BackgroundJob\WebhookDeliveryJob::class)]
 final class WebhookDeliveryJobTest extends TestCase {
 	private WebhookTargetStoreInterface&MockObject $targets;
 	private WebhookSenderInterface&MockObject $sender;
@@ -55,7 +54,7 @@ final class WebhookDeliveryJobTest extends TestCase {
 	}
 
 	public function testAMissingTargetIsSkipped(): void {
-		$this->targets->method('forDelivery')->with('t1')->willReturn(null);
+		$this->targets->method('forDelivery')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['t1'], $args) ?? null);
 		$this->sender->expects(self::never())->method('send');
 		$this->targets->expects(self::never())->method('recordDelivery');
 		$this->runJob(['targetId' => 't1', 'alert' => ['kind' => 'x']]);

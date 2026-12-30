@@ -31,7 +31,12 @@ final class ExternalReleaseDependencyCheckTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		DependencyAnalyzer::$missing = null;
+		// setUp skips on a loaded server, and PHPUnit 13 still runs tearDown then: the
+		// real DependencyAnalyzer has no $missing, only the unit-only stub does.
+		if (InstallerGoldenSupport::isUnitOnly() === true) {
+			DependencyAnalyzer::$missing = null;
+		}
+
 		InstallerGoldenSupport::resetServices();
 	}
 

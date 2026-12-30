@@ -40,6 +40,9 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -48,22 +51,21 @@ use Psr\Container\ContainerInterface;
  * back, or pass the request straight on: each case records the response and
  * every collaborator call, compared with fixtures/api-read-endpoints.golden.json.
  * Set RECORD_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Controller\ApiController
- * @uses \OCA\Versioniq\Db\Pat
- * @uses \OCA\Versioniq\Service\Api\AccessCollaborators
- * @uses \OCA\Versioniq\Service\Api\ApiCaller
- * @uses \OCA\Versioniq\Service\Api\InstallCollaborators
- * @uses \OCA\Versioniq\Service\Api\PatServices
- * @uses \OCA\Versioniq\Service\Api\ReportCollaborators
- * @uses \OCA\Versioniq\Service\Api\ReportStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryFilter
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Pin\Pin
- * @uses \OCA\Versioniq\Service\Policy\Policy
  */
+#[CoversClass(\OCA\Versioniq\Controller\ApiController::class)]
+#[UsesClass(\OCA\Versioniq\Db\Pat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\AccessCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ApiCaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\InstallCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\PatServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryFilter::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\Policy::class)]
 final class ApiReadEndpointsGoldenTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -87,9 +89,7 @@ final class ApiReadEndpointsGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$this->calls = [];
 		$response = $this->call($name, $this->controller());

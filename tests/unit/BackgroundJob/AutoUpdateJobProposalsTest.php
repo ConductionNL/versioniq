@@ -63,7 +63,7 @@ final class AutoUpdateJobProposalsTest extends TestCase {
 
 	public function testAnApprovedVersionIsInstalled(): void {
 		$this->givenPolicy(true, '2.3.4');
-		$this->proposalStore->method('isApproved')->with('openregister', '2.3.4')->willReturn(true);
+		$this->proposalStore->method('isApproved')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister', '2.3.4'], $args) ?? true);
 
 		$this->expectInstall('2.3.4');
 		$this->run2am();
@@ -82,8 +82,7 @@ final class AutoUpdateJobProposalsTest extends TestCase {
 
 	public function testADeclinedVersionIsSkippedEvenWithoutApproval(): void {
 		$this->givenPolicy(false, '2.3.4');
-		$this->proposalStore->method('declineOf')->with('openregister', '2.3.4')
-			->willReturn(['by' => 'admin', 'at' => '2026-07-20T00:00:00+00:00', 'reason' => 'breaks the import']);
+		$this->proposalStore->method('declineOf')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister', '2.3.4'], $args) ?? ['by' => 'admin', 'at' => '2026-07-20T00:00:00+00:00', 'reason' => 'breaks the import']);
 
 		$this->installerService->expects($this->never())->method('installAppVersion');
 		$this->run2am();
@@ -133,7 +132,7 @@ final class AutoUpdateJobProposalsTest extends TestCase {
 	 */
 	public function testTheInstanceRuleHoldsAnUnapprovedVersion(): void {
 		$this->givenPolicy(false, '2.3.4');
-		$this->settingsStore->method('instanceRequiresApproval')->with('2.3.0', '2.3.4')->willReturn(true);
+		$this->settingsStore->method('instanceRequiresApproval')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['2.3.0', '2.3.4'], $args) ?? true);
 		$this->proposalStore->method('isApproved')->willReturn(false);
 
 		$this->installerService->expects($this->never())->method('installAppVersion');
@@ -146,7 +145,7 @@ final class AutoUpdateJobProposalsTest extends TestCase {
 	public function testTheInstanceRuleLetsAnApprovedVersionInstall(): void {
 		$this->givenPolicy(false, '2.3.4');
 		$this->settingsStore->method('instanceRequiresApproval')->willReturn(true);
-		$this->proposalStore->method('isApproved')->with('openregister', '2.3.4')->willReturn(true);
+		$this->proposalStore->method('isApproved')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister', '2.3.4'], $args) ?? true);
 
 		$this->expectInstall('2.3.4');
 		$this->run2am();

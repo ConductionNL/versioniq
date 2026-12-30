@@ -87,6 +87,8 @@ administrator decides.
 - **THEN** `calendar` MUST keep its installed version
 - **AND** admins MUST be notified with the recommended version
 
+<!-- Notification unit tests: tests/unit/Service/Advisory/AdvisoryNotifierTest.php::testTheNotificationNamesTheRecommendedVersionWhenKnown (the notifier passes the version), tests/unit/Notification/NotifierTest.php::testPinnedToVulnerableNamesTheRecommendedVersion (the bell text names it) -->
+
 #### Scenario: A policy set in advance lets the fix install in the window
 
 @e2e tests/e2e/jobs.spec.ts

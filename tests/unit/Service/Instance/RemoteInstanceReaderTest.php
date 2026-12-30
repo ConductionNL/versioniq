@@ -22,6 +22,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,10 +35,9 @@ use RuntimeException;
  * outcomes: the request, a 200, 401, 403, 404 and an unreachable instance, and
  * that one failing connection does not stop the others (releases-version-facts
  * task 2.3).
- *
- * @covers \OCA\Versioniq\Service\Instance\RemoteInstanceReader
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnection
  */
+#[CoversClass(\OCA\Versioniq\Service\Instance\RemoteInstanceReader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnection::class)]
 final class RemoteInstanceReaderTest extends TestCase {
 	private const PASSWORD = 'app-password-123';
 
@@ -87,7 +88,7 @@ final class RemoteInstanceReaderTest extends TestCase {
 		$clients->method('newClient')->willReturn($client);
 
 		$system = $this->createMock(IConfig::class);
-		$system->method('getSystemValueBool')->with('allow_local_remote_servers', false)->willReturn($allowLocal);
+		$system->method('getSystemValueBool')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['allow_local_remote_servers', false], $args) ?? $allowLocal);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default);

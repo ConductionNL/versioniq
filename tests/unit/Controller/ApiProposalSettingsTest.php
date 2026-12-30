@@ -61,7 +61,7 @@ final class ApiProposalSettingsTest extends TestCase {
 	}
 
 	public function testAnUnknownNoticeGroupIsRefused(): void {
-		$this->groupManager->method('groupExists')->with('nobody')->willReturn(false);
+		$this->groupManager->method('groupExists')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['nobody'], $args) ?? false);
 		$this->settings->expects($this->never())->method('setNoticeGroup');
 
 		$response = $this->controller()->updateAutoUpdateSettings(null, '14', 'nobody');
@@ -71,7 +71,7 @@ final class ApiProposalSettingsTest extends TestCase {
 	}
 
 	public function testANoticePeriodAndGroupAreStoredAndReturned(): void {
-		$this->groupManager->method('groupExists')->with('functioneel-beheer')->willReturn(true);
+		$this->groupManager->method('groupExists')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['functioneel-beheer'], $args) ?? true);
 		$this->settings->expects($this->once())->method('setNoticeDays')->with(14);
 		$this->settings->expects($this->once())->method('setNoticeGroup')->with('functioneel-beheer');
 		$this->settings->method('getNoticeDays')->willReturn(14);

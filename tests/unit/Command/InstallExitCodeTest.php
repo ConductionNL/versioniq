@@ -13,14 +13,14 @@ use OCA\Versioniq\Command\InstallExitCode;
 use OCA\Versioniq\Service\Checks\CheckRunner;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The install command exits with a code a script can act on.
- *
- * @covers \OCA\Versioniq\Command\InstallExitCode
  */
+#[CoversClass(\OCA\Versioniq\Command\InstallExitCode::class)]
 final class InstallExitCodeTest extends TestCase {
 	public function testASuccessWithoutFailedChecksExitsZero(): void {
 		$this->assertSame(InstallExitCode::OK, InstallExitCode::for(Http::STATUS_OK, []));

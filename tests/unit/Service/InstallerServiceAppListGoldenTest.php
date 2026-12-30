@@ -35,6 +35,8 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -49,17 +51,16 @@ use RuntimeException;
  * The metadata cases need the unit-only \OC_App stub, whose app list a test
  * can set; against a real server they are skipped. The other cases use app
  * ids no server has, so the real app list adds nothing to them.
- *
- * @covers \OCA\Versioniq\Service\InstallerService
- * @uses \OCA\Versioniq\Service\Installer\FailureClassifier
- * @uses \OCA\Versioniq\Service\Lkg\Lkg
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Service\Installer\InstallState
- * @uses \OCA\Versioniq\Service\Installer\ReleaseInstallers
- * @uses \OCA\Versioniq\Service\Installer\ServerAccess
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
- * @uses \OCA\Versioniq\Service\Source\SourceLookup
  */
+#[CoversClass(\OCA\Versioniq\Service\InstallerService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\FailureClassifier::class)]
+#[UsesClass(\OCA\Versioniq\Service\Lkg\Lkg::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallState::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseInstallers::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ServerAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceLookup::class)]
 final class InstallerServiceAppListGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

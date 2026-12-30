@@ -12,14 +12,14 @@ namespace OCA\Versioniq\Tests\Unit\Service\Availability;
 use OCA\Versioniq\AppInfo\Application;
 use OCA\Versioniq\Service\Availability\WithdrawnVersionStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A version the app store listed once and no longer lists is remembered as withdrawn.
- *
- * @covers \OCA\Versioniq\Service\Availability\WithdrawnVersionStore
  */
+#[CoversClass(\OCA\Versioniq\Service\Availability\WithdrawnVersionStore::class)]
 final class WithdrawnVersionStoreTest extends TestCase {
 	/** @var array<string, string> The app config values by key. */
 	private array $values = [];

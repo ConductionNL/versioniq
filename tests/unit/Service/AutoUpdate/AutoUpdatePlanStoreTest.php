@@ -11,14 +11,14 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdatePlanStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
- *
- * @uses \OCA\Versioniq\Service\Settings\StoredSnapshot
  */
+#[UsesClass(\OCA\Versioniq\Service\Settings\StoredSnapshot::class)]
 final class AutoUpdatePlanStoreTest extends TestCase {
 	/** @var array<string, string|int> */
 	private array $values = [];

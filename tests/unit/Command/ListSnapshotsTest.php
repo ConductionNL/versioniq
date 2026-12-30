@@ -15,16 +15,15 @@ namespace OCA\Versioniq\Tests\Unit\Command;
 use OCA\Versioniq\Command\InstallExitCode;
 use OCA\Versioniq\Command\ListSnapshots;
 use OCA\Versioniq\Service\Snapshot\SnapshotStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * `occ versioniq:snapshots [--json]`: the snapshot index as a table, or as JSON
- * with the store's lines unchanged.
- *
- * @covers \OCA\Versioniq\Command\ListSnapshots
- * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
+ * `occ versioniq:snapshots`: the snapshot index as a table, or as JSON with
+ * --json, in the order the store hands it out.
  */
+#[CoversClass(\OCA\Versioniq\Command\ListSnapshots::class)]
 final class ListSnapshotsTest extends TestCase {
 	private const INDEX = [
 		['id' => 'snap-2', 'takenAt' => '2026-12-02T10:00:00+00:00', 'reason' => 'before-install', 'name' => null, 'appCount' => 14],

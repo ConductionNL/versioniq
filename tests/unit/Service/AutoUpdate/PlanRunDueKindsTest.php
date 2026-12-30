@@ -12,13 +12,13 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 use OCA\Versioniq\Service\AutoUpdate\PlanRun;
 use OCA\Versioniq\Service\AutoUpdate\UpdateType;
 use OCA\Versioniq\Service\Policy\PatchPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\AutoUpdate\PlanRun
- * @uses   \OCA\Versioniq\Service\AutoUpdate\UpdateType
- * @uses   \OCA\Versioniq\Service\Policy\PatchPolicy
- */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\PlanRun::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\UpdateType::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\PatchPolicy::class)]
 final class PlanRunDueKindsTest extends TestCase {
 	private function planRun(): PlanRun {
 		return new PlanRun([], false, PatchPolicy::none());

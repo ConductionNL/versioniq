@@ -16,6 +16,8 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
 use Exception;
 use OC\Files\FilenameValidator;
 use OCA\Versioniq\Service\Installer\ReplacesAppFolder;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,10 +27,9 @@ use PHPUnit\Framework\TestCase;
  * Also the primitives around the copy, against the same real temp tree: moving
  * the live folder aside, finding the extracted root, restoring a backup after
  * a failed swap and deleting what is left over.
- *
- * @covers \OCA\Versioniq\Service\Installer\ReplacesAppFolder
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversTrait(\OCA\Versioniq\Service\Installer\ReplacesAppFolder::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class ReplacesAppFolderCopyTest extends TestCase {
 	private string $root;
 

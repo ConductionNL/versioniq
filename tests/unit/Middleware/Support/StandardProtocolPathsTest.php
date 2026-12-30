@@ -18,15 +18,15 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Middleware\Support;
 
 use OCA\Versioniq\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * StandardProtocolPaths reduces a path to its app-relative form and matches
  * it exactly against the protocol patterns.
- *
- * @covers \OCA\Versioniq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Versioniq\Middleware\Support\StandardProtocolPaths::class)]
 class StandardProtocolPathsTest extends TestCase {
 
 	/**

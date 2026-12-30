@@ -11,14 +11,14 @@ namespace OCA\Versioniq\Tests\Unit\Http;
 
 use OCA\Versioniq\Http\InstallVersionFields;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The install request keeps its flags off unless the caller sends them.
- *
- * @covers \OCA\Versioniq\Http\InstallVersionFields
- * @covers \OCA\Versioniq\Http\RequestFields
  */
+#[CoversClass(\OCA\Versioniq\Http\InstallVersionFields::class)]
+#[CoversClass(\OCA\Versioniq\Http\RequestFields::class)]
 final class InstallVersionFieldsTest extends TestCase {
 	private function request(array $params): IRequest {
 		$request = $this->createMock(IRequest::class);

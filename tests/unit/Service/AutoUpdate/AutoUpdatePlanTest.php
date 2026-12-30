@@ -11,13 +11,13 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateMember;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdatePlan;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A plan lists its members and the ones it will actually install.
- *
- * @covers \OCA\Versioniq\Service\AutoUpdate\AutoUpdatePlan
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdatePlan::class)]
 final class AutoUpdatePlanTest extends TestCase {
 	public function testOnlyTheMembersThatWillInstallAreInstallable(): void {
 		$ready = new AutoUpdateMember('files_pdf', '1.0.0', '1.1.0', null);

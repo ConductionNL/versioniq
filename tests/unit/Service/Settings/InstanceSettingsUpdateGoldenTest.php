@@ -14,6 +14,8 @@ namespace OCA\Versioniq\Tests\Unit\Service\Settings;
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Settings\InstanceSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,9 +23,8 @@ use PHPUnit\Framework\TestCase;
  * refusal) and every configuration write, per case, compared with
  * fixtures/instance-settings-update.golden.json. Set RECORD_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Service\Settings\InstanceSettings
  */
+#[CoversClass(\OCA\Versioniq\Service\Settings\InstanceSettings::class)]
 final class InstanceSettingsUpdateGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/instance-settings-update.golden.json';
 
@@ -64,9 +65,7 @@ final class InstanceSettingsUpdateGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$this->writes = [];
 		$config = $this->createMock(IAppConfig::class);

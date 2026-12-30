@@ -26,10 +26,11 @@ use PHPUnit\Framework\TestCase;
  * A policy that holds manual installs refuses a newer version outside its level, and only that.
  */
 #[CoversClass(RangeGuard::class)]
+#[CoversClass(Policy::class)]
 final class RangeGuardTest extends TestCase {
 	private function guard(?Policy $policy, ?AuditLogger $logger = null): RangeGuard {
 		$store = $this->createMock(PolicyStore::class);
-		$store->method('get')->with('calendar')->willReturn($policy);
+		$store->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['calendar'], $args) ?? $policy);
 
 		return new RangeGuard($store, new CandidateSelector(), $logger ?? $this->createMock(AuditLogger::class));
 	}

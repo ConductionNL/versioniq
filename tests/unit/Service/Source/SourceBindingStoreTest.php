@@ -185,7 +185,7 @@ final class SourceBindingStoreTest extends TestCase {
 
 	public function testListBoundAppIdsReturnsOnlyAppsWithASourceKey(): void {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getKeys')->with(Application::APP_ID)->willReturn([
+		$config->method('getKeys')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([Application::APP_ID], $args) ?? [
 			'source.hermiq',
 			'advisory.interval_hours',
 			'source.deck',
@@ -265,7 +265,7 @@ final class SourceBindingStoreTest extends TestCase {
 		$config->method('getValueString')->willReturn(json_encode($existing->toArray(), JSON_THROW_ON_ERROR));
 
 		$captured = null;
-		$config->method('setValueString')
+		$config->expects($this->once())->method('setValueString')
 			->with(
 				Application::APP_ID,
 				'source.openregister',

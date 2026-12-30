@@ -17,13 +17,12 @@ use OCA\Versioniq\Service\Policy\PolicyFile;
 use OCA\Versioniq\Service\Policy\PolicyFileContents;
 use OCA\Versioniq\Service\Policy\PolicyFileSync;
 use OCA\Versioniq\Service\Policy\PolicySource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Versioniq\Command\ImportPolicies
- */
+#[CoversClass(\OCA\Versioniq\Command\ImportPolicies::class)]
 final class ImportPoliciesTest extends TestCase {
 	private PolicyFileSync&MockObject $sync;
 	private PolicySource&MockObject $source;

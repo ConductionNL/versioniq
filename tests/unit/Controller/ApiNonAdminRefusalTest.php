@@ -33,28 +33,30 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Unit test for the admin guard of every ApiController endpoint: a signed-in
  * non-admin and an anonymous caller both get 403 {"message": "Forbidden"},
- * and the request never reaches the installer, stores (the update snapshot
- * included), PAT mapper, cache or discovery collaborators.
- *
- * @covers \OCA\Versioniq\Controller\ApiController
- * @uses \OCA\Versioniq\Http\InstallVersionFields
- * @uses \OCA\Versioniq\Http\RequestFields
- * @uses \OCA\Versioniq\Service\Api\AccessCollaborators
- * @uses \OCA\Versioniq\Service\Api\ApiCaller
- * @uses \OCA\Versioniq\Service\Api\InstallCollaborators
- * @uses \OCA\Versioniq\Service\Api\PatServices
- * @uses \OCA\Versioniq\Service\Api\ReportCollaborators
- * @uses \OCA\Versioniq\Service\Api\ReportStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryFilter
+ * and the request never reaches the installer, stores, PAT mapper, cache or
+ * discovery collaborators.
  */
+#[CoversClass(\OCA\Versioniq\Controller\ApiController::class)]
+#[UsesClass(\OCA\Versioniq\Http\InstallVersionFields::class)]
+#[UsesClass(\OCA\Versioniq\Http\RequestFields::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\AccessCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ApiCaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\InstallCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\PatServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryFilter::class)]
 final class ApiNonAdminRefusalTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -160,9 +162,9 @@ final class ApiNonAdminRefusalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider endpoints
 	 * @param list<mixed> $args
 	 */
+	#[DataProvider('endpoints')]
 	public function testASignedInNonAdminIsRefused(string $method, array $args): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('bob');
@@ -175,9 +177,9 @@ final class ApiNonAdminRefusalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider endpoints
 	 * @param list<mixed> $args
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(string $method, array $args): void {
 		$response = $this->controller(null, false)->{$method}(...$args);
 
