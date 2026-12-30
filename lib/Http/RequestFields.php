@@ -32,13 +32,14 @@ abstract class RequestFields {
 	 */
 	public static function fromRequest(IRequest $request): ?static {
 		$fields = new static();
-		foreach (array_keys(get_object_vars($fields)) as $name) {
+		/** @var mixed $default */
+		foreach (get_object_vars($fields) as $name => $default) {
 			/** @var mixed $value */
-			$value = $request->getParam($name, $fields->$name);
+			$value = $request->getParam((string)$name, $default);
 			if ($value !== null && !is_string($value)) {
 				return null;
 			}
-			$fields->$name = $value;
+			(new \ReflectionProperty($fields, (string)$name))->setValue($fields, $value);
 		}
 
 		return $fields;
