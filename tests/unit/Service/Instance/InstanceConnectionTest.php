@@ -13,151 +13,173 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Instance;
 
 use OCA\Versioniq\Service\Instance\InstanceConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * One connection to another instance: its stored JSON round-trips, a damaged
- * value reads as absent, and the encrypted password never reaches the public form.
+ * One connection to another instance: the stored JSON round-trips, a damaged
+ * or incomplete entry reads as absent, and the public form never carries the
+ * encrypted password (install-multi-instance-promotion design D1).
  *
  * @covers \OCA\Versioniq\Service\Instance\InstanceConnection
- *
- * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
  */
 final class InstanceConnectionTest extends TestCase {
-
 	/**
 	 * The fields of a complete connection.
 	 *
 	 * @return array{id: string, name: string, stage: string, order: int, baseUrl: string, username: string, encryptedPassword: string, addedBy: string, addedAt: string}
 	 */
-	private function fields(): array {
+	private static function fields(): array {
 		return [
-			'id' => 'acc-1',
+			'id' => 'conn-1',
 			'name' => 'Acceptance',
 			'stage' => 'acceptance',
 			'order' => 2,
-			'baseUrl' => 'https://acc.example.org/sub/path',
+			'baseUrl' => 'https://acc.example.org/nextcloud',
 			'username' => 'admin',
 			'encryptedPassword' => 'cipher-text',
 			'addedBy' => 'alice',
-			'addedAt' => '2026-12-01T10:00:00+00:00',
+			'addedAt' => '2026-11-24T10:00:00+00:00',
 		];
 	}
 
 	public function testConstructorExposesEveryField(): void {
-		$connection = new InstanceConnection($this->fields());
+		$connection = new InstanceConnection(self::fields());
 
-		$this->assertSame('acc-1', $connection->id);
+		$this->assertSame('conn-1', $connection->id);
 		$this->assertSame('Acceptance', $connection->name);
 		$this->assertSame('acceptance', $connection->stage);
 		$this->assertSame(2, $connection->order);
-		$this->assertSame('https://acc.example.org/sub/path', $connection->baseUrl);
+		$this->assertSame('https://acc.example.org/nextcloud', $connection->baseUrl);
 		$this->assertSame('admin', $connection->username);
 		$this->assertSame('cipher-text', $connection->encryptedPassword);
 		$this->assertSame('alice', $connection->addedBy);
-		$this->assertSame('2026-12-01T10:00:00+00:00', $connection->addedAt);
+		$this->assertSame('2026-11-24T10:00:00+00:00', $connection->addedAt);
 	}
 
-	public function testToJsonKeepsTheStoredOrderAndUnescapedSlashes(): void {
-		$json = (new InstanceConnection($this->fields()))->toJson();
+	public function testToJsonWritesEveryFieldInStoredOrderWithUnescapedSlashes(): void {
+		$json = (new InstanceConnection(self::fields()))->toJson();
 
-		$this->assertStringContainsString('"baseUrl":"https://acc.example.org/sub/path"', $json);
+		$this->assertStringContainsString('"baseUrl":"https://acc.example.org/nextcloud"', $json);
 		$this->assertSame(
 			['id', 'name', 'stage', 'order', 'baseUrl', 'username', 'encryptedPassword', 'addedBy', 'addedAt'],
-			array_keys((array)json_decode($json, true)),
+			array_keys(json_decode($json, true))
 		);
+		$this->assertSame(self::fields(), json_decode($json, true));
 	}
 
 	public function testFromJsonReadsBackWhatToJsonWrote(): void {
-		$read = InstanceConnection::fromJson((new InstanceConnection($this->fields()))->toJson());
+		$original = new InstanceConnection(self::fields());
 
-		$this->assertInstanceOf(InstanceConnection::class, $read);
-		$this->assertSame($this->fields(), json_decode($read->toJson(), true));
+		$read = InstanceConnection::fromJson($original->toJson());
+
+		$this->assertNotNull($read);
+		$this->assertSame($original->toJson(), $read->toJson());
+		$this->assertSame(2, $read->order);
 	}
 
-	public function testToPublicArrayLeavesOutOnlyThePassword(): void {
-		$public = (new InstanceConnection($this->fields()))->toPublicArray();
+	public function testFromJsonAcceptsFieldsInAnyOrder(): void {
+		$read = InstanceConnection::fromJson((string)json_encode(array_reverse(self::fields(), true)));
 
-		$expected = $this->fields();
+		$this->assertNotNull($read);
+		$this->assertSame('conn-1', $read->id);
+		$this->assertSame('cipher-text', $read->encryptedPassword);
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function malformedJson(): array {
+		return [
+			'not json' => ['{not json'],
+			'json scalar' => ['"conn-1"'],
+			'json null' => ['null'],
+			'empty object' => ['{}'],
+		];
+	}
+
+	#[DataProvider('malformedJson')]
+	public function testFromJsonReturnsNullForMalformedValue(string $json): void {
+		$this->assertNull(InstanceConnection::fromJson($json));
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function textFieldNames(): array {
+		$names = ['id', 'name', 'stage', 'baseUrl', 'username', 'encryptedPassword', 'addedBy', 'addedAt'];
+
+		return array_combine($names, array_map(static fn (string $name): array => [$name], $names));
+	}
+
+	#[DataProvider('textFieldNames')]
+	public function testFromJsonReturnsNullWhenATextFieldIsMissing(string $field): void {
+		$fields = self::fields();
+		unset($fields[$field]);
+
+		$this->assertNull(InstanceConnection::fromJson((string)json_encode($fields)));
+	}
+
+	#[DataProvider('textFieldNames')]
+	public function testFromJsonReturnsNullWhenATextFieldIsNotText(string $field): void {
+		$fields = self::fields();
+		$fields[$field] = 42;
+
+		$this->assertNull(InstanceConnection::fromJson((string)json_encode($fields)));
+	}
+
+	public function testFromJsonReturnsNullWhenOrderIsMissing(): void {
+		$fields = self::fields();
+		unset($fields['order']);
+
+		$this->assertNull(InstanceConnection::fromJson((string)json_encode($fields)));
+	}
+
+	public function testFromJsonReturnsNullWhenOrderIsNotAnInteger(): void {
+		$fields = self::fields();
+		$fields['order'] = '2';
+
+		$this->assertNull(InstanceConnection::fromJson((string)json_encode($fields)));
+	}
+
+	public function testFromJsonReturnsNullWhenIdIsEmpty(): void {
+		$fields = self::fields();
+		$fields['id'] = '';
+
+		$this->assertNull(InstanceConnection::fromJson((string)json_encode($fields)));
+	}
+
+	public function testFromJsonReturnsNullWhenEncryptedPasswordIsEmpty(): void {
+		$fields = self::fields();
+		$fields['encryptedPassword'] = '';
+
+		$this->assertNull(InstanceConnection::fromJson((string)json_encode($fields)));
+	}
+
+	public function testFromJsonAllowsOtherTextFieldsToBeEmpty(): void {
+		$fields = self::fields();
+		$fields['name'] = '';
+		$fields['username'] = '';
+
+		$read = InstanceConnection::fromJson((string)json_encode($fields));
+
+		$this->assertNotNull($read);
+		$this->assertSame('', $read->name);
+		$this->assertSame('', $read->username);
+	}
+
+	public function testToPublicArrayLeavesOutOnlyTheEncryptedPassword(): void {
+		$public = (new InstanceConnection(self::fields()))->toPublicArray();
+
+		$this->assertArrayNotHasKey('encryptedPassword', $public);
+		$expected = self::fields();
 		unset($expected['encryptedPassword']);
 		$this->assertSame($expected, $public);
 		$this->assertStringNotContainsString('cipher-text', (string)json_encode($public));
 	}
 
-	/**
-	 * @return iterable<string, array{string}>
-	 */
-	public static function damagedValues(): iterable {
-		yield 'not JSON' => ['{not json'];
-		yield 'a JSON string' => ['"acc-1"'];
-		yield 'a JSON number' => ['42'];
-		yield 'empty object' => ['{}'];
-	}
-
-	/**
-	 * @dataProvider damagedValues
-	 */
-	public function testFromJsonReadsAMalformedValueAsAbsent(string $json): void {
-		$this->assertNull(InstanceConnection::fromJson($json));
-	}
-
-	/**
-	 * @return iterable<string, array{string, mixed}>
-	 */
-	public static function brokenFields(): iterable {
-		yield 'order as text' => ['order', '2'];
-		yield 'order as float' => ['order', 2.5];
-		yield 'name as number' => ['name', 7];
-		yield 'stage as null' => ['stage', null];
-		yield 'addedAt as array' => ['addedAt', ['2026']];
-		yield 'empty id' => ['id', ''];
-		yield 'empty encrypted password' => ['encryptedPassword', ''];
-	}
-
-	/**
-	 * @dataProvider brokenFields
-	 */
-	public function testFromJsonRefusesAWrongOrEmptyRequiredField(string $field, mixed $value): void {
-		$data = $this->fields();
-		$data[$field] = $value;
-
-		$this->assertNull(InstanceConnection::fromJson((string)json_encode($data)));
-	}
-
-	/**
-	 * @return iterable<string, array{string}>
-	 */
-	public static function fieldNames(): iterable {
-		foreach (['id', 'name', 'stage', 'order', 'baseUrl', 'username', 'encryptedPassword', 'addedBy', 'addedAt'] as $field) {
-			yield $field => [$field];
-		}
-	}
-
-	/**
-	 * @dataProvider fieldNames
-	 */
-	public function testFromJsonRefusesAMissingField(string $field): void {
-		$data = $this->fields();
-		unset($data[$field]);
-
-		$this->assertNull(InstanceConnection::fromJson((string)json_encode($data)));
-	}
-
-	public function testFromJsonAcceptsEmptyOptionalTextFields(): void {
-		$data = $this->fields();
-		$data['name'] = '';
-		$data['username'] = '';
-		$data['addedBy'] = '';
-
-		$read = InstanceConnection::fromJson((string)json_encode($data));
-
-		$this->assertInstanceOf(InstanceConnection::class, $read);
-		$this->assertSame('', $read->name);
-		$this->assertSame('acc-1', $read->id);
-	}
-
 	public function testFromJsonIgnoresUnknownKeys(): void {
-		$data = $this->fields() + ['password' => 'clear-text'];
+		$data = self::fields() + ['password' => 'clear-text'];
 
 		$read = InstanceConnection::fromJson((string)json_encode($data));
 
