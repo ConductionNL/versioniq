@@ -47,4 +47,13 @@ final class PolicyChangeTest extends TestCase {
 	public function testItDescribesTheChangeForTheImportOutput(?string $from, ?string $to, string $expected): void {
 		$this->assertSame($expected, (new PolicyChange('policies.openregister', $from, $to))->describe());
 	}
+
+	public function testOnlyTheLeadingPrefixIsRemoved(): void {
+		$this->assertSame('my.policies.app', (new PolicyChange('policies.my.policies.app', null, null))->appId());
+		$this->assertNull((new PolicyChange('xpolicies.files', null, null))->appId());
+	}
+
+	public function testAnEmptyStringIsAValueNotAnAbsence(): void {
+		$this->assertSame('k:  -> ', (new PolicyChange('k', '', ''))->describe());
+	}
 }
