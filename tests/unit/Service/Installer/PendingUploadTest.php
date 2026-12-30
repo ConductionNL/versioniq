@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Versioniq\Service\Installer\PendingUpload::class)]
 final class PendingUploadTest extends TestCase {
-	private function run(): InstallRun {
+	private function installRun(): InstallRun {
 		$request = new InstallRequest(
 			new InstallTarget('myapp', '2.0.0', null),
 			new InstallOptions(includeDebug: false, dryRun: false, acceptNewSha: false, allowDowngrade: false),
@@ -38,7 +38,7 @@ final class PendingUploadTest extends TestCase {
 
 	public function testItHoldsTheAskTheRunAndTheShownSha(): void {
 		$ask = new UploadInstallRequest('tok', 'abc123', true, false);
-		$run = $this->run();
+		$run = $this->installRun();
 
 		$pending = new PendingUpload($ask, $run, 'abc123');
 
@@ -48,7 +48,7 @@ final class PendingUploadTest extends TestCase {
 	}
 
 	public function testTheShownShaIsKeptAsGivenNotNormalised(): void {
-		$pending = new PendingUpload(new UploadInstallRequest('tok', null, false), $this->run(), 'ABC123');
+		$pending = new PendingUpload(new UploadInstallRequest('tok', null, false), $this->installRun(), 'ABC123');
 
 		$this->assertSame('ABC123', $pending->sha256);
 	}
