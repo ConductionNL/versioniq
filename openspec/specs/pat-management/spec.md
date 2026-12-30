@@ -172,7 +172,7 @@ The system MUST expose endpoints for listing, creating, updating, deleting, and 
 
 #### Scenario: Deeplink for classic GitHub PAT
 
-@e2e exclude covered by tests/unit/Service/Pat/PatDeeplinkBuilderTest.php::testAClassicDeeplinkIsAPrefilledTokensNewUrlWithInstructions (phpunit)
+@e2e exclude covered by tests/unit/Service/Pat/PatDeeplinkBuilderTest.php::testAClassicTokenLinkPrefillsTheRepoScopeAndTheHostDescription (phpunit)
 
 - **GIVEN** an admin calls `GET /api/pats/deeplink?kind=classic`
 - **THEN** the response MUST contain a `url` of the form `https://github.com/settings/tokens/new?scopes=repo&description=Nextcloud+Versioniq...`
@@ -188,7 +188,7 @@ The system MUST expose endpoints for listing, creating, updating, deleting, and 
 
 #### Scenario: Deeplink for Codeberg token
 
-@e2e exclude covered by tests/unit/Service/Pat/PatDeeplinkBuilderTest.php::testACodebergDeeplinkIsTheApplicationsPageWithLeastPrivilegeInstructions (phpunit)
+@e2e exclude covered by tests/unit/Service/Pat/PatDeeplinkBuilderTest.php::testTheCodebergInstructionsAskForReadOnlyScopesAndAPasteBack (phpunit)
 
 - **GIVEN** an admin requests a Codeberg token-creation deeplink
 - **THEN** the response MUST contain `url = https://codeberg.org/user/settings/applications`
