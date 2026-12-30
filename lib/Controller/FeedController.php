@@ -42,6 +42,8 @@ class FeedController extends Controller {
 	}
 
 	/**
+	 * @return Response<\OCP\AppFramework\Http::STATUS_*, array<string, mixed>>
+	 *
 	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-new-releases-are-available-as-an-rss-feed-for-admins
 	 */
 	#[NoCSRFRequired]
