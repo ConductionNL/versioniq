@@ -794,7 +794,9 @@ class InstallerService implements InstallerServiceInterface {
 
 		return array_map(
 			static function (array $entry) use ($cachedVersions): array {
-				$entry['cachedOffline'] = isset($cachedVersions[$entry['version']]);
+				/** @var mixed $version */
+				$version = $entry['version'] ?? null;
+				$entry['cachedOffline'] = (is_string($version) || is_int($version)) && isset($cachedVersions[$version]);
 
 				return $entry;
 			},

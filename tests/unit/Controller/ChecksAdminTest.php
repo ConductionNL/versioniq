@@ -12,13 +12,13 @@ use OCA\Versioniq\Controller\ChecksAdmin;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The administrator guard of the admin-only controllers.
- *
- * @covers \OCA\Versioniq\Controller\ChecksAdmin
  */
+#[CoversTrait(\OCA\Versioniq\Controller\ChecksAdmin::class)]
 class ChecksAdminTest extends TestCase {
 	/**
 	 * A guard holding the session and group manager the trait reads.
@@ -70,7 +70,7 @@ class ChecksAdminTest extends TestCase {
 
 	public function testASignedInUserOutsideTheAdminGroupIsNotAnAdmin(): void {
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('bob')->willReturn(false);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['bob'], $args) ?? false);
 
 		$this->assertFalse($this->guard($this->session('bob'), $groups)->ask());
 	}

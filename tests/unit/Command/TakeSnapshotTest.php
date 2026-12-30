@@ -15,12 +15,11 @@ use OCA\Versioniq\Command\InstallExitCode;
 use OCA\Versioniq\Command\TakeSnapshot;
 use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
 use OCA\Versioniq\Service\Snapshot\SnapshotTaker;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Versioniq\Command\TakeSnapshot
- */
+#[CoversClass(\OCA\Versioniq\Command\TakeSnapshot::class)]
 final class TakeSnapshotTest extends TestCase {
 
 	private function snapshot(): InstanceSnapshot {

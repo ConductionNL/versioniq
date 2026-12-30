@@ -44,11 +44,17 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 - **AND** the card MUST show the policy as security fixes only
 
 #### Scenario: An app without a policy follows the default
+
+@e2e tests/e2e/jobs.spec.ts
+
 - GIVEN the instance default level is `patch` and an app has no stored policy
 - WHEN the nightly job runs in the window and a patch release of that app is available
 - THEN the job installs the patch release, as for a patch policy
 
 #### Scenario: The default at none changes nothing
+
+@e2e tests/e2e/jobs.spec.ts
+
 - GIVEN the instance default level is `none` and an app has no stored policy
 - WHEN the nightly job runs in the window and a newer release of that app is available
 - THEN the app is left at its installed version

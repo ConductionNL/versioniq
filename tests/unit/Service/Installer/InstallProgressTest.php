@@ -15,6 +15,7 @@ use OCA\Versioniq\Service\Installer\InstallProgress;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -23,10 +24,9 @@ use RuntimeException;
 /**
  * The live progress record of an install (install-live-progress 1.1).
  *
- * @covers \OCA\Versioniq\Service\Installer\InstallProgress
- *
  * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\InstallProgress::class)]
 final class InstallProgressTest extends TestCase {
 	private const TOKEN = 'progress-token-for-tests-0001';
 
@@ -45,8 +45,8 @@ final class InstallProgressTest extends TestCase {
 		$cache ??= $this->memoryCache();
 		$this->factory = $this->createMock(ICacheFactory::class);
 		$this->factory->method('isAvailable')->willReturn($distributed);
-		$this->factory->method('createDistributed')->with(InstallProgress::CACHE_PREFIX)->willReturn($cache);
-		$this->factory->method('createLocal')->with(InstallProgress::CACHE_PREFIX)->willReturn($cache);
+		$this->factory->method('createDistributed')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([InstallProgress::CACHE_PREFIX], $args) ?? $cache);
+		$this->factory->method('createLocal')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([InstallProgress::CACHE_PREFIX], $args) ?? $cache);
 
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);

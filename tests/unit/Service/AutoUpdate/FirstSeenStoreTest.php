@@ -13,14 +13,14 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use OCA\Versioniq\Service\AutoUpdate\FirstSeenStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The first-seen record of versions that come without a release date: written
  * once, kept as ISO 8601 UTC, pruned to the versions the source still lists.
- *
- * @covers \OCA\Versioniq\Service\AutoUpdate\FirstSeenStore
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\FirstSeenStore::class)]
 final class FirstSeenStoreTest extends TestCase {
 	/** @var array<string, string> */
 	private array $stored = [];

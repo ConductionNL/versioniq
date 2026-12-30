@@ -587,10 +587,12 @@ class ArtifactCache {
 	 */
 	private static function cachedAtOf(ISimpleFile $file): ?string {
 		try {
+			/** @var mixed $meta */
 			$meta = json_decode($file->getContent(), true, 16, JSON_THROW_ON_ERROR);
 		} catch (\Throwable) {
 			return null;
 		}
+		/** @var mixed $cachedAt */
 		$cachedAt = is_array($meta) ? ($meta['cachedAt'] ?? '') : '';
 
 		return is_string($cachedAt) ? $cachedAt : '';

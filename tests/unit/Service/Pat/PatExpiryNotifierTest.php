@@ -57,10 +57,10 @@ final class PatExpiryNotifierTest extends TestCase {
 	public function testExpiringNotificationTargetsOwnerWithDeeplinkAndDays(): void {
 		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
-		$notification->method('setUser')->with('alice')->willReturnSelf();
+		$notification->method('setUser')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $notification);
 		$notification->method('setDateTime')->willReturnSelf();
-		$notification->method('setObject')->with('pat', '1')->willReturnSelf();
-		$notification->method('setLink')->with($this->stringContains('github.com/settings/tokens/new'))->willReturnSelf();
+		$notification->method('setObject')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['pat', '1'], $args) ?? $notification);
+		$notification->expects($this->once())->method('setLink')->with($this->stringContains('github.com/settings/tokens/new'))->willReturnSelf();
 		$notification->expects($this->once())
 			->method('setSubject')
 			->with('pat_expiring', ['label' => 'conduction-bot', 'forge' => 'github', 'daysRemaining' => 5])

@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Db;
 
 use OCA\Versioniq\Db\AuditEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Db\AuditEntry
- */
+#[CoversClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class AuditEntryTest extends TestCase {
 
 	private function entry(?string $advisories): AuditEntry {

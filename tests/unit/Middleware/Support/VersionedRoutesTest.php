@@ -19,6 +19,8 @@ namespace OCA\Versioniq\Tests\Unit\Middleware\Support;
 
 use OCA\Versioniq\Middleware\Support\ApiPathAliases;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -26,10 +28,9 @@ use ReflectionClass;
 /**
  * Every unversioned `#[ApiRoute]` has a `/api/v1/` twin on the same method,
  * and openapi.json describes exactly the versioned routes.
- *
- * @covers \OCA\Versioniq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Versioniq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Versioniq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Versioniq\Middleware\Support\StandardProtocolPaths::class)]
 class VersionedRoutesTest extends TestCase {
 
 	/**
@@ -83,7 +84,7 @@ class VersionedRoutesTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $twins);
+		$this->assertGreaterThan(minimum: 0, actual: $twins);
 	}//end testEveryApiRouteHasAVersionedTwin()
 
 	/**

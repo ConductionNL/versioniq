@@ -34,6 +34,8 @@ use OCA\Versioniq\Service\Policy\PolicyStore;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,23 +45,23 @@ use ReflectionMethod;
  * Security fixes go first and the patch policy decides how each is handled
  * (autoupdate-security-first D4).
  *
- * @covers \OCA\Versioniq\BackgroundJob\AutoUpdateJob
- * @uses \OCA\Versioniq\Service\AutoUpdate\CandidateSelector
- * @uses \OCA\Versioniq\Service\AutoUpdate\SecurityCandidate
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateWindow
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateInstall
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @uses \OCA\Versioniq\Service\Policy\PatchPolicy
- * @uses \OCA\Versioniq\Service\Policy\Policy
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @uses \OCA\Versioniq\BackgroundJob\JobRuntime
  * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  */
+#[CoversClass(\OCA\Versioniq\BackgroundJob\AutoUpdateJob::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\CandidateSelector::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\SecurityCandidate::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateWindow::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateInstall::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\PatchPolicy::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\Policy::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
+#[UsesClass(\OCA\Versioniq\BackgroundJob\JobRuntime::class)]
 final class AutoUpdateJobPatchPolicyTest extends TestCase {
 	use BuildsByParameterName;
 

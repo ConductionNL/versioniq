@@ -5,7 +5,7 @@
 		cacheDirectory=".phpunit.cache"
 		failOnWarning="true"
 		failOnRisky="true"
-		xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.4/phpunit.xsd">
+		xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.5/phpunit.xsd">
 	<testsuite name="Versioniq Unit Tests (no Nextcloud bootstrap)">
 		<!--
 			Every subdirectory below is verified to run clean against mocked OCP

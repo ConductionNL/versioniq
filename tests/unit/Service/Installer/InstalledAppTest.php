@@ -12,15 +12,16 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Installer;
 
 use OCA\Versioniq\Service\Installer\InstalledApp;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The just-extracted app keeps the id, folder, parsed info, version, enabled
  * state and source it was built from, and cannot be changed afterwards.
  *
- * @covers \OCA\Versioniq\Service\Installer\InstalledApp
  * @spec openspec/specs/version-management/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\InstalledApp::class)]
 final class InstalledAppTest extends TestCase {
 	public function testItCarriesEveryValueItWasBuiltFrom(): void {
 		$info = ['id' => 'calendar', 'version' => '5.1.0'];

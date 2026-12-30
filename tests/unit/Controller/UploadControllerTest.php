@@ -21,6 +21,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -29,12 +31,11 @@ use ReflectionMethod;
  * install-manual-upload tasks 1.1, 1.2 and 2.1: POST /api/upload/inspect and
  * POST /api/upload/{token}/install.
  *
- * @covers \OCA\Versioniq\Controller\UploadController
- * @uses \OCA\Versioniq\Controller\ChecksAdmin
- *
  * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
  * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
  */
+#[CoversClass(\OCA\Versioniq\Controller\UploadController::class)]
+#[UsesTrait(\OCA\Versioniq\Controller\ChecksAdmin::class)]
 final class UploadControllerTest extends TestCase {
 	/** @var IRequest&MockObject */
 	private IRequest $request;
@@ -69,7 +70,7 @@ final class UploadControllerTest extends TestCase {
 	}
 
 	public function testANonAdminIsRefusedAndNothingIsRead(): void {
-		$this->groups->method('isAdmin')->with('alice')->willReturn(false);
+		$this->groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? false);
 		$this->request->expects($this->never())->method('getUploadedFile');
 		$this->uploads->expects($this->never())->method('store');
 
@@ -94,7 +95,7 @@ final class UploadControllerTest extends TestCase {
 
 		foreach ([null, ['error' => UPLOAD_ERR_PARTIAL, 'tmp_name' => '/tmp/x'], ['error' => UPLOAD_ERR_OK, 'tmp_name' => '']] as $file) {
 			$request = $this->createMock(IRequest::class);
-			$request->method('getUploadedFile')->with('archive')->willReturn($file);
+			$request->method('getUploadedFile')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['archive'], $args) ?? $file);
 			$this->request = $request;
 
 			$response = $this->controller()->inspect();
@@ -130,7 +131,10 @@ final class UploadControllerTest extends TestCase {
 	public function testARefusedArchiveIs422WithTheReason(): void {
 		$this->groups->method('isAdmin')->willReturn(true);
 		$this->request->method('getUploadedFile')->willReturn(['error' => UPLOAD_ERR_OK, 'tmp_name' => '/tmp/phpUPLOAD']);
-		$this->uploads->method('store')->with('/tmp/phpUPLOAD')->willThrowException(new InvalidArgumentException('The archive has no appinfo/info.xml.'));
+		$this->uploads->method('store')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals(['/tmp/phpUPLOAD'], $args);
+			throw new InvalidArgumentException('The archive has no appinfo/info.xml.');
+		});
 
 		$response = $this->controller()->inspect();
 
@@ -165,7 +169,7 @@ final class UploadControllerTest extends TestCase {
 	}
 
 	public function testANonAdminCannotInstallAnUpload(): void {
-		$this->groups->method('isAdmin')->with('alice')->willReturn(false);
+		$this->groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? false);
 		$this->installer->expects($this->never())->method('installUploadedArchive');
 
 		$response = $this->controller()->install('t');

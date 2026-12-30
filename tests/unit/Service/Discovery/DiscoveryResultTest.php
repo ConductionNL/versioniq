@@ -12,15 +12,15 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Discovery;
 
 use OCA\Versioniq\Service\Discovery\DiscoveryResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A provider result is either empty, failed with a surfaced error, or carries hits.
  *
- * @covers \OCA\Versioniq\Service\Discovery\DiscoveryResult
- *
  * @spec openspec/specs/app-discovery/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Discovery\DiscoveryResult::class)]
 final class DiscoveryResultTest extends TestCase {
 	public function testEmptyHasNoHitsAndNoError(): void {
 		$result = DiscoveryResult::empty();

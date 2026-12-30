@@ -15,12 +15,11 @@ use OCA\Versioniq\Command\ExportPolicies;
 use OCA\Versioniq\Service\Policy\PolicyFile;
 use OCA\Versioniq\Service\Policy\PolicyFileContents;
 use OCA\Versioniq\Service\Policy\PolicyFileSync;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Versioniq\Command\ExportPolicies
- */
+#[CoversClass(\OCA\Versioniq\Command\ExportPolicies::class)]
 final class ExportPoliciesTest extends TestCase {
 
 	private function tester(): CommandTester {

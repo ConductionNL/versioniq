@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisorySeverity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,9 +20,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/security-advisory-correlation/spec.md
  */
 final class AdvisorySeverityTest extends TestCase {
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testNormalise(mixed $raw, string $expected): void {
 		self::assertSame($expected, AdvisorySeverity::normalize($raw));
 	}

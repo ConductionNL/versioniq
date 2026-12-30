@@ -12,14 +12,14 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Checks;
 
 use OCA\Versioniq\Service\Checks\UpdateCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An update check as the page and the API show it: which apps it applies to,
  * whether it holds a token, and that the token itself is never shown.
- *
- * @covers \OCA\Versioniq\Service\Checks\UpdateCheck
  */
+#[CoversClass(\OCA\Versioniq\Service\Checks\UpdateCheck::class)]
 final class UpdateCheckTest extends TestCase {
 	public function testAVerdictCheckKeepsItsFieldsAndTheFixedVerdictTimeout(): void {
 		$check = UpdateCheck::verdict('c1', 'Smoke', 'https://ci.example.org/ok', ['notes'], 'enc-token');

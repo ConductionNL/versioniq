@@ -203,7 +203,7 @@ final class AdvisoryRefreshJobTest extends TestCase {
 		$service->method('correlateAll')->willReturn($correlations);
 
 		$notifier = $this->createMock(AdvisoryNotifier::class);
-		$notifier->method('notifyNewAdvisories')->with($correlations)->willReturn(2);
+		$notifier->method('notifyNewAdvisories')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([$correlations], $args) ?? 2);
 		$digest = $this->createMock(AdvisoryDigestNotifier::class);
 		$digest->method('sendIfDue')->willReturn(3);
 

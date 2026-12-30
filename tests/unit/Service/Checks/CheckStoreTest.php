@@ -15,6 +15,8 @@ use OCA\Versioniq\Service\Checks\UpdateCheck;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -22,10 +24,10 @@ use Psr\Log\LoggerInterface;
  * Verdict checks are stored by an admin, at most ten, https only, the token
  * encrypted and never read back; command checks come from config.php only.
  *
- * @covers \OCA\Versioniq\Service\Checks\CheckStore
- * @covers \OCA\Versioniq\Service\Checks\UpdateCheck
  * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
+#[CoversClass(\OCA\Versioniq\Service\Checks\CheckStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Checks\UpdateCheck::class)]
 final class CheckStoreTest extends TestCase {
 	/** @var array<string, string> */
 	private array $appValues = [];
@@ -94,9 +96,7 @@ final class CheckStoreTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedAddresses
-	 */
+	#[DataProvider('refusedAddresses')]
 	public function testAnAddressThatIsNotHttpsIsRefused(string $url): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('must be an https address');
@@ -164,9 +164,7 @@ final class CheckStoreTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedTokens
-	 */
+	#[DataProvider('refusedTokens')]
 	public function testATokenThatIsNotOneLineWithoutSpacesIsRefused(string $token): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The token of check "Staging tests" must be one line without spaces.');
@@ -224,9 +222,7 @@ final class CheckStoreTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider malformedSystemValues
-	 */
+	#[DataProvider('malformedSystemValues')]
 	public function testAMalformedSystemValueIsIgnoredWithALogLine(mixed $value, int $logLines): void {
 		$this->systemValues[CheckStore::SYSTEM_KEY] = $value;
 

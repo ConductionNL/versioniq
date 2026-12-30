@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Safety;
 
 use OCA\Versioniq\Service\Safety\RevokedCertificateStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -18,8 +19,8 @@ use PHPUnit\Framework\TestCase;
  * The record of apps whose signing certificate was revoked, kept in app config.
  *
  * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
- * @covers \OCA\Versioniq\Service\Safety\RevokedCertificateStore
  */
+#[CoversClass(\OCA\Versioniq\Service\Safety\RevokedCertificateStore::class)]
 final class RevokedCertificateStoreTest extends TestCase {
 	/** @var array<string, string> The string values app config holds, by key. */
 	private array $values = [];

@@ -9,19 +9,22 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
+require_once __DIR__ . '/InMemoryAppConfig.php';
+
 use OCA\Versioniq\AppInfo\Application;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSchedule;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateWindow;
 use OCA\Versioniq\Service\Policy\Policy;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 final class AutoUpdateSettingsStoreTest extends TestCase {
 	public function testIsEnabledDefaultsToFalse(): void {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueBool')
+		$config->expects($this->once())->method('getValueBool')
 			->with(Application::APP_ID, AutoUpdateSettingsStore::CONFIG_ENABLED, false)
 			->willReturn(false);
 
@@ -79,7 +82,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 
 	public function testTimeZoneFollowsTheInstanceDefaultTimezone(): void {
 		$system = $this->createMock(\OCP\IConfig::class);
-		$system->method('getSystemValueString')->with('default_timezone', 'UTC')->willReturn('Europe/Amsterdam');
+		$system->method('getSystemValueString')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['default_timezone', 'UTC'], $args) ?? 'Europe/Amsterdam');
 
 		$store = new AutoUpdateSettingsStore($this->createMock(IAppConfig::class), $system);
 
@@ -155,7 +158,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	public function testTheDefaultLevelIsNoneWhenUnsetOrNotALevel(): void {
 		foreach ([Policy::LEVEL_NONE, 'yolo', ''] as $stored) {
 			$config = $this->createMock(IAppConfig::class);
-			$config->method('getValueString')
+			$config->expects($this->once())->method('getValueString')
 				->with(Application::APP_ID, AutoUpdateSettingsStore::CONFIG_DEFAULT_LEVEL, Policy::LEVEL_NONE)
 				->willReturn($stored);
 
@@ -184,7 +187,7 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 
 	public function testNoticeDaysAreClampedToTheSupportedRange(): void {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueInt')
+		$config->expects($this->exactly(3))->method('getValueInt')
 			->with(Application::APP_ID, AutoUpdateSettingsStore::CONFIG_NOTICE_DAYS, 0)
 			->willReturnOnConsecutiveCalls(14, 99, -3);
 		$store = new AutoUpdateSettingsStore($config);
@@ -368,9 +371,9 @@ final class AutoUpdateSettingsStoreTest extends TestCase {
 	/**
 	 * @param array{patch: bool, minor: bool, major: bool} $expected
 	 *
-	 * @dataProvider approvalRules
 	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 */
+	#[DataProvider('approvalRules')]
 	public function testTheRuleHoldsTheKindsItNames(string $rule, bool $applyPatches, array $expected): void {
 		$store = $this->memoryStore();
 		$store->setApprovalRequiredFor($rule);

@@ -20,6 +20,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IConfig;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,13 +29,13 @@ use PHPUnit\Framework\TestCase;
  * are reported per check, a long command check is skipped in a web request,
  * and command arguments never pass through a shell.
  *
- * @covers \OCA\Versioniq\Service\Checks\CheckRunner
- * @covers \OCA\Versioniq\Service\Checks\HttpVerdictCheck
- * @covers \OCA\Versioniq\Service\Checks\CommandCheck
- * @covers \OCA\Versioniq\Service\Checks\CheckSubject
- * @uses \OCA\Versioniq\Service\Checks\UpdateCheck
  * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
+#[CoversClass(\OCA\Versioniq\Service\Checks\CheckRunner::class)]
+#[CoversClass(\OCA\Versioniq\Service\Checks\HttpVerdictCheck::class)]
+#[CoversClass(\OCA\Versioniq\Service\Checks\CommandCheck::class)]
+#[CoversClass(\OCA\Versioniq\Service\Checks\CheckSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Checks\UpdateCheck::class)]
 final class CheckRunnerTest extends TestCase {
 	/** @var list<array{url: string, options: array<string, mixed>}> */
 	private array $requests = [];

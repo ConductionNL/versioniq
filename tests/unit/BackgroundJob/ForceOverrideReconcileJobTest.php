@@ -15,14 +15,13 @@ use OCA\Versioniq\BackgroundJob\ForceOverrideReconcileJob;
 use OCA\Versioniq\BackgroundJob\JobRuntime;
 use OCA\Versioniq\Service\Installer\ForceOverrideReconciler;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Versioniq\BackgroundJob\ForceOverrideReconcileJob
- * @covers \OCA\Versioniq\BackgroundJob\JobRuntime
- */
+#[CoversClass(\OCA\Versioniq\BackgroundJob\ForceOverrideReconcileJob::class)]
+#[CoversClass(\OCA\Versioniq\BackgroundJob\JobRuntime::class)]
 final class ForceOverrideReconcileJobTest extends TestCase {
 
 	public function testJobRuntimeKeepsTheClockAndTheLogger(): void {
