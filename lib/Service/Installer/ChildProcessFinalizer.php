@@ -344,6 +344,7 @@ class ChildProcessFinalizer {
 	 * @param array<string, mixed> $result
 	 * @param int $flags The json_encode flags.
 	 *
+	 * @spec openspec/specs/migration-safety/spec.md
 	 * @psalm-suppress TaintedHtml
 	 * @psalm-suppress TaintedTextWithQuotes
 	 */

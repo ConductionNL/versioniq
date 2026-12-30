@@ -41,6 +41,7 @@ final class AppsRoot {
 	 * The folder an app installs into under the writable root. The id must have
 	 * the shape of an app id, so it cannot name a path outside the root.
 	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 * @psalm-taint-escape file
 	 * @psalm-taint-escape include
 	 *
