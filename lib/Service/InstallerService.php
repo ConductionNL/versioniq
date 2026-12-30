@@ -1639,6 +1639,8 @@ class InstallerService implements InstallerServiceInterface {
 	 */
 	private function spaceRefusal(InstallRun $run, ?string $existingPath): ?array {
 		$space = $this->installers->environmentCheck->hasSpaceFor($existingPath);
+		// An answer without a verdict counts as room; the answer's shape is not checked here.
+		/** @psalm-suppress RedundantConditionGivenDocblockType */
 		if (isset($space['fits'])) {
 			$run->space = $space;
 		}

@@ -86,6 +86,8 @@ class NotesTranslator {
 			return $refusal;
 		}
 
+		// A source can answer without a version list; that is a 404, not an error.
+		/** @psalm-suppress RedundantConditionGivenDocblockType, DocblockTypeContradiction */
 		$entry = self::listedEntry($listing['versions'] ?? [], $request->version);
 		$changelog = $entry['changelog'] ?? null;
 		if ($entry === null || $changelog === null || trim($changelog) === '') {
