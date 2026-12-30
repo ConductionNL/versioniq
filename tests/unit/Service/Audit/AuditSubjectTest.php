@@ -1,46 +1,44 @@
 <?php
 
 declare(strict_types=1);
+
 /**
- * @license EUPL-1.2
- * @copyright Copyright (c) 2026, Conduction B.V. <info@conduction.nl>
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Audit;
 
-use Error;
 use OCA\Versioniq\Service\Audit\AuditSubject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Who did what to which app, as one audit entry records it.
+ * An audit subject carries who did what to which app, and optionally where it came from.
  *
  * @covers \OCA\Versioniq\Service\Audit\AuditSubject
  */
 final class AuditSubjectTest extends TestCase {
-	public function testItKeepsTheActorAppOperationAndOrigin(): void {
-		$subject = new AuditSubject('admin', 'calendar', 'install', 'occ');
+	public function testItKeepsTheActorTheAppAndTheOperation(): void {
+		$subject = new AuditSubject('alice', 'calendar', 'install');
 
-		self::assertSame('admin', $subject->actorUid);
-		self::assertSame('calendar', $subject->appId);
-		self::assertSame('install', $subject->operation);
-		self::assertSame('occ', $subject->origin);
+		$this->assertSame('alice', $subject->actorUid);
+		$this->assertSame('calendar', $subject->appId);
+		$this->assertSame('install', $subject->operation);
 	}
 
-	public function testTheOriginIsUnknownWhenNotGiven(): void {
-		$subject = new AuditSubject('admin', 'calendar', 'rollback');
-
-		self::assertNull($subject->origin);
+	public function testTheOriginIsLeftOpenWhenNoneIsGiven(): void {
+		$this->assertNull((new AuditSubject('alice', 'calendar', 'install'))->origin);
 	}
 
-	public function testARecordedSubjectCannotBeChangedAfterwards(): void {
-		$subject = new AuditSubject('admin', 'calendar', 'install');
+	public function testAGivenOriginIsKept(): void {
+		$this->assertSame('cli', (new AuditSubject('alice', 'calendar', 'rollback', 'cli'))->origin);
+	}
 
-		$this->expectException(Error::class);
-		/** @psalm-suppress InaccessibleProperty */
-		$subject->actorUid = 'someone-else';
+	public function testTheFieldsCannotBeChangedAfterwards(): void {
+		$subject = new AuditSubject('alice', 'calendar', 'install');
+
+		$this->expectException(\Error::class);
+		// @phpstan-ignore-next-line assigning a readonly property is the point of the test
+		$subject->appId = 'contacts';
 	}
 }
