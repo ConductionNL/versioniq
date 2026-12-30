@@ -251,6 +251,8 @@ The Discover tab MUST say whether search in public GitHub repositories is on and
 
 #### Scenario: An admin switches public GitHub search on
 
+@e2e tests/e2e/discovery-github-switch.spec.ts
+
 - **GIVEN** public GitHub search is off
 - **WHEN** an admin turns the switch on and confirms their password
 - **THEN** the next search MUST include public GitHub hits
