@@ -342,7 +342,7 @@ class ChildProcessFinalizer {
 	 * It is a line of JSON for a process, not a page, so HTML escaping does not apply.
 	 *
 	 * @param array<string, mixed> $result
-	 * @param int                  $flags  The json_encode flags.
+	 * @param int $flags The json_encode flags.
 	 *
 	 * @psalm-suppress TaintedHtml
 	 * @psalm-suppress TaintedTextWithQuotes
