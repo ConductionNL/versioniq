@@ -47,6 +47,8 @@ After every successful real install, the system MUST write an SBOM of the new st
 
 #### Scenario: An auditor gets the SBOM of one update
 
+@e2e tests/e2e/sbom.spec.ts
+
 - **GIVEN** an admin updated `openregister` from 2.3.0 to 2.4.1 through Versioniq
 - **WHEN** the admin opens the History tab and clicks the SBOM link on that install row
 - **THEN** the downloaded SBOM MUST list `openregister` 2.4.1

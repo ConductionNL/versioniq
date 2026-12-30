@@ -53,6 +53,8 @@ The system MUST keep a successor list of `{from, to, source}` entries, shipped w
 
 #### Scenario: An admin moves to a renamed app
 
+@e2e tests/e2e/lifecycle.spec.ts
+
 - **GIVEN** the successor list has `{from: "oldname", to: "newname", source: "appstore"}` and the App Store lists `newname` 1.0.0 for this server
 - **WHEN** an admin clicks "Replace with newname" on the `oldname` card and confirms with their password
 - **THEN** `newname` 1.0.0 MUST be installed and enabled, and `oldname` MUST be disabled
