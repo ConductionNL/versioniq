@@ -40,6 +40,41 @@ type Vm = Record<string, unknown> & {
 }
 
 /**
+ * The path a fetch asked for, after the app's OCS base and without `format=json`.
+ *
+ * @param input what fetch was called with
+ */
+function appPath (input: RequestInfo | URL): string {
+	const url = new URL(String(input), 'http://localhost')
+	return url.pathname.replace('/ocs/v2.php/apps/versioniq', '') + url.search.replace(/[?&]format=json/, '')
+}
+
+/**
+ * The OCS response body for an answer: its raw body, or its meta and data in an envelope.
+ *
+ * @param answer the answer to send
+ */
+function ocsBody (answer: Answer): unknown {
+	if ('raw' in answer) {
+		return answer.raw
+	}
+	return { ocs: { meta: answer.meta ?? { status: 'ok', statuscode: 200 }, data: answer.data ?? {} } }
+}
+
+/**
+ * The answer for a path: the first matching route once recording, else an empty one
+ * (with no apps for the app list) for the page's own loading.
+ *
+ * @param path the requested app path
+ * @param routes path prefix => answer
+ * @param recording whether the page has finished mounting
+ */
+function answerFor (path: string, routes: Record<string, Answer>, recording: boolean): Answer {
+	const route = recording ? Object.keys(routes).find((prefix) => path.startsWith(prefix)) : undefined
+	return route ? routes[route] : { data: path.includes('/api/apps') ? { apps: [] } : {} }
+}
+
+/**
  * Mounts the page with a fetch that records every call made after mounting
  * and answers the first route whose prefix matches the path.
  *
@@ -49,14 +84,11 @@ async function mountPage (routes: Record<string, Answer> = {}) {
 	const calls: Call[] = []
 	let recording = false
 	vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
-		const url = new URL(String(input), 'http://localhost')
-		const path = url.pathname.replace('/ocs/v2.php/apps/versioniq', '') + url.search.replace(/[?&]format=json/, '')
+		const path = appPath(input)
 		if (recording) {
 			calls.push({ method: init.method ?? 'GET', path, body: init.body === undefined ? null : JSON.parse(String(init.body)) })
 		}
-		const route = recording ? Object.keys(routes).find((prefix) => path.startsWith(prefix)) : undefined
-		const answer: Answer = route ? routes[route] : { data: path.includes('/api/apps') ? { apps: [] } : {} }
-		const body = 'raw' in answer ? answer.raw : { ocs: { meta: answer.meta ?? { status: 'ok', statuscode: 200 }, data: answer.data ?? {} } }
+		const body = ocsBody(answerFor(path, routes, recording))
 
 		return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }))
 	}))

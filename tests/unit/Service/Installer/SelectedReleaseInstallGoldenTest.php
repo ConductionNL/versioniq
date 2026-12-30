@@ -349,6 +349,35 @@ final class SelectedReleaseInstallGoldenTest extends TestCase {
 	}
 
 	/**
+	 * A release whose certificate was issued to another app stops the install and leaves the installed files alone.
+	 */
+	public function testACertificateIssuedToAnotherAppIsRefused(): void {
+		if (!InstallerGoldenSupport::isUnitOnly()) {
+			$this->markTestSkipped('The golden runs on the unit-only bootstrap, whose archive, X509 classes and server container it controls.');
+		}
+
+		$untouched = $this->runScenario(array_replace(self::BASE, ['cn' => 'otherapp']));
+		$baseline = $this->runScenario(array_replace(self::BASE, ['sig' => 'bad']));
+
+		self::assertSame('App with id someapp has a cert issued to otherapp', $untouched['error']['message'] ?? null);
+		self::assertSame($baseline['apps'], $untouched['apps'], 'no file of the installed app changes');
+	}
+
+	/**
+	 * An archive whose bytes do not match the release signature stops the install and leaves the installed files alone.
+	 */
+	public function testATamperedArchiveIsRefused(): void {
+		if (!InstallerGoldenSupport::isUnitOnly()) {
+			$this->markTestSkipped('The golden runs on the unit-only bootstrap, whose archive, X509 classes and server container it controls.');
+		}
+
+		$case = $this->runScenario(array_replace(self::BASE, ['sig' => 'bad']));
+
+		self::assertSame('Release signature verification failed.', $case['error']['message'] ?? null);
+		self::assertSame(['someapp' => null, 'someapp/lib' => null, 'someapp/lib/Plugin.php' => "<?php // old\n", 'someapp/old.txt' => 'old'], $case['apps']);
+	}
+
+	/**
 	 * An uploaded archive is installed in place of a download: no request is
 	 * made, the archive is copied to the temp file and every check still runs
 	 * (install-manual-upload task 2.1).

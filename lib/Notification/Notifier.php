@@ -133,13 +133,16 @@ class Notifier implements INotifier {
 		$app = $this->stringParameter($notification, 'app');
 		$version = $this->stringParameter($notification, 'version');
 		$advisory = $this->stringParameter($notification, 'advisory');
+		$recommended = $this->stringParameter($notification, 'recommended');
 
 		$notification
 			->setParsedSubject(
 				$l->t('Security advisory affects a pinned app version')
 			)
 			->setParsedMessage(
-				$l->t('%1$s is on version %2$s, which is affected by advisory %3$s. Review and update to a safe version.', [$app, $version, $advisory])
+				$recommended === ''
+					? $l->t('%1$s is on version %2$s, which is affected by advisory %3$s. Review and update to a safe version.', [$app, $version, $advisory])
+					: $l->t('%1$s is on version %2$s, which is affected by advisory %3$s. Update to version %4$s.', [$app, $version, $advisory, $recommended])
 			);
 	}
 

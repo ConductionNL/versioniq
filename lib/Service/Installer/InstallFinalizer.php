@@ -343,8 +343,10 @@ class InstallFinalizer {
 	private function persistAppTypes(string $appId): void {
 		$appInfo = $this->appManager->getAppInfo($appId);
 		$types = '';
-		if (is_array($appInfo) && isset($appInfo['types']) && is_array($appInfo['types'])) {
-			$types = implode(',', array_map('strval', $appInfo['types']));
+		/** @var mixed $declared */
+		$declared = is_array($appInfo) ? ($appInfo['types'] ?? null) : null;
+		if (is_array($declared)) {
+			$types = implode(',', array_map('strval', array_filter($declared, 'is_scalar')));
 		}
 		// Core-owned key as well: OC_App writes app types untyped, so a typed
 		// row here would collide the same way installed_version did.

@@ -130,6 +130,22 @@ final class LifecycleControllerTest extends TestCase {
 		$this->assertSame(['statusCode' => 409, 'replaced' => false, 'message' => 'The successor could not be installed; the old app stays enabled.'], $response->getData());
 	}
 
+	public function testAddingASuccessorAsksForThePasswordAndAnswersOnBothPaths(): void {
+		$method = new \ReflectionMethod(LifecycleController::class, 'addSuccessor');
+
+		$this->assertCount(1, $method->getAttributes(PasswordConfirmationRequired::class));
+		$urls = array_map(static fn (\ReflectionAttribute $route): mixed => $route->getArguments()['url'] ?? null, $method->getAttributes(ApiRoute::class));
+		$this->assertSame(['/api/successors', '/api/v1/successors'], $urls);
+	}
+
+	public function testRemovingASuccessorAsksForThePasswordAndAnswersOnBothPaths(): void {
+		$method = new \ReflectionMethod(LifecycleController::class, 'removeSuccessor');
+
+		$this->assertCount(1, $method->getAttributes(PasswordConfirmationRequired::class));
+		$urls = array_map(static fn (\ReflectionAttribute $route): mixed => $route->getArguments()['url'] ?? null, $method->getAttributes(ApiRoute::class));
+		$this->assertSame(['/api/successors/{from}/{to}', '/api/v1/successors/{from}/{to}'], $urls);
+	}
+
 	public function testReplaceAsksForThePasswordAndAnswersOnBothPaths(): void {
 		$method = new \ReflectionMethod(LifecycleController::class, 'replace');
 
