@@ -53,6 +53,7 @@ When a source listing succeeds and no longer contains the installed version, the
 - **THEN** the install MUST be refused with category `withdrawn` and a hint to pick another version
 
 #### Scenario: A listing that fails marks nothing withdrawn
+
 - GIVEN the app's source cannot be listed
 - WHEN Versioniq rechecks the installed version
 - THEN the version is not marked withdrawn

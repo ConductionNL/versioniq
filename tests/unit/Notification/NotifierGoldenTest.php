@@ -14,6 +14,8 @@ use OCA\Versioniq\Notification\Notifier;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
@@ -23,10 +25,9 @@ use Throwable;
  * subject. The l10n calls, the parsed subject and message and the returned
  * value or thrown exception are compared, case by case as JSON text, with
  * fixtures/notifier-prepare.golden.json. Set RECORD_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\Versioniq\Notification\Notifier
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversClass(\OCA\Versioniq\Notification\Notifier::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class NotifierGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/notifier-prepare.golden.json';
 

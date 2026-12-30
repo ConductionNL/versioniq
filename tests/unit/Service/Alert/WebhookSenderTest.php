@@ -17,14 +17,15 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Both body formats, the signature against a vector computed outside PHP, and the 2xx rule.
  *
- * @covers \OCA\Versioniq\Service\Alert\WebhookSender
  * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
  */
+#[CoversClass(\OCA\Versioniq\Service\Alert\WebhookSender::class)]
 final class WebhookSenderTest extends TestCase {
 	private const ALERT = ['kind' => 'auto_update', 'subject' => 'auto_update_failure', 'parameters' => ['app' => 'openregister', 'targetVersion' => '2.3.4', 'hint' => 'disk full'], 'text' => 'Automatic update failed'];
 

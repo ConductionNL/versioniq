@@ -13,12 +13,12 @@ use OCA\Versioniq\Service\Audit\TriggerDescriber;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Audit\TriggerDescriber
- * @uses \OCA\Versioniq\Service\Audit\ChangeOrigin
- */
+#[CoversClass(\OCA\Versioniq\Service\Audit\TriggerDescriber::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\ChangeOrigin::class)]
 final class TriggerDescriberTest extends TestCase {
 	public function testAnOccCommandIsNamedWithItsArguments(): void {
 		$this->assertSame('occ app:update openregister', TriggerDescriber::describeCommand(['/var/www/html/occ', 'app:update', 'openregister']));

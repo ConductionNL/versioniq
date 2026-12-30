@@ -42,6 +42,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -198,9 +199,9 @@ final class AutoUpdateJobTest extends TestCase {
 	 * channel the stamp admits it and the selector gets it.
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-nightly-job-takes-only-versions-on-the-apps-channel
-	 * @dataProvider channelStamps
 	 * @param list<string> $expected
 	 */
+	#[DataProvider('channelStamps')]
 	public function testOnlyVersionsOnTheChannelReachTheSelector(bool $preReleaseOnChannel, array $expected): void {
 		$mocks = $this->mocks();
 		$mocks['settingsStore']->method('isEnabled')->willReturn(true);
@@ -503,12 +504,12 @@ final class AutoUpdateJobTest extends TestCase {
 	 * fallbacks when the installer's payload leaves fields out: each case
 	 * records the installer and notifier calls it makes.
 	 *
-	 * @dataProvider stopsAndFallbacks
 	 * @param string|\Throwable $installed What getAppVersion answers (a Throwable is thrown).
 	 * @param array<string, mixed> $versions What getAppVersions answers.
 	 * @param array<string, mixed> $install What installAppVersion answers.
 	 * @param list<list<mixed>> $expected The calls made.
 	 */
+	#[DataProvider('stopsAndFallbacks')]
 	public function testStopsAndPayloadFallbacks(string|\Throwable $installed, array $versions, array $install, array $expected): void {
 		$calls = [];
 		$mocks = $this->mocks();
@@ -583,6 +584,11 @@ final class AutoUpdateJobTest extends TestCase {
 		]];
 	}
 
+	/**
+	 * With the instance default at none, an app without a policy is never looked up or changed.
+	 *
+	 * @spec openspec/specs/auto-update-policies/spec.md#scenario-the-default-at-none-changes-nothing
+	 */
 	public function testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited(): void {
 		$mocks = $this->mocks();
 		$mocks['settingsStore']->method('isEnabled')->willReturn(true);
@@ -595,6 +601,11 @@ final class AutoUpdateJobTest extends TestCase {
 		$this->runJob($this->buildJob($mocks, $this->timeFactory()));
 	}
 
+	/**
+	 * With the instance default at patch, an app without a policy gets the patch update.
+	 *
+	 * @spec openspec/specs/auto-update-policies/spec.md#scenario-an-app-without-a-policy-follows-the-default
+	 */
 	public function testWithTheDefaultAtPatchAnAppWithoutAPolicyGetsAPatchUpdate(): void {
 		$mocks = $this->mocks();
 		$mocks['settingsStore']->method('isEnabled')->willReturn(true);

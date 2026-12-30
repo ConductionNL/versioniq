@@ -23,6 +23,7 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -30,8 +31,8 @@ use Psr\Log\LoggerInterface;
  * The incremental NCSC-NL read (advisories-ncsc-feed tasks 1.3 and 2.3).
  *
  * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
- * @covers \OCA\Versioniq\Service\Advisory\NcscAdvisoryFeed
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\NcscAdvisoryFeed::class)]
 final class NcscAdvisoryFeedTest extends TestCase {
 	private const BASE = 'https://csaf.example.org/v2/';
 

@@ -14,14 +14,15 @@ use OCA\Versioniq\Service\Safety\InstalledCertificateCheck;
 use OCA\Versioniq\Service\Source\SourceBindingStore;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An installed app whose folder cannot be found has no certificate to check.
  *
  * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
- * @covers \OCA\Versioniq\Service\Safety\InstalledCertificateCheck
  */
+#[CoversClass(\OCA\Versioniq\Service\Safety\InstalledCertificateCheck::class)]
 final class InstalledCertificateCheckTest extends TestCase {
 	public function testAnAppWithoutAFolderHasNoSerialAndIsLeftOutOfTheCheck(): void {
 		$apps = $this->createMock(IAppManager::class);

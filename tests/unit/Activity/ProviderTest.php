@@ -18,17 +18,18 @@ use OCP\Activity\IEvent;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How a version change reads in the activity stream (audit-attribution-and-forwarding
  * task 3.2), and the setting's defaults: on for the stream, off for mail.
  *
- * @covers \OCA\Versioniq\Activity\Provider
- * @covers \OCA\Versioniq\Activity\Setting
- *
  * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
  */
+#[CoversClass(\OCA\Versioniq\Activity\Provider::class)]
+#[CoversClass(\OCA\Versioniq\Activity\Setting::class)]
 final class ProviderTest extends TestCase {
 	/** @var array<string, mixed> */
 	private array $set = [];
@@ -101,9 +102,8 @@ final class ProviderTest extends TestCase {
 
 	/**
 	 * @param array<string, string> $params
-	 *
-	 * @dataProvider subjects
 	 */
+	#[DataProvider('subjects')]
 	public function testEachSubjectReadsAsASentence(string $subject, array $params, string $expected): void {
 		$this->provider()->parse('en', $this->event($subject, $params));
 

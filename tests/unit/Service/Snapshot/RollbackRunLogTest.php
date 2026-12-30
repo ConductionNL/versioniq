@@ -12,17 +12,19 @@ use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCA\Versioniq\Service\Snapshot\RollbackRunLog;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `bulk_rollback` rows at the start and the end of a run
  * (install-bulk-rollback design D4).
  *
- * @covers \OCA\Versioniq\Service\Snapshot\RollbackRunLog
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\RollbackRunLog::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class RollbackRunLogTest extends TestCase {
 	/** @var list<array{0: AuditSubject, 1: string, 2: ?string}> */
 	private array $rows = [];

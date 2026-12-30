@@ -21,6 +21,8 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,10 +31,9 @@ use Psr\Log\LoggerInterface;
  * The SBOM kept after each install (inventory-export-sbom-metrics task 3.1):
  * stored under the newest successful install row of the app, pruned to the
  * newest `sbom.keep`, read back by row id, and never throwing.
- *
- * @covers \OCA\Versioniq\Service\Inventory\SbomArchive
- * @uses \OCA\Versioniq\Db\AuditEntry
  */
+#[CoversClass(\OCA\Versioniq\Service\Inventory\SbomArchive::class)]
+#[UsesClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class SbomArchiveTest extends TestCase {
 	/** @var array<string, string> name => content of the files in the `sbom` folder */
 	private array $files = [];

@@ -23,17 +23,18 @@ use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * Pins the `API-Version` header and the problem details shape of API errors.
- *
- * @covers \OCA\Versioniq\Middleware\ApiContractMiddleware
- * @uses \OCA\Versioniq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Versioniq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversClass(\OCA\Versioniq\Middleware\ApiContractMiddleware::class)]
+#[UsesClass(\OCA\Versioniq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Versioniq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 class ApiContractMiddlewareTest extends TestCase {
 
 	/**
@@ -57,6 +58,7 @@ class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * A successful API response carries the installed version and keeps its body.
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-response-carries-the-api-version
 	 *
 	 * @return void
 	 */
@@ -70,6 +72,7 @@ class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * A page response outside the API is left alone.
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-response-carries-the-api-version
 	 *
 	 * @return void
 	 */
@@ -85,6 +88,7 @@ class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * A JSON error becomes problem details and keeps the members it had.
+	 * @spec openspec/specs/api-contract/spec.md#requirement-api-errors-are-problem-details
 	 *
 	 * @return void
 	 */
@@ -108,6 +112,7 @@ class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * `message` is used as detail when there is no `detail`, and an unknown status still gets a title.
+	 * @spec openspec/specs/api-contract/spec.md#requirement-api-errors-are-problem-details
 	 *
 	 * @return void
 	 */
@@ -168,6 +173,7 @@ class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * An unversioned API path keeps answering and names its `/api/v1/` successor.
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 *
 	 * @return void
 	 */
@@ -182,6 +188,7 @@ class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * A versioned API path is not deprecated, and still carries the version.
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 *
 	 * @return void
 	 */
@@ -195,6 +202,7 @@ class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * A path that speaks a protocol defined elsewhere keeps that protocol's formats.
+	 * @spec openspec/specs/api-contract/spec.md#requirement-standard-protocol-paths-keep-their-own-formats
 	 *
 	 * @return void
 	 */

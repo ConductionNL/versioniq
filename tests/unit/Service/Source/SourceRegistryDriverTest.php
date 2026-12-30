@@ -13,15 +13,16 @@ use OCA\Versioniq\Service\Source\AppStoreSource;
 use OCA\Versioniq\Service\Source\ForgeReleaseSource;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\SourceRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit test for SourceRegistry::get(): an App Store binding resolves to the
  * App Store driver and every forge binding to the one forge driver.
- *
- * @covers \OCA\Versioniq\Service\Source\SourceRegistry
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\SourceRegistry::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class SourceRegistryDriverTest extends TestCase {
 	public function testEachBindingResolvesToItsDriver(): void {
 		$appStore = $this->createMock(AppStoreSource::class);

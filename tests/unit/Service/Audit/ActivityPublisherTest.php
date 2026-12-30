@@ -23,6 +23,9 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -32,15 +35,14 @@ use Psr\Log\LoggerInterface;
  * policy change, none for anything else, and a failing activity manager never
  * reaches the operation the row records.
  *
- * @covers \OCA\Versioniq\Service\Audit\ActivityPublisher
- * @covers \OCA\Versioniq\Service\Audit\AuditLogger
- * @uses \OCA\Versioniq\Db\AuditEntry
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @uses \OCA\Versioniq\Service\Audit\AuditOrigin
- *
  * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
  */
+#[CoversClass(\OCA\Versioniq\Service\Audit\ActivityPublisher::class)]
+#[CoversClass(\OCA\Versioniq\Service\Audit\AuditLogger::class)]
+#[UsesClass(\OCA\Versioniq\Db\AuditEntry::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditOrigin::class)]
 final class ActivityPublisherTest extends TestCase {
 	/** @var list<array<string, mixed>> */
 	private array $published = [];
@@ -160,9 +162,7 @@ final class ActivityPublisherTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider subjects
-	 */
+	#[DataProvider('subjects')]
 	public function testEachOperationHasItsSubject(string $operation, ?string $from, ?string $to, ?string $message, ?string $subject): void {
 		self::assertSame($subject, ActivityPublisher::subjectOf($this->entry($operation, $from, $to, 'success', $message)));
 	}

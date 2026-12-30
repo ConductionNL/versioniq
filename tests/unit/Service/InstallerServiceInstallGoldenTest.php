@@ -44,6 +44,8 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionObject;
 use RuntimeException;
@@ -55,29 +57,28 @@ use RuntimeException;
  * is compared, case by case as JSON text, with
  * fixtures/install-app-version.golden.json. Set RECORD_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\Versioniq\Service\InstallerService
- * @uses \OCA\Versioniq\Service\Installer\FailureClassifier
- * @uses \OCA\Versioniq\Service\Installer\InstallFailure
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallRun
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @uses \OCA\Versioniq\Service\Installer\ReleaseInstall
- * @uses \OCA\Versioniq\Service\Installer\ShaMismatchException
- * @uses \OCA\Versioniq\Service\Pin\Pin
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Service\Source\SourceRegistry
- * @uses \OCA\Versioniq\Service\Source\UntrustedSourceException
- * @uses \OCA\Versioniq\Service\Installer\AppIdFormat
- * @uses \OCA\Versioniq\Service\Installer\InstallState
- * @uses \OCA\Versioniq\Service\Installer\ReleaseInstallers
- * @uses \OCA\Versioniq\Service\Installer\ServerAccess
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
- * @uses \OCA\Versioniq\Service\Source\SourceLookup
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversClass(\OCA\Versioniq\Service\InstallerService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\FailureClassifier::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallFailure::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRun::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseInstall::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ShaMismatchException::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceRegistry::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\UntrustedSourceException::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallState::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseInstallers::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ServerAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceLookup::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class InstallerServiceInstallGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

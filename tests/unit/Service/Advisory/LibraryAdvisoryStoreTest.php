@@ -11,13 +11,13 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\LibraryAdvisoryStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\Service\Advisory\LibraryAdvisoryStore
- * @uses \OCA\Versioniq\Service\Settings\StoredSnapshot
- */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\LibraryAdvisoryStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\StoredSnapshot::class)]
 final class LibraryAdvisoryStoreTest extends TestCase {
 	/** @var array<string, string|int> */
 	private array $stored = [];

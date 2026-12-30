@@ -13,6 +13,7 @@ namespace OCA\Versioniq\Tests\Unit\Command;
 
 use OCA\Versioniq\Command\ExportSbom;
 use OCA\Versioniq\Service\Inventory\SbomExporter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -20,10 +21,9 @@ use Symfony\Component\Console\Tester\CommandTester;
  * `occ versioniq:sbom` (inventory-export-sbom-metrics task 2.1): the SBOM on
  * stdout or into a file, exit 0; an unknown format or an unwritable file exits 1.
  *
- * @covers \OCA\Versioniq\Command\ExportSbom
- *
  * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
  */
+#[CoversClass(\OCA\Versioniq\Command\ExportSbom::class)]
 final class ExportSbomTest extends TestCase {
 	private function tester(?SbomExporter $exporter = null): CommandTester {
 		if ($exporter === null) {

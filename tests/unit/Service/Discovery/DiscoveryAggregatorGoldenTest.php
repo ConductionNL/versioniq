@@ -22,6 +22,9 @@ use OCA\Versioniq\Service\Discovery\DiscoverySource;
 use OCA\Versioniq\Service\Discovery\GithubPrivateDiscovery;
 use OCA\Versioniq\Service\Discovery\GithubSearchDiscovery;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -31,15 +34,14 @@ use RuntimeException;
  * and the returned payload plus every collaborator call are compared, case
  * by case as JSON text, with fixtures/discovery-aggregator.golden.json. Set
  * RECORD_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Service\Discovery\DiscoveryAggregator
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryFilter
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryHit
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryMerge
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryResult
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryListing
- * @uses \OCA\Versioniq\Service\Discovery\DiscoverySource
  */
+#[CoversClass(\OCA\Versioniq\Service\Discovery\DiscoveryAggregator::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryFilter::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryHit::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryMerge::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryResult::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryListing::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoverySource::class)]
 final class DiscoveryAggregatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/discovery-aggregator.golden.json';
 
@@ -110,9 +112,7 @@ final class DiscoveryAggregatorGoldenTest extends TestCase {
 		return $aggregator->search('needle', new DiscoveryFilter($sourceIds, $installedOnly));
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$spec = self::cases()[$name];
 		$this->calls = [];

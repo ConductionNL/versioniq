@@ -23,15 +23,16 @@ use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * @spec openspec/specs/migration-safety/spec.md#requirement-a-real-install-keeps-a-restorable-backup-of-the-app-folder-and-its-tables
- * @covers \OCA\Versioniq\Service\Installer\AppBackupStore
- * @covers \OCA\Versioniq\Service\Installer\BackupSource
- * @covers \OCA\Versioniq\Service\Installer\AppIdFormat
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\AppBackupStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Installer\BackupSource::class)]
+#[CoversClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
 final class AppBackupStoreTest extends TestCase {
 	private const OCT_1 = 1_759_276_800;
 

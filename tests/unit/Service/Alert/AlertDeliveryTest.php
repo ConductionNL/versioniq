@@ -21,6 +21,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -28,11 +29,11 @@ use Psr\Log\LoggerInterface;
  * Dispatch queues one job per matching target and never throws; the job
  * delivers, retries up to three attempts in all and then records the failure.
  *
- * @covers \OCA\Versioniq\Service\Alert\AlertDispatcher
- * @covers \OCA\Versioniq\Service\Alert\AlertText
- * @covers \OCA\Versioniq\BackgroundJob\WebhookDeliveryJob
  * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
  */
+#[CoversClass(\OCA\Versioniq\Service\Alert\AlertDispatcher::class)]
+#[CoversClass(\OCA\Versioniq\Service\Alert\AlertText::class)]
+#[CoversClass(\OCA\Versioniq\BackgroundJob\WebhookDeliveryJob::class)]
 final class AlertDeliveryTest extends TestCase {
 	private const ALERT = ['kind' => 'auto_update', 'subject' => 'auto_update_failure', 'parameters' => ['app' => 'openregister'], 'text' => 'Automatic update failed'];
 
