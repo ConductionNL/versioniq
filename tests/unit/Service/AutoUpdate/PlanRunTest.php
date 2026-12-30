@@ -88,4 +88,14 @@ final class PlanRunTest extends TestCase {
 		$this->assertSame($run->patchPolicy, $copy->patchPolicy);
 		$this->assertSame(['severity' => 'low'], $copy->rowOf('mail'));
 	}
+
+	public function testHoldsOfANarrowedCopyAreNotSharedWithTheOriginalRun(): void {
+		$run = new PlanRun([], true, PatchPolicy::none());
+		$narrowed = $run->withDueKinds(['patch']);
+
+		$narrowed->hold('mail', 'pinned');
+
+		$this->assertSame([], $run->holds());
+		$this->assertSame(['mail' => 'pinned'], $narrowed->holds());
+	}
 }
