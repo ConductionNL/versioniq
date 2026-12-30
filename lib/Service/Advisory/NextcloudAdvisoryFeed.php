@@ -185,7 +185,6 @@ class NextcloudAdvisoryFeed {
 	 */
 	private function collect(FeedCollection $collected, array $records): int {
 		$fresh = 0;
-		/** @var array<array-key, mixed> $record */
 		foreach (array_filter($records, is_array(...)) as $record) {
 			/** @var mixed $ghsa */
 			$ghsa = $record['ghsa_id'] ?? null;

@@ -108,7 +108,7 @@ class SourceRegistry {
 		}
 		$parts = explode('/', $ownerRepo, 2);
 		$owner = $parts[0];
-		$repo = $parts[1] ?? '';
+		$repo = $parts[1];
 		if ($owner === '' || $repo === '') {
 			throw new InvalidArgumentException(sprintf('%s source id has empty owner or repo', $forge));
 		}

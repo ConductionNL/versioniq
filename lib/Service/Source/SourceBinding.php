@@ -269,7 +269,7 @@ final class SourceBinding {
 	public function withRecordedShaMap(array $map): self {
 		$binding = $this;
 		foreach ($map as $version => $sha) {
-			if (is_string($version) && $version !== '' && is_string($sha)
+			if (is_string($version) && $version !== ''
 				&& preg_match(self::SHA256_PATTERN, strtolower($sha)) === 1) {
 				$binding = $binding->withRecordedSha($version, $sha);
 			}
@@ -350,7 +350,6 @@ final class SourceBinding {
 			static fn (int|string $key): bool => is_string($key) && $key !== 'kind' && $key !== 'boundAt',
 			ARRAY_FILTER_USE_KEY,
 		);
-		/** @var array<string, mixed> $config */
 
 		$boundAt = isset($payload['boundAt']) && is_string($payload['boundAt']) ? $payload['boundAt'] : null;
 

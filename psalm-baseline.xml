@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="5.26.1@d747f6500b38ac4f7dfc5edbcae6e4b637d7add0">
-  <file src="lib/BackgroundJob/AutoUpdateJob.php">
-    <MixedArgument>
-      <code><![CDATA[$category]]></code>
-      <code><![CDATA[$hint]]></code>
-    </MixedArgument>
-    <MixedAssignment>
-      <code><![CDATA[$category]]></code>
-      <code><![CDATA[$hint]]></code>
-    </MixedAssignment>
-  </file>
   <file src="lib/Command/InstallVersion.php">
     <MixedArgument>
       <code><![CDATA[$payload['installStatus']]]></code>
@@ -69,11 +59,5 @@
     <MixedArrayOffset>
       <code><![CDATA[$cachedVersions[$entry['version']]]]></code>
     </MixedArrayOffset>
-  </file>
-  <file src="lib/Service/Source/SourceBinding.php">
-    <RedundantConditionGivenDocblockType>
-      <code><![CDATA[is_string($sha)]]></code>
-      <code><![CDATA[is_string($version)]]></code>
-    </RedundantConditionGivenDocblockType>
   </file>
 </files>

@@ -90,7 +90,6 @@ final class AutoUpdateSchedule {
 		}
 
 		/**
-		 * @var array-key $kind
 		 * @var mixed $entry
 		 */
 		foreach ($value as $kind => $entry) {

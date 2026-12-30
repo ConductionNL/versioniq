@@ -68,7 +68,7 @@ class RemoteInstanceReader {
 
 		$record = isset($answer['manifest'])
 			? ['manifest' => $answer['manifest'], 'fetchedAt' => $now, 'error' => null, 'checkedAt' => $now]
-			: ['manifest' => $previous['manifest'], 'fetchedAt' => $previous['fetchedAt'], 'error' => $answer['error'] ?? self::ERROR_UNREADABLE, 'checkedAt' => $now];
+			: ['manifest' => $previous['manifest'], 'fetchedAt' => $previous['fetchedAt'], 'error' => $answer['error'], 'checkedAt' => $now];
 
 		$this->appConfig->setValueString(Application::APP_ID, $this->cacheKey($connection), (string)json_encode($record));
 
