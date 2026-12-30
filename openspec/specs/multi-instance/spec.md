@@ -42,6 +42,8 @@ An admin MUST be able to add, edit and remove a connection to another Nextcloud 
 
 #### Scenario: Acceptance reports what it runs
 
+@e2e tests/e2e/instances.spec.ts
+
 - **GIVEN** `openregister` 2.4.1 was installed on acceptance through Versioniq from `github:ConductionNL/openregister` on 2026-09-01
 - **WHEN** production reads the acceptance manifest
 - **THEN** the entry for `openregister` MUST name 2.4.1, that source id, the recorded SHA-256 and `runningSince` 2026-09-01
@@ -97,6 +99,8 @@ On this instance, an admin MUST be able to promote the version an earlier stage 
 - **AND** production MUST keep running 2.3.0
 
 #### Scenario: A promotion is rolled back
+
+@e2e exclude covered by src/App.appList.spec.ts: rolls back a promotion through the standard install flow with the downgrade confirmation (vitest) and src/dialogs/PromoteDialog.spec.ts: offers the rollback to the previous version after the promotion (vitest)
 
 - **GIVEN** production promoted `openregister` from 2.3.0 to 2.4.1 and the last-known-good record says 2.4.1
 - **WHEN** alice picks "Roll back to 2.3.0" in the promotion result

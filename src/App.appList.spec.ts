@@ -406,6 +406,23 @@ describe('App card buttons', () => {
 		expect(vm.isDowngradeConfirmOpen).toBe(false)
 	})
 
+	it('rolls back a promotion through the standard install flow with the downgrade confirmation', async () => {
+		const { wrapper, vm, calls } = await mountPage({
+			...LISTS,
+			'/api/app/deck/versions': { data: { versions: [{ version: '1.2.0' }, { version: '1.0.0' }], installedVersion: '1.2.0', sourceId: 'appstore' } },
+			'POST /api/app/deck/versions/1.0.0/install': { data: { orphanedMigrations: ['Version1002Date'] } },
+		})
+		vm.openTab('instances')
+		await flushPromises()
+		calls.length = 0
+
+		wrapper.findComponent({ name: 'InstancesPanel' }).vm.$emit('rollback', { appId: 'deck', version: '1.0.0' })
+		await flushPromises()
+
+		expect(calls[calls.length - 1].query).toEqual({ debug: '0', dryRun: '1', targetVersion: '1.0.0' })
+		expect(wrapper.findComponent({ name: 'DowngradeConfirmDialog' }).props()).toMatchObject({ open: true, appId: 'deck', toVersion: '1.0.0', orphanedMigrations: ['Version1002Date'] })
+	})
+
 	it('does not roll back while an install is running', async () => {
 		const { vm, calls } = await mountPage(LISTS)
 		vm.isInstallingVersion = true

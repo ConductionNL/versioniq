@@ -120,6 +120,8 @@ final class VersioniqToolProviderTest extends TestCase {
 	/**
 	 * A user who is not an admin, or no session, is offered nothing and every
 	 * call is refused before any service is read.
+	 *
+	 * @spec openspec/specs/assistant-tools/spec.md#scenario-a-non-admin-gets-nothing
 	 */
 	public function testANonAdminIsOfferedNothingAndRefusedBeforeAnyRead(): void {
 		foreach ([false, null] as $admin) {
