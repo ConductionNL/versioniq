@@ -179,8 +179,11 @@ class NotesTranslator {
 
 	/**
 	 * The app-config key of a kept translation: the source, version and
-	 * language hashed, so the key stays short whatever the source id.
+	 * language hashed, so the key stays short whatever the source id. The digest
+	 * names a stored translation and guards nothing; another hash would orphan
+	 * every stored one.
 	 *
+	 * @psalm-suppress WeakHash
 	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	public static function storeKey(NotesTranslationRequest $request, string $sourceId): string {
