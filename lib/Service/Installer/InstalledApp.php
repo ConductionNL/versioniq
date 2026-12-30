@@ -31,4 +31,11 @@ final class InstalledApp {
 		public readonly string $sourceId,
 	) {
 	}
+
+	/**
+	 * The same app with the version it turned out to have.
+	 */
+	public function withVersion(string $version): self {
+		return new self($this->appId, $this->appPath, $this->info, $version, $this->enabled, $this->sourceId);
+	}
 }

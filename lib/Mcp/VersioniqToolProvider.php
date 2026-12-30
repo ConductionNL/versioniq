@@ -177,16 +177,30 @@ class VersioniqToolProvider implements IMcpToolProvider {
 				continue;
 			}
 
-			$matching = array_values(array_filter(
-				(array)($result['advisories'] ?? []),
-				static fn (mixed $advisory): bool => is_array($advisory) && strtolower((string)($advisory['severity'] ?? '')) === $wanted
-			));
+			$matching = self::advisoriesOfSeverity($result, $wanted);
 			if ($matching !== []) {
 				$kept[$key] = array_replace($result, ['advisories' => $matching]);
 			}
 		}
 
 		return ['advisories' => $kept, 'checkedAt' => $stored['checkedAt']];
+	}
+
+	/**
+	 * The advisories of one app's result that carry the given severity.
+	 *
+	 * @param array<array-key, mixed> $result The app's stored result.
+	 * @param string $wanted The severity, lower case.
+	 *
+	 * @return list<mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/tasks.md#task-1.3
+	 */
+	private static function advisoriesOfSeverity(array $result, string $wanted): array {
+		return array_values(array_filter(
+			(array)($result['advisories'] ?? []),
+			static fn (mixed $advisory): bool => is_array($advisory) && strtolower((string)($advisory['severity'] ?? '')) === $wanted
+		));
 	}
 
 	/**

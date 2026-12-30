@@ -98,11 +98,11 @@ class InstallFinalizer {
 		}
 
 		$appId = self::appIdOf($info);
+		$app = new InstalledApp($appId, $appPath, $info, '', $enabled, $sourceId);
+		$this->activateInstalledCode($app, $output);
 		// The version is read after activation: an info.xml without one asks the
 		// app manager, which must see the migrated app.
-		$this->activateInstalledCode($appId, $appPath, $info, $output);
-		$app = new InstalledApp($appId, $appPath, $info, $this->installedVersionOf($info), $enabled, $sourceId);
-		$this->recordInstalledState($app);
+		$this->recordInstalledState($app->withVersion($this->installedVersionOf($info)));
 
 		return $appId;
 	}
@@ -112,13 +112,14 @@ class InstallFinalizer {
 	 * script and install repair steps, in that order.
 	 *
 	 * @spec openspec/specs/migration-safety/spec.md
-	 * @param string $appId The app id.
-	 * @param string $appPath The extracted app's folder.
-	 * @param array<string, mixed> $info Parsed `appinfo/info.xml` for the extracted version.
+	 * @param InstalledApp $app The extracted app; its version is not read yet.
 	 * @param IOutput|null $output Where migrations and repair steps report to.
 	 * @throws Exception
 	 */
-	private function activateInstalledCode(string $appId, string $appPath, array $info, ?IOutput $output): void {
+	private function activateInstalledCode(InstalledApp $app, ?IOutput $output): void {
+		$appId = $app->appId;
+		$appPath = $app->appPath;
+		$info = $app->info;
 		// Lazy registration must run before autoload + migrations so app-registered
 		// event listeners are wired up when migrations dispatch events.
 		Server::get(Coordinator::class)->runLazyRegistration($appId);
