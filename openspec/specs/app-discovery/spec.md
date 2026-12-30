@@ -251,6 +251,8 @@ The Discover tab MUST say whether search in public GitHub repositories is on and
 
 #### Scenario: An admin switches public GitHub search on
 
+@e2e exclude covered by src/components/DiscoverPanel.githubSearch.spec.ts "turns the search on through the instance settings and searches again" (vitest: the switch writes the setting, searches again and the tab says the search is on). The password confirmation is not driven here.
+
 - **GIVEN** public GitHub search is off
 - **WHEN** an admin turns the switch on and confirms their password
 - **THEN** the next search MUST include public GitHub hits
