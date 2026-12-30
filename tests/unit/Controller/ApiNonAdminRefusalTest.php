@@ -163,6 +163,8 @@ final class ApiNonAdminRefusalTest extends TestCase {
 
 	/**
 	 * @param list<mixed> $args
+	 *
+	 * @spec openspec/specs/admin-api/spec.md#scenario-a-non-admin-is-refused
 	 */
 	#[DataProvider('endpoints')]
 	public function testASignedInNonAdminIsRefused(string $method, array $args): void {
