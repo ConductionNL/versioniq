@@ -45,6 +45,8 @@ After every successful real install, the system MUST write an SBOM of the new st
 
 #### Scenario: An auditor gets the SBOM of one update
 
+@e2e exclude covered by tests/unit/Service/Inventory/SbomArchiveTest.php::testTheSbomIsKeptUnderTheNewestInstallRow (phpunit: the SBOM written after an install is kept under that install's row) and tests/unit/Controller/SbomControllerTest.php::testAnAdminDownloadsTheCopyKeptForAnInstall (phpunit: the install row's link downloads that copy). What the SBOM lists is the inventory of the installed apps, covered by tests/unit/Service/Inventory/InventoryBuilderTest.php; the History tab link is not driven here.
+
 - **GIVEN** an admin updated `openregister` from 2.3.0 to 2.4.1 through Versioniq
 - **WHEN** the admin opens the History tab and clicks the SBOM link on that install row
 - **THEN** the downloaded SBOM MUST list `openregister` 2.4.1
