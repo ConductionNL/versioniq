@@ -14,6 +14,7 @@ require_once __DIR__ . '/../Support/BuildsByParameterName.php';
 use OCA\Versioniq\Controller\ApiController;
 use OCA\Versioniq\Db\AuditEntryMapper;
 use OCA\Versioniq\Db\PatMapper;
+use OCA\Versioniq\Service\Availability\AvailabilityResultStore;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\Discovery\DiscoveryAggregator;
 use OCA\Versioniq\Service\Installer\InstallProgress;
@@ -99,6 +100,7 @@ final class ApiNonAdminRefusalTest extends TestCase {
 			'cacheSummary' => ['cacheSummary', []],
 			'clearCache' => ['clearCache', []],
 			'installProgress' => ['installProgress', ['progress-token-for-tests-0001']],
+			'appOutcomes' => ['appOutcomes', ['openregister']],
 		];
 	}
 
@@ -152,6 +154,7 @@ final class ApiNonAdminRefusalTest extends TestCase {
 			'policyStore' => $this->untouched(PolicyStore::class),
 			'appManager' => $this->untouched(IAppManager::class),
 			'auditEntryMapper' => $this->untouched(AuditEntryMapper::class),
+			'availabilityResultStore' => $this->untouched(AvailabilityResultStore::class),
 			'connectionReports' => null,
 			'progress' => $this->untouched(InstallProgress::class),
 			'session' => $this->untouched(ISession::class),

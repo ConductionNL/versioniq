@@ -569,6 +569,7 @@ final class InstallerServiceInstallGoldenTest extends TestCase {
 		$this->assertSame(409, $result['result']['statusCode']);
 		$this->assertSame('withdrawn', $result['result']['payload']['category']);
 		$this->assertSame('Version 2.0.0 of someapp was withdrawn by its publisher.', $result['result']['payload']['message']);
+		$this->assertSame('Choose another version from the list.', $result['result']['payload']['hint'], 'the refusal points the admin at another version');
 		$this->assertSame('failed', $result['result']['payload']['installStatus']);
 		$called = array_column($result['calls'], 0);
 		$this->assertContains('withdrawnVersions.isWithdrawn', $called);

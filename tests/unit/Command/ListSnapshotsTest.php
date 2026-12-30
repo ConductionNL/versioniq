@@ -26,10 +26,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(\OCA\Versioniq\Command\ListSnapshots::class)]
 final class ListSnapshotsTest extends TestCase {
 	private const INDEX = [
-		['id' => 'snap-2', 'takenAt' => '2026-12-02T10:00:00+00:00', 'reason' => 'manual', 'name' => 'Before the upgrade', 'appCount' => 12],
-		['id' => 'snap-1', 'takenAt' => '2026-12-01T10:00:00+00:00', 'reason' => 'install', 'appCount' => 11],
+		['id' => 'snap-2', 'takenAt' => '2026-12-02T10:00:00+00:00', 'reason' => 'before-install', 'name' => null, 'appCount' => 14],
+		['id' => 'snap-1', 'takenAt' => '2026-12-01T09:00:00+00:00', 'reason' => 'manual', 'name' => 'Before the upgrade', 'appCount' => 12],
 	];
 
+	/**
+	 * @param list<array<string, mixed>> $index
+	 */
 	private function tester(array $index): CommandTester {
 		$store = $this->createMock(SnapshotStore::class);
 		$store->method('index')->willReturn($index);
@@ -37,28 +40,43 @@ final class ListSnapshotsTest extends TestCase {
 		return new CommandTester(new ListSnapshots($store));
 	}
 
-	public function testTheTableShowsOneRowPerSnapshot(): void {
+	public function testTheCommandHasItsNameAndJsonOption(): void {
+		$command = new ListSnapshots($this->createMock(SnapshotStore::class));
+
+		self::assertSame('versioniq:snapshots', $command->getName());
+		self::assertTrue($command->getDefinition()->hasOption('json'));
+	}
+
+	public function testJsonPrintsTheIndexAsTheStoreGivesIt(): void {
+		$index = self::INDEX;
+		$index[1]['name'] = 'Before the 1.2/1.3 upgrade';
+		$tester = $this->tester($index);
+
+		self::assertSame(InstallExitCode::OK, $tester->execute(['--json' => true]));
+		self::assertSame($index, json_decode(trim($tester->getDisplay()), true));
+		self::assertStringContainsString('1.2/1.3', $tester->getDisplay(), 'slashes are not escaped');
+	}
+
+	public function testTheTableHasOneRowPerSnapshotInIndexOrder(): void {
 		$tester = $this->tester(self::INDEX);
 
 		self::assertSame(InstallExitCode::OK, $tester->execute([]));
-		$display = $tester->getDisplay();
-		self::assertStringContainsString('Taken at', $display);
-		self::assertMatchesRegularExpression('/snap-2.*2026-12-02T10:00:00\+00:00.*manual.*Before the upgrade.*12/', $display);
-		self::assertMatchesRegularExpression('/snap-1.*install.*11/', $display);
-		self::assertLessThan(strpos($display, 'snap-1'), strpos($display, 'snap-2'));
+		$lines = array_values(array_filter(explode("\n", $tester->getDisplay()), static fn (string $line): bool => str_starts_with($line, '| ')));
+
+		self::assertCount(3, $lines, 'a header and two rows');
+		self::assertMatchesRegularExpression('/\| Id +\| Taken at +\| Reason +\| Name +\| Apps +\|/', $lines[0]);
+		self::assertMatchesRegularExpression('/\| snap-2 +\| 2026-12-02T10:00:00\+00:00 \| before-install +\| +\| 14 +\|/', $lines[1], 'an unnamed snapshot shows an empty name');
+		self::assertMatchesRegularExpression('/\| snap-1 +\| 2026-12-01T09:00:00\+00:00 \| manual +\| Before the upgrade \| 12 +\|/', $lines[2]);
 	}
 
-	public function testJsonPrintsTheIndexAsItIs(): void {
-		$tester = $this->tester(self::INDEX);
+	public function testAnEmptyIndexPrintsAnEmptyListOrOnlyTheHeader(): void {
+		$json = $this->tester([]);
+		self::assertSame(InstallExitCode::OK, $json->execute(['--json' => true]));
+		self::assertSame('[]', trim($json->getDisplay()));
 
-		self::assertSame(InstallExitCode::OK, $tester->execute(['--json' => true]));
-		self::assertSame(self::INDEX, json_decode(trim($tester->getDisplay()), true, flags: JSON_THROW_ON_ERROR));
-	}
-
-	public function testNoSnapshotsIsAnEmptyList(): void {
-		$tester = $this->tester([]);
-
-		self::assertSame(InstallExitCode::OK, $tester->execute(['--json' => true]));
-		self::assertSame('[]', trim($tester->getDisplay()));
+		$table = $this->tester([]);
+		self::assertSame(InstallExitCode::OK, $table->execute([]));
+		self::assertStringContainsString('Taken at', $table->getDisplay());
+		self::assertStringNotContainsString('snap-', $table->getDisplay());
 	}
 }
