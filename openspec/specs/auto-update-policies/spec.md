@@ -45,7 +45,7 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 
 #### Scenario: An app without a policy follows the default
 
-@e2e exclude a nightly cron job has no browser flow; covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php ::testWithTheDefaultAtPatchAnAppWithoutAPolicyGetsAPatchUpdate (phpunit)
+@e2e tests/e2e/jobs.spec.ts
 
 - GIVEN the instance default level is `patch` and an app has no stored policy
 - WHEN the nightly job runs in the window and a patch release of that app is available
@@ -53,7 +53,7 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 
 #### Scenario: The default at none changes nothing
 
-@e2e exclude a nightly cron job has no browser flow; covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited (phpunit)
+@e2e tests/e2e/jobs.spec.ts
 
 - GIVEN the instance default level is `none` and an app has no stored policy
 - WHEN the nightly job runs in the window and a newer release of that app is available
