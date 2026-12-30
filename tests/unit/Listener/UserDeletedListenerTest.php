@@ -14,14 +14,15 @@ use OCA\Versioniq\Listener\UserDeletedListener;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\User\Events\UserDeletedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A deleted user's PATs go with the account.
  *
  * @spec openspec/specs/pat-management/spec.md
- * @covers \OCA\Versioniq\Listener\UserDeletedListener
  */
+#[CoversClass(\OCA\Versioniq\Listener\UserDeletedListener::class)]
 final class UserDeletedListenerTest extends TestCase {
 	public function testTheDeletedUsersTokensAreRemoved(): void {
 		$user = $this->createMock(IUser::class);

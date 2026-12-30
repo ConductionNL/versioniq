@@ -29,18 +29,19 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The webhook routes: admin-only, https only, the secret stored encrypted and
  * never returned, one audit row per change, and Send test recording the outcome.
  *
- * @covers \OCA\Versioniq\Controller\AlertController
- * @covers \OCA\Versioniq\Service\Alert\WebhookTargetStore
- * @covers \OCA\Versioniq\Service\Alert\WebhookTargetInput
- * @covers \OCA\Versioniq\Service\Alert\WebhookTargets
  * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  */
+#[CoversClass(\OCA\Versioniq\Controller\AlertController::class)]
+#[CoversClass(\OCA\Versioniq\Service\Alert\WebhookTargetStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Alert\WebhookTargetInput::class)]
+#[CoversClass(\OCA\Versioniq\Service\Alert\WebhookTargets::class)]
 final class AlertWebhookRoutesTest extends TestCase {
 	/** @var array<string, string> */
 	private array $stored = [];

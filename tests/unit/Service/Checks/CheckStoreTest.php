@@ -15,6 +15,7 @@ use OCA\Versioniq\Service\Checks\UpdateCheck;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -23,10 +24,10 @@ use Psr\Log\LoggerInterface;
  * Verdict checks are stored by an admin, at most ten, https only, the token
  * encrypted and never read back; command checks come from config.php only.
  *
- * @covers \OCA\Versioniq\Service\Checks\CheckStore
- * @covers \OCA\Versioniq\Service\Checks\UpdateCheck
  * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
+#[CoversClass(\OCA\Versioniq\Service\Checks\CheckStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Checks\UpdateCheck::class)]
 final class CheckStoreTest extends TestCase {
 	/** @var array<string, string> */
 	private array $appValues = [];

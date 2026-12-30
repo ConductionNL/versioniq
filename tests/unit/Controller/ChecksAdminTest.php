@@ -12,13 +12,13 @@ use OCA\Versioniq\Controller\ChecksAdmin;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The administrator guard of the admin-only controllers.
- *
- * @covers \OCA\Versioniq\Controller\ChecksAdmin
  */
+#[CoversClass(\OCA\Versioniq\Controller\ChecksAdmin::class)]
 class ChecksAdminTest extends TestCase {
 	/**
 	 * A guard holding the session and group manager the trait reads.

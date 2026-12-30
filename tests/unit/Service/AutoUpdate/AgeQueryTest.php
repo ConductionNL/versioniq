@@ -14,16 +14,17 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 use OCA\Versioniq\Service\AutoUpdate\AgeQuery;
 use OCA\Versioniq\Service\AutoUpdate\AgeVerdict;
 use OCA\Versioniq\Service\AutoUpdate\PlanTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The minimum-age query indexes the source's versions and measures ages at the
  * run's moment, else now; the verdict carries its eligible versions and bypass.
  *
- * @covers \OCA\Versioniq\Service\AutoUpdate\AgeQuery
- * @covers \OCA\Versioniq\Service\AutoUpdate\AgeVerdict
  * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AgeQuery::class)]
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AgeVerdict::class)]
 final class AgeQueryTest extends TestCase {
 	public function testEntriesAreIndexedByVersion(): void {
 		$target = new PlanTarget('calendar', 'minor', 3);

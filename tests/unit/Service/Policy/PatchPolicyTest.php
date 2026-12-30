@@ -11,16 +11,18 @@ namespace OCA\Versioniq\Tests\Unit\Service\Policy;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Policy\PatchPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The patch policy record (autoupdate-security-first D3).
  *
- * @covers \OCA\Versioniq\Service\Policy\PatchPolicy
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
  * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  */
+#[CoversClass(\OCA\Versioniq\Service\Policy\PatchPolicy::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
 final class PatchPolicyTest extends TestCase {
 	/** @return array<string, mixed> The design's example policy. */
 	public static function example(): array {

@@ -17,17 +17,18 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The row an install's SBOM copy is kept with (inventory-export-sbom-metrics
  * task 3.1): the newest successful install row of the app, or null.
  *
- * @covers \OCA\Versioniq\Db\AuditEntryMapper
- * @uses \OCA\Versioniq\Db\AuditEntry
- *
  * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
  */
+#[CoversClass(\OCA\Versioniq\Db\AuditEntryMapper::class)]
+#[UsesClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class AuditEntryMapperLatestInstallTest extends TestCase {
 	/** @var list<list<mixed>> */
 	private array $log = [];

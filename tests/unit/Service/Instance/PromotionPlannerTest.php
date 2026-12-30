@@ -18,17 +18,17 @@ use OCA\Versioniq\Service\Instance\RemoteInstanceReader;
 use OCA\Versioniq\Service\Settings\InstanceSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The promotion planner's edges: a fresh read that throws, a remote entry
  * without a running version, and a local app whose version cannot be read.
- *
- * @covers \OCA\Versioniq\Service\Instance\PromotionPlanner
- * @covers \OCA\Versioniq\Service\Instance\PromotionRefusal
- * @covers \OCA\Versioniq\Service\Instance\InstanceConnection
  */
+#[CoversClass(\OCA\Versioniq\Service\Instance\PromotionPlanner::class)]
+#[CoversClass(\OCA\Versioniq\Service\Instance\PromotionRefusal::class)]
+#[CoversClass(\OCA\Versioniq\Service\Instance\InstanceConnection::class)]
 final class PromotionPlannerTest extends TestCase {
 	private RemoteInstanceReader&MockObject $reader;
 	private IAppManager&MockObject $apps;

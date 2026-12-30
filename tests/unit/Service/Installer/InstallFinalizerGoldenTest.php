@@ -23,6 +23,8 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +41,11 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * logger, last-known-good record) are compared, case by case as JSON text,
  * with fixtures/install-finalizer.golden.json. Set RECORD_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\Versioniq\Service\Installer\InstallFinalizer
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Lkg\Lkg
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\InstallFinalizer::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Lkg\Lkg::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
 final class InstallFinalizerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/install-finalizer.golden.json';
 

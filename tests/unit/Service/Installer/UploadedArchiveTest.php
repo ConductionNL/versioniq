@@ -17,6 +17,8 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PharData;
 use PHPUnit\Framework\TestCase;
 
@@ -24,11 +26,10 @@ use PHPUnit\Framework\TestCase;
  * install-manual-upload task 1.1: an uploaded archive is read without being
  * installed, and kept for an hour under a token.
  *
- * @covers \OCA\Versioniq\Service\Installer\UploadedArchive
- * @uses   \OCA\Versioniq\Service\Installer\AppIdFormat
- *
  * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\UploadedArchive::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
 final class UploadedArchiveTest extends TestCase {
 	/** @var array<string, string> The app data folder `uploads`, by file name. */
 	private array $files = [];

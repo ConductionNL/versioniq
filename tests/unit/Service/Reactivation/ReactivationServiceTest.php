@@ -29,21 +29,21 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\Service\Reactivation\ReactivationService
- * @uses \OCA\Versioniq\Service\Audit\SeenStateStore
- * @uses \OCA\Versioniq\Service\Audit\AppVersionChange
- * @uses \OCA\Versioniq\Service\Audit\ChangeOrigin
- * @covers \OCA\Versioniq\Service\Reactivation\DisabledApp
- * @uses \OCA\Versioniq\Service\Reactivation\ReactivationReporter
- * @uses \OCA\Versioniq\Service\Reactivation\ReactivationServices
- * @uses \OCA\Versioniq\Service\AdminNotice
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
- */
+#[CoversClass(\OCA\Versioniq\Service\Reactivation\ReactivationService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\SeenStateStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AppVersionChange::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\ChangeOrigin::class)]
+#[CoversClass(\OCA\Versioniq\Service\Reactivation\DisabledApp::class)]
+#[UsesClass(\OCA\Versioniq\Service\Reactivation\ReactivationReporter::class)]
+#[UsesClass(\OCA\Versioniq\Service\Reactivation\ReactivationServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotice::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
 final class ReactivationServiceTest extends TestCase {
 	private string $stored = '';
 	private bool $automatic = false;

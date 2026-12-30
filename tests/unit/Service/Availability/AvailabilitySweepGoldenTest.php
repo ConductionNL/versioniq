@@ -15,6 +15,8 @@ use OCA\Versioniq\Service\Availability\AvailabilityService;
 use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Pin\Pin;
 use OCA\Versioniq\Service\Pin\PinStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -24,11 +26,10 @@ use RuntimeException;
  * Golden over AvailabilityService::sweep(): the row recorded per app for a
  * fixed set of installed apps and version listings, compared with
  * fixtures/availability-sweep.golden.json. Set RECORD_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\Versioniq\Service\Availability\AvailabilityService
- * @uses \OCA\Versioniq\Service\Pin\Pin
- * @uses \OCA\Versioniq\Service\Availability\AppVersionCheck
  */
+#[CoversClass(\OCA\Versioniq\Service\Availability\AvailabilityService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Availability\AppVersionCheck::class)]
 final class AvailabilitySweepGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/availability-sweep.golden.json';
 

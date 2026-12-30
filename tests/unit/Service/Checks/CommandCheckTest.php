@@ -14,17 +14,18 @@ namespace OCA\Versioniq\Tests\Unit\Service\Checks;
 use OCA\Versioniq\Service\Checks\CheckSubject;
 use OCA\Versioniq\Service\Checks\CommandCheck;
 use OCA\Versioniq\Service\Checks\UpdateCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The operator's command check: placeholders filled in per argument without a
  * shell, a pass only on exit code 0 within the timeout, and the output tail
  * kept short and free of tokens.
- *
- * @covers \OCA\Versioniq\Service\Checks\CommandCheck
- * @uses   \OCA\Versioniq\Service\Checks\CheckSubject
- * @uses   \OCA\Versioniq\Service\Checks\UpdateCheck
  */
+#[CoversClass(\OCA\Versioniq\Service\Checks\CommandCheck::class)]
+#[UsesClass(\OCA\Versioniq\Service\Checks\CheckSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Checks\UpdateCheck::class)]
 final class CommandCheckTest extends TestCase {
 	private function subject(string $path = '/nonexistent/unpacked'): CheckSubject {
 		return new CheckSubject('notes', '1.0.0', '1.1.0', $path);

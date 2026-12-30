@@ -12,13 +12,13 @@ namespace OCA\Versioniq\Tests\Unit\Service\Source;
 use OCA\Versioniq\Service\Source\Forge;
 use OCA\Versioniq\Service\Source\ForgeRequest;
 use OCA\Versioniq\Service\Source\ForgeUrls;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A forge request carries the forge, the repository that picks the token and the URL.
- *
- * @covers \OCA\Versioniq\Service\Source\ForgeRequest
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\ForgeRequest::class)]
 final class ForgeRequestTest extends TestCase {
 	public function testItKeepsTheForgeTheRepositoryAndTheUrl(): void {
 		$forge = new Forge('github', new ForgeUrls('https://api.github.com', 'https://github.com', 'https://github.com/settings/tokens'), Forge::SCHEME_BEARER, true);

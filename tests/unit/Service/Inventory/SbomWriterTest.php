@@ -13,11 +13,10 @@ namespace OCA\Versioniq\Tests\Unit\Service\Inventory;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Inventory\SbomWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Inventory\SbomWriter
- */
+#[CoversClass(\OCA\Versioniq\Service\Inventory\SbomWriter::class)]
 class SbomWriterTest extends TestCase {
 	private const UUID = '123e4567-e89b-42d3-a456-426614174000';
 	private const SHA = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';

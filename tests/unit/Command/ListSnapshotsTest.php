@@ -15,15 +15,15 @@ namespace OCA\Versioniq\Tests\Unit\Command;
 use OCA\Versioniq\Command\InstallExitCode;
 use OCA\Versioniq\Command\ListSnapshots;
 use OCA\Versioniq\Service\Snapshot\SnapshotStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * `occ versioniq:snapshots`: the snapshot index as a table, or as JSON with
  * --json, in the order the store hands it out.
- *
- * @covers \OCA\Versioniq\Command\ListSnapshots
  */
+#[CoversClass(\OCA\Versioniq\Command\ListSnapshots::class)]
 final class ListSnapshotsTest extends TestCase {
 	private const INDEX = [
 		['id' => 'snap-2', 'takenAt' => '2026-12-02T10:00:00+00:00', 'reason' => 'manual', 'name' => 'Before the upgrade', 'appCount' => 12],

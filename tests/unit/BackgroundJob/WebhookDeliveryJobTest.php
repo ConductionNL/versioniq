@@ -16,13 +16,12 @@ use OCA\Versioniq\Kernel\Contracts\WebhookSenderInterface;
 use OCA\Versioniq\Kernel\Contracts\WebhookTargetStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Versioniq\BackgroundJob\WebhookDeliveryJob
- */
+#[CoversClass(\OCA\Versioniq\BackgroundJob\WebhookDeliveryJob::class)]
 final class WebhookDeliveryJobTest extends TestCase {
 	private WebhookTargetStoreInterface&MockObject $targets;
 	private WebhookSenderInterface&MockObject $sender;

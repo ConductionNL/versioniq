@@ -12,13 +12,13 @@ namespace OCA\Versioniq\Tests\Unit\Activity;
 use OCA\Versioniq\Activity\Provider;
 use OCA\Versioniq\Activity\Setting;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The Activity settings page lists version changes as one stream with the stream on and mail off.
- *
- * @covers \OCA\Versioniq\Activity\Setting
  */
+#[CoversClass(\OCA\Versioniq\Activity\Setting::class)]
 final class SettingTest extends TestCase {
 	private function setting(): Setting {
 		$l = $this->createMock(IL10N::class);

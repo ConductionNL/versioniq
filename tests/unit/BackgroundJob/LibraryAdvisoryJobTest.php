@@ -19,16 +19,16 @@ use OCA\Versioniq\Service\Advisory\OsvClient;
 use OCA\Versioniq\Service\Connection\ConnectionReportService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\BackgroundJob\LibraryAdvisoryJob
- * @covers \OCA\Versioniq\Service\Advisory\LibraryAdvisoryCheck
- * @covers \OCA\Versioniq\Service\Advisory\LibraryAdvisorySweep
- * @uses \OCA\Versioniq\Service\Advisory\OsvClient
- */
+#[CoversClass(\OCA\Versioniq\BackgroundJob\LibraryAdvisoryJob::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\LibraryAdvisoryCheck::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\LibraryAdvisorySweep::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\OsvClient::class)]
 final class LibraryAdvisoryJobTest extends TestCase {
 	private AdvisorySettingsStore&MockObject $settings;
 	private BundledLibraryScanner&MockObject $scanner;

@@ -23,6 +23,7 @@ use OCP\Config\IUserConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -30,10 +31,9 @@ use RuntimeException;
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Versioniq\Repair\MigrateUserPreferences
- *
  * @spec exclude One-off app_versions->versioniq rename plumbing.
  */
+#[CoversClass(\OCA\Versioniq\Repair\MigrateUserPreferences::class)]
 final class MigrateUserPreferencesTest extends TestCase {
 
 	/** @var list<list<mixed>> */

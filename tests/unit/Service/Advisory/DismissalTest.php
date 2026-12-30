@@ -13,14 +13,14 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\Dismissal;
 use OCA\Versioniq\Service\Advisory\TriageRefusal;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Advisory\Dismissal
- * @uses \OCA\Versioniq\Service\Advisory\TriageRefusal
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryTriageStore
- */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\Dismissal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\TriageRefusal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageStore::class)]
 final class DismissalTest extends TestCase {
 	public function testEveryListedReasonIsAcceptedWithoutAnEndDateExceptAPlannedFix(): void {
 		foreach (['not_used', 'inaccurate', 'tolerable_risk', 'mitigated'] as $reason) {

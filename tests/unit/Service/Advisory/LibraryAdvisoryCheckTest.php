@@ -13,6 +13,7 @@ use OCA\Versioniq\Service\Advisory\LibraryAdvisoryCheck;
 use OCA\Versioniq\Service\Advisory\LibraryAdvisoryStore;
 use OCA\Versioniq\Service\Advisory\LibraryAdvisorySweep;
 use OCA\Versioniq\Service\Connection\ConnectionReportService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -21,9 +22,8 @@ use Psr\Log\LoggerInterface;
  * Unit test for LibraryAdvisoryCheck::checkAll(): the sweep result is stored per app,
  * a library OSV could not check is counted as missed, and when OSV could not be asked
  * at all the previous snapshot is kept.
- *
- * @covers \OCA\Versioniq\Service\Advisory\LibraryAdvisoryCheck
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\LibraryAdvisoryCheck::class)]
 final class LibraryAdvisoryCheckTest extends TestCase {
 	private LibraryAdvisorySweep&MockObject $sweep;
 

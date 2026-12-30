@@ -38,6 +38,8 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use phpseclib3\File\X509;
 use PHPUnit\Framework\TestCase;
@@ -56,24 +58,23 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * the debug log, the PHP warnings and the resulting files are compared, case
  * by case as JSON text, with fixtures/selected-release-install.golden.json.
  * Set RECORD_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Service\SelectedReleaseInstallerService
- * @covers \OCA\Versioniq\Service\Installer\ReplacesAppFolder
- * @uses \OCA\Versioniq\Service\Installer\InstalledFolder
- * @uses \OCA\Versioniq\Service\Installer\InstallFailure
- * @uses \OCA\Versioniq\Service\Installer\ReleaseTarget
- * @uses \OCA\Versioniq\Service\Installer\SignedInstall
- * @uses \OCA\Versioniq\Service\Installer\SignedRelease
- * @uses \OCA\Versioniq\Service\Installer\SignedReleaseRun
- * @uses \OCA\Versioniq\Service\Installer\TempArchive
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Installer\AppIdFormat
- * @uses \OCA\Versioniq\Service\Installer\AppsRoot
- * @uses \OCA\Versioniq\Service\Installer\LocalArchive
  */
+#[CoversClass(\OCA\Versioniq\Service\SelectedReleaseInstallerService::class)]
+#[CoversClass(\OCA\Versioniq\Service\Installer\ReplacesAppFolder::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstalledFolder::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallFailure::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\SignedInstall::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\SignedRelease::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\SignedReleaseRun::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\TempArchive::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppsRoot::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\LocalArchive::class)]
 final class SelectedReleaseInstallGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/../fixtures/selected-release-install.golden.json';
 
