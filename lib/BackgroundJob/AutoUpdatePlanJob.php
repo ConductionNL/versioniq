@@ -118,10 +118,10 @@ class AutoUpdatePlanJob extends TimedJob {
 		}
 
 		$result = $this->install->installerService->getAppVersions($appId);
-		if (($result['hasError'] ?? false) === true) {
+		if ($result['hasError'] === true) {
 			return self::entry(self::STATE_SOURCE_ERROR, $minAgeDays, $installed);
 		}
-		$entries = self::listedEntries($result['availableVersions'] ?? []);
+		$entries = self::listedEntries($result['availableVersions']);
 		if ($this->install->planner === null) {
 			return self::entry(self::STATE_FAILED, $minAgeDays, $installed);
 		}
