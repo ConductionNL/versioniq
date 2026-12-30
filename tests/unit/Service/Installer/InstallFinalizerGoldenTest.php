@@ -240,6 +240,29 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	}
 
 	/**
+	 * migration-safety "Failure preserves the record": an install that fails
+	 * before it completes writes no record, so the stored one still names the
+	 * version that was running.
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md
+	 */
+	public function testAFailedFinalizeLeavesTheStoredRecordAlone(): void {
+		$this->storedLkg = new Lkg('2.5.0', '2026-10-01T08:00:00+00:00', 'github:acme/someapp');
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.6.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => 'github:acme/someapp', 'previous' => '2.5.0', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => 'migrate', 'noChild' => true,
+		]);
+
+		self::assertSame('migration failed', $outcome['threw']);
+		self::assertNull($this->writtenLkg);
+		self::assertSame('2.5.0', $this->storedLkg->version);
+		foreach ($outcome['calls'] as $call) {
+			self::assertNotSame('lkg.set', $call[0]);
+		}
+	}
+
+	/**
 	 * An install over a disabled app, or over an app enabled for one group,
 	 * writes back exactly the `enabled` value it was handed — the previous one
 	 * the installers read before the install (retro-enabled-state-and-unattended-tokens
