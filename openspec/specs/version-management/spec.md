@@ -45,7 +45,7 @@ The system MUST display all currently installed Nextcloud apps with their name, 
 
 #### Scenario: One-click enable through Nextcloud's own endpoint
 
-@e2e tests/e2e/version-management-ui.spec.ts
+@e2e exclude covered by src/App.appList.spec.ts::"enables with the password as Basic credentials of the current user, then reloads the app list" and "keeps the dialog open with the refusal when enabling fails", and src/utils/enableApp.spec.ts::"enables through Nextcloud's own OCS apps endpoint with the password it requires" (vitest); tests/e2e/version-management-ui.spec.ts drives the click and asserts the POST request
 
 - GIVEN `calendar` is installed and disabled, or was just installed and Nextcloud has not enabled it
 - WHEN the admin clicks Enable on its card or in the install result, and enters their password
@@ -511,7 +511,7 @@ the browser over lists already loaded; no request is sent. Code: `src/App.vue` (
 
 #### Scenario: Filtering the app list by name or id
 
-@e2e tests/e2e/app-list-filter.spec.ts
+@e2e tests/e2e/app-list-filter.spec.ts "typing in the search field narrows the list; hiding core apps drops every core card"
 
 - **GIVEN** the Apps tab lists `calendar`, `contacts` and `openregister`
 - **WHEN** the admin types `REG` in the app search field
@@ -549,7 +549,7 @@ accessible name, and every data table MUST mark its column headers with `scope="
 
 #### Scenario: The skip link reaches the content
 
-@e2e tests/e2e/app-list-filter.spec.ts
+@e2e tests/e2e/app-list-filter.spec.ts "Tab then Enter on the skip link moves focus to the content"
 
 - **GIVEN** a keyboard user lands on the settings page
 - **WHEN** they press Tab once and then Enter
@@ -632,7 +632,7 @@ When an admin opens an app's versions, the page MUST show an "About <app>" card 
 
 #### Scenario: An app without a bug tracker
 
-@e2e tests/e2e/version-picker-facts.spec.ts
+@e2e tests/e2e/version-picker-facts.spec.ts "shows the website and no Report a problem link"; unit: src/components/AppAboutCard.spec.ts "leaves out a link the app does not declare" (vitest)
 
 - **GIVEN** an installed app whose `info.xml` declares a website but no `bugs` element
 - **WHEN** the admin opens its versions
@@ -653,7 +653,7 @@ A card whose app has a newer version this server can run MUST offer "Update to {
 
 #### Scenario: An admin updates one app from its card
 
-@e2e tests/e2e/version-management-ui.spec.ts
+@e2e exclude covered by src/App.oneClickUpdates.spec.ts "offers \"Update to {version}\" from the snapshot and installs it after one confirmation" (vitest: the card button, one confirmation, the install endpoint)
 
 - **GIVEN** `openregister` 2.3.0 is installed and the last sweep recorded 2.4.1 as the newest version this server can run
 - **WHEN** an admin clicks "Update to 2.4.1" on the card and confirms
@@ -713,7 +713,7 @@ Each listed version MUST carry, next to `serverCompatible`, whether it runs on t
 
 #### Scenario: An admin sees a PHP mismatch before installing
 
-@e2e tests/e2e/version-management-ui.spec.ts
+@e2e exclude covered by src/components/ServerCompatBadge.spec.ts: shows a version that does not run on this PHP as such (vitest) and tests/unit/Service/Source/AppStorePhpRangeTest.php for the range the flag comes from (phpunit)
 
 - **GIVEN** the server runs PHP 8.1 and `openregister` 3.0.0 declares PHP 8.2 or higher
 - **WHEN** an admin opens the `openregister` version list
@@ -761,7 +761,7 @@ Every forge version entry MUST carry `downloads`: the download count of the rele
 
 #### Scenario: A non-admin cannot read outcomes
 
-@e2e tests/e2e/version-management-api.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused with the `appOutcomes` case (phpunit): the response is 403 with only the Forbidden message, and the audit mapper that counts outcomes is never touched
 
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/app/openregister/outcomes`
@@ -790,7 +790,7 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 
 #### Scenario: A failed forced install leaves no override behind
 
-@e2e tests/e2e/cli.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerForceIncompatibleTest.php::testAFailedForcedInstallRemovesTheEntryItAdded (the installer fails after the entry was applied; the entry is removed, and testAFailedForcedInstallKeepsAnEntrySomeoneElseSet shows one Versioniq did not add stays) (phpunit)
 
 - **GIVEN** `hermiq` is not in `app_install_overwrite`
 - **WHEN** a forced install of 1.4.0 fails its checksum
