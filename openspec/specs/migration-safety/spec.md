@@ -68,7 +68,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: Diff failure degrades gracefully
 
-@e2e exclude an unreadable migration directory is not reproducible in e2e; the degrade path is unit-tested.
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testAnUnreadableMigrationDiffDoesNotBlockAnAcknowledgedDowngrade (phpunit: the downgrade installs and the response carries `orphanedMigrations` as null); an unreadable migration directory is not reproducible in e2e.
 
 - GIVEN a target archive whose migration directory cannot be read
 - WHEN an acknowledged downgrade runs
@@ -145,7 +145,7 @@ automatic-update job, which share `InstallerService`. Code: `lib/Service/Install
 
 #### Scenario: A real install takes and releases maintenance mode
 
-@e2e exclude maintenance mode locks every other request on the shared CI instance, including the test's own. No unit test asserts the on and off pair yet (InstallerServiceTest only runs with maintenance already on); listed as a gap in the PR.
+@e2e exclude covered by tests/unit/Service/InstallerServiceMaintenanceHoldTest.php::testAFailedRealInstallHoldsMaintenanceWhileSwappingAndReleasesIt (phpunit); maintenance mode locks every other request on the shared CI instance, including a browser test's own.
 
 - **GIVEN** maintenance mode is off
 - **WHEN** the admin installs another version of an app and the install fails halfway
