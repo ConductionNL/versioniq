@@ -75,6 +75,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testASavedConnectionHoldsNoPlaintextPassword(): void {
 		$store = $this->store();
 		$connection = $store->save(array_replace($this->acceptance(), ['password' => 'app-password-123']), 'alice');
@@ -89,6 +94,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertSame('app-password-123', $store->withPassword($connection, static fn (string $plain): string => $plain));
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testAnHttpAddressIsRefused(): void {
 		$store = $this->store();
 		foreach (['http://acc.example.org', 'https://user:pw@acc.example.org', 'https://acc.example.org/?x=1', 'acc.example.org', ''] as $address) {
@@ -103,6 +113,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertSame([], $this->config);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testAMalformedStoredValueReadsAsAbsent(): void {
 		$store = $this->store();
 		$store->save(array_replace($this->acceptance(['id' => 'test', 'order' => 0]), ['password' => 'pw']), 'alice');
@@ -116,6 +131,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertSame(['test'], array_map(static fn (InstanceConnection $c): string => $c->id, $store->all()));
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testConnectionsAreListedInChainOrder(): void {
 		$store = $this->store();
 		$store->save(array_replace($this->acceptance(['id' => 'production', 'name' => 'Production', 'stage' => 'production', 'order' => 2]), ['password' => 'pw']), 'alice');
@@ -125,6 +145,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertSame(['test', 'acceptance', 'production'], array_map(static fn (InstanceConnection $c): string => $c->id, $store->all()));
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testAChangeWithoutAPasswordKeepsTheStoredOneAndTheAdder(): void {
 		$store = $this->store();
 		$store->save(array_replace($this->acceptance(), ['password' => 'first-password']), 'alice');
@@ -136,6 +161,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertSame('first-password', $store->withPassword($changed, static fn (string $plain): string => $plain));
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testANewConnectionNeedsAPasswordAndValidFields(): void {
 		$store = $this->store();
 		$cases = [
@@ -159,6 +189,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertSame([], $this->config);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testDeleteRemovesTheConnectionAndItsCachedManifest(): void {
 		$store = $this->store();
 		$store->save(array_replace($this->acceptance(), ['password' => 'pw']), 'alice');
@@ -169,6 +204,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertFalse($store->delete('acceptance'));
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testThisInstanceHasItsOwnStage(): void {
 		$store = $this->store();
 		self::assertSame(['name' => '', 'stage' => '', 'order' => 0], $store->self());
@@ -179,6 +219,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertSame([], $store->all(), 'the self entry is not a connection');
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testAnOverlongNameForThisInstanceIsRefused(): void {
 		$store = $this->store();
 
@@ -191,6 +236,11 @@ final class InstanceConnectionStoreTest extends TestCase {
 		self::assertArrayNotHasKey('instance.self', $this->config);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testTheSelfEntryAndAMalformedIdAreNoConnection(): void {
 		$store = $this->store();
 		$store->setSelf(['name' => 'Production', 'stage' => 'production', 'order' => 2]);
