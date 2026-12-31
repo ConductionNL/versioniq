@@ -294,7 +294,6 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 - **WHEN** an admin installs `openregister` 2.4.0 through Versioniq
 - **THEN** the History tab MUST show the `install` entry only, and no `external_update` entry for it
-- @e2e exclude a drift listener rule with no screen of its own; asserted by phpunit:Listener\OwnInstallNotRecordedTwiceTest::testAnInstallThroughVersioniqIsNotAlsoAnExternalUpdate and testTheSameEventWithoutAVersioniqInstallIsAnExternalUpdate
 
 ### Requirement: Every audit row says where it came from
 
@@ -409,8 +408,6 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 - This app deliberately stores audit state locally (no OpenRegister) — it wraps NC installer internals and keeps its DB surface minimal (`pats` + `audit`).
 
 #### Scenario: A non-admin cannot read the security report
-
-@e2e exclude covered by tests/unit/Controller/ReportControllerTest.php::testANonAdminIsRefusedAndNothingIsRead and ::testWithoutASessionUserTheReportIsForbidden (phpunit)
 
 - WHEN a user who is not an admin requests the security report
 - THEN the answer is 403
