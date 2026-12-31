@@ -51,6 +51,11 @@ final class PromotionPlannerTest extends TestCase {
 		return new PromotionPlanner($store, $this->reader, $settings, $this->apps, $this->createMock(ITimeFactory::class));
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testAFreshReadThatThrowsIsRefusedAsUnreachable(): void {
 		$this->reader->method('fetch')->willThrowException(new \RuntimeException('connection reset'));
 		$this->reader->expects($this->never())->method('cached');
@@ -64,6 +69,11 @@ final class PromotionPlannerTest extends TestCase {
 		], $refusal->toResult());
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testAnEntryWithoutAnInstalledVersionIsNotOnTheRemote(): void {
 		$this->reader->method('cached')->willReturn([
 			'manifest' => ['apps' => [['appId' => 'openregister', 'installedVersion' => '']]],
@@ -78,6 +88,11 @@ final class PromotionPlannerTest extends TestCase {
 		$this->assertSame('Acceptance does not run openregister.', $refusal->message);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testALocalVersionThatCannotBeReadPlansAnUpgradeFromNothing(): void {
 		$this->reader->method('cached')->willReturn([
 			'manifest' => ['apps' => [['appId' => 'openregister', 'installedVersion' => '2.4.1']]],
