@@ -182,6 +182,9 @@ Before a real install replaces an app, Versioniq MUST keep a backup of the old a
 
 #### Scenario: The install result names the backup
 
+@e2e exclude covered by tests/unit/Service/Installer/InstallBackupTest.php::testABackupDumpsTheAppsTablesAndNamesSizeAndKeepDate (phpunit): with keep_days 14 the result carries made, the size and the keep date; the wording on the install result panel is not run
+
+
 - **GIVEN** `backup.keep_days` is 14
 - **WHEN** an admin updates Dossiq on 1 October
 - **THEN** the result MUST show "Backup made: database and app folder" with its size and "kept until 15 Oct"
@@ -270,6 +273,9 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An admin sees a large table change before the upgrade
 
+@e2e exclude covered in part by tests/unit/Service/Installer/MigrationPreviewTest.php::testAnUpgradeListsTheNewStepWithItsTableSize and tests/unit/Command/MigrationPreviewOutputTest.php::testEveryTableAStepChangesIsARowWithItsSizeAdvice (phpunit): the preview lists the step, its table and the very_large size class, and the command prints the size advice; the Apps tab panel is not run
+
+
 - **GIVEN** `openregister` 2.3.0 is installed, 2.4.0 ships a step declaring an added index on `openregister_objects`, and that table holds 4,200,000 rows
 - **WHEN** admin `alice` selects 2.4.0 and picks "Preview database changes"
 - **THEN** the panel MUST list that step with "adds an index" on `openregister_objects`, 4,200,000 rows, and "may take long; plan a maintenance window"
@@ -285,11 +291,17 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An upgrade without schema steps
 
+@e2e exclude covered in part by tests/unit/Command/MigrationPreviewOutputTest.php::testNoStepsAndNoRepairStepsIsOneLineWithTheEstimateNoted and tests/unit/Service/Installer/MigrationPreviewTest.php::testTheRepairStepsAreListedInOrderWithoutSchemaChanges (phpunit): no schema steps say "No database changes" and the repair steps are listed; the panel is not run
+
+
 - **GIVEN** 2.3.1 ships the same migration steps as 2.3.0
 - **WHEN** alice previews the upgrade to 2.3.1
 - **THEN** the panel MUST say there are no database changes, and list any repair steps
 
 #### Scenario: A script reads the preview
+
+@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testTheJsonOutputCarriesTheMigrationPreview (phpunit)
+
 
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.0 --dry-run --json`
 - **THEN** stdout MUST carry `migrationPreview` with the steps, their tables and size classes
