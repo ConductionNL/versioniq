@@ -273,8 +273,6 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An admin sees a large table change before the upgrade
 
-@e2e exclude covered in part by tests/unit/Service/Installer/MigrationPreviewTest.php::testAnUpgradeListsTheNewStepWithItsTableSize and tests/unit/Command/MigrationPreviewOutputTest.php::testEveryTableAStepChangesIsARowWithItsSizeAdvice (phpunit): the preview lists the step, its table and the very_large size class, and the command prints the size advice; the Apps tab panel is not run
-
 
 - **GIVEN** `openregister` 2.3.0 is installed, 2.4.0 ships a step declaring an added index on `openregister_objects`, and that table holds 4,200,000 rows
 - **WHEN** admin `alice` selects 2.4.0 and picks "Preview database changes"
@@ -290,8 +288,6 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 - **THEN** only B MUST be listed
 
 #### Scenario: An upgrade without schema steps
-
-@e2e exclude covered in part by tests/unit/Command/MigrationPreviewOutputTest.php::testNoStepsAndNoRepairStepsIsOneLineWithTheEstimateNoted and tests/unit/Service/Installer/MigrationPreviewTest.php::testTheRepairStepsAreListedInOrderWithoutSchemaChanges (phpunit): no schema steps say "No database changes" and the repair steps are listed; the panel is not run
 
 
 - **GIVEN** 2.3.1 ships the same migration steps as 2.3.0
