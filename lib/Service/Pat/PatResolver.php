@@ -54,15 +54,24 @@ class PatResolver {
 		usort($candidates, static fn (Pat $a, Pat $b): int => self::rank($a, $currentUid) <=> self::rank($b, $currentUid));
 
 		foreach ($candidates as $pat) {
-			if ($pat->getExpiresAt() !== null && $pat->getExpiresAt() <= $now) {
-				continue;
-			}
-			if (fnmatch($pat->getTargetPattern(), $ownerRepo, FNM_NOESCAPE)) {
+			if (self::serves(pat: $pat, ownerRepo: $ownerRepo, now: $now) === true) {
 				return $pat;
 			}
 		}
 
 		return null;
+	}
+
+	/**
+	 * Whether a token has not expired at the moment and its target pattern matches the repository.
+	 */
+	private static function serves(Pat $pat, string $ownerRepo, string $now): bool {
+		$expiresAt = $pat->getExpiresAt();
+		if ($expiresAt !== null && $expiresAt <= $now) {
+			return false;
+		}
+
+		return fnmatch($pat->getTargetPattern(), $ownerRepo, FNM_NOESCAPE);
 	}
 
 	/**
