@@ -74,7 +74,7 @@ administrator decides.
 - **THEN** an admin notification MUST be raised naming the app, version, and advisory
 - **AND** no version change MUST occur automatically
 
-@e2e exclude notify-on-new-advisory covered by the refresh-job unit test; no auto-change asserted (job performs no install/pin mutation).
+@e2e exclude the nightly advisory refresh has no screen of its own; asserted by phpunit:Service\Advisory\AdvisoryNotifierTest::testFiresNotificationForNewlyVulnerableApp and testTheNotificationNamesTheRecommendedVersionWhenKnown (one notification naming the app, its version and the advisory), and by testNotifierHasNoVersionMutationDependency and BackgroundJob\AdvisoryRefreshJobTest::testTheAdvisoryCheckTakesNoInstallerOrPolicyDependency (no version change)
 
 #### Scenario: An app without a policy is never changed by an advisory
 
