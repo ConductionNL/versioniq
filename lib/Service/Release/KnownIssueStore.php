@@ -124,16 +124,34 @@ class KnownIssueStore {
 	private static function validated(array $issue): array {
 		$text = self::trimmed(value: $issue['text'] ?? null);
 		$workaround = self::trimmed(value: $issue['workaround'] ?? null);
+		self::assertFits(text: $text, workaround: $workaround);
+
+		$link = self::trimmed(value: $issue['link'] ?? null);
+		self::assertHttpsOrEmpty(link: $link);
+
+		return ['text' => $text, 'workaround' => $workaround, 'link' => $link === '' ? null : $link];
+	}
+
+	/**
+	 * Refuses a known issue without a text, or with a text or workaround over the limit.
+	 *
+	 * @throws InvalidArgumentException When the text is empty or either field is too long.
+	 */
+	private static function assertFits(string $text, string $workaround): void {
 		if ($text === '' || mb_strlen($text) > self::MAX_TEXT || mb_strlen($workaround) > self::MAX_TEXT) {
 			throw new InvalidArgumentException('A known issue needs a text, and text and workaround are at most 500 characters.');
 		}
+	}
 
-		$link = self::trimmed(value: $issue['link'] ?? null);
+	/**
+	 * Refuses a link that is given but is not a well-formed https address.
+	 *
+	 * @throws InvalidArgumentException When the link is not https.
+	 */
+	private static function assertHttpsOrEmpty(string $link): void {
 		if ($link !== '' && (filter_var($link, FILTER_VALIDATE_URL) === false || strtolower((string)parse_url($link, PHP_URL_SCHEME)) !== 'https')) {
 			throw new InvalidArgumentException('The link of a known issue must be an https address.');
 		}
-
-		return ['text' => $text, 'workaround' => $workaround, 'link' => $link === '' ? null : $link];
 	}
 
 	/**
