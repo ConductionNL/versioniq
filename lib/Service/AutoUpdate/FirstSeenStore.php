@@ -81,7 +81,6 @@ class FirstSeenStore {
 			return [];
 		}
 
-		/** @var array<string, string> $seen */
 		$seen = array_filter($decoded, static fn ($value, $key): bool => is_string($key) && is_string($value), ARRAY_FILTER_USE_BOTH);
 
 		return $seen;

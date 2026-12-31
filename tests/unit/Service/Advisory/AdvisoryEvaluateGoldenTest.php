@@ -16,18 +16,20 @@ require_once __DIR__ . '/../../Support/BuildsByParameterName.php';
 use OCA\Versioniq\Service\Advisory\AdvisoryService;
 use OCA\Versioniq\Service\Advisory\BranchAwareRange;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden over AdvisoryService::evaluate(): state, summarised advisories and
  * recommendation per case, compared with fixtures/advisory-evaluate.golden.json.
  * Set RECORD_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryService
- * @uses \OCA\Versioniq\Service\Advisory\BranchAwareRange
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryMatching
- * @uses \OCA\Versioniq\Service\Source\SourceLookup
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\BranchAwareRange::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryMatching::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceLookup::class)]
 final class AdvisoryEvaluateGoldenTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -78,9 +80,7 @@ final class AdvisoryEvaluateGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		[$installed, $advisories, $available] = self::cases()[$name];
 		$service = $this->buildByName(AdvisoryService::class, ['branchRange' => new BranchAwareRange()]);

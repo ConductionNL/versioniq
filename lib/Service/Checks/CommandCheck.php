@@ -62,7 +62,10 @@ class CommandCheck {
 	 * The program and its arguments with the placeholders filled in, each
 	 * argument kept whole: a `;` or a space stays text inside its argument.
 	 *
+	 * The program is the one an admin attached to the check, run without a shell.
+	 *
 	 * @return list<string>
+	 * @psalm-taint-escape shell
 	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public static function argumentsFor(UpdateCheck $check, CheckSubject $subject): array {

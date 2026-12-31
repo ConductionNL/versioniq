@@ -764,7 +764,7 @@ class AppStoreSource implements SourceInterface, AdvisorySourceInterface, AppSto
 	private function getPlatformVersion(): string {
 		$version = $this->config->getSystemValueString('version');
 		$parts = explode('.', $version);
-		$major = $parts[0] ?? '0';
+		$major = $parts[0];
 		$minor = $parts[1] ?? '0';
 		if (!ctype_digit($major) || !ctype_digit($minor)) {
 			return '0.0.0';

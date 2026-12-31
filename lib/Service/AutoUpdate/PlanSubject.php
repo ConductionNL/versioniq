@@ -68,6 +68,6 @@ final class PlanSubject {
 	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/proposal.md
 	 */
 	public function installable(): array {
-		return $this->age?->eligible ?? $this->available;
+		return $this->age->eligible ?? $this->available;
 	}
 }

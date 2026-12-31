@@ -39,7 +39,7 @@ final class ApiReadinessTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 		$installer = $this->createMock(InstallerService::class);
 		$installer->expects(self::never())->method('getAppVersions');
 

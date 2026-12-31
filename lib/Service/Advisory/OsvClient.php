@@ -53,7 +53,7 @@ class OsvClient {
 	private array $limits = ['deadline' => 0.0, 'maxCalls' => 0];
 
 	/** What the resolve step of the check in progress has gathered so far. */
-	/** @var array{distinct: array<string, array{name: string, version: string}>, records: array<string, array<array-key, mixed>|string>, findings: array<string, list<array<string, mixed>>>, unchecked: list<string>, error: ?string} */
+	/** @var array{distinct: array<string, array{name: string, version: string}>, records: array<string, array<array-key, mixed>|string>, findings: array<string, list<array{package: string, version: string, id: string, cveIds: list<string>, severity: string, summary: string, fixedIn: ?string, url: string, malicious: bool}>>, unchecked: list<string>, error: ?string} */
 	private array $run = ['distinct' => [], 'records' => [], 'findings' => [], 'unchecked' => [], 'error' => null];
 
 	/** The advisory ids per library key the batch query of the check in progress found so far. */

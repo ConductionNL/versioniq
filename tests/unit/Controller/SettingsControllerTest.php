@@ -225,7 +225,7 @@ final class SettingsControllerTest extends TestCase {
 	 */
 	private function importController(bool $admin, ?LocalFeedCopy $copy, ?array $upload, ?AuditLogger $audit = null): SettingsController {
 		$request = $this->createMock(IRequest::class);
-		$request->method('getUploadedFile')->with('file')->willReturn($upload);
+		$request->method('getUploadedFile')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['file'], $args) ?? $upload);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$session = $this->createMock(IUserSession::class);

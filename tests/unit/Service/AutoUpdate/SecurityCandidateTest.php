@@ -16,6 +16,7 @@ use OCA\Versioniq\Service\AutoUpdate\PlanRun;
 use OCA\Versioniq\Service\AutoUpdate\PlanSubject;
 use OCA\Versioniq\Service\AutoUpdate\SecurityCandidate;
 use OCA\Versioniq\Service\Policy\PatchPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -23,9 +24,9 @@ use PHPUnit\Framework\TestCase;
  * The security candidate for an app on the `security` level
  * (autoupdate-security-first D1 and D2).
  *
- * @covers \OCA\Versioniq\Service\AutoUpdate\SecurityCandidate
  * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\SecurityCandidate::class)]
 final class SecurityCandidateTest extends TestCase {
 	/**
 	 * An affected row recommending `$recommended`.

@@ -41,7 +41,7 @@ final class AppUpdatedListenerTest extends TestCase {
 
 	public function testDelegatesToDriftHandlerWithTheFreshVersion(): void {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppVersion')->with('openregister', false)->willReturn('2.5.0');
+		$appManager->expects($this->atLeastOnce())->method('getAppVersion')->with('openregister', false)->willReturn('2.5.0');
 
 		$driftHandler = $this->createMock(PinDriftHandler::class);
 		$driftHandler->expects($this->once())->method('handle')->with('openregister', '2.5.0');

@@ -23,6 +23,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -77,9 +78,7 @@ final class ApiForceIncompatibleTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider forceFlags
-	 */
+	#[DataProvider('forceFlags')]
 	public function testTheInstallRouteReadsForceIncompatible(mixed $flag, bool $forced): void {
 		$params = ['appId' => 'hermiq', 'version' => '1.4.0'] + ($flag === null ? [] : ['forceIncompatible' => $flag]);
 		$request = $this->requestWith($params);

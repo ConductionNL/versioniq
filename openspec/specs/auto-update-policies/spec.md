@@ -44,11 +44,17 @@ Admins MUST be able to set, read, and clear a per-app policy `level` ∈ `none|p
 - **AND** the card MUST show the policy as security fixes only
 
 #### Scenario: An app without a policy follows the default
+
+@e2e tests/e2e/jobs.spec.ts
+
 - GIVEN the instance default level is `patch` and an app has no stored policy
 - WHEN the nightly job runs in the window and a patch release of that app is available
 - THEN the job installs the patch release, as for a patch policy
 
 #### Scenario: The default at none changes nothing
+
+@e2e tests/e2e/jobs.spec.ts
+
 - GIVEN the instance default level is `none` and an app has no stored policy
 - WHEN the nightly job runs in the window and a newer release of that app is available
 - THEN the app is left at its installed version
@@ -561,11 +567,10 @@ An admin MUST be able to record on the Settings tab, through `PUT /api/patch-pol
 
 #### Scenario: A critical fix does not wait for its kind's day
 
-@e2e tests/e2e/jobs.spec.ts
-
 - **GIVEN** critical fixes are set to `next_window`, minor updates do not run today, and `openregister` on level `minor` is affected by a critical advisory fixed in 2.4.0
 - **WHEN** the job runs inside the window today
 - **THEN** it MUST install 2.4.0 before any other update in that run
+- @e2e exclude the nightly job has no screen of its own; asserted by phpunit:BackgroundJob\AutoUpdateJobPatchPolicyTest::testACriticalFixDoesNotWaitForItsKindsDay
 
 #### Scenario: A by-hand kind is never automatic
 

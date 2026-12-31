@@ -19,20 +19,22 @@ use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for the admin recipient list every notifier builds: for each
  * notifier and each admin-group shape, the uids are compared, as JSON text,
  * with fixtures/admin-uids.golden.json. Set RECORD_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryDigestNotifier
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryNotifier
- * @covers \OCA\Versioniq\Service\AutoUpdate\AutoUpdateNotifier
- * @covers \OCA\Versioniq\Service\Pin\PinDriftHandler
- * @covers \OCA\Versioniq\Service\ResolvesAdminUids
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryDigestNotifier::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryNotifier::class)]
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateNotifier::class)]
+#[CoversClass(\OCA\Versioniq\Service\Pin\PinDriftHandler::class)]
+#[CoversTrait(\OCA\Versioniq\Service\ResolvesAdminUids::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
 final class AdminUidsGoldenTest extends TestCase {
 	use BuildsByParameterName;
 

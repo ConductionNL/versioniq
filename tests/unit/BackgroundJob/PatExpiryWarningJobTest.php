@@ -134,6 +134,47 @@ final class PatExpiryWarningJobTest extends TestCase {
 		$this->invokeRun($this->job($mapper, $evaluator, $notifier));
 	}
 
+	/**
+	 * Escalation at 3 days and at expiry: a token already warned at 14 days is notified once at the 3-day
+	 * threshold and once as expired, however many daily runs see the same threshold.
+	 */
+	public function testEscalationNotifiesOncePerThresholdAcrossDailyRuns(): void {
+		$pat = $this->pat(1, '2026-08-04 00:00:00', [PatExpiryEvaluator::THRESHOLD_14D]);
+		$mapper = $this->createMock(PatMapper::class);
+		$mapper->method('findAll')->willReturn([$pat]);
+		$mapper->expects($this->exactly(2))->method('update')->willReturnArgument(0);
+
+		$thresholds = [
+			PatExpiryEvaluator::THRESHOLD_3D,
+			PatExpiryEvaluator::THRESHOLD_3D,
+			PatExpiryEvaluator::THRESHOLD_EXPIRED,
+			PatExpiryEvaluator::THRESHOLD_EXPIRED,
+		];
+		$evaluator = $this->createMock(PatExpiryEvaluator::class);
+		$evaluator->method('highestCrossedThreshold')->willReturnOnConsecutiveCalls(...$thresholds);
+		$evaluator->method('daysRemaining')->willReturn(2);
+
+		$sent = [];
+		$notifier = $this->createMock(PatExpiryNotifier::class);
+		$notifier->expects($this->exactly(2))
+			->method('notify')
+			->willReturnCallback(function (Pat $notified, string $threshold, int $days) use ($pat, &$sent): bool {
+				$this->assertSame($pat, $notified);
+				$sent[] = $threshold;
+
+				return true;
+			});
+
+		$job = $this->job($mapper, $evaluator, $notifier);
+		foreach ($thresholds as $unused) {
+			$this->invokeRun($job);
+		}
+
+		$this->assertSame([PatExpiryEvaluator::THRESHOLD_3D, PatExpiryEvaluator::THRESHOLD_EXPIRED], $sent);
+		$this->assertTrue($pat->hasWarnedThreshold(PatExpiryEvaluator::THRESHOLD_3D));
+		$this->assertTrue($pat->hasWarnedThreshold(PatExpiryEvaluator::THRESHOLD_EXPIRED));
+	}
+
 	public function testFailedNotifyLeavesLedgerUntouchedForRetry(): void {
 		$pat = $this->pat(1, '2026-08-04 00:00:00');
 		$mapper = $this->createMock(PatMapper::class);

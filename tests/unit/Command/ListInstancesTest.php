@@ -17,6 +17,8 @@ use OCA\Versioniq\Service\Instance\InstanceConnection;
 use OCA\Versioniq\Service\Instance\InstanceConnectionStore;
 use OCA\Versioniq\Service\Instance\ManifestBuilder;
 use OCA\Versioniq\Service\Instance\RemoteInstanceReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -24,10 +26,9 @@ use Symfony\Component\Console\Tester\CommandTester;
  * `occ versioniq:instances`: one row per app with a column per instance, the
  * differing rows marked, cached reads unless --refresh, and the JSON with each
  * read time (install-multi-instance-promotion task 5.1).
- *
- * @covers \OCA\Versioniq\Command\ListInstances
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnection
  */
+#[CoversClass(\OCA\Versioniq\Command\ListInstances::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnection::class)]
 final class ListInstancesTest extends TestCase {
 	private int $fetches = 0;
 

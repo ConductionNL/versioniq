@@ -13,16 +13,17 @@ use OCA\Versioniq\Service\Installer\MigrationAttributeReader;
 use OCA\Versioniq\Service\Installer\MigrationDiffer;
 use OCA\Versioniq\Service\Installer\MigrationPreview;
 use OCA\Versioniq\Service\Installer\TableSizeProbe;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Builds previews from real step files in a temp tree; only the table count
  * (a database boundary) is stubbed.
- *
- * @covers \OCA\Versioniq\Service\Installer\MigrationPreview
- * @uses \OCA\Versioniq\Service\Installer\MigrationDiffer
- * @uses \OCA\Versioniq\Service\Installer\MigrationAttributeReader
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\MigrationPreview::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\MigrationDiffer::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\MigrationAttributeReader::class)]
 final class MigrationPreviewTest extends TestCase {
 	private string $root;
 

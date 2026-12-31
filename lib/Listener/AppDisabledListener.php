@@ -39,6 +39,8 @@ class AppDisabledListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function handle(Event $event): void {
+		// The dispatcher may hand any event to a listener, so the guard stays.
+		/** @psalm-suppress DocblockTypeContradiction */
 		if (!($event instanceof AppDisableEvent)) {
 			return;
 		}

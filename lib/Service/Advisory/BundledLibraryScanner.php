@@ -90,7 +90,6 @@ class BundledLibraryScanner {
 		if (!is_array($packages)) {
 			return ['libraries' => [], 'skipped' => 0];
 		}
-		/** @var list<string> $devList */
 		$devList = is_array($devNames) ? array_values(array_filter($devNames, is_string(...))) : [];
 
 		return $this->collect($packages, array_fill_keys($devList, true));
@@ -104,7 +103,6 @@ class BundledLibraryScanner {
 	private function collect(array $packages, array $devNames): array {
 		$libraries = [];
 		$skipped = 0;
-		/** @var array<array-key, mixed> $package */
 		foreach (array_filter($packages, is_array(...)) as $package) {
 			$name = self::text($package, 'name');
 			$version = self::text($package, 'version');

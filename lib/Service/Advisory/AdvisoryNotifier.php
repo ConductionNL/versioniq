@@ -67,7 +67,7 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 				$currentKeys[$key] = true;
 				if (isset($alreadyNotified[$key]) === false && isset($dismissed[$advisory['id']]) === false) {
 					$newKeys[$key] = true;
-					$this->fireToAdmins(['app' => $appId, 'version' => $correlation['installedVersion'] ?? '', 'advisory' => $advisory['id']]);
+					$this->fireToAdmins($this->subjectOf(correlation: $correlation, advisory: $advisory['id']));
 				}
 			}
 		}
@@ -84,6 +84,22 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 	}
 
 	/**
+	 * The notification parameters for one affected app and advisory: the app, its
+	 * installed version, the advisory and, when known, the recommended version.
+	 *
+	 * @param array{appId: string, installedVersion: ?string, recommendedVersion: ?string, ...<string, mixed>} $correlation The app's correlation row.
+	 * @param string                                                                      $advisory    The advisory id.
+	 *
+	 * @return array{app: string, version: string, advisory: string, recommended?: string}
+	 */
+	private function subjectOf(array $correlation, string $advisory): array {
+		$subject     = ['app' => $correlation['appId'], 'version' => $correlation['installedVersion'] ?? '', 'advisory' => $advisory];
+		$recommended = $correlation['recommendedVersion'] ?? '';
+
+		return $recommended === '' ? $subject : $subject + ['recommended' => $recommended];
+	}
+
+	/**
 	 * The stored triage, judged at the current time (advisories-triage, design D2).
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
@@ -97,7 +113,7 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 	/**
 	 * Tells every admin about one affected app and advisory.
 	 *
-	 * @param array{app: string, version: string, advisory: string} $subject
+	 * @param array{app: string, version: string, advisory: string, recommended?: string} $subject
 	 */
 	private function fireToAdmins(array $subject): void {
 		foreach ($this->adminUids() as $uid) {
@@ -108,7 +124,7 @@ class AdvisoryNotifier implements AdvisoryNotifierInterface {
 	/**
 	 * Tells one admin that an app's installed version is affected by an advisory.
 	 *
-	 * @param array{app: string, version: string, advisory: string} $subject
+	 * @param array{app: string, version: string, advisory: string, recommended?: string} $subject
 	 */
 	private function fire(string $uid, array $subject): void {
 		try {

@@ -30,6 +30,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class InstallerServiceTrustedPatternTest extends TestCase {
@@ -150,9 +151,7 @@ final class InstallerServiceTrustedPatternTest extends TestCase {
 		self::assertSame(['github:acme/*'], $result);
 	}
 
-	/**
-	 * @dataProvider dangerousProvider
-	 */
+	#[DataProvider('dangerousProvider')]
 	public function testDangerousInputsRejected(string $forge, string $owner, ?string $repo): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service()->addTrustedPattern($forge, $owner, $repo);

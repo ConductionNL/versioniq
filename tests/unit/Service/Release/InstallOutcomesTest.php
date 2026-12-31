@@ -38,7 +38,7 @@ final class InstallOutcomesTest extends TestCase {
 
 	public function testForAppReturnsTheMappersCounts(): void {
 		$audit = $this->createMock(AuditEntryMapper::class);
-		$audit->method('countOutcomesByVersion')->with('deck')->willReturn(['2.0.0' => ['succeeded' => 0, 'failed' => 2]]);
+		$audit->expects($this->atLeastOnce())->method('countOutcomesByVersion')->with('deck')->willReturn(['2.0.0' => ['succeeded' => 0, 'failed' => 2]]);
 
 		$this->assertSame(['2.0.0' => ['succeeded' => 0, 'failed' => 2]], (new InstallOutcomes($audit))->forApp('deck'));
 	}

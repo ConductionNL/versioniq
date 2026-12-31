@@ -251,6 +251,8 @@ The Discover tab MUST say whether search in public GitHub repositories is on and
 
 #### Scenario: An admin switches public GitHub search on
 
+@e2e tests/e2e/discovery-github-switch.spec.ts
+
 - **GIVEN** public GitHub search is off
 - **WHEN** an admin turns the switch on and confirms their password
 - **THEN** the next search MUST include public GitHub hits
@@ -261,6 +263,8 @@ The Discover tab MUST say whether search in public GitHub repositories is on and
 Every Discover hit and every app card MUST name the app's publisher: the App Store authors, or the forge owner. They MUST show a trust mark only when a named source backs it: `Ships with Nextcloud` (the server ships the app), `Featured in the App Store` (the store's featured flag), `Verified organisation` (the GitHub organisation has a verified domain), and `On your trusted list` (the admin's allowlist). Each mark MUST say in its tooltip who made the claim. Hits whose names differ only in case, spaces, dashes, underscores or a trailing "app" MUST each show a similar-name hint that names the other publisher.
 
 #### Scenario: An admin tells two whiteboard apps apart
+
+@e2e exclude covered by tests/unit/Service/Discovery/DiscoveryPublisherTest.php::testLookAlikeNamesFromTwoPublishersPointAtEachOther (the `whiteboard` hit carries publisher "Nextcloud GmbH" and the `featured` mark, and both hits list the other under `similarTo` with its publisher; the wording "Featured in the App Store" is the UI label of that mark and is not driven here) (phpunit)
 
 - **GIVEN** the App Store lists `whiteboard` by Nextcloud GmbH, marked featured, and `white-board` by another author
 - **WHEN** an admin searches Discover for "whiteboard"

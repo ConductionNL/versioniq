@@ -21,6 +21,8 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,14 +30,13 @@ use PHPUnit\Framework\TestCase;
  * install and the error results of its version and advisory listings: an
  * unreachable store, an app the store does not list, and payloads of an
  * unexpected shape.
- *
- * @covers \OCA\Versioniq\Service\Source\AppStoreSource
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryClauses
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @uses \OCA\Versioniq\Service\Connection\ReportedHttp
- * @uses \OCA\Versioniq\Service\Source\CatalogueQuery
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\AppStoreSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryClauses::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
+#[UsesClass(\OCA\Versioniq\Service\Connection\ReportedHttp::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\CatalogueQuery::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class AppStoreSourceLookupTest extends TestCase {
 	use BuildsByParameterName;
 

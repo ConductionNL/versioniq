@@ -33,6 +33,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use phpseclib3\File\X509;
 use PHPUnit\Framework\TestCase;
 
@@ -42,14 +43,13 @@ use PHPUnit\Framework\TestCase;
  * newer list wins, a list with a bad signature and an older list are ignored,
  * and an empty address switches fetching off.
  *
- * @covers \OCA\Versioniq\Service\Safety\RevocationList
- * @covers \OCA\Versioniq\Service\Safety\CrlDocument
- * @covers \OCA\Versioniq\Service\Safety\DerElement
- * @covers \OCA\Versioniq\Service\SelectedReleaseInstallerService
- * @covers \OCA\Versioniq\Service\Settings\AppDataFiles
- *
  * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
+#[CoversClass(\OCA\Versioniq\Service\Safety\RevocationList::class)]
+#[CoversClass(\OCA\Versioniq\Service\Safety\CrlDocument::class)]
+#[CoversClass(\OCA\Versioniq\Service\Safety\DerElement::class)]
+#[CoversClass(\OCA\Versioniq\Service\SelectedReleaseInstallerService::class)]
+#[CoversClass(\OCA\Versioniq\Service\Settings\AppDataFiles::class)]
 final class RevocationListTest extends TestCase {
 	private const NOW = 1_800_000_000;
 
@@ -334,9 +334,9 @@ final class RevocationListTest extends TestCase {
 			return $file;
 		});
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with(RevocationList::FOLDER)->willReturn($folder);
+		$appData->method('getFolder')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([RevocationList::FOLDER], $args) ?? $folder);
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('versioniq')->willReturn($appData);
+		$factory->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq'], $args) ?? $appData);
 
 		return $factory;
 	}

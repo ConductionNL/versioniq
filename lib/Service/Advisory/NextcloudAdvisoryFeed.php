@@ -185,7 +185,6 @@ class NextcloudAdvisoryFeed {
 	 */
 	private function collect(FeedCollection $collected, array $records): int {
 		$fresh = 0;
-		/** @var array<array-key, mixed> $record */
 		foreach (array_filter($records, is_array(...)) as $record) {
 			/** @var mixed $ghsa */
 			$ghsa = $record['ghsa_id'] ?? null;
@@ -245,7 +244,7 @@ class NextcloudAdvisoryFeed {
 		if (!is_array($package) || !is_string($package['name'] ?? null)) {
 			return null;
 		}
-		$target = $this->packageMap->resolve((string)$package['name']);
+		$target = $this->packageMap->resolve($package['name']);
 		if ($target === null) {
 			return null;
 		}
@@ -253,8 +252,8 @@ class NextcloudAdvisoryFeed {
 
 		return [
 			'target' => $target,
-			'affected' => $this->splitList(is_string($vulnerability['vulnerable_version_range'] ?? null) ? (string)$vulnerability['vulnerable_version_range'] : ''),
-			'patched' => $this->splitList(is_string($vulnerability['patched_versions'] ?? null) ? (string)$vulnerability['patched_versions'] : ''),
+			'affected' => $this->splitList(is_string($vulnerability['vulnerable_version_range'] ?? null) ? $vulnerability['vulnerable_version_range'] : ''),
+			'patched' => $this->splitList(is_string($vulnerability['patched_versions'] ?? null) ? $vulnerability['patched_versions'] : ''),
 		];
 	}
 
@@ -268,7 +267,7 @@ class NextcloudAdvisoryFeed {
 		return [
 			'id' => $ghsa,
 			'severity' => AdvisorySeverity::normalize($record['severity'] ?? null),
-			'summary' => is_string($record['summary'] ?? null) ? (string)$record['summary'] : '',
+			'summary' => is_string($record['summary'] ?? null) ? $record['summary'] : '',
 		] + AdvisoryReferences::from($record);
 	}
 

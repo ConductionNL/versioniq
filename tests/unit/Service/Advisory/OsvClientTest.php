@@ -15,12 +15,12 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Advisory\OsvClient
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\OsvClient::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
 final class OsvClientTest extends TestCase {
 	/** @var list<array{method: string, url: string, body: mixed, options: array<string, mixed>}> */
 	private array $requests = [];
@@ -46,7 +46,7 @@ final class OsvClientTest extends TestCase {
 		$clientService->method('newClient')->willReturn($client);
 
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueBool')->with('allow_local_remote_servers', false)->willReturn(false);
+		$config->method('getSystemValueBool')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['allow_local_remote_servers', false], $args) ?? false);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($base);
 

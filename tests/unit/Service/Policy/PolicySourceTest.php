@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 final class PolicySourceTest extends TestCase {
 	private function source(string $configured, ?PolicyStore $policies = null): PolicySource {
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->with('versioniq.policy_file', '')->willReturn($configured);
+		$config->method('getSystemValueString')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq.policy_file', ''], $args) ?? $configured);
 		$settings = $this->createMock(AutoUpdateSettingsStore::class);
 		$settings->method('isEnabled')->willReturn(true);
 		$settings->method('getWindow')->willReturn('01:00-05:00');

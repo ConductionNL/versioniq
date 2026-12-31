@@ -18,6 +18,8 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,11 +28,10 @@ use PHPUnit\Framework\TestCase;
  * file is refused before anything is written so the previous copy stays, and
  * a copy older than 30 days is stale.
  *
- * @covers \OCA\Versioniq\Service\Advisory\LocalFeedCopy
- * @covers \OCA\Versioniq\Service\Settings\AppDataFiles
- *
  * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\LocalFeedCopy::class)]
+#[CoversClass(\OCA\Versioniq\Service\Settings\AppDataFiles::class)]
 final class LocalFeedCopyTest extends TestCase {
 	/** @var array<string, int> */
 	private array $config = [];
@@ -74,7 +75,10 @@ final class LocalFeedCopyTest extends TestCase {
 			return $folder;
 		});
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('versioniq')->willReturn($appData);
+		$factory->method('get')->willReturnCallback(function (string $app) use ($appData) {
+			$this->assertSame('versioniq', $app);
+			return $appData;
+		});
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
@@ -126,9 +130,7 @@ final class LocalFeedCopyTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider brokenFiles
-	 */
+	#[DataProvider('brokenFiles')]
 	public function testABrokenFileIsRefusedAndThePreviousCopyStays(string $content, string $reason): void {
 		$this->copy()->import(self::feed('GHSA-aaaa'), 1792800000);
 

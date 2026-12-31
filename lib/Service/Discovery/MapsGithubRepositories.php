@@ -96,7 +96,7 @@ trait MapsGithubRepositories {
 		return $this->hitFor($repo, [
 			'kind' => SourceBinding::KIND_GITHUB_RELEASE,
 			'owner' => $parts[0],
-			'repo' => $parts[1] ?? '',
+			'repo' => $parts[1],
 		]);
 	}
 
