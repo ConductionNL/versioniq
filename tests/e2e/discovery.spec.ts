@@ -126,11 +126,20 @@ test.describe("app discovery", () => {
 		// @e2e app-discovery::installedonly-filter
 		// The Discover tab exposes an installed-only toggle backed by the API's
 		// `installedOnly` param; assert the contract at the API the UI calls.
-		const res = await page.request.get(
-			"/ocs/v2.php/apps/versioniq/api/discover?q=files&installedOnly=1&format=json",
-			{ headers: { "OCS-APIRequest": "true" } },
-		);
-		const data = (await res.json())?.ocs?.data ?? {};
+		// The same search without the filter is the reference: an app it finds
+		// that is not installed must be missing from the filtered answer, so a
+		// filter that is ignored fails here. `board` matches the installed
+		// `dashboard` and the fixture catalogue's `whiteboard` and `white-board`,
+		// which the test instance does not have installed.
+		const discover = async (installedOnly: string) => {
+			const res = await page.request.get(
+				`/ocs/v2.php/apps/versioniq/api/discover?q=board&installedOnly=${installedOnly}&format=json`,
+				{ headers: { "OCS-APIRequest": "true" } },
+			);
+			return (await res.json())?.ocs?.data ?? {};
+		};
+		const all = await discover("0");
+		const data = await discover("1");
 		const results = data.results ?? [];
 		// The endpoint already reports which provider failed and why; asserting
 		// on the count alone throws that away and blames the app for a search
@@ -145,6 +154,22 @@ test.describe("app discovery", () => {
 				`${hit.appId} should be installed`,
 			).toBeTruthy();
 		}
+		// Apps the unfiltered search finds that are not installed: the filter
+		// must leave every one of them out.
+		const notInstalled = new Set(
+			(all.results ?? [])
+				.filter((hit) => hit.installedVersion === null)
+				.map((hit) => hit.appId),
+		);
+		expect(
+			notInstalled.size,
+			"the unfiltered search should find an app that is not installed",
+		).toBeGreaterThan(0);
+		expect(
+			results
+				.map((hit) => hit.appId)
+				.filter((id) => notInstalled.has(id)),
+		).toEqual([]);
 	});
 
 	// @e2e app-discovery::no-match
