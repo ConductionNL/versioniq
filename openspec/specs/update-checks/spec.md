@@ -32,7 +32,6 @@ A dry run MUST validate the unpacked package's `appinfo/info.xml` with the same 
 An admin MUST be able to add, edit and remove up to 10 verdict checks on the Settings tab, each with a name, an https address template that may contain `{appId}`, `{version}` and `{fromVersion}`, an optional bearer token and an optional list of apps. A verdict check MUST pass only when the address answers 2xx within 15 s. Writes MUST require password confirmation and MUST be recorded in the audit trail, and the token MUST be stored encrypted and never returned. The server operator MUST be able to define command checks in `config.php` under `versioniq.update_checks`, each a program with arguments, an optional list of apps and a timeout; they MUST NOT be settable from the web page, MUST run without a shell, and MUST pass only on exit code 0 within the timeout. Every dry run MUST run the checks that match the app and MUST report each one's name, result and detail. In a web request a command check with a timeout above 60 s MUST be skipped and reported as running from the command line and the nightly job only.
 
 #### Scenario: A CI verdict blocks an untested version
-@e2e exclude covered by tests/unit/Service/Checks/CheckRunnerTest.php::testA404VerdictFailsWithItsStatus and tests/unit/Service/InstallerServiceTest.php::testASignedDryRunPayloadCarriesTheChecks (phpunit)
 
 - **GIVEN** a verdict check "Staging tests" with address `https://ci.example.org/verdict/{appId}/{version}`, and the CI server answers 404 for `openregister` 2.4.0
 - **WHEN** admin `alice` runs a dry run of 2.4.0
@@ -48,7 +47,6 @@ An admin MUST be able to add, edit and remove up to 10 verdict checks on the Set
 - **AND** a non-zero exit of the script MUST make the command exit 12
 
 #### Scenario: A command check cannot be added from the page
-@e2e exclude covered by src/components/UpdateChecksPanel.spec.ts 'lists command checks read-only with where they are set' (vitest)
 
 - **GIVEN** an admin on the Settings tab
 - **WHEN** they look at the checks section

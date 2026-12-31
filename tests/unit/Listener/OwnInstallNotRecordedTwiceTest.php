@@ -79,6 +79,8 @@ final class OwnInstallNotRecordedTwiceTest extends TestCase {
 	 * Versioniq installs 2.4.0 over 2.3.0: the version it remembers is the one the event reports, so nothing is recorded.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail/spec.md#scenario-versioniqs-own-install-is-not-counted-twice
 	 */
 	public function testAnInstallThroughVersioniqIsNotAlsoAnExternalUpdate(): void {
 		[$seen, $recorder] = $this->stores();
@@ -96,6 +98,8 @@ final class OwnInstallNotRecordedTwiceTest extends TestCase {
 	 * The same event without Versioniq having installed anything is an external update, so the test above can fail.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail/spec.md#scenario-versioniqs-own-install-is-not-counted-twice
 	 */
 	public function testTheSameEventWithoutAVersioniqInstallIsAnExternalUpdate(): void {
 		[$seen, $recorder] = $this->stores();
