@@ -111,6 +111,11 @@ final class ForceOverrideReconcilerTest extends TestCase {
 		return new ForceOverride('1.4.0', $major, 'alice', '2026-10-01T00:00:00+00:00', $added);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAnUnsupportedAppIsLiftedAndDisabledAfterTheUpgrade(): void {
 		$lifted = $this->reconciler(['hermiq' => self::record(33)], ['hermiq' => ['min-version' => '30', 'max-version' => '33']], ['hermiq'])->reconcile();
 
@@ -120,6 +125,11 @@ final class ForceOverrideReconcilerTest extends TestCase {
 		$this->assertSame([['subject' => 'force_lifted', 'app' => 'hermiq', 'major' => '34', 'disabled' => '1']], $this->notified);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAnAppThatNowDeclaresTheNewMajorStaysEnabled(): void {
 		$this->reconciler(['hermiq' => self::record(33)], ['hermiq' => ['min-version' => '30', 'max-version' => '34']], ['hermiq'])->reconcile();
 
@@ -127,12 +137,22 @@ final class ForceOverrideReconcilerTest extends TestCase {
 		$this->assertSame('0', $this->notified[0]['disabled']);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAnEntryVersioniqDidNotAddIsNotRemoved(): void {
 		$this->reconciler(['hermiq' => self::record(33, added: false)], ['hermiq' => ['max-version' => '33']], ['hermiq'])->reconcile();
 
 		$this->assertSame(['disable hermiq', 'forget hermiq'], $this->calls);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAnOverrideOnTheRunningMajorIsLeftAlone(): void {
 		$lifted = $this->reconciler(['hermiq' => self::record(34)], [], ['hermiq'])->reconcile();
 
@@ -141,12 +161,22 @@ final class ForceOverrideReconcilerTest extends TestCase {
 		$this->assertSame([], $this->notified);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAnOverrideWithoutARecordIsNeverTouched(): void {
 		// `calendar` was forced through Nextcloud's own force enable: Versioniq holds no record of it.
 		$this->assertSame([], $this->reconciler([], ['calendar' => ['max-version' => '33']], ['calendar'])->reconcile());
 		$this->assertSame([], $this->calls);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testADisabledAppIsLiftedWithoutBeingDisabledAgain(): void {
 		$lifted = $this->reconciler(['hermiq' => self::record(33)], ['hermiq' => ['max-version' => '33']], [])->reconcile();
 
@@ -156,6 +186,11 @@ final class ForceOverrideReconcilerTest extends TestCase {
 		$this->assertSame('0', $this->notified[0]['disabled']);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAFailedLiftIsLoggedAndTheOtherAppsAreStillLifted(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('ForceOverrideReconciler: failed to lift an override', ['appId' => 'broken', 'message' => 'config is read-only']);
@@ -166,6 +201,11 @@ final class ForceOverrideReconcilerTest extends TestCase {
 		$this->assertSame(['remove hermiq', 'forget hermiq'], $this->calls);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testTheHourlyJobRunsTheReconciler(): void {
 		$reconciler = $this->createMock(ForceOverrideReconciler::class);
 		$reconciler->expects($this->once())->method('reconcile')->willReturn([]);
