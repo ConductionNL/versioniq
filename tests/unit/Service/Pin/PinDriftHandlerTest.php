@@ -111,7 +111,7 @@ final class PinDriftHandlerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-response-notify-and-offer-re-pin-mvp
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-response--notify-and-offer-re-pin-mvp
 	 *
 	 * @return void
 	 */
@@ -151,7 +151,7 @@ final class PinDriftHandlerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-response-notify-and-offer-re-pin-mvp
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-response--notify-and-offer-re-pin-mvp
 	 *
 	 * @return void
 	 */
