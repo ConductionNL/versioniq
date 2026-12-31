@@ -143,6 +143,11 @@ final class InstallerForceIncompatibleTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAForcedInstallAppliesTheOverrideFirstAndRecordsIt(): void {
 		$result = $this->service()->installAppVersion(self::request(force: true));
 
@@ -157,6 +162,11 @@ final class InstallerForceIncompatibleTest extends TestCase {
 		], $this->calls);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAFailedForcedInstallRemovesTheEntryItAdded(): void {
 		$result = $this->service(installerFails: true)->installAppVersion(self::request(force: true));
 
@@ -164,12 +174,22 @@ final class InstallerForceIncompatibleTest extends TestCase {
 		$this->assertSame(['system.maintenance=true', 'apply hermiq', 'installer', 'remove hermiq', 'system.maintenance=false'], $this->calls);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAFailedForcedInstallKeepsAnEntrySomeoneElseSet(): void {
 		$this->service(installerFails: true, added: false)->installAppVersion(self::request(force: true));
 
 		$this->assertNotContains('remove hermiq', $this->calls);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAForcedDryRunChangesNoConfig(): void {
 		$result = $this->service()->installAppVersion(self::request(force: true, dryRun: true));
 
@@ -178,6 +198,11 @@ final class InstallerForceIncompatibleTest extends TestCase {
 		$this->assertSame(['installer(dry)'], $this->calls);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-an-admin-forces-a-version-past-its-declared-maximum-and-versioniq-lifts-it-at-the-next-major
+	 *
+	 * @return void
+	 */
 	public function testAnInstallWithoutTheFlagNeverTouchesTheList(): void {
 		$result = $this->service()->installAppVersion(self::request(force: false));
 

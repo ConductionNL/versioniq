@@ -36,6 +36,11 @@ use PHPUnit\Framework\TestCase;
 final class InstallerServiceSourceBindingTest extends TestCase {
 	use BuildsByParameterName;
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-source-binding-mvp
+	 *
+	 * @return void
+	 */
 	public function testAnAllowedBindingIsCheckedBeforeItIsStored(): void {
 		$binding = SourceBinding::github('conduction', 'mail');
 		$order = [];
@@ -60,6 +65,11 @@ final class InstallerServiceSourceBindingTest extends TestCase {
 		$this->assertSame(['assert', 'set'], $order);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-source-binding-mvp
+	 *
+	 * @return void
+	 */
 	public function testGetBindingReturnsWhatTheStoreHolds(): void {
 		$binding = SourceBinding::github('conduction', 'deck');
 		$store = $this->createMock(SourceBindingStore::class);
@@ -74,6 +84,11 @@ final class InstallerServiceSourceBindingTest extends TestCase {
 		$this->assertNull($service->getBinding('unbound'));
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-source-binding-mvp
+	 *
+	 * @return void
+	 */
 	public function testClearBindingClearsOnlyThatApp(): void {
 		$store = $this->createMock(SourceBindingStore::class);
 		$store->expects($this->once())->method('clear')->with('calendar');
@@ -82,6 +97,11 @@ final class InstallerServiceSourceBindingTest extends TestCase {
 		$this->buildByName(InstallerService::class, ['bindingStore' => $store])->clearBinding('calendar');
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-source-binding-mvp
+	 *
+	 * @return void
+	 */
 	public function testGettersExposeTheInjectedAllowlistAndRegistry(): void {
 		$trusted = $this->createMock(TrustedSourceList::class);
 		$registry = $this->createMock(SourceRegistry::class);
