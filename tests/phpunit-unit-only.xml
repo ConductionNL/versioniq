@@ -49,6 +49,7 @@
 		<directory suffix="Test.php">unit/Migration</directory>
 		<directory suffix="Test.php">unit/Activity</directory>
 		<directory suffix="Test.php">unit/AppInfo</directory>
+		<directory suffix="Test.php">unit/Quality</directory>
 	</testsuite>
 	<source>
 		<include>
