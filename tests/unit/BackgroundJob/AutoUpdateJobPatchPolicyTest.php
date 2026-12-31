@@ -270,6 +270,7 @@ final class AutoUpdateJobPatchPolicyTest extends TestCase {
 	 * unaffected minor update of another app waits.
 	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/specs/auto-update-policies/spec.md#scenario-a-critical-fix-does-not-wait-for-its-kinds-day
 	 */
 	public function testACriticalFixDoesNotWaitForItsKindsDay(): void {
 		$this->given(
