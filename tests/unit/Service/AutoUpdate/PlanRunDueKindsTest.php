@@ -24,6 +24,11 @@ final class PlanRunDueKindsTest extends TestCase {
 		return new PlanRun([], false, PatchPolicy::none());
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testEveryKindIsDueByDefault(): void {
 		$run = $this->planRun();
 
@@ -32,6 +37,11 @@ final class PlanRunDueKindsTest extends TestCase {
 		$this->assertTrue($run->isDue('2.3.0', '3.0.0'));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testOnlyDueKindsQualify(): void {
 		$patchOnly = $this->planRun()->withDueKinds([UpdateType::PATCH]);
 		$this->assertTrue($patchOnly->isDue('2.3.0', '2.3.4'));
@@ -42,6 +52,11 @@ final class PlanRunDueKindsTest extends TestCase {
 		$this->assertTrue($this->planRun()->withDueKinds([UpdateType::MAJOR])->isDue('2.3.0', '3.0.0'));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testWithDueKindsLeavesTheOriginalRunAlone(): void {
 		$run = $this->planRun();
 		$run->withDueKinds([]);
@@ -50,6 +65,11 @@ final class PlanRunDueKindsTest extends TestCase {
 		$this->assertFalse($run->withDueKinds([])->isDue('2.3.0', '2.3.4'));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testAVersionThatIsNotPlainSemverCountsAsAMajorStep(): void {
 		$run = $this->planRun()->withDueKinds([UpdateType::PATCH, UpdateType::MINOR]);
 
