@@ -50,6 +50,11 @@ final class PinValidationGoldenTest extends TestCase {
 		return $cases;
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-pin-an-installed-app-to-its-current-version-mvp
+	 *
+	 * @return void
+	 */
 	public function testPinChecksMatchTheGoldenFixture(): void {
 		$actual = [];
 		foreach (self::cases() as $name => $args) {

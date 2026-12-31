@@ -60,6 +60,11 @@ final class PinDriftHandlerTest extends TestCase {
 		return $groupManager;
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-detection-mvp
+	 *
+	 * @return void
+	 */
 	public function testNoDriftWhenInstalledVersionMatchesThePin(): void {
 		$pinStore = $this->createMock(PinStore::class);
 		$pinStore->method('get')->willReturn(new Pin('2.3.0', 'alice', '2026-06-11T12:00:00+00:00'));
@@ -80,6 +85,11 @@ final class PinDriftHandlerTest extends TestCase {
 		$handler->handle('openregister', '2.3.0');
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-detection-mvp
+	 *
+	 * @return void
+	 */
 	public function testNothingHappensWhenAppIsNotPinned(): void {
 		$pinStore = $this->createMock(PinStore::class);
 		$pinStore->method('get')->willReturn(null);
@@ -100,6 +110,11 @@ final class PinDriftHandlerTest extends TestCase {
 		$handler->handle('openregister', '2.5.0');
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-response-notify-and-offer-re-pin-mvp
+	 *
+	 * @return void
+	 */
 	public function testNewDriftNotifiesEveryAdmin(): void {
 		$pinStore = $this->createMock(PinStore::class);
 		$pinStore->method('get')->willReturn(new Pin('2.3.0', 'alice', '2026-06-11T12:00:00+00:00'));
@@ -135,6 +150,11 @@ final class PinDriftHandlerTest extends TestCase {
 		$handler->handle('openregister', '2.5.0');
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-response-notify-and-offer-re-pin-mvp
+	 *
+	 * @return void
+	 */
 	public function testAlreadyRecordedDriftDoesNotNotifyAgain(): void {
 		$pinStore = $this->createMock(PinStore::class);
 		$pinStore->method('get')->willReturn((new Pin('2.3.0', 'alice', '2026-06-11T12:00:00+00:00'))->withDrift('2.5.0', '2026-06-11T13:00:00+00:00'));
