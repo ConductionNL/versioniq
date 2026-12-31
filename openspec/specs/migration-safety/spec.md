@@ -166,15 +166,11 @@ The last-known-good record MUST keep the version that ran before the last succes
 
 #### Scenario: An admin undoes an update made through Versioniq
 
-@e2e exclude covered by src/App.appCard.spec.ts "offers the version before the last install, and the last good version when it differs from both" (vitest: the `dossiq` card offers "Roll back to 0.4.44")
-
 - **GIVEN** Dossiq ran 0.4.44 and an admin updated it to 0.4.48 through Versioniq
 - **WHEN** the admin opens the Apps tab
 - **THEN** the Dossiq card MUST offer "Roll back to 0.4.44"
 
 #### Scenario: Two rollback targets
-
-@e2e exclude covered by src/App.appCard.spec.ts "offers the version before the last install, and the last good version when it differs from both" (vitest: the `drifted` card offers both buttons)
 
 - **GIVEN** the last good version of Dossiq is 0.4.46, `previous` is 0.4.44 and 0.4.48 was put in place outside Versioniq
 - **WHEN** the admin opens the Apps tab
@@ -185,8 +181,6 @@ The last-known-good record MUST keep the version that ran before the last succes
 Before a real install replaces an app, Versioniq MUST keep a backup of the old app folder and of the database tables the app's own migrations created. The backup MUST be kept for the number of days set in `backup.keep_days` (default 14) and then removed. The install result MUST say that a backup was made, its size and until when it is kept. With `backup.keep_days` set to 0 no backup is made and the result MUST say so.
 
 #### Scenario: The install result names the backup
-
-@e2e exclude covered by tests/unit/Service/InstallerRecoveryTest.php::testTheSignedInstallerKeepsABackupAndTheResultNamesIt (phpunit: the result carries the backup with its size and keep-until date) and src/components/InstallResultNotices.spec.ts: names the backup with its size and until when it is kept (vitest: the line reads "Backup made: database and app folder, 182.0 MB, kept until 15 Oct.")
 
 - **GIVEN** `backup.keep_days` is 14
 - **WHEN** an admin updates Dossiq on 1 October
@@ -276,8 +270,6 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An admin sees a large table change before the upgrade
 
-@e2e exclude covered by tests/unit/Service/Installer/MigrationPreviewTest.php::testAnUpgradeListsTheNewStepWithItsTableSize and tests/unit/Service/Installer/TableSizeProbeTest.php::testEachSizeClass (phpunit); the preview runs no migration, see tests/unit/Service/InstallerDryRunSideEffectsTest.php
-
 - **GIVEN** `openregister` 2.3.0 is installed, 2.4.0 ships a step declaring an added index on `openregister_objects`, and that table holds 4,200,000 rows
 - **WHEN** admin `alice` selects 2.4.0 and picks "Preview database changes"
 - **THEN** the panel MUST list that step with "adds an index" on `openregister_objects`, 4,200,000 rows, and "may take long; plan a maintenance window"
@@ -293,15 +285,11 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An upgrade without schema steps
 
-@e2e exclude covered by tests/unit/Service/Installer/MigrationPreviewTest.php::testTheRepairStepsAreListedInOrderWithoutSchemaChanges (phpunit)
-
 - **GIVEN** 2.3.1 ships the same migration steps as 2.3.0
 - **WHEN** alice previews the upgrade to 2.3.1
 - **THEN** the panel MUST say there are no database changes, and list any repair steps
 
 #### Scenario: A script reads the preview
-
-@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testTheJsonOutputCarriesTheMigrationPreview (phpunit)
 
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.0 --dry-run --json`
 - **THEN** stdout MUST carry `migrationPreview` with the steps, their tables and size classes

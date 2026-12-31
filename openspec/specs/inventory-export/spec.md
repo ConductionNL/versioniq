@@ -20,8 +20,6 @@ The system MUST export the Nextcloud server and every installed app, each with i
 
 #### Scenario: An admin downloads a CycloneDX SBOM
 
-@e2e exclude covered by tests/unit/Controller/SbomControllerTest.php::testAnAdminDownloadsTheSbom (phpunit: the download answers the file) and tests/unit/Service/Inventory/InventoryBuilderTest.php::testAGithubBoundAppCarriesItsRepoShaAndGithubPurl (phpunit: the GitHub-bound app carries its package URL), with tests/unit/Service/Inventory/SbomWriterTest.php for the CycloneDX document. The History tab menu is not driven here.
-
 - **GIVEN** the instance runs `openregister` 2.3.0 from the App Store and `hermiq` 1.4.0 bound to `github:ConductionNL/hermiq`
 - **WHEN** an admin opens the History tab and picks Export SBOM, CycloneDX
 - **THEN** the browser MUST download a CycloneDX 1.5 JSON file that lists the server, `openregister` 2.3.0 and `hermiq` 1.4.0
@@ -29,14 +27,10 @@ The system MUST export the Nextcloud server and every installed app, each with i
 
 #### Scenario: A script writes an SPDX SBOM
 
-@e2e exclude covered by tests/unit/Command/ExportSbomTest.php::testItWritesAnSpdxSbomToTheFileAndExitsZero (phpunit)
-
 - **WHEN** an admin runs `occ versioniq:sbom --format=spdx --output=/srv/sbom.json`
 - **THEN** the file MUST be valid SPDX 2.3 JSON and the exit code MUST be 0
 
 #### Scenario: A non-admin gets no SBOM
-
-@e2e exclude covered by tests/unit/Controller/SbomControllerTest.php::testANonAdminGetsNoCopy (phpunit)
 
 - WHEN a user who is not an admin requests the SBOM endpoint
 - THEN the answer is 403 and carries no inventory
