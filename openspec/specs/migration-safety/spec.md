@@ -51,7 +51,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: Diff names the orphaned steps
 
-@e2e exclude the fixture app ships no migrations; MigrationDiffer is unit-tested with fabricated Version*.php fixtures.
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testDiffNamesStepsPresentInInstalledButAbsentFromTarget (phpunit: a step in the installed folder and not in the target is returned by name, from fabricated Version*.php files). The dialog rendering the list is not driven here.
 
 - GIVEN installed 2.5.0 contains `Version2040Date20260101000000.php` and target 2.3.0 does not
 - WHEN a dry-run downgrade to 2.3.0 runs
@@ -60,7 +60,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: No schema drift
 
-@e2e exclude the empty-diff case is unit-tested in MigrationDiffer.
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testDiffIsEmptyWhenMigrationSetsAreIdentical (phpunit: identical migration sets give an empty list). The UI sentence is not driven here.
 
 - GIVEN target and installed ship identical migration sets
 - WHEN the dry-run runs
@@ -68,7 +68,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: Diff failure degrades gracefully
 
-@e2e exclude an unreadable migration directory is not reproducible in e2e; the degrade path is unit-tested.
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testAnUnreadableMigrationDiffDoesNotBlockAnAcknowledgedDowngrade (phpunit: the downgrade installs and the response carries `orphanedMigrations` as null); an unreadable migration directory is not reproducible in e2e.
 
 - GIVEN a target archive whose migration directory cannot be read
 - WHEN an acknowledged downgrade runs
@@ -97,6 +97,8 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 
 #### Scenario: One-click rollback target
 
+@e2e tests/e2e/rollback-card.spec.ts
+
 - GIVEN installed 2.6.0 (broken) and `lkg.openregister` = 2.5.0
 - WHEN the admin clicks "Roll back to last known good"
 - THEN the standard install flow for 2.5.0 MUST start, presenting the downgrade dialog with the migration diff
@@ -115,7 +117,7 @@ Code: `lib/Service/SelectedReleaseInstallerService.php` (`verifyCertificate`, th
 
 #### Scenario: A certificate issued to another app is refused
 
-@e2e exclude needs a release signed by the Nextcloud code-signing root for a different app id, which CI cannot produce.
+@e2e exclude needs a release signed by the Nextcloud code-signing root for a different app id, which CI cannot produce. Covered by SelectedReleaseInstallGoldenTest::testACertificateIssuedToAnotherAppIsRefused (phpunit).
 
 - **GIVEN** an App Store release of `openregister` whose certificate CN is `calendar`
 - **WHEN** the admin installs that version
@@ -124,7 +126,7 @@ Code: `lib/Service/SelectedReleaseInstallerService.php` (`verifyCertificate`, th
 
 #### Scenario: A tampered archive is refused
 
-@e2e exclude needs a store archive altered in transit; the signature step is a single openssl_verify call on the downloaded bytes.
+@e2e exclude needs a store archive altered in transit; the signature step is a single openssl_verify call on the downloaded bytes. Covered by SelectedReleaseInstallGoldenTest::testATamperedArchiveIsRefused (phpunit).
 
 - **GIVEN** a valid certificate and an archive whose bytes do not match the release signature
 - **WHEN** the install verifies the download
@@ -143,7 +145,7 @@ automatic-update job, which share `InstallerService`. Code: `lib/Service/Install
 
 #### Scenario: A real install takes and releases maintenance mode
 
-@e2e exclude maintenance mode locks every other request on the shared CI instance, including the test's own. No unit test asserts the on and off pair yet (InstallerServiceTest only runs with maintenance already on); listed as a gap in the PR.
+@e2e exclude covered by tests/unit/Service/InstallerServiceMaintenanceHoldTest.php::testAFailedRealInstallHoldsMaintenanceWhileSwappingAndReleasesIt (phpunit); maintenance mode locks every other request on the shared CI instance, including a browser test's own.
 
 - **GIVEN** maintenance mode is off
 - **WHEN** the admin installs another version of an app and the install fails halfway
@@ -255,6 +257,9 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 - **THEN** the plan MUST be built from the snapshot of 20 September and MUST say so
 
 #### Scenario: An admin rolls back to a snapshot
+
+@e2e tests/e2e/rollback.spec.ts
+
 - GIVEN an admin took a snapshot between two installs of an app
 - WHEN they roll back to that snapshot
 - THEN the app runs the version the snapshot recorded

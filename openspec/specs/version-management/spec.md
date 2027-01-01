@@ -252,6 +252,9 @@ The system MUST allow an admin to install any available version of an app, repla
 - THEN the app MUST be enabled only for the group `finance` afterwards
 
 #### Scenario: Install anyway past the declared maximum
+
+@e2e tests/e2e/forge.spec.ts
+
 - GIVEN a version whose declared maximum server version is below the running one
 - WHEN an admin installs it
 - THEN the install is refused as incompatible and the card offers "Install anyway"
@@ -506,6 +509,8 @@ the browser over lists already loaded; no request is sent. Code: `src/App.vue` (
 
 #### Scenario: Filtering the app list by name or id
 
+@e2e tests/e2e/app-list-filter.spec.ts "typing in the search field narrows the list; hiding core apps drops every core card"
+
 - **GIVEN** the Apps tab lists `calendar`, `contacts` and `openregister`
 - **WHEN** the admin types `REG` in the app search field
 - **THEN** only `openregister` MUST stay in the list
@@ -542,6 +547,8 @@ accessible name, and every data table MUST mark its column headers with `scope="
 
 #### Scenario: The skip link reaches the content
 
+@e2e tests/e2e/app-list-filter.spec.ts "Tab then Enter on the skip link moves focus to the content"
+
 - **GIVEN** a keyboard user lands on the settings page
 - **WHEN** they press Tab once and then Enter
 - **THEN** the "Skip to main content" link MUST have been visible
@@ -562,6 +569,8 @@ Before downloading, the pre-flight check MUST measure the free space in the apps
 
 #### Scenario: The check shows what it found
 
+@e2e tests/e2e/version-management-ui.spec.ts
+
 - **GIVEN** enough free space
 - **WHEN** an admin installs a version
 - **THEN** the progress MUST show "Environment checked" with the free space and that the app folder is writable
@@ -580,6 +589,8 @@ Every route that changes state MUST ask the admin to confirm their password firs
 - **AND** without the password the request MUST be refused and nothing MUST change
 
 #### Scenario: Reading needs no password
+
+@e2e tests/e2e/version-picker-facts.spec.ts
 
 - **WHEN** the admin opens the Apps tab or lists the versions of an app
 - **THEN** no password MUST be asked
@@ -619,6 +630,8 @@ When an admin opens an app's versions, the page MUST show an "About <app>" card 
 
 #### Scenario: An app without a bug tracker
 
+@e2e tests/e2e/version-picker-facts.spec.ts "shows the website and no Report a problem link"; unit: src/components/AppAboutCard.spec.ts "leaves out a link the app does not declare" (vitest)
+
 - **GIVEN** an installed app whose `info.xml` declares a website but no `bugs` element
 - **WHEN** the admin opens its versions
 - **THEN** the card MUST show the website link
@@ -644,6 +657,8 @@ A card whose app has a newer version this server can run MUST offer "Update to {
 - **AND** the History tab MUST show the install row
 
 #### Scenario: An admin updates all apps and one fails
+
+@e2e exclude covered by src/App.oneClickUpdates.spec.ts::updates all ticked apps one after the other, skips the pinned one and keeps going after a failure, and ::asks for the password once for the whole run while the confirmation window is open (vitest)
 
 - **GIVEN** `openregister`, `calendar` and `hermiq` have newer versions, `hermiq` is pinned, and the `calendar` download fails its checksum
 - **WHEN** an admin clicks "Update all", keeps the default ticks, and confirms their password once
@@ -682,6 +697,8 @@ When an app that was enabled is found disabled while its own version or the serv
 
 #### Scenario: A deliberate disable is left alone
 
+@e2e tests/e2e/jobs.spec.ts
+
 - **GIVEN** admin `bob` disables `calendar` on the Apps page, with no version change
 - **WHEN** the hourly check runs with the switch on
 - **THEN** `calendar` MUST stay disabled, and the History tab MUST show an `external_disable` entry by bob
@@ -702,11 +719,15 @@ Every entry `GET /api/app/{appId}/versions` returns MUST carry `releasedAt`, in 
 
 #### Scenario: An admin rolls back to the version from before the summer
 
+@e2e tests/e2e/version-management-ui.spec.ts
+
 - **GIVEN** `openregister` is bound to the App Store, which lists 2.3.0 created 2026-05-12 and 2.4.0 created 2026-07-20
 - **WHEN** an admin opens its version list
 - **THEN** 2.3.0 MUST read "Released" with 12 May 2026 and 2.4.0 with 20 July 2026, in the admin's locale
 
 #### Scenario: A forge release without a date
+
+@e2e tests/e2e/version-picker-facts.spec.ts
 
 - **GIVEN** a forge release that carries no `published_at`
 - **WHEN** the version list loads
@@ -717,6 +738,8 @@ Every entry `GET /api/app/{appId}/versions` returns MUST carry `releasedAt`, in 
 Every forge version entry MUST carry `downloads`: the download count of the release asset that matches the binding's asset pattern, or null when no single asset matches. App Store entries MUST carry `downloads: null`, and the picker MUST show nothing for null rather than a zero. Every entry MUST carry `outcomes` with the number of successful and failed installs of that version recorded in this instance's audit trail. `GET /api/app/{appId}/outcomes` MUST be admin-only and MUST return those counts per version. When connections to other instances exist, the picker MUST add the counts each connected instance returns, and MUST name any instance it could not read.
 
 #### Scenario: A forge release shows its downloads
+
+@e2e tests/e2e/version-picker-facts.spec.ts
 
 - **GIVEN** `hermiq` is bound to `github:ConductionNL/hermiq` and the matching asset of release 1.4.0 was downloaded 312 times
 - **WHEN** an admin opens its version list
@@ -741,6 +764,8 @@ Every forge version entry MUST carry `downloads`: the download count of the rele
 Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`, true when the running server is above the version's declared maximum and every lower bound holds. For such a version the picker MUST offer "Install anyway", and for a disabled app whose installed version is such a version the card MUST offer "Enable anyway". A version that needs a newer server MUST NOT be offered either, and the picker MUST say it cannot be forced. Both actions MUST explain the risk, MUST require password confirmation, MUST add the app to the system config list `app_install_overwrite` when it is not there, and MUST remove it again when the install or enable fails and Versioniq added it. After a success, Versioniq MUST record the override with the server major and MUST write an audit row. The card MUST say that the app is forced on that major and that the override is lifted at the next major upgrade. Once the server runs a higher major, Versioniq MUST remove the entries it added, MUST disable the app when its installed version does not declare support for the new major, MUST record the lift in the audit trail and MUST notify admins. Versioniq MUST NOT remove an entry it did not add.
 
 #### Scenario: An admin runs an app on a major its publisher has not declared yet
+
+@e2e tests/e2e/forge.spec.ts
 
 - **GIVEN** the server runs Nextcloud 33.0.2, and `hermiq` 1.4.0 declares `max-version="32"` and `min-version="30"`
 - **WHEN** admin `alice` picks "Install anyway" on 1.4.0, reads the warning and confirms her password
@@ -782,12 +807,16 @@ While an install runs, the Apps tab MUST show its stages as they start and end: 
 
 #### Scenario: An admin watches an update
 
+@e2e tests/e2e/install-effects.spec.ts
+
 - **GIVEN** an admin installs `openregister` 2.4.1 from the App Store
 - **WHEN** the download has finished and the signature check runs
 - **THEN** the page MUST show "Downloading" as done and "Checking the signature" as running with its elapsed time
 - **AND** when the install returns, the page MUST show the result panel as before
 
 #### Scenario: A failure names the stage it stopped in
+
+@e2e tests/e2e/version-management-ui.spec.ts
 
 - **GIVEN** an admin installs a forge release whose checksum does not match
 - **WHEN** the checksum stage fails

@@ -35,6 +35,9 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -44,20 +47,19 @@ use ReflectionClass;
  * validation, version listing status passthrough, discovery query bounds,
  * PAT deeplinks, cache endpoints, missing PATs and apps whose installed
  * version cannot be read.
- *
- * @covers \OCA\Versioniq\Controller\ApiController
- * @uses \OCA\Versioniq\Service\Api\AccessCollaborators
- * @uses \OCA\Versioniq\Service\Api\ApiCaller
- * @uses \OCA\Versioniq\Service\Api\InstallCollaborators
- * @uses \OCA\Versioniq\Service\Api\PatServices
- * @uses \OCA\Versioniq\Service\Api\ReportCollaborators
- * @uses \OCA\Versioniq\Service\Api\ReportStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores
- * @uses \OCA\Versioniq\Service\Discovery\DiscoveryFilter
- * @uses \OCA\Versioniq\Service\Pin\Pin
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
  */
+#[CoversClass(\OCA\Versioniq\Controller\ApiController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\AccessCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ApiCaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\InstallCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\PatServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Discovery\DiscoveryFilter::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class ApiRequestValidationTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -77,7 +79,7 @@ final class ApiRequestValidationTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('admin')->willReturn(true);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? true);
 
 		return $this->buildByName(ApiController::class, $collaborators + [
 			'appName' => 'versioniq',
@@ -212,9 +214,7 @@ final class ApiRequestValidationTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badQueries
-	 */
+	#[DataProvider('badQueries')]
 	public function testDiscoverRefusesQueriesOutsideTheBounds(string $query, string $message): void {
 		$aggregator = $this->createMock(DiscoveryAggregator::class);
 		$aggregator->expects($this->never())->method('search');
@@ -272,7 +272,10 @@ final class ApiRequestValidationTest extends TestCase {
 
 	public function testPatchingOrDeletingAMissingPatIsNotFound(): void {
 		$mapper = $this->createMock(PatMapper::class);
-		$mapper->method('findById')->with(42)->willThrowException(new DoesNotExistException('gone'));
+		$mapper->method('findById')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals([42], $args);
+			throw new DoesNotExistException('gone');
+		});
 
 		$patch = $this->controller([], ['patMapper' => $mapper])->patchPat(42, 'new label', '1');
 		$delete = $this->controller([], ['patMapper' => $mapper])->deletePat(42);
@@ -287,7 +290,10 @@ final class ApiRequestValidationTest extends TestCase {
 		$pins = $this->createMock(PinStore::class);
 		$pins->method('all')->willReturn(['gone' => new Pin('1.2.3', 'admin', '2026-11-01T00:00:00+00:00')]);
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getAppVersion')->with('gone', false)->willThrowException(new AppPathNotFoundException('gone'));
+		$apps->method('getAppVersion')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals(['gone', false], $args);
+			throw new AppPathNotFoundException('gone');
+		});
 
 		$response = $this->controller([], ['pinStore' => $pins, 'appManager' => $apps])->pins();
 

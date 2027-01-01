@@ -540,6 +540,31 @@ final class InstallerServiceTest extends TestCase {
 		self::assertSame(['Version2040Date20260101000000'], $result['payload']['orphanedMigrations']);
 	}
 
+	/**
+	 * migration-safety "Diff failure degrades gracefully": when the migration
+	 * diff could not be read, the acknowledged downgrade still installs and the
+	 * response says the diff was unavailable (the list is present and null).
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md#requirement-migration-diff-on-downgrade-mvp
+	 */
+	public function testAnUnreadableMigrationDiffDoesNotBlockAnAcknowledgedDowngrade(): void {
+		$this->appManager->method('getAppPath')->willReturn('/writable/app');
+		$this->environmentCheck->method('isDestinationWritable')->willReturn(true);
+		$this->stubSignedSourceReturning();
+		$this->signedInstaller->method('installFromSelectedRelease')->willReturn([
+			'status' => 'installed',
+			'orphanedMigrations' => null,
+		]);
+		$this->appManager->method('getAppInfoByPath')->willReturn(['version' => '0.9.0']);
+
+		$result = InstallArgs::call($this->service(), 'someapp', '0.9.0', false, null, null, false, false, true);
+
+		self::assertSame(Http::STATUS_OK, $result['statusCode']);
+		self::assertSame('installed', $result['payload']['installStatus']);
+		self::assertArrayHasKey('orphanedMigrations', $result['payload']);
+		self::assertNull($result['payload']['orphanedMigrations']);
+	}
+
 	public function testOrphanedMigrationsIsAbsentOnAnUpgrade(): void {
 		$this->stubSuccessfulSignedInstall('2.0.0');
 

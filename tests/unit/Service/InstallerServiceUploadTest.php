@@ -42,6 +42,8 @@ use OCP\ITempManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -51,23 +53,22 @@ use PHPUnit\Framework\TestCase;
  * installer, and refuses an unsigned one unless the setting is on and the
  * SHA-256 was pasted or accepted. The source binding never changes.
  *
- * @covers \OCA\Versioniq\Service\InstallerService
- * @uses \OCA\Versioniq\Service\Installer\LocalArchive
- * @uses \OCA\Versioniq\Service\Installer\UploadSupport
- * @uses \OCA\Versioniq\Service\Installer\FailureClassifier
- * @uses \OCA\Versioniq\Service\Installer\InstallFailure
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallRun
- * @covers \OCA\Versioniq\Service\Installer\PendingUpload
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @uses \OCA\Versioniq\Service\Installer\AppIdFormat
- * @uses \OCA\Versioniq\Service\Pin\Pin
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- *
  * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
  */
+#[CoversClass(\OCA\Versioniq\Service\InstallerService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\LocalArchive::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\UploadSupport::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\FailureClassifier::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallFailure::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRun::class)]
+#[CoversClass(\OCA\Versioniq\Service\Installer\PendingUpload::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class InstallerServiceUploadTest extends TestCase {
 	use BuildsByParameterName;
 

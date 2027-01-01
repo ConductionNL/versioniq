@@ -14,14 +14,14 @@ use OCA\Versioniq\Service\AutoUpdate\AgeVerdict;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateGroups;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateMember;
 use OCA\Versioniq\Service\AutoUpdate\UpdateGroup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Apps in one update group are planned together and held together.
- *
- * @covers \OCA\Versioniq\Service\AutoUpdate\AutoUpdateGroups
- * @covers \OCA\Versioniq\Service\AutoUpdate\AgeVerdict
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateGroups::class)]
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\AgeVerdict::class)]
 final class AutoUpdateGroupsTest extends TestCase {
 	private function group(string $name, array $apps): UpdateGroup {
 		return new UpdateGroup('id-' . $name, $name, $apps, ['by' => 'admin', 'at' => '2026-12-19T00:00:00Z']);
@@ -35,12 +35,22 @@ final class AutoUpdateGroupsTest extends TestCase {
 		return array_map(static fn (array $p): string => $p['member']->appId, $places);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-apps-in-an-update-group-are-updated-together-or-not-at-all
+	 *
+	 * @return void
+	 */
 	public function testWithoutGroupsThePlanIsUnchanged(): void {
 		$planned = [$this->place('a'), $this->place('b')];
 
 		$this->assertSame($planned, AutoUpdateGroups::apply($planned, []));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-apps-in-an-update-group-are-updated-together-or-not-at-all
+	 *
+	 * @return void
+	 */
 	public function testGroupMembersAreMovedTogetherAtTheFirstMembersPlace(): void {
 		$planned = [$this->place('a'), $this->place('x'), $this->place('b', null, true), $this->place('y')];
 
@@ -53,6 +63,11 @@ final class AutoUpdateGroupsTest extends TestCase {
 		$this->assertNull($result[2]['member']->group);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-apps-in-an-update-group-are-updated-together-or-not-at-all
+	 *
+	 * @return void
+	 */
 	public function testOneHeldMemberHoldsTheWholeGroup(): void {
 		$planned = [$this->place('a'), $this->place('b', AutoUpdateMember::REASON_PINNED)];
 
@@ -62,6 +77,11 @@ final class AutoUpdateGroupsTest extends TestCase {
 		$this->assertSame(AutoUpdateMember::REASON_PINNED, $result[1]['member']->reason);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-apps-in-an-update-group-are-updated-together-or-not-at-all
+	 *
+	 * @return void
+	 */
 	public function testANonHoldingReasonDoesNotHoldTheGroup(): void {
 		$planned = [$this->place('a'), $this->place('b', AutoUpdateMember::REASON_LIMIT)];
 
@@ -71,12 +91,22 @@ final class AutoUpdateGroupsTest extends TestCase {
 		$this->assertSame(AutoUpdateMember::REASON_LIMIT, $result[1]['member']->reason);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-apps-in-an-update-group-are-updated-together-or-not-at-all
+	 *
+	 * @return void
+	 */
 	public function testGroupAppsMissingFromThePlanAreSkipped(): void {
 		$result = AutoUpdateGroups::apply([$this->place('a')], [$this->group('G', ['a', 'gone'])]);
 
 		$this->assertSame(['a'], $this->names($result));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-apps-in-an-update-group-are-updated-together-or-not-at-all
+	 *
+	 * @return void
+	 */
 	public function testAgeVerdictKeepsWhatItWasGiven(): void {
 		$verdict = new AgeVerdict(['1.0.1']);
 		$this->assertSame(['1.0.1'], $verdict->eligible);
@@ -88,6 +118,11 @@ final class AutoUpdateGroupsTest extends TestCase {
 		$this->assertSame(['GHSA-1'], $bypass->bypassAdvisories);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-apps-in-an-update-group-are-updated-together-or-not-at-all
+	 *
+	 * @return void
+	 */
 	public function testUpdateGroupRejectsTooFewApps(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->group('G', ['a']);

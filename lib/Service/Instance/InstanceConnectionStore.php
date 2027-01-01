@@ -113,8 +113,8 @@ class InstanceConnectionStore {
 			'baseUrl' => $this->address(self::text($fields['baseUrl'] ?? '')),
 			'username' => $this->label($fields['username'] ?? '', 'username'),
 			'encryptedPassword' => $encrypted,
-			'addedBy' => $existing?->addedBy ?? $actorUid,
-			'addedAt' => $existing?->addedAt ?? $this->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+			'addedBy' => $existing->addedBy ?? $actorUid,
+			'addedAt' => $existing->addedAt ?? $this->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
 		]);
 
 		$this->config->setValueString(Application::APP_ID, self::KEY_PREFIX . $id, $connection->toJson(), sensitive: true);

@@ -13,14 +13,14 @@ use OCA\Versioniq\Service\Advisory\ServerVersionProvider;
 use OCA\Versioniq\Service\Reactivation\ReactivationServices;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The reactivation collaborators are carried as given; the availability
  * snapshot is optional.
- *
- * @covers \OCA\Versioniq\Service\Reactivation\ReactivationServices
  */
+#[CoversClass(\OCA\Versioniq\Service\Reactivation\ReactivationServices::class)]
 final class ReactivationServicesTest extends TestCase {
 	public function testTheCollaboratorsAreCarriedAsGiven(): void {
 		$appManager = $this->createMock(IAppManager::class);

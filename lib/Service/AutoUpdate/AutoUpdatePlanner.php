@@ -369,12 +369,12 @@ final class AutoUpdatePlanner {
 	 */
 	private function availableEntries(string $appId): ?array {
 		$result = $this->install->installerService->getAppVersions($appId);
-		if (($result['hasError'] ?? false) === true) {
+		if ($result['hasError'] === true) {
 			return null;
 		}
 
 		$entries = [];
-		foreach ($result['availableVersions'] ?? [] as $entry) {
+		foreach ($result['availableVersions'] as $entry) {
 			// Only versions on the app's release channel are candidates; an entry
 			// without the stamp predates channels and stays one.
 			if (($entry['onChannel'] ?? true) === false) {

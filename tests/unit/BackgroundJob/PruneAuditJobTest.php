@@ -36,7 +36,7 @@ final class PruneAuditJobTest extends TestCase {
 
 	public function testDefaultRetentionDeletesEntriesOlderThan365Days(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueInt')
+		$appConfig->expects($this->atLeastOnce())->method('getValueInt')
 			->with(Application::APP_ID, PruneAuditJob::CONFIG_KEY_RETENTION_DAYS, PruneAuditJob::DEFAULT_RETENTION_DAYS)
 			->willReturn(PruneAuditJob::DEFAULT_RETENTION_DAYS);
 

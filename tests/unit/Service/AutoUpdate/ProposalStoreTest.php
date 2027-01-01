@@ -33,10 +33,20 @@ final class ProposalStoreTest extends TestCase {
 		$this->store = new ProposalStore($this->config->mock($this, $this->createMock(...)), $this->logger);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testNothingStoredReadsAsNeverComputed(): void {
 		$this->assertSame(['proposals' => [], 'reasons' => [], 'computedAt' => null], $this->store->read());
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testASnapshotRoundTrips(): void {
 		$proposal = $this->proposal('2.3.4', 'release notes');
 		$this->store->save(['openregister' => $proposal], ['calendar' => 'pinned'], 1790000000);
@@ -50,6 +60,11 @@ final class ProposalStoreTest extends TestCase {
 		$this->assertNull($this->store->proposalFor('calendar'));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testASnapshotThatCannotBeEncodedKeepsThePreviousOne(): void {
 		$this->store->save(['openregister' => $this->proposal('2.3.4', 'fine')], [], 1790000000);
 		$this->logger->expects($this->once())->method('error')
@@ -63,6 +78,11 @@ final class ProposalStoreTest extends TestCase {
 		$this->assertSame(1790000000, $read['computedAt']);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testReplaceKeepsTheOtherProposalsAndTheComputedTime(): void {
 		$this->store->save([
 			'openregister' => $this->proposal('2.3.4', ''),
@@ -78,6 +98,11 @@ final class ProposalStoreTest extends TestCase {
 		$this->assertSame(1790000000, $read['computedAt']);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testAnApprovalCoversExactlyOneVersion(): void {
 		$this->store->approve('openregister', '2.3.4', 'alice', '2026-07-02T00:00:00+00:00');
 
@@ -91,6 +116,11 @@ final class ProposalStoreTest extends TestCase {
 		$this->assertTrue($this->store->isApproved('openregister', '2.3.5'));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testADeclineHoldsUntilWithdrawn(): void {
 		$this->store->decline('deck', '1.9.3', 'alice', '2026-07-02T00:00:00+00:00', 'breaks our board import');
 
@@ -102,6 +132,11 @@ final class ProposalStoreTest extends TestCase {
 		$this->assertFalse($this->store->withdrawDecline('deck', '1.9.3'));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testDecisionsSurviveANewSnapshot(): void {
 		$this->store->approve('openregister', '2.3.4', 'alice', '2026-07-02T00:00:00+00:00');
 		$this->store->decline('deck', '1.9.3', 'alice', '2026-07-02T00:00:00+00:00', '');
@@ -112,6 +147,11 @@ final class ProposalStoreTest extends TestCase {
 		$this->assertNotNull($this->store->declineOf('deck', '1.9.3'));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testMalformedStoredValuesReadAsNothing(): void {
 		$this->config->values[ProposalStore::KEY] = '{not json';
 		$this->config->values[ProposalStore::DECISIONS_KEY] = 'nope';
@@ -120,6 +160,11 @@ final class ProposalStoreTest extends TestCase {
 		$this->assertNull($this->store->approval('openregister'));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testAMalformedStoredProposalIsSkippedAndTheRestRead(): void {
 		$this->config->values[ProposalStore::KEY] = json_encode(['proposals' => [
 			'broken' => ['appId' => 'broken'],
@@ -134,6 +179,11 @@ final class ProposalStoreTest extends TestCase {
 		$this->assertSame(['calendar' => 'pinned'], $read['reasons']);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-proposed-updates-are-worked-out-ahead-of-the-window-and-shown
+	 *
+	 * @return void
+	 */
 	public function testMalformedStoredEntriesAreSkippedAndTheWellFormedRead(): void {
 		$this->config->values[ProposalStore::KEY] = json_encode(['proposals' => [
 			'scalar' => 'not a proposal',

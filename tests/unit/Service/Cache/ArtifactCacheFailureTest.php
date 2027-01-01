@@ -26,6 +26,7 @@ use OCP\Files\IAppData;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +37,9 @@ use RuntimeException;
  * answers empty and says why in the log ("Cache visibility and management",
  * "Cached fallback with full re-verification").
  *
- * @covers \OCA\Versioniq\Service\Cache\ArtifactCache
- *
  * @spec openspec/specs/artifact-cache/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Cache\ArtifactCache::class)]
 final class ArtifactCacheFailureTest extends TestCase {
 
 	/** @var list<array{0: string, 1: array<string, mixed>}> */
@@ -52,7 +52,7 @@ final class ArtifactCacheFailureTest extends TestCase {
 	 */
 	private function cache(IAppData&MockObject $appData): ArtifactCache {
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with(Application::APP_ID)->willReturn($appData);
+		$factory->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([Application::APP_ID], $args) ?? $appData);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturn(3);
 		$logger = $this->createMock(LoggerInterface::class);
@@ -75,7 +75,10 @@ final class ArtifactCacheFailureTest extends TestCase {
 
 	public function testAFailingFolderReadListsNothingAndSaysWhy(): void {
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with('artifact-cache-myapp')->willThrowException(new RuntimeException('storage offline'));
+		$appData->method('getFolder')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals(['artifact-cache-myapp'], $args);
+			throw new RuntimeException('storage offline');
+		});
 
 		$this->assertSame([], $this->cache($appData)->cachedVersionsFor('myapp'));
 		$this->assertSame(
@@ -101,7 +104,7 @@ final class ArtifactCacheFailureTest extends TestCase {
 		);
 		$folder->method('fileExists')->willReturn(true);
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with('artifact-cache-myapp')->willReturn($folder);
+		$appData->method('getFolder')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['artifact-cache-myapp'], $args) ?? $folder);
 
 		$this->assertNull($this->cache($appData)->fetch('myapp', '1.2.3'));
 		$this->assertSame(

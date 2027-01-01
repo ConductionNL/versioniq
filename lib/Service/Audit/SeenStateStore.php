@@ -199,7 +199,6 @@ class SeenStateStore {
 	 */
 	private static function apps(array $raw): array {
 		$apps = [];
-		/** @var array<array-key, mixed> $entry */
 		foreach (array_filter($raw, is_array(...)) as $appId => $entry) {
 			/** @var mixed $version */
 			$version = $entry['version'] ?? null;
@@ -219,7 +218,6 @@ class SeenStateStore {
 	 */
 	private static function leftDisabled(array $raw): array {
 		$left = [];
-		/** @var array<array-key, mixed> $entry */
 		foreach (array_filter($raw, is_array(...)) as $appId => $entry) {
 			/** @var mixed $toVersion */
 			$toVersion = $entry['toVersion'] ?? null;

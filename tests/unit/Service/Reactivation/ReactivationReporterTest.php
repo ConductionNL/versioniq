@@ -18,6 +18,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -25,11 +27,10 @@ use Psr\Log\LoggerInterface;
  * The left-disabled notification goes to every admin, a failure for one
  * admin is logged with the reporter's own message, and a failed re-enable
  * is logged.
- *
- * @covers \OCA\Versioniq\Service\Reactivation\ReactivationReporter
- * @uses \OCA\Versioniq\Service\AdminNotice
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
  */
+#[CoversClass(\OCA\Versioniq\Service\Reactivation\ReactivationReporter::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotice::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
 final class ReactivationReporterTest extends TestCase {
 	/** @var list<array{user: string, object: list<string>, subject: list<mixed>, link: string}> */
 	private array $sent = [];
@@ -47,12 +48,10 @@ final class ReactivationReporterTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $group);
 
 		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('linkToRouteAbsolute')
-			->with('settings.AdminSettings.index', ['section' => 'versioniq'])
-			->willReturn('https://cloud.example/settings/admin/versioniq');
+		$urls->method('linkToRouteAbsolute')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['settings.AdminSettings.index', ['section' => 'versioniq']], $args) ?? 'https://cloud.example/settings/admin/versioniq');
 
 		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturnCallback(function (): INotification {

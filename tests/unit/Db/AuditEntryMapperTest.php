@@ -20,6 +20,8 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,10 +29,9 @@ use PHPUnit\Framework\TestCase;
  * with its optional app filter, and the batched, oldest-first retention
  * delete. The query builder is a recording double, so the exact table,
  * ordering, limits and bound parameters are asserted.
- *
- * @covers \OCA\Versioniq\Db\AuditEntryMapper
- * @uses \OCA\Versioniq\Db\AuditEntry
  */
+#[CoversClass(\OCA\Versioniq\Db\AuditEntryMapper::class)]
+#[UsesClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class AuditEntryMapperTest extends TestCase {
 	/** @var list<list<mixed>> */
 	private array $log = [];

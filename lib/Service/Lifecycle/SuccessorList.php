@@ -125,7 +125,7 @@ class SuccessorList {
 		} catch (\Throwable) {
 			return null;
 		}
-		if (($listing['hasError'] ?? false) === true || !is_array($listing['availableVersions'] ?? null)) {
+		if ($listing['hasError']) {
 			return null;
 		}
 

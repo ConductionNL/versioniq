@@ -56,10 +56,10 @@ class ListInstances extends Command {
 		$local = $this->manifest->build();
 		$columns = [['id' => 'self', 'name' => $local['instanceName'], 'stage' => $local['stage'], 'fetchedAt' => null, 'error' => null, 'apps' => self::versions($local['apps'])]];
 		foreach ($this->store->all() as $connection) {
-			$columns[] = $this->column($connection, (bool)$input->getOption('refresh'));
+			$columns[] = $this->column($connection, $input->getOption('refresh'));
 		}
 
-		if ((bool)$input->getOption('json')) {
+		if ($input->getOption('json')) {
 			$output->writeln((string)json_encode(['instances' => $columns], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 			return 0;
 		}

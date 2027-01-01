@@ -18,6 +18,8 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -27,9 +29,8 @@ use ReflectionMethod;
  * every cache read, cache write, fetch and warning, per cache state and
  * response body, compared with fixtures/appstore-catalog.golden.json.
  * Set RECORD_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Service\Discovery\AppStoreDiscovery
  */
+#[CoversClass(\OCA\Versioniq\Service\Discovery\AppStoreDiscovery::class)]
 final class AppStoreCatalogGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/appstore-catalog.golden.json';
 	private const NOW = 2_000_000_000;
@@ -75,9 +76,7 @@ final class AppStoreCatalogGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$this->calls = [];
 		$result = (new ReflectionMethod(AppStoreDiscovery::class, 'loadCatalog'))->invoke($this->discovery(self::cases()[$name]));

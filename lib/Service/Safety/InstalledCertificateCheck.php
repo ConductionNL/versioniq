@@ -66,7 +66,7 @@ class InstalledCertificateCheck {
 		$appIds = array_map('strval', array_keys($this->appManager->getAppInstalledVersions(false)));
 
 		return array_values(array_filter($appIds, fn (string $appId): bool => !$this->appManager->isShipped($appId)
-			&& ($this->bindings->get($appId)?->kind ?? SourceBinding::KIND_APPSTORE) === SourceBinding::KIND_APPSTORE));
+			&& ($this->bindings->get($appId)->kind ?? SourceBinding::KIND_APPSTORE) === SourceBinding::KIND_APPSTORE));
 	}
 
 	/**

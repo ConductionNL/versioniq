@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Tests\Unit\Support;
 
+use OCA\Versioniq\Service\Advisory\AdvisoryResultStore;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionParameter;
@@ -70,7 +71,13 @@ trait BuildsByParameterName {
 			throw new \LogicException('No value for constructor parameter $' . $parameter->getName());
 		}
 
-		return $this->createMock($typeName);
+		$mock = $this->createMock($typeName);
+		if ($mock instanceof AdvisoryResultStore) {
+			// A store nobody stubbed answers like an empty one, with every key its declared shape names.
+			$mock->method('read')->willReturn(['advisories' => [], 'checkedAt' => null, 'failedAt' => null, 'status' => null, 'errors' => []]);
+		}
+
+		return $mock;
 	}
 
 	private function isCollaboratorBundle(string $class): bool {

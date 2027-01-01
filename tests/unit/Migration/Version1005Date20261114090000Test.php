@@ -31,14 +31,14 @@ final class Version1005Date20261114090000Test extends TestCase {
 		// OCP\DB\Schema\ITable/IColumn are Nextcloud 35's; before that the schema
 		// hands out Doctrine's Table and Column (info.xml supports 32-35).
 		$table = $this->createMock(self::schemaType(ITable::class, 'Doctrine\\DBAL\\Schema\\Table'));
-		$table->method('hasColumn')->with('advisories')->willReturn($hasColumn);
+		$table->method('hasColumn')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['advisories'], $args) ?? $hasColumn);
 		$table->method('addColumn')->willReturnCallback(function (string $name, $type, array $options = []) use (&$added): object {
 			$added[] = [$name, $type, $options];
 			return $this->createMock(self::schemaType(IColumn::class, 'Doctrine\\DBAL\\Schema\\Column'));
 		});
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->with('app_versions_audit')->willReturn($hasTable);
-		$schema->method('getTable')->with('app_versions_audit')->willReturn($table);
+		$schema->method('hasTable')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['app_versions_audit'], $args) ?? $hasTable);
+		$schema->method('getTable')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['app_versions_audit'], $args) ?? $table);
 
 		return (new Version1005Date20261114090000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
 	}

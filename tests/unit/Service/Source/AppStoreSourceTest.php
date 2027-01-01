@@ -23,12 +23,14 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/specs/changelog-visibility/spec.md
- * @covers \OCA\Versioniq\Service\Source\AppStoreSource
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\AppStoreSource::class)]
 final class AppStoreSourceTest extends TestCase {
 	use BuildsByParameterName;
 	use FakesAppData;
@@ -519,9 +521,7 @@ final class AppStoreSourceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider aboveMaximumCases
-	 */
+	#[DataProvider('aboveMaximumCases')]
 	public function testServerAboveMaximumIsTrueOnlyWhenTheMaximumAloneKeepsTheServerOut(string $server, string $spec, ?bool $expected): void {
 		$this->assertSame($expected, AppStoreSource::serverAboveMaximum($server, $spec));
 	}

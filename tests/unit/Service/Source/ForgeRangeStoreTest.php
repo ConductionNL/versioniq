@@ -18,13 +18,13 @@ use OCA\Versioniq\Service\Source\ForgeRangeStore;
 use OCA\Versioniq\Service\Source\InfoXmlRanges;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Source\ForgeRangeStore
- * @uses \OCA\Versioniq\Service\Source\InfoXmlRanges
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- */
+#[CoversClass(\OCA\Versioniq\Service\Source\ForgeRangeStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\InfoXmlRanges::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class ForgeRangeStoreTest extends TestCase {
 	/** @var array<string, string> */
 	private array $values = [];

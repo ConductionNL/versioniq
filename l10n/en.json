@@ -1246,6 +1246,7 @@
         "Approved by {user} on {date}": "Approved by {user} on {date}",
         "a patch update": "a patch update",
         "a minor update": "a minor update",
-        "a major update": "a major update"
+        "a major update": "a major update",
+        "%1$s is on version %2$s, which is affected by advisory %3$s. Update to version %4$s.": "%1$s is on version %2$s, which is affected by advisory %3$s. Update to version %4$s."
     }
 }

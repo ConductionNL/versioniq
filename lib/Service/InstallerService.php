@@ -171,7 +171,7 @@ class InstallerService implements InstallerServiceInterface {
 	 *
 	 * @param AppLists $lists
 	 * @return InstalledAppCard
-	 * @psalm-suppress InvalidReturnType, InvalidReturnStatement The optional flags (forcedOn, serverTooNew, compatibilityOverridden) are added to the row after the literal.
+	 * @psalm-suppress MoreSpecificReturnType, LessSpecificReturnStatement The optional flags (forcedOn, serverTooNew, compatibilityOverridden) are added to the row after the literal.
 	 */
 	private function appCard(string $appId, array $lists): array {
 		$binding = $this->sources->bindingStore->get($appId);
@@ -554,7 +554,7 @@ class InstallerService implements InstallerServiceInterface {
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @spec openspec/specs/artifact-cache/spec.md
 	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
-	 * @return array{installedVersion: ?string, availableVersions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, versions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, source: string, sourceId: string, statusCode: int, channel?: string, hasError: bool, error?: string}
+	 * @return array{installedVersion: ?string, availableVersions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, serverCompatible?: ?bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, versions: list<array{version:string, changelog:?string, changelogLanguage?: ?string, recordedSha:?string, cachedOffline:bool, serverCompatible?: ?bool, releasedAt?: ?string, preRelease?: bool, lts?: bool, onChannel?: bool}>, source: string, sourceId: string, statusCode: int, channel?: string, hasError: bool, error?: string}
 	 * @psalm-suppress MoreSpecificReturnType, LessSpecificReturnStatement, ArgumentTypeCoercion The source returns generic version rows; the declared rows are what the source implementations build.
 	 */
 	public function getAppVersions(string $appId, ?string $sourceOverride = null): array {
@@ -794,7 +794,9 @@ class InstallerService implements InstallerServiceInterface {
 
 		return array_map(
 			static function (array $entry) use ($cachedVersions): array {
-				$entry['cachedOffline'] = isset($cachedVersions[$entry['version']]);
+				/** @var mixed $version */
+				$version = $entry['version'] ?? null;
+				$entry['cachedOffline'] = (is_string($version) || is_int($version)) && isset($cachedVersions[$version]);
 
 				return $entry;
 			},
@@ -1639,6 +1641,8 @@ class InstallerService implements InstallerServiceInterface {
 	 */
 	private function spaceRefusal(InstallRun $run, ?string $existingPath): ?array {
 		$space = $this->installers->environmentCheck->hasSpaceFor($existingPath);
+		// An answer without a verdict counts as room; the answer's shape is not checked here.
+		/** @psalm-suppress RedundantConditionGivenDocblockType */
 		if (isset($space['fits'])) {
 			$run->space = $space;
 		}

@@ -20,21 +20,22 @@ use OCA\Versioniq\Service\Audit\AuditedVersions;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Audit\AuditSubject;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Dismiss, reopen and assign on one stored advisory: refusal of an advisory
  * the snapshot does not hold, the triage map written, the audit entry.
- *
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryTriageService
- * @covers \OCA\Versioniq\Service\Advisory\TriageTarget
- * @covers \OCA\Versioniq\Service\Advisory\Dismissal
- * @covers \OCA\Versioniq\Service\Advisory\TriageRefusal
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryTriageStore
- * @covers \OCA\Versioniq\Service\Audit\AuditSubject
- * @covers \OCA\Versioniq\Service\Audit\AuditedVersions
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageService::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\TriageTarget::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\Dismissal::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\TriageRefusal::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[CoversClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class AdvisoryTriageServiceTest extends TestCase {
 	/** 2026-09-27T12:00:00+00:00 */
 	private const NOW = 1790510400;
@@ -156,7 +157,7 @@ final class AdvisoryTriageServiceTest extends TestCase {
 
 	public function testUnassignRemovesTheEntryAndNotifiesNobody(): void {
 		$this->snapshot(self::row());
-		$this->owners->method('parse')->with('')->willReturn(null);
+		$this->owners->method('parse')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([''], $args) ?? null);
 		$this->store->method('read')->willReturn(['openregister|GHSA-1111' => ['assignee' => ['type' => 'user', 'id' => 'old'], 'assignedBy' => 'x', 'assignedAt' => 'y']]);
 		$this->store->expects($this->once())->method('write')->with([]);
 		$this->expectAudit(AuditLogger::OPERATION_ADVISORY_ASSIGN, 'GHSA-1111: unassigned', '2.3.0');
@@ -178,9 +179,9 @@ final class AdvisoryTriageServiceTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider notHeld
 	 * @param array<string, mixed> $snapshot
 	 */
+	#[DataProvider('notHeld')]
 	public function testAnAdvisoryTheSnapshotDoesNotHoldIsRefusedWithoutWriting(array $snapshot): void {
 		$this->results->method('read')->willReturn($snapshot);
 		$this->store->expects($this->never())->method('write');

@@ -30,6 +30,11 @@ final class PinStoreTest extends TestCase {
 		return $this->createMock(LoggerInterface::class);
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-pin-an-installed-app-to-its-current-version-mvp
+	 *
+	 * @return void
+	 */
 	public function testGetReturnsNullWhenUnset(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
@@ -39,6 +44,11 @@ final class PinStoreTest extends TestCase {
 		$this->assertNull($store->get('openregister'));
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-pin-an-installed-app-to-its-current-version-mvp
+	 *
+	 * @return void
+	 */
 	public function testGetReturnsPinForValidJson(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn(json_encode([
@@ -54,6 +64,11 @@ final class PinStoreTest extends TestCase {
 		$this->assertSame('2.3.0', $pin->version);
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-pin-an-installed-app-to-its-current-version-mvp
+	 *
+	 * @return void
+	 */
 	public function testGetReturnsNullOnMalformedJson(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('{not valid json');
@@ -63,6 +78,11 @@ final class PinStoreTest extends TestCase {
 		$this->assertNull($store->get('openregister'));
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-pin-an-installed-app-to-its-current-version-mvp
+	 *
+	 * @return void
+	 */
 	public function testGetReturnsNullOnInvalidPinPayload(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn(json_encode(['version' => '2.3.0'], JSON_THROW_ON_ERROR));
@@ -72,6 +92,11 @@ final class PinStoreTest extends TestCase {
 		$this->assertNull($store->get('openregister'));
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-pin-an-installed-app-to-its-current-version-mvp
+	 *
+	 * @return void
+	 */
 	public function testAllReturnsPinsKeyedByAppIdSkippingMalformedEntries(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getAllValues')->willReturn([
@@ -87,6 +112,11 @@ final class PinStoreTest extends TestCase {
 		$this->assertSame('2.3.0', $all['openregister']->version);
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-detection-mvp
+	 *
+	 * @return void
+	 */
 	public function testSetWritesJsonWithoutDriftMarkers(): void {
 		$captured = null;
 		$config = $this->createMock(IAppConfig::class);
@@ -112,6 +142,11 @@ final class PinStoreTest extends TestCase {
 		$this->assertArrayNotHasKey('driftedTo', $decoded);
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-pin-an-installed-app-to-its-current-version-mvp
+	 *
+	 * @return void
+	 */
 	public function testSetRecordsAPinAuditEntry(): void {
 		$config = $this->createMock(IAppConfig::class);
 
@@ -133,6 +168,11 @@ final class PinStoreTest extends TestCase {
 		$store->set('openregister', new Pin('2.3.0', 'alice', '2026-06-11T12:00:00+00:00', 'because'));
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-unpin-mvp
+	 *
+	 * @return void
+	 */
 	public function testClearIsANoOpWhenNoPinExists(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
@@ -145,6 +185,11 @@ final class PinStoreTest extends TestCase {
 		$store->clear('openregister', 'alice');
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-unpin-mvp
+	 *
+	 * @return void
+	 */
 	public function testClearDeletesValueAndRecordsUnpinAuditEntry(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn(json_encode([
@@ -165,6 +210,11 @@ final class PinStoreTest extends TestCase {
 		$store->clear('openregister', 'alice');
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-detection-mvp
+	 *
+	 * @return void
+	 */
 	public function testMarkDriftReturnsFalseWhenNoPinExists(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
@@ -177,6 +227,11 @@ final class PinStoreTest extends TestCase {
 		$this->assertFalse($store->markDrift('openregister', new PinDrift('2.5.0', '2026-06-12T00:00:00+00:00')));
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-detection-mvp
+	 *
+	 * @return void
+	 */
 	public function testMarkDriftRecordsANewDriftAndAuditsAsSystem(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn(json_encode([
@@ -196,6 +251,11 @@ final class PinStoreTest extends TestCase {
 		$this->assertTrue($store->markDrift('openregister', new PinDrift('2.5.0', '2026-06-12T00:00:00+00:00')));
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-detection-mvp
+	 *
+	 * @return void
+	 */
 	public function testMarkDriftIsIdempotentForTheSameDriftedVersion(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn(json_encode([

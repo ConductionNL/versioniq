@@ -129,7 +129,7 @@ final class InstallerServiceAppListTest extends TestCase {
 	public function testAnAppWhoseFolderIsNotWritableIsFlaggedAndStillListed(): void {
 		$this->appPaths = ['deck' => '/srv/apps/deck'];
 		$check = $this->createMock(EnvironmentCheck::class);
-		$check->method('inspect')->with('/srv/apps/deck')->willReturn(['manageable' => false, 'warning' => 'The app folder is not writable, installs will fail.']);
+		$check->method('inspect')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['/srv/apps/deck'], $args) ?? ['manageable' => false, 'warning' => 'The app folder is not writable, installs will fail.']);
 		$this->environmentCheck = $check;
 
 		$apps = $this->appsById();

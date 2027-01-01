@@ -37,6 +37,9 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICrypto;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -52,21 +55,20 @@ use ReflectionClass;
  * manager answers true only for the case's admin uids; a forged
  * `ownerUid`/`userId` request parameter must not change the stored owner, and
  * a non-admin session stores nothing.
- *
- * @covers \OCA\Versioniq\Controller\ApiController
- * @covers \OCA\Versioniq\Service\Pat\PatManager
- * @uses \OCA\Versioniq\Service\Pat\NewPat
- * @uses \OCA\Versioniq\Service\Pat\ValidationResult
- * @uses \OCA\Versioniq\Db\Pat
- * @uses \OCA\Versioniq\Service\Api\AccessCollaborators
- * @uses \OCA\Versioniq\Service\Api\ApiCaller
- * @uses \OCA\Versioniq\Service\Api\InstallCollaborators
- * @uses \OCA\Versioniq\Service\Api\PatServices
- * @uses \OCA\Versioniq\Service\Api\ReportCollaborators
- * @uses \OCA\Versioniq\Service\Api\ReportStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores
- * @uses \OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores
  */
+#[CoversClass(\OCA\Versioniq\Controller\ApiController::class)]
+#[CoversClass(\OCA\Versioniq\Service\Pat\PatManager::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pat\NewPat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pat\ValidationResult::class)]
+#[UsesClass(\OCA\Versioniq\Db\Pat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\AccessCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ApiCaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\InstallCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\PatServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportCollaborators::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ReportStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\AutoUpdateSecurityStores::class)]
 final class PatCreateGoldenTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -110,9 +112,7 @@ final class PatCreateGoldenTest extends TestCase {
 		return $names;
 	}
 
-	/**
-	 * @dataProvider caseNames
-	 */
+	#[DataProvider('caseNames')]
 	public function testCase(string $name): void {
 		$spec = self::cases()[$name];
 		$this->calls = [];

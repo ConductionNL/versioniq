@@ -96,12 +96,16 @@ Every version entry MUST carry `breaking`, true when its full release notes, rea
 
 #### Scenario: A breaking minor release is named before the upgrade
 
+@e2e tests/e2e/changelog.spec.ts
+
 - **GIVEN** `openregister` 2.3.0 is installed and the notes of 2.4.0 carry a "⚠ BREAKING CHANGES" heading
 - **WHEN** an admin selects 2.5.0
 - **THEN** 2.4.0 MUST show the "Breaking" badge
 - **AND** the range summary MUST say "Includes releases marked as breaking: 2.4.0."
 
 #### Scenario: A marker at the end of long notes still counts
+
+@e2e tests/e2e/changelog.spec.ts
 
 - **GIVEN** a release whose notes run past 8 KiB and end with a `BREAKING CHANGE:` line
 - **WHEN** the version list loads
@@ -121,6 +125,8 @@ When a version's release notes contain a section headed "Known issues" or "Known
 
 #### Scenario: An admin records a problem found in testing
 
+@e2e tests/e2e/changelog.spec.ts
+
 - **GIVEN** `openregister` 2.4.1 is installed
 - **WHEN** admin `alice` adds the known issue "Export to CSV times out on large registers" with the workaround "Export per schema" to 2.4.1 and confirms her password
 - **THEN** the 2.4.1 entry MUST show the issue and its workaround
@@ -132,6 +138,8 @@ When a version's release notes contain a section headed "Known issues" or "Known
 After a successful real install that changes an app's version, the system MUST dispatch the platform's `AppUpdateEvent` for that app, after the app's pin state is settled, so the platform notifies the app's users as it does for its own updates. A dry run, a reinstall of the same version and a failed install MUST NOT dispatch it. An admin MUST be able to switch this off on the Settings tab; it MUST be on by default.
 
 #### Scenario: A user is told about an update the admin made in Versioniq
+
+@e2e tests/e2e/whats-new.spec.ts
 
 - **GIVEN** `calendar` is enabled for user `bob`, and an admin updates `calendar` from 5.0.0 to 5.1.0 through Versioniq
 - **WHEN** the platform processes the update event
@@ -146,6 +154,9 @@ After a successful real install that changes an app's version, the system MUST d
 - **THEN** the pin MUST read 2.4.0 with no drift, and no drift notification MUST be sent
 
 #### Scenario: With the switch off no user is told
+
+@e2e tests/e2e/whats-new.spec.ts; also unit-tested by tests/unit/Service/InstallerServiceUpdateEventTest.php::testTheSwitchOffDispatchesNothing (phpunit)
+
 - GIVEN the switch to tell users about updates is off
 - WHEN an admin updates an app through Versioniq
 - THEN no user gets a notification about it

@@ -31,10 +31,10 @@ final class UpdateGroup {
 	public readonly string $setAt;
 
 	/**
-	 * @param string                       $id    Stable id of the group.
-	 * @param string                       $name  The name an admin sees.
-	 * @param list<string>                 $apps  Member app ids, in install order.
-	 * @param array{by: string, at: string} $saved The admin who last saved the group, and when (ISO-8601).
+	 * @param string $id Stable id of the group.
+	 * @param string $name The name an admin sees.
+	 * @param list<string> $apps Member app ids, in install order.
+	 * @param array{by?: string, at?: string} $saved The admin who last saved the group, and when (ISO-8601); a missing one is refused.
 	 *
 	 * @throws InvalidArgumentException when a field is empty or the app list is invalid
 	 */
@@ -97,10 +97,10 @@ final class UpdateGroup {
 		}
 
 		return new self(
-			(string)$payload['id'],
-			(string)$payload['name'],
+			$payload['id'],
+			$payload['name'],
 			self::appNames($payload['apps'] ?? null),
-			['by' => (string)$payload['setBy'], 'at' => (string)$payload['setAt']],
+			['by' => $payload['setBy'], 'at' => $payload['setAt']],
 		);
 	}
 

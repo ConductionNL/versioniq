@@ -125,7 +125,6 @@ class RollbackRunner {
 		}
 		$result = $this->installer->install($step, $mode->dryRun);
 		$statusCode = (int)($result['statusCode'] ?? Http::STATUS_INTERNAL_SERVER_ERROR);
-		/** @var array<array-key, mixed> $payload */
 		$payload = is_array($result['payload'] ?? null) ? $result['payload'] : [];
 
 		return self::outcome($step, ['outcome' => self::verdict($statusCode, $mode), 'statusCode' => $statusCode, 'payload' => $payload]);

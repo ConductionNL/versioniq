@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use OCA\Versioniq\Service\Source\ForgeRegistry;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,10 +46,10 @@ final class ForgeFieldsGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider configurations
 	 * @param array<string, string> $overrides
 	 * @param array<string, array<string, mixed>> $expected
 	 */
+	#[DataProvider('configurations')]
 	public function testEveryForgeField(array $overrides, array $expected): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(

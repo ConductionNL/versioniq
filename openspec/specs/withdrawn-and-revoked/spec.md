@@ -42,17 +42,24 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: An admin learns the running version was withdrawn
 
+@e2e tests/e2e/withdrawn.spec.ts; unit: tests/unit/Service/Availability/WithdrawnVersionsTest.php::testTheSweepMarksAnInstalledVersionThatASuccessfulListingNoLongerOffers and src/components/SafetyBadges.spec.ts (the badge text) (phpunit, vitest)
+
 - **GIVEN** `hermiq` 1.4.0 is installed and the publisher deleted the 1.4.0 release on GitHub
 - **WHEN** the availability sweep has run and the admin opens the Apps tab
 - **THEN** the `hermiq` card MUST show "Version withdrawn by the publisher"
 
 #### Scenario: A stale listing does not bring a withdrawn version back
 
+@e2e tests/e2e/withdrawn.spec.ts
+
 - **GIVEN** the App Store withdrew `openregister` 2.4.0, and the store is unreachable so the stale cached catalogue still lists 2.4.0
 - **WHEN** an admin tries to install `openregister` 2.4.0
 - **THEN** the install MUST be refused with category `withdrawn` and a hint to pick another version
 
 #### Scenario: A listing that fails marks nothing withdrawn
+
+@e2e tests/e2e/withdrawn.spec.ts
+
 - GIVEN the app's source cannot be listed
 - WHEN Versioniq rechecks the installed version
 - THEN the version is not marked withdrawn

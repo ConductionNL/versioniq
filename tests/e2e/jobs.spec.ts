@@ -670,6 +670,7 @@ test.describe("security fixes in the auto-update job", () => {
 	});
 
 	// @e2e auto-update-policies::the-advisory-check-alone-changes-no-version
+	// @e2e security-advisory-correlation::an-app-without-a-policy-is-never-changed-by-an-advisory
 	test("the advisory check alone changes no version, nor does the job without a policy", async ({
 		page,
 	}) => {
@@ -682,6 +683,7 @@ test.describe("security fixes in the auto-update job", () => {
 	});
 
 	// @e2e auto-update-policies::an-affected-app-gets-its-fix
+	// @e2e security-advisory-correlation::a-policy-set-in-advance-lets-the-fix-install-in-the-window
 	test("on level security the job installs the fix", async ({ page }) => {
 		await advisories(page, [advisory("high")]);
 		await setLevel(page, "security");

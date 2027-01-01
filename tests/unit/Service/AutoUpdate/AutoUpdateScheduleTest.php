@@ -18,6 +18,11 @@ final class AutoUpdateScheduleTest extends TestCase {
 		return new \DateTimeImmutable($date, new \DateTimeZone('UTC'));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testTheDefaultRunsEveryKindEveryDay(): void {
 		$schedule = AutoUpdateSchedule::everyDay();
 
@@ -26,6 +31,11 @@ final class AutoUpdateScheduleTest extends TestCase {
 		$this->assertSame([1, 2, 3, 4, 5, 6, 7], $schedule->toArray()[UpdateType::MAJOR]['days']);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testMajorUpdatesOnlyOnTheirWeekday(): void {
 		$schedule = AutoUpdateSchedule::fromArray(['major' => ['days' => [6], 'monthly' => false]]);
 
@@ -33,6 +43,11 @@ final class AutoUpdateScheduleTest extends TestCase {
 		$this->assertSame([UpdateType::PATCH, UpdateType::MINOR], $schedule->dueKinds($this->day('2026-11-13')));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testAnEmptyDayListNeverRunsThatKind(): void {
 		$schedule = AutoUpdateSchedule::fromArray(['minor' => ['days' => []]]);
 
@@ -40,6 +55,11 @@ final class AutoUpdateScheduleTest extends TestCase {
 		$this->assertNull($schedule->nextRun(UpdateType::MINOR, '01:00-05:00', $this->day('2026-11-14 12:00')));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testMonthlyMeansOnlyTheFirstSuchWeekdayOfTheMonth(): void {
 		$schedule = AutoUpdateSchedule::fromArray(['major' => ['days' => [6, 7], 'monthly' => true]]);
 
@@ -48,12 +68,22 @@ final class AutoUpdateScheduleTest extends TestCase {
 		$this->assertNotContains(UpdateType::MAJOR, $schedule->dueKinds($this->day('2026-11-08')));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testDaysAreDeduplicatedAndSorted(): void {
 		$schedule = AutoUpdateSchedule::fromArray(['patch' => ['days' => [5, 1, 5]]]);
 
 		$this->assertSame([1, 5], $schedule->toArray()[UpdateType::PATCH]['days']);
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testNextRunIsTheNextDueOpening(): void {
 		$schedule = AutoUpdateSchedule::fromArray(['major' => ['days' => [6]]]);
 
@@ -63,6 +93,11 @@ final class AutoUpdateScheduleTest extends TestCase {
 		$this->assertSame('2026-11-14T01:00:00+00:00', $next?->format(\DateTimeInterface::ATOM));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testNextRunIsNowWhileADueWindowIsOpen(): void {
 		$schedule = AutoUpdateSchedule::fromArray(['major' => ['days' => [5]]]);
 		$now = $this->day('2026-11-14 00:30');
@@ -71,10 +106,20 @@ final class AutoUpdateScheduleTest extends TestCase {
 		$this->assertEquals($now, $schedule->nextRun(UpdateType::MAJOR, '23:00-03:00', $now));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testNextRunIsNullForAMalformedWindow(): void {
 		$this->assertNull(AutoUpdateSchedule::everyDay()->nextRun(UpdateType::PATCH, 'later', $this->day('2026-11-14')));
 	}
 
+	/**
+	 * @spec openspec/specs/auto-update-policies/spec.md#requirement-each-kind-of-update-has-its-own-schedule
+	 *
+	 * @return void
+	 */
 	public function testInvalidReasonNamesTheField(): void {
 		$this->assertNull(AutoUpdateSchedule::invalidReason(['patch' => ['days' => [1, 7], 'monthly' => true]]));
 		$this->assertNull(AutoUpdateSchedule::invalidReason([]));

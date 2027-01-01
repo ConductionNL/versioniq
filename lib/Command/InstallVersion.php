@@ -99,9 +99,9 @@ class InstallVersion extends Command {
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$appId = trim((string)$input->getArgument('appId'));
-		$version = trim((string)$input->getArgument('version'));
-		$json = (bool)$input->getOption('json');
+		$appId = trim($input->getArgument('appId'));
+		$version = trim($input->getArgument('version'));
+		$json = $input->getOption('json');
 
 		// Self/core guard, mirrored from the API and checked here up front so
 		// this command can report the refusal without an install attempt;
@@ -123,7 +123,7 @@ class InstallVersion extends Command {
 		$payload = $result['payload'] ?? [];
 		$exitCode = self::exitCodeFor($statusCode, $payload);
 
-		$this->report($output, ['json' => $json, 'exitCode' => $exitCode, 'payload' => $payload, 'forced' => (bool)$input->getOption('force-incompatible')]);
+		$this->report($output, ['json' => $json, 'exitCode' => $exitCode, 'payload' => $payload, 'forced' => $input->getOption('force-incompatible')]);
 
 		return $exitCode;
 	}
@@ -140,10 +140,10 @@ class InstallVersion extends Command {
 		/** @var mixed $sourceOption */
 		$sourceOption = $input->getOption('source');
 		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
-		$dryRun = (bool)$input->getOption('dry-run');
-		$allowDowngrade = (bool)$input->getOption('allow-downgrade');
-		$acceptNewSha = (bool)$input->getOption('accept-new-sha');
-		$forceIncompatible = (bool)$input->getOption('force-incompatible');
+		$dryRun = $input->getOption('dry-run');
+		$allowDowngrade = $input->getOption('allow-downgrade');
+		$acceptNewSha = $input->getOption('accept-new-sha');
+		$forceIncompatible = $input->getOption('force-incompatible');
 
 		return new InstallRequest(
 			new InstallTarget($app['appId'], $app['version'], $sourceOverride),
@@ -220,13 +220,25 @@ class InstallVersion extends Command {
 	 * the outcome names them.
 	 */
 	private static function renderInstalled(OutputInterface $output, array $payload): void {
-		$output->writeln(sprintf('<info>%s</info>', $payload['message'] ?? 'App installed.'));
+		$output->writeln(sprintf('<info>%s</info>', self::text($payload['message'] ?? null, 'App installed.')));
 		if (isset($payload['toVersion'])) {
-			$output->writeln(sprintf('Version: %s', $payload['toVersion']));
+			$output->writeln(sprintf('Version: %s', self::text($payload['toVersion'], '')));
 		}
 		if (isset($payload['updateType'])) {
-			$output->writeln(sprintf('Update type: %s', $payload['updateType']));
+			$output->writeln(sprintf('Update type: %s', self::text($payload['updateType'], '')));
 		}
+	}
+
+	/**
+	 * A payload value as printable text: scalars and stringable objects as
+	 * they print, anything else (an array, null) as the fallback.
+	 */
+	private static function text(mixed $value, string $fallback): string {
+		if (is_scalar($value) || $value instanceof \Stringable) {
+			return (string)$value;
+		}
+
+		return $fallback;
 	}
 
 	/**
@@ -235,14 +247,14 @@ class InstallVersion extends Command {
 	 */
 	private function renderFailure(OutputInterface $output, int $exitCode, array $payload): void {
 		$error = $this->errorOutput($output);
-		$error->writeln(sprintf('<error>%s</error>', $payload['message'] ?? 'Install failed.'));
+		$error->writeln(sprintf('<error>%s</error>', self::text($payload['message'] ?? null, 'Install failed.')));
 		if (isset($payload['hint']) && is_string($payload['hint']) && $payload['hint'] !== '') {
 			$error->writeln($payload['hint']);
 		}
 		if ($exitCode === self::EXIT_FINALIZE && isset($payload['installStatus'])) {
 			// "8 finalize (check installStatus: reverted vs installed-but-broken,
 			// printed explicitly)" — see design.md.
-			$error->writeln(sprintf('installStatus: %s', $payload['installStatus']));
+			$error->writeln(sprintf('installStatus: %s', self::text($payload['installStatus'], '')));
 		}
 	}
 

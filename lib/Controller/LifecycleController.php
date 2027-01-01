@@ -109,6 +109,7 @@ class LifecycleController extends OCSController {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 */
+	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/successors')]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/successors', postfix: 'v1')]
 	public function addSuccessor(string $from = '', string $to = '', string $source = ''): DataResponse {
@@ -135,6 +136,7 @@ class LifecycleController extends OCSController {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 	 */
+	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/successors/{from}/{to}')]
 	#[ApiRoute(verb: 'DELETE', url: '/api/v1/successors/{from}/{to}', postfix: 'v1')]
 	public function removeSuccessor(string $from, string $to): DataResponse {

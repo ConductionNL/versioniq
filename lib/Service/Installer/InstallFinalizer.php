@@ -98,9 +98,11 @@ class InstallFinalizer {
 		}
 
 		$appId = self::appIdOf($info);
-		$app = new InstalledApp($appId, $appPath, $info, $this->installedVersionOf($info), $enabled, $sourceId);
+		$app = new InstalledApp($appId, $appPath, $info, '', $enabled, $sourceId);
 		$this->activateInstalledCode($app, $output);
-		$this->recordInstalledState($app);
+		// The version is read after activation: an info.xml without one asks the
+		// app manager, which must see the migrated app.
+		$this->recordInstalledState($app->withVersion($this->installedVersionOf($info)));
 
 		return $appId;
 	}
@@ -110,7 +112,7 @@ class InstallFinalizer {
 	 * script and install repair steps, in that order.
 	 *
 	 * @spec openspec/specs/migration-safety/spec.md
-	 * @param InstalledApp $app The extracted app.
+	 * @param InstalledApp $app The extracted app; its version is not read yet.
 	 * @param IOutput|null $output Where migrations and repair steps report to.
 	 * @throws Exception
 	 */
@@ -343,8 +345,10 @@ class InstallFinalizer {
 	private function persistAppTypes(string $appId): void {
 		$appInfo = $this->appManager->getAppInfo($appId);
 		$types = '';
-		if (is_array($appInfo) && isset($appInfo['types']) && is_array($appInfo['types'])) {
-			$types = implode(',', array_map('strval', $appInfo['types']));
+		/** @var mixed $declared */
+		$declared = is_array($appInfo) ? ($appInfo['types'] ?? null) : null;
+		if (is_array($declared)) {
+			$types = implode(',', array_map('strval', array_filter($declared, 'is_scalar')));
 		}
 		// Core-owned key as well: OC_App writes app types untyped, so a typed
 		// row here would collide the same way installed_version did.
