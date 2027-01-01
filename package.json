@@ -67,7 +67,8 @@
       "@vueuse/core": "^15.0.0"
     },
     "@nextcloud/stylelint-config": {
-      "stylelint": "$stylelint"
+      "stylelint": "$stylelint",
+      "stylelint-config-recommended-scss": "$stylelint-config-recommended-scss"
     }
   }
 }
