@@ -24,17 +24,17 @@ use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 use OCP\Notification\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every audit row says where it came from, and reaches the platform's audit log.
  *
- * @covers \OCA\Versioniq\Service\Audit\AuditOrigin
- * @covers \OCA\Versioniq\Service\Audit\AuditLogger
- *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Audit\AuditOrigin::class)]
+#[CoversClass(\OCA\Versioniq\Service\Audit\AuditLogger::class)]
 final class AuditOriginAndForwardingTest extends TestCase {
 	/** @var list<AuditEntry> */
 	private array $inserted = [];

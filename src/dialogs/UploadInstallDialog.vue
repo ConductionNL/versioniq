@@ -7,7 +7,7 @@ before anything is installed. An unsigned archive needs the SHA-256 the admin
 expects, or their acceptance of the shown one, and "Allow unsigned uploads" in
 the Settings tab. Both requests use strict password confirmation, so the
 password travels with them as Basic credentials.
-@spec openspec/changes/install-manual-upload/tasks.md#task-3.1
+@spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-3.1
 -->
 <script setup lang="ts">
 import type { InspectedUpload } from '../utils/uploadInstall.ts'

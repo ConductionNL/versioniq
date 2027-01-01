@@ -19,7 +19,7 @@ use InvalidArgumentException;
  * target version's release notes, and where it stands (planned, in notice,
  * awaiting approval, approved or declined).
  *
- * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
  *
  * @psalm-api
  */
@@ -68,7 +68,7 @@ final class ProposedUpdate {
 	/**
 	 * The release notes cut to {@see RELEASE_NOTES_MAX} characters.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public static function excerpt(string $notes): string {
 		$notes = trim($notes);
@@ -82,7 +82,7 @@ final class ProposedUpdate {
 	 * The step between two versions: `major`, `minor` or `patch`, or `other`
 	 * when either is not plain major.minor.patch.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public static function kindOf(string $fromVersion, string $toVersion): string {
 		$from = self::parts($fromVersion);
@@ -100,7 +100,7 @@ final class ProposedUpdate {
 	/**
 	 * The same proposal with another status, planned time and announcement time.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @param array{by: string, at: string, reason?: string}|null $decision
 	 */
 	public function with(string $status, ?string $plannedFor, ?string $announcedAt, ?array $decision): self {
@@ -121,7 +121,7 @@ final class ProposedUpdate {
 	/**
 	 * The stored and returned shape.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @return array<string, mixed>
 	 */
 	public function toArray(): array {
@@ -151,7 +151,7 @@ final class ProposedUpdate {
 	 * Rebuilds a proposal from {@see toArray()}; throws on a payload without
 	 * the required fields.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @param array<array-key, mixed> $payload
 	 */
 	public static function fromArray(array $payload): self {

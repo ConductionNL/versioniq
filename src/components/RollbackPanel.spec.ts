@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // The rollback section of the History tab: lists the snapshots, takes a named
 // one, deletes one, and picks a snapshot by date before opening its plan.
-// @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+// @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import RollbackPanel from './RollbackPanel.vue'

@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * The `certificate_revoked` notification names the app and says what a
  * revoked certificate means, in the wording of design D4.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
 #[CoversClass(Notifier::class)]
 final class NotifierCertificateRevokedTest extends TestCase {

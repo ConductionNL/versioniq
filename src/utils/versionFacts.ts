@@ -4,8 +4,8 @@
  * install outcomes of this instance, the publisher's breaking flag and the
  * known issues, from the notes and from admins.
  *
- * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
  */
 import { n, t } from '@nextcloud/l10n'
 import { compareVersions, parseVersionCore } from './versionCompare.ts'
@@ -37,7 +37,7 @@ export type VersionFactsEntry = {
  * @param from The installed version.
  * @param to The chosen version.
  * @return The breaking versions in the range.
- * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
  */
 export function breakingBetween (versions: VersionFactsEntry[], from: string, to: string): string[] {
 	if (!from || !to || from === to) {
@@ -58,7 +58,7 @@ export function breakingBetween (versions: VersionFactsEntry[], from: string, to
  *
  * @param breaking The breaking versions.
  * @return The sentence.
- * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
  */
 export function breakingSentence (breaking: string[]): string {
 	if (breaking.length === 0) {
@@ -74,7 +74,7 @@ export function breakingSentence (breaking: string[]): string {
  * @param version The version.
  * @param installed The installed version, '' when none.
  * @return True for a major step up.
- * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
  */
 export function isMajorStep (version: string, installed: string): boolean {
 	if (!installed) {
@@ -89,7 +89,7 @@ export function isMajorStep (version: string, installed: string): boolean {
  *
  * @param downloads The count, or null.
  * @return The text.
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
  */
 export function downloadsText (downloads: number | null | undefined): string {
 	if (typeof downloads !== 'number' || !Number.isFinite(downloads) || downloads < 0) {
@@ -104,7 +104,7 @@ export function downloadsText (downloads: number | null | undefined): string {
  *
  * @param outcomes The counts, or null.
  * @return The text.
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
  */
 export function outcomesText (outcomes: VersionOutcomes | null | undefined): string {
 	const succeeded = outcomes?.succeeded ?? 0
@@ -143,7 +143,7 @@ export type InstanceOutcomesRead = {
  * @param here This instance's counts of the version, or null.
  * @param reads The connected instances' answers.
  * @return The totals.
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
  */
 export function instanceTotals (version: string, here: VersionOutcomes | null | undefined, reads: InstanceOutcomesRead[]): { installs: number, failures: number, instances: number } {
 	const counts = [here, ...reads.map((read) => read.outcomes?.[version])]
@@ -169,7 +169,7 @@ export function instanceTotals (version: string, here: VersionOutcomes | null | 
  * @param here This instance's counts of the version, or null.
  * @param reads The connected instances' answers.
  * @return The text.
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
  */
 export function instanceTotalsText (version: string, here: VersionOutcomes | null | undefined, reads: InstanceOutcomesRead[]): string {
 	const { installs, failures, instances } = instanceTotals(version, here, reads)
@@ -196,7 +196,7 @@ export function instanceTotalsText (version: string, here: VersionOutcomes | nul
  *
  * @param reads The connected instances' answers.
  * @return The note.
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
  */
 export function unreadableInstancesText (reads: InstanceOutcomesRead[]): string {
 	const labels = reads.filter((read) => read.outcomes === null).map((read) => read.label || read.id)

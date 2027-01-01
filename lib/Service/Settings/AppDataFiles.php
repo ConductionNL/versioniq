@@ -36,7 +36,7 @@ class AppDataFiles {
 	 *
 	 * @throws NotFoundException when there is no such file
 	 * @throws NotPermittedException when it cannot be read
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function read(string $path): string {
 		[$folder, $file] = self::split($path);
@@ -48,7 +48,7 @@ class AppDataFiles {
 	 * Writes the file at `<folder>/<file>`, replacing what it held.
 	 *
 	 * @throws NotPermittedException when it cannot be written
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function write(string $path, string $content): void {
 		[$folderName, $file] = self::split($path);

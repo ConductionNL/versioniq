@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Publisher, trust marks and similar-name hints on aggregated Discover results.
  *
- * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
+ * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
  */
 final class DiscoveryPublisherTest extends TestCase {
 	private static function hit(string $providerId, string $appId, string $name, ?string $publisher, bool $featured = false, array $binding = ['kind' => 'appstore']): DiscoveryHit {

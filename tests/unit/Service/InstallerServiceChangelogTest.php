@@ -164,7 +164,7 @@ final class InstallerServiceChangelogTest extends TestCase {
 	 * Each listed version carries how installs of it went here
 	 * (releases-version-facts D2); one never installed carries zeros.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	public function testEveryVersionCarriesItsInstallOutcomes(): void {
 		$this->stubSourceReturning([
@@ -172,7 +172,7 @@ final class InstallerServiceChangelogTest extends TestCase {
 			['version' => '2.2.0', 'changelog' => null],
 		]);
 		$audit = $this->createMock(AuditEntryMapper::class);
-		$audit->method('countOutcomesByVersion')->with('openregister')->willReturn(['2.3.0' => ['succeeded' => 4, 'failed' => 1]]);
+		$audit->method('countOutcomesByVersion')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['openregister'], $args) ?? ['2.3.0' => ['succeeded' => 4, 'failed' => 1]]);
 
 		$result = $this->service(['outcomes' => new InstallOutcomes($audit)])->getAppVersions('openregister');
 

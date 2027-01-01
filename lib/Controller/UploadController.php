@@ -65,8 +65,8 @@ class UploadController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 422: The archive is too large, not a .tar.gz, or has no usable appinfo/info.xml
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
 	#[PasswordConfirmationRequired(strict: true)]
 	#[ApiRoute(verb: 'POST', url: '/api/upload/inspect')]
@@ -111,7 +111,7 @@ class UploadController extends OCSController {
 	 *
 	 * @psalm-suppress InvalidReturnType
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	#[PasswordConfirmationRequired(strict: true)]
 	#[ApiRoute(verb: 'POST', url: '/api/upload/{token}/install')]

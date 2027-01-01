@@ -16,7 +16,7 @@ namespace OCA\Versioniq\Service\Checks;
  * it has now ('' when none) and the folder holding the unpacked package.
  *
  * @psalm-api
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 final class CheckSubject {
 	public function __construct(
@@ -32,7 +32,7 @@ final class CheckSubject {
 	 *
 	 * @param callable(string): string $encode
 	 * @return array<string, string>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function placeholders(callable $encode, bool $withPath): array {
 		$values = [

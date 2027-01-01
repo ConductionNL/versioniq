@@ -7,7 +7,7 @@
  * inventory-upgrade-readiness task 1.2: listed forge versions take the range
  * of their info.xml at the tag, read once and stored, and a cached archive wins.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
  */
 
 declare(strict_types=1);
@@ -19,16 +19,16 @@ use OCA\Versioniq\Service\Source\ForgeRangeStore;
 use OCA\Versioniq\Service\Source\ForgeReleaseSource;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Source\ForgeRangeStamper
- * @uses \OCA\Versioniq\Service\Source\ForgeRangeStore
- * @uses \OCA\Versioniq\Service\Source\InfoXmlRanges
- * @uses \OCA\Versioniq\Service\Source\AppStoreSource
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- */
+#[CoversClass(\OCA\Versioniq\Service\Source\ForgeRangeStamper::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeRangeStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\InfoXmlRanges::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\AppStoreSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class ForgeRangeStamperTest extends TestCase {
 	private const RUNNING = ['server' => '32.0.1', 'php' => '8.2.10'];
 

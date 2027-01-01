@@ -23,7 +23,9 @@ use Throwable;
  * `app_install_overwrite` first. A failed enable removes the entry again when
  * Versioniq added it; a success records the override and writes its audit row.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
+ *
+ * @psalm-api
  */
 class ForceEnabler {
 	public function __construct(
@@ -38,7 +40,7 @@ class ForceEnabler {
 	 *
 	 * @return array{statusCode: int, payload: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function enable(string $appId, string $actorUid): array {
 		$refusal = $this->refusal($appId);
@@ -58,7 +60,7 @@ class ForceEnabler {
 		}
 
 		$major = $this->serverVersion->getMajorVersion();
-		$this->overrides->record($appId, $this->appManager->getAppVersion($appId, false), $major, $actorUid, $added);
+		$this->overrides->record($appId, ['version' => $this->appManager->getAppVersion($appId, false), 'serverMajor' => $major, 'actorUid' => $actorUid, 'addedByVersioniq' => $added]);
 
 		return self::answer(Http::STATUS_OK, ['appId' => $appId, 'enabled' => true, 'forcedOn' => $major]);
 	}
@@ -71,12 +73,33 @@ class ForceEnabler {
 	 * @return array{statusCode: int, payload: array<string, mixed>}|null
 	 */
 	private function refusal(string $appId): ?array {
+		return $this->manageabilityRefusal($appId) ?? $this->stateRefusal($appId);
+	}
+
+	/**
+	 * Why the app is not one Versioniq may manage at all: unknown or shipped with the server.
+	 *
+	 * @psalm-suppress DeprecatedMethod isInstalled() is the check the refusal tests pin; its replacement isEnabledForAnyone() is already the next check.
+	 *
+	 * @return array{statusCode: int, payload: array<string, mixed>}|null
+	 */
+	private function manageabilityRefusal(string $appId): ?array {
 		if (!AppIdFormat::isValid($appId) || !$this->appManager->isInstalled($appId)) {
 			return self::answer(Http::STATUS_NOT_FOUND, ['appId' => $appId, 'message' => 'This app is not installed.']);
 		}
 		if ($this->appManager->isShipped($appId)) {
 			return self::answer(Http::STATUS_FORBIDDEN, ['appId' => $appId, 'message' => 'This core app cannot be managed from Versioniq.']);
 		}
+
+		return null;
+	}
+
+	/**
+	 * Why the app's state rules out forcing it on: already enabled, or kept out by more than its maximum.
+	 *
+	 * @return array{statusCode: int, payload: array<string, mixed>}|null
+	 */
+	private function stateRefusal(string $appId): ?array {
 		if ($this->appManager->isEnabledForAnyone($appId)) {
 			return self::answer(Http::STATUS_CONFLICT, ['appId' => $appId, 'message' => 'This app is already enabled.']);
 		}

@@ -3,7 +3,7 @@ import type { SecurityReport } from '../utils/securityReport.ts'
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 // Covers the remediation report on the History tab:
-// @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+// @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SecurityReportPanel from './SecurityReportPanel.vue'

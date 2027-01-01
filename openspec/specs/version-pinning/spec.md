@@ -127,7 +127,7 @@ The system MUST detect when a pinned app's installed version no longer matches i
 
 #### Scenario: Reconciliation job catches missed drift
 
-@e2e tests/e2e/jobs.spec.ts
+@e2e exclude covered by tests/unit/BackgroundJob/PinReconcileJobTest.php::testDelegatesEveryPinToTheDriftHandlerWithTheLiveVersion and tests/unit/Service/Pin/PinDriftHandlerTest.php::testNewDriftNotifiesEveryAdmin (phpunit)
 
 - GIVEN `openregister` is pinned at 2.3.0 and was updated to 2.5.0 while Versioniq was disabled
 - WHEN the daily reconciliation job runs
@@ -249,6 +249,8 @@ The status bar of the Apps tab MUST show how many apps are pinned. Choosing it M
 An admin MUST be able to skip one version of an app, with an optional reason, and undo that. A skipped version MUST NOT be chosen by the nightly job and MUST NOT be shown as the pending update, while later versions MUST be offered as usual. The version picker MUST mark a skipped version with its reason and an Unskip action. A skipped version MAY still be installed by hand after one confirmation that names the skip. The advisory recommendation MUST ignore skips. Skipping and unskipping MUST be admin-only and audited.
 
 #### Scenario: A bad release is skipped and the fix still arrives
+
+@e2e tests/e2e/skip-version.spec.ts
 
 - **GIVEN** `openregister` 2.3.3 is installed with policy `patch`, and the admin skipped 2.3.4 with the reason "breaks the import"
 - **WHEN** the source lists 2.3.4 and 2.3.5 and the nightly job runs inside the window

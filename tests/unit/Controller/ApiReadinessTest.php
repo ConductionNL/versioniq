@@ -7,7 +7,7 @@
  * inventory-upgrade-readiness task 2.2: GET and POST /api/readiness are
  * admin-only; POST queues a job with both targets and lists no versions.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ final class ApiReadinessTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 		$installer = $this->createMock(InstallerService::class);
 		$installer->expects(self::never())->method('getAppVersions');
 

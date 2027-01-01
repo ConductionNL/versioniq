@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 // Covers the panel of "A dry run of an upgrade previews the database changes":
-// @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+// @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 import type { MigrationPreview, MigrationPreviewStep } from '../utils/migrationSafety.ts'
 
 import { mount } from '@vue/test-utils'

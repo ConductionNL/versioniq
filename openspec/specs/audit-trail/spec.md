@@ -21,7 +21,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: Successful App Store install is recorded
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerAuditHookTest.php::testSelectedInstallerRecordsSuccessAgainstAppStore (the row carries actor alice, openregister, install, 2.5.0 to 2.3.0, appstore, success) and tests/unit/Service/Audit/AuditLoggerTest.php::testTheOperationTimeIsStoredInUtcWhateverTheServerZone (created_at in UTC) (phpunit)
 
 - GIVEN admin `alice` has `openregister@2.5.0` installed
 - WHEN she installs `openregister@2.3.0` from the App Store via Versioniq and the install succeeds
@@ -49,7 +49,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: Audit write failure does not break the install
 
-@e2e exclude requires injecting an audit-store write failure; the best-effort write path is unit-tested.
+@e2e exclude covered by tests/unit/Service/Audit/AuditLoggerTest.php::testThrowingMapperDoesNotPropagateOutOfRecord and ::testTheRejectionAndTheWriteFailureAreLoggedWithTheirContext (phpunit: a mapper that throws never reaches the caller and the failure is logged once through `LoggerInterface::error` with the app id and operation). The install response itself is not driven here.
 
 - GIVEN the audit table is unavailable (e.g. migration not yet run)
 - WHEN an admin installs a version and the install itself succeeds
@@ -59,7 +59,7 @@ The system MUST write one audit entry for every install operation executed throu
 
 #### Scenario: No secrets in audit entries
 
-@e2e exclude entries never carry token material by construction; asserted in AuditLogger unit tests.
+@e2e exclude covered by tests/unit/Service/Audit/AuditLoggerTest.php::testBearerTokenIsRedactedFromMessage (phpunit: a failure message carrying `Authorization: Bearer <token>` is stored with the token replaced by `[redacted]`). It asserts the message column; the other columns hold ids, not request data, and are not asserted.
 
 - GIVEN an external install for a private repo authenticates with a stored PAT
 - WHEN the audit entry is written (success or failure)
@@ -73,7 +73,7 @@ The system MUST write an audit entry with `operation=bind_source` whenever a sou
 
 #### Scenario: Explicit bind is recorded
 
-@e2e exclude the bind_source audit row is unit-tested; e2e covers binding via re-bind without asserting the row.
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testSetRecordsABindSourceAuditEntryWithoutAPreviousMessage (phpunit: binding records one `bind_source` entry for the acting admin with the app id, `source_id=github:ConductionNL/openregister` and status success)
 
 - GIVEN admin `alice` calls `POST /api/source/openregister/bind` with `{kind: "github-release", owner: "ConductionNL", repo: "openregister"}`
 - WHEN the binding is persisted
@@ -81,7 +81,7 @@ The system MUST write an audit entry with `operation=bind_source` whenever a sou
 
 #### Scenario: Rebinding records the previous source
 
-@e2e exclude the previous-source capture on rebind is unit-tested in AuditLogger.
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testSetOnRebindNamesThePreviousSourceIdInTheMessage (phpunit: rebinding to the App Store records `source_id=appstore` with a message naming `github:ConductionNL/openregister`)
 
 - GIVEN `openregister` is bound to `github:ConductionNL/openregister`
 - WHEN an admin rebinds it to the App Store
@@ -113,7 +113,7 @@ The system MUST expose audit entries through `GET /api/audit` — admin-only, pa
 
 #### Scenario: Non-admin is blocked
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused (auditLog) (phpunit)
 
 - GIVEN a non-admin authenticated user
 - WHEN they call `GET /api/audit`
@@ -164,7 +164,7 @@ The system MUST prune audit entries older than `versioniq.audit_retention_days` 
 
 #### Scenario: Old entries are pruned
 
-@e2e exclude retention pruning runs in a daily TimedJob over aged rows; time cannot be advanced in e2e — unit-tested.
+@e2e exclude covered by tests/unit/BackgroundJob/PruneAuditJobTest.php::testDefaultRetentionDeletesEntriesOlderThan365Days (phpunit: with nothing configured the job deletes entries older than 365 days) and tests/unit/Db/AuditEntryMapperTest.php::testRetentionDeletesOneOldestFirstBatchById (phpunit: the delete is bounded by the cutoff and takes the oldest rows first)
 
 - GIVEN `audit_retention_days` is unset (default 365)
 - AND an audit entry is 400 days old
@@ -174,7 +174,7 @@ The system MUST prune audit entries older than `versioniq.audit_retention_days` 
 
 #### Scenario: Retention floor is enforced
 
-@e2e exclude the retention floor is a config-bounded prune rule, unit-tested.
+@e2e exclude covered by tests/unit/BackgroundJob/PruneAuditJobTest.php::testRetentionFloorIsEnforcedAndClampIsLogged (phpunit: a configured 7 days is clamped to 30 and the clamp is logged)
 
 - GIVEN an admin sets `audit_retention_days` to `7`
 - WHEN the prune job runs
@@ -235,7 +235,7 @@ The system MUST write audit entries for pin operations: `pin` (on pin creation, 
 
 #### Scenario: Drift is audited as system action
 
-@e2e exclude drift requires the NC updater to change a pinned app out-of-band; not reproducible in e2e (pinning is monitored-not-enforced) — unit-tested.
+@e2e exclude covered by tests/unit/Service/Pin/PinStoreTest.php::testMarkDriftRecordsANewDriftAndAuditsAsSystem (phpunit: one `pin_drift` entry as `system` from 2.3.0 to 2.5.0) and ::testMarkDriftIsIdempotentForTheSameDriftedVersion (phpunit: a repeated reconcile for the same drifted version records nothing more). The Nextcloud updater changing the app is not driven.
 
 - GIVEN `openregister` pinned at 2.3.0 drifts to 2.5.0 via Nextcloud's own updater
 - WHEN the drift handler records the drift
@@ -248,11 +248,15 @@ Adding a trusted-source pattern MUST write an audit entry with operation `trust_
 
 #### Scenario: An admin adds a trusted source
 
+@e2e tests/e2e/audit-trail.spec.ts
+
 - **WHEN** an admin adds the pattern `codeberg.org/zuiddrecht/*` and confirms their password
 - **THEN** the audit trail MUST hold a `trust_source` entry with that pattern and the admin's user id
 - **AND** the History tab MUST show "Trusted source added: codeberg.org/zuiddrecht"
 
 #### Scenario: An admin clears a binding
+
+@e2e tests/e2e/audit-trail.spec.ts
 
 - **GIVEN** Dossiq is bound to GitHub `ConductionNL/dossiq`
 - **WHEN** an admin clears the binding
@@ -264,11 +268,15 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: An update on Nextcloud's Apps page is recorded
 
+@e2e exclude covered by tests/unit/Listener/AppUpdatedListenerTest.php::testAnUnpinnedAppUpdateIsRecordedWithItsActorAndTrigger (phpunit)
+
 - **GIVEN** `calendar` is not pinned and Versioniq last saw it at 5.1.0
 - **WHEN** admin `bob` updates it to 5.2.0 on Nextcloud's own Apps page
 - **THEN** the History tab MUST show an `external_update` entry by bob from 5.1.0 to 5.2.0 with the web request path as the trigger
 
 #### Scenario: A command-line update names the command
+
+@e2e exclude covered by tests/unit/Service/Audit/TriggerDescriberTest.php::testAnOccCommandIsNamedWithItsArguments and testTheOriginIsTheSignedInUserOrSystem (phpunit)
 
 - **GIVEN** Versioniq last saw `openregister` at 2.3.0
 - **WHEN** an operator runs `occ app:update openregister`
@@ -276,13 +284,15 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: Files replaced by hand are found within the hour
 
-@e2e tests/e2e/jobs.spec.ts
+@e2e exclude covered by tests/unit/BackgroundJob/ExternalChangeReconcileJobTest.php::testAVersionChangedWithoutAnEventIsRecordedAsFoundByTheHourlyCheck (forms seen at 4.3.0, installed 4.2.1, no event: the hourly run records 4.3.0 to 4.2.1 with the hourly-check trigger; mutation-checked) (phpunit)
 
 - **GIVEN** Versioniq last saw `forms` at 4.3.0, and an operator restored a backup holding 4.2.1 without any update event
 - **WHEN** the hourly check runs
 - **THEN** an `external_update` entry from 4.3.0 to 4.2.1 MUST say it was found by the hourly check
 
 #### Scenario: Versioniq's own install is not counted twice
+
+@e2e tests/e2e/audit-origin.spec.ts
 
 - **WHEN** an admin installs `openregister` 2.4.0 through Versioniq
 - **THEN** the History tab MUST show the `install` entry only, and no `external_update` entry for it
@@ -292,6 +302,8 @@ The system MUST keep the last version and enabled state it saw for every app, an
 Every audit row MUST record its origin: `web` for the admin page, `cli` for `occ`, `job` for the nightly automatic update, `listener` for drift detection. The History tab MUST show it next to the actor and MUST let the admin filter on it. Rows written before this change MUST show the origin as unknown.
 
 #### Scenario: An admin tells an automatic update from a command-line one
+
+@e2e tests/e2e/audit-origin.spec.ts
 
 - **GIVEN** the nightly job updated `openregister` and an admin ran `occ versioniq:install calendar 5.1.0`
 - **WHEN** the admin opens the History tab
@@ -304,6 +316,8 @@ Setting or clearing an app's policy, changing the automatic update switch or win
 
 #### Scenario: Turning automatic updates on leaves a trace
 
+@e2e tests/e2e/audit-trail.spec.ts
+
 - **GIVEN** automatic updates are off
 - **WHEN** admin `alice` turns them on and sets the window to 02:00-04:00
 - **THEN** the History tab MUST show an `auto_update_settings` row by `alice` reading `enabled: false -> true` and the old and new window
@@ -314,11 +328,15 @@ After recording an audit row, the system MUST dispatch the platform's critical a
 
 #### Scenario: The security team's log collector sees an update
 
+@e2e exclude covered by tests/unit/Service/Audit/AuditOriginAndForwardingTest.php::testEachRowIsForwardedAsACriticalActionWithTheRedactedMessage (phpunit)
+
 - **GIVEN** `admin_audit` is enabled with `log_type_audit` set to syslog
 - **WHEN** an admin updates `openregister` through Versioniq
 - **THEN** a syslog line MUST name Versioniq, the app, both versions, the actor and the origin
 
 #### Scenario: An admin reads the update in their activity stream
+
+@e2e exclude covered by tests/unit/Service/Audit/ActivityPublisherTest.php::testAPinReachesEachAdminOnce and tests/unit/Activity/ProviderTest.php::testAPinNamesTheAdminTheAppAndTheVersion (phpunit)
 
 - **GIVEN** the activity app is enabled and admin `bob` keeps the Versioniq activity setting on
 - **WHEN** admin `alice` pins `openregister` to 2.3.0
@@ -337,6 +355,8 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 - **THEN** the history MUST hold an `advisory_open` entry for 1.0.0 and an `advisory_resolved` entry from 1.0.0 to 1.0.1 stating it was resolved by an update
 
 #### Scenario: An unreached app keeps its advisory open
+
+@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryExposureTrackerTest.php::testAnUnreachedAppKeepsItsPairsOpen (phpunit)
 
 - **GIVEN** an advisory affects `deck` and the next check cannot reach the source of `deck`
 - **WHEN** the check completes
@@ -390,5 +410,8 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 - This app deliberately stores audit state locally (no OpenRegister) — it wraps NC installer internals and keeps its DB surface minimal (`pats` + `audit`).
 
 #### Scenario: A non-admin cannot read the security report
+
+@e2e exclude covered by tests/unit/Controller/ReportControllerTest.php::testANonAdminIsRefusedAndNothingIsRead and testWithoutASessionUserTheReportIsForbidden (phpunit: a non-admin and a request without a session user both get 403 and nothing is read)
+
 - WHEN a user who is not an admin requests the security report
 - THEN the answer is 403

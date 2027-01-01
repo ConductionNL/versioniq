@@ -6,18 +6,18 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisoryTriage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Advisory\AdvisoryTriage
- * @uses   \OCA\Versioniq\Service\Advisory\AdvisoryTriageStore
- */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriage::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageStore::class)]
 final class AdvisoryTriageTest extends TestCase {
 	private const NOW = '2026-09-27T12:00:00+00:00';
 

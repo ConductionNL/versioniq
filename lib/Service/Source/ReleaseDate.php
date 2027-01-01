@@ -21,7 +21,7 @@ use Exception;
  * forge's `published_at`) to ISO 8601 UTC, so every version carries the same
  * `releasedAt` shape whichever source it came from.
  *
- * @spec openspec/changes/releases-version-facts/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/tasks.md#task-1.1
  */
 final class ReleaseDate {
 	private const ISO_8601 = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/';
@@ -31,7 +31,7 @@ final class ReleaseDate {
 	 * absent or not an ISO 8601 date-time with a zone. A relative phrase such
 	 * as "yesterday" is refused rather than resolved against today.
 	 *
-	 * @spec openspec/changes/releases-version-facts/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/tasks.md#task-1.1
 	 */
 	public static function normalize(mixed $value): ?string {
 		if (!is_string($value) || preg_match(self::ISO_8601, trim($value)) !== 1) {

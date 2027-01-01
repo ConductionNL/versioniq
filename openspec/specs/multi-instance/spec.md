@@ -20,12 +20,16 @@ An admin MUST be able to add, edit and remove a connection to another Nextcloud 
 
 #### Scenario: An admin connects the acceptance instance
 
+@e2e exclude covered by tests/unit/Service/Instance/InstanceConnectionStoreTest.php::testASavedConnectionHoldsNoPlaintextPassword and tests/unit/Service/Instance/RemoteInstanceReaderTest.php::testA200CachesTheManifestWithItsReadTime (phpunit)
+
 - **GIVEN** admin `alice` on production and an admin account `versioniq-reader` on `https://acc.example.org`
 - **WHEN** she adds a connection named "Acceptance", stage acceptance, with that account's app password, and confirms her password
 - **THEN** the Instances tab MUST list "Acceptance" with the time its manifest was read
 - **AND** `GET /ocs/v2.php/apps/versioniq/api/instances` MUST return the connection without the password
 
 #### Scenario: A non-admin account on the remote is refused
+
+@e2e exclude covered by tests/unit/Service/Instance/RemoteInstanceReaderTest.php::testA401SaysTheAccountIsNotAnAdminThereAndShowsNoData (phpunit)
 
 - **GIVEN** the app password belongs to an account that is not an admin on the remote instance
 - **WHEN** alice saves the connection
@@ -38,11 +42,15 @@ An admin MUST be able to add, edit and remove a connection to another Nextcloud 
 
 #### Scenario: Acceptance reports what it runs
 
+@e2e tests/e2e/instances.spec.ts
+
 - **GIVEN** `openregister` 2.4.1 was installed on acceptance through Versioniq from `github:ConductionNL/openregister` on 2026-09-01
 - **WHEN** production reads the acceptance manifest
 - **THEN** the entry for `openregister` MUST name 2.4.1, that source id, the recorded SHA-256 and `runningSince` 2026-09-01
 
 #### Scenario: A non-admin cannot read the manifest
+
+@e2e tests/e2e/instances.spec.ts
 
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/instance/manifest`
@@ -54,11 +62,15 @@ The Instances tab MUST show one row per app and one column per instance in chain
 
 #### Scenario: An admin sees that production lags acceptance
 
+@e2e exclude covered by src/components/InstancesPanel.spec.ts: shows a differing row with each instance's version in chain order (vitest)
+
 - **GIVEN** acceptance runs `openregister` 2.4.1 and production runs 2.3.0
 - **WHEN** alice opens the Instances tab on production
 - **THEN** the `openregister` row MUST show 2.4.1 under Acceptance and 2.3.0 under Production, marked "Differs"
 
 #### Scenario: A remote is down
+
+@e2e exclude covered by tests/unit/Service/Instance/RemoteInstanceReaderTest.php::testATimeoutKeepsThePreviousManifestAndLogsNoPassword (phpunit)
 
 - **GIVEN** the acceptance manifest was read yesterday and acceptance does not answer now
 - **WHEN** alice clicks Refresh
@@ -70,6 +82,8 @@ On this instance, an admin MUST be able to promote the version an earlier stage 
 
 #### Scenario: Production takes the version acceptance tested
 
+@e2e exclude covered by tests/unit/Service/Instance/PromotionServiceTest.php::testAnUpgradeInstallsTheRemoteVersionFromItsSourceWithItsDigestAndIsAudited (phpunit)
+
 - **GIVEN** acceptance runs `openregister` 2.4.1 from `github:ConductionNL/openregister` with a recorded SHA-256, and production runs 2.3.0
 - **WHEN** alice clicks "Promote from Acceptance" on the `openregister` row and confirms her password
 - **THEN** production MUST install 2.4.1 from that source through the standard installer
@@ -77,12 +91,16 @@ On this instance, an admin MUST be able to promote the version an earlier stage 
 
 #### Scenario: A different package is refused
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceShaPinningTest.php::testADifferentRecordedDigestIsRefusedBeforeAnyDownload (phpunit)
+
 - **GIVEN** the release asset of `openregister` 2.4.1 was replaced after acceptance installed it
 - **WHEN** alice promotes 2.4.1 from Acceptance
 - **THEN** the install MUST be refused with a checksum mismatch before any file is swapped
 - **AND** production MUST keep running 2.3.0
 
 #### Scenario: A promotion is rolled back
+
+@e2e exclude covered by src/App.appList.spec.ts: rolls back a promotion through the standard install flow with the downgrade confirmation (vitest) and src/dialogs/PromoteDialog.spec.ts: offers the rollback to the previous version after the promotion (vitest)
 
 - **GIVEN** production promoted `openregister` from 2.3.0 to 2.4.1 and the last-known-good record says 2.4.1
 - **WHEN** alice picks "Roll back to 2.3.0" in the promotion result
@@ -94,12 +112,16 @@ An admin MUST be able to set, on the Settings tab, how many days a version must 
 
 #### Scenario: Two weeks on acceptance first
 
+@e2e exclude covered by tests/unit/Service/Instance/PromotionServiceTest.php::testTheWaitingPeriodNotMetIsRefusedWithTheDaysLeftAndInstallsNothing and tests/unit/Controller/InstanceControllerTest.php::testAWaitingPeriodNotMetAnswers409WithTheDaysLeft (phpunit)
+
 - **GIVEN** the waiting period is 14 days and acceptance runs `openregister` 2.4.1 since 5 days ago
 - **WHEN** alice promotes 2.4.1 from Acceptance
 - **THEN** the response MUST be 409 saying 9 days are left
 - **AND** nothing MUST be installed
 
 #### Scenario: An urgent promotion is overridden and recorded
+
+@e2e exclude covered by tests/unit/Service/Instance/PromotionServiceTest.php::testAnOverrideInstallsAndIsWrittenIntoTheAuditMessage (phpunit)
 
 - **GIVEN** the same situation
 - **WHEN** alice promotes with the override and confirms her password

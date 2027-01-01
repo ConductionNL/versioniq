@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Versioniq\Service\Readiness;
 
-use OCA\Versioniq\Service\InstallerService;
+use OCA\Versioniq\Kernel\Contracts\InstallerServiceInterface;
 use OCP\App\IAppManager;
 use Throwable;
 
@@ -24,13 +24,15 @@ use Throwable;
  *
  * @psalm-type ReadinessRow = array{id: string, label: string, installedVersion: string, verdict: string, version: ?string}
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ *
+ * @psalm-api
  */
 class UpgradeReadinessService {
 	public const VERDICTS = ['shipped', 'ready', 'updateFirst', 'blocked', 'unknown'];
 
 	public function __construct(
-		private InstallerService $installer,
+		private InstallerServiceInterface $installer,
 		private IAppManager $appManager,
 	) {
 	}
@@ -40,7 +42,7 @@ class UpgradeReadinessService {
 	 *
 	 * @return array{server: string, php: string, apps: list<ReadinessRow>}
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
 	 */
 	public function check(string $serverMajor, string $phpVersion): array {
 		$apps = [];
@@ -102,18 +104,18 @@ class UpgradeReadinessService {
 	 * targets; else `blocked` when every range was readable, `unknown` when
 	 * one was not or the source did not answer.
 	 *
-	 * @param array{id: string, installedVersion: string, unknownNow: bool} $row The app's id, installed version, and whether its own ranges were unreadable.
+	 * @param array{id: string, installedVersion: string, unknownNow: bool, ...<string, mixed>} $row The app's id, installed version, and whether its own ranges were unreadable.
 	 * @param array{server: string, php: string} $targets
 	 * @return array{verdict: string, version: ?string}
 	 */
 	private function fromNewerVersions(array $row, array $targets): array {
 		$listing = $this->installer->getAppVersions($row['id']);
-		$found = self::firstAdmitted(self::newerAscending($listing['versions'] ?? [], $row['installedVersion']), $targets);
+		$found = self::firstAdmitted(self::newerAscending($listing['versions'], $row['installedVersion']), $targets);
 		$unknownNow = $row['unknownNow'];
 		if ($found['version'] !== null) {
 			return ['verdict' => 'updateFirst', 'version' => $found['version']];
 		}
-		$unknown = $found['unknown'] || $unknownNow || ($listing['statusCode'] ?? 0) !== 200;
+		$unknown = $found['unknown'] || $unknownNow || $listing['statusCode'] !== 200;
 
 		return ['verdict' => $unknown ? 'unknown' : 'blocked', 'version' => null];
 	}
@@ -147,10 +149,16 @@ class UpgradeReadinessService {
 	 * @return list<array<string, mixed>>
 	 */
 	private static function newerAscending(mixed $versions, string $installed): array {
-		$newer = array_values(array_filter(
-			is_array($versions) ? $versions : [],
-			static fn (mixed $entry): bool => is_array($entry) && is_string($entry['version'] ?? null) && version_compare($entry['version'], $installed, '>'),
-		));
+		$newer = [];
+		/** @var mixed $entry */
+		foreach (is_array($versions) ? $versions : [] as $entry) {
+			/** @var mixed $version */
+			$version = is_array($entry) ? ($entry['version'] ?? null) : null;
+			if (is_array($entry) && is_string($version) && version_compare($version, $installed, '>')) {
+				/** @var array<string, mixed> $entry */
+				$newer[] = $entry;
+			}
+		}
 		usort($newer, static fn (array $a, array $b): int => version_compare((string)$a['version'], (string)$b['version']));
 
 		return $newer;

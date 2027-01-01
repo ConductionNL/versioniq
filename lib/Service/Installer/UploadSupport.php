@@ -19,7 +19,9 @@ use OCP\ITempManager;
  * (install-manual-upload D2): the held uploads, the App Store signature
  * check, the unsigned-upload setting and a temporary file to install from.
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
+ *
+ * @psalm-api
  */
 final class UploadSupport {
 	public function __construct(

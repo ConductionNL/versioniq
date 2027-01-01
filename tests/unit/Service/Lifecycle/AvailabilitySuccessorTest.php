@@ -24,7 +24,7 @@ use Psr\Log\NullLogger;
 /**
  * The availability sweep carries the successor each app can be replaced with.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  */
 #[CoversClass(AvailabilityService::class)]
 #[UsesClass(AppVersionCheck::class)]

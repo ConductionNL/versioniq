@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Covers "Hits and cards name the publisher and the trust marks the data backs":
-// @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md
+// @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import PublisherMark from './PublisherMark.vue'

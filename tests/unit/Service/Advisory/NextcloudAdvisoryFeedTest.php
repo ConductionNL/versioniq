@@ -30,7 +30,7 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 	 * @param list<array{body: string, link?: string, status?: int}> $pages
 	 * @param list<string> $installedApps
 	 */
-	private function feed(array $pages, array $installedApps = ['mail', 'spreed', 'tables']): NextcloudAdvisoryFeed {
+	private function feed(array $pages, array $installedApps = ['mail', 'spreed', 'tables'], string $feedBase = '', array &$requested = []): NextcloudAdvisoryFeed {
 		$responses = [];
 		foreach ($pages as $page) {
 			$response = $this->createMock(IResponse::class);
@@ -43,12 +43,16 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 		}
 
 		$client = $this->createMock(IClient::class);
-		$client->method('get')->willReturnOnConsecutiveCalls(...$responses);
+		$client->method('get')->willReturnCallback(static function (string $url) use (&$responses, &$requested): IResponse {
+			$requested[] = $url;
+
+			return array_shift($responses);
+		});
 		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('');
+		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $key === 'advisory.feed_base' ? $feedBase : $default);
 
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getEnabledApps')->willReturn($installedApps);
@@ -80,6 +84,19 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 				'patched_versions' => $v['patched'] ?? '',
 			], $vulns),
 		];
+	}
+
+	/**
+	 * @spec openspec/specs/platform-properties/spec.md
+	 */
+	public function testAConfiguredMirrorIsTheOnlyAddressTheFeedIsReadFrom(): void {
+		$requested = [];
+		$body = json_encode([$this->advisory('GHSA-aaaa', [['package' => 'Mail', 'patched' => '1.0.1']])], JSON_THROW_ON_ERROR);
+
+		$result = $this->feed([['body' => $body]], ['mail'], 'https://mirror.internal/advisories/', $requested)->fetchAll();
+
+		self::assertNull($result['error']);
+		self::assertSame(['https://mirror.internal/advisories?per_page=100'], $requested);
 	}
 
 	public function testGroupsAdvisoriesByResolvedTarget(): void {
@@ -314,7 +331,7 @@ final class NextcloudAdvisoryFeedTest extends TestCase {
 	 * link the GHSA record carries, for every target it names, and leaves
 	 * them empty when the record has none.
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.1
 	 */
 	public function testKeepsTheCveIdsDateAndLinkOfTheRecord(): void {
 		$full = $this->advisory('GHSA-aaaa', [['package' => 'Mail', 'patched' => '3.7.25'], ['package' => 'Talk', 'patched' => '21.1.10']]) + [

@@ -17,6 +17,8 @@ use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
 use OCA\Versioniq\Service\Snapshot\RollbackPlanner;
 use OCA\Versioniq\Service\Snapshot\SnapshotInstaller;
 use OCA\Versioniq\Service\Snapshot\SnapshotPlans;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,14 +26,14 @@ use PHPUnit\Framework\TestCase;
  * installed now, the pins, and the moves ordered by each app's newest audit
  * row after the snapshot.
  *
- * @covers \OCA\Versioniq\Service\Snapshot\SnapshotPlans
- * @uses \OCA\Versioniq\Service\Snapshot\SnapshotInstaller
- * @uses \OCA\Versioniq\Service\Snapshot\RollbackPlanner
- * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @uses \OCA\Versioniq\Service\Pin\Pin
- * @uses \OCA\Versioniq\Db\AuditEntry
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\SnapshotPlans::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\SnapshotInstaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\RollbackPlanner::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\InstanceSnapshot::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
+#[UsesClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class SnapshotPlansTest extends TestCase {
 	private static function entry(string $createdAt): AuditEntry {
 		$entry = new AuditEntry();
@@ -52,8 +54,9 @@ final class SnapshotPlansTest extends TestCase {
 		$pins->method('all')->willReturn(['calendar' => new Pin('4.2.0', 'alice', '2026-09-01T00:00:00+00:00')]);
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$asked = [];
-		$mapper->method('findPage')->willReturnCallback(function (?string $appId, int $limit, int $offset) use (&$asked): array {
-			$asked[] = [$appId, $limit, $offset];
+		$mapper->method('findPage')->willReturnCallback(function (array $filter, array $page) use (&$asked): array {
+			$appId = $filter['appId'];
+			$asked[] = [$appId, $page['limit'], $page['offset']];
 
 			return match ($appId) {
 				'openregister' => [self::entry('2026-09-26 01:05:00')],

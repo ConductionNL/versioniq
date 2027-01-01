@@ -28,7 +28,9 @@ use OCP\IUserSession;
  * The security remediation report (audit-security-reports D6), for
  * administrators only, guarded like SettingsController.
  *
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
+ *
+ * @psalm-api
  */
 class ReportController extends OCSController {
 	public function __construct(
@@ -57,7 +59,7 @@ class ReportController extends OCSController {
 	 * 400: The period is missing or cannot be read
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/reports/security')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/reports/security', postfix: 'v1')]

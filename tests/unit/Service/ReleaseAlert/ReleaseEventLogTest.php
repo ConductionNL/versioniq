@@ -14,7 +14,7 @@ require_once __DIR__ . '/ReleaseAlertTestCase.php';
 use OCA\Versioniq\Service\ReleaseAlert\ReleaseEventLog;
 
 /**
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-a-new-release-is-detected-after-each-availability-sweep-and-logged
  */
 final class ReleaseEventLogTest extends ReleaseAlertTestCase {
 	public function testNewestFirst(): void {

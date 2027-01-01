@@ -53,7 +53,7 @@ class EnvironmentCheck {
 
 	/**
 	 * @param ITempManager|null $tempManager Where downloads land; the system temp folder when null.
-	 * @param Closure|null      $freeSpace   Free bytes of a folder, or false when unknown; disk_free_space() when null.
+	 * @param (Closure(string): (float|false))|null $freeSpace Free bytes of a folder, or false when unknown; disk_free_space() when null.
 	 */
 	public function __construct(
 		private IFactory $l10nFactory,

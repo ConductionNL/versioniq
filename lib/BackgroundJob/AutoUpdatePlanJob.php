@@ -26,7 +26,7 @@ use Psr\Log\LoggerInterface;
  * switched on, so an admin can see what waits before turning them on. It
  * never installs anything; the update job always plans afresh.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  *
  * @psalm-api
  */
@@ -56,7 +56,7 @@ class AutoUpdatePlanJob extends TimedJob {
 	/**
 	 * @param mixed $argument
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	protected function run($argument): void {
 		$started = microtime(true);
@@ -72,9 +72,9 @@ class AutoUpdatePlanJob extends TimedJob {
 				$this->logger->warning('AutoUpdatePlanJob: the time budget ran out; the remaining apps were not planned', ['next' => $appId]);
 				break;
 			}
-			$entry = $this->planIsolated(new PlanTarget((string)$appId, $policy->level, $policy->minAgeDays ?? $instanceMinAge, $now));
+			$entry = $this->planIsolated(new PlanTarget($appId, $policy->level, $policy->minAgeDays ?? $instanceMinAge, $now));
 			if ($entry !== null) {
-				$plans[(string)$appId] = $entry;
+				$plans[$appId] = $entry;
 			}
 		}
 
@@ -87,7 +87,7 @@ class AutoUpdatePlanJob extends TimedJob {
 	 *
 	 * @return array<string, mixed>|null Null for an app that is not managed or not installed.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	private function planIsolated(PlanTarget $target): ?array {
 		try {
@@ -118,14 +118,10 @@ class AutoUpdatePlanJob extends TimedJob {
 		}
 
 		$result = $this->install->installerService->getAppVersions($appId);
-		if (($result['hasError'] ?? false) === true) {
+		if ($result['hasError'] === true) {
 			return self::entry(self::STATE_SOURCE_ERROR, $minAgeDays, $installed);
 		}
-		$entries = [];
-		foreach ($result['availableVersions'] ?? [] as $listed) {
-			$released = $listed['releasedAt'] ?? null;
-			$entries[] = ['version' => (string)$listed['version'], 'releasedAt' => is_string($released) ? $released : null];
-		}
+		$entries = self::listedEntries($result['availableVersions']);
 		if ($this->install->planner === null) {
 			return self::entry(self::STATE_FAILED, $minAgeDays, $installed);
 		}
@@ -138,6 +134,23 @@ class AutoUpdatePlanJob extends TimedJob {
 			'securityBypass' => $plan['securityBypass'],
 			'exception' => $plan['exception'],
 		]);
+	}
+
+	/**
+	 * The listed releases reduced to version and release date.
+	 *
+	 * @param array<int, array<string, mixed>> $available
+	 *
+	 * @return list<array{version: string, releasedAt: ?string}>
+	 */
+	private static function listedEntries(array $available): array {
+		$entries = [];
+		foreach ($available as $listed) {
+			/** @var mixed $released */
+			$released = $listed['releasedAt'] ?? null;
+			$entries[] = ['version' => (string)$listed['version'], 'releasedAt' => is_string($released) ? $released : null];
+		}
+		return $entries;
 	}
 
 	/**

@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * advisories-per-app-detail D1: the CVE ids, date and link every source keeps.
  *
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
  */
 final class AdvisoryReferencesTest extends TestCase {
 	public function testReadsAGithubAdvisory(): void {

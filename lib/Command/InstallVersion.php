@@ -39,7 +39,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * applies; see "CLI trust context".
  *
  * @spec openspec/specs/cli-commands/spec.md
- * @spec openspec/changes/install-force-incompatible/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/cli-commands/spec.md
  * @psalm-api
  */
 class InstallVersion extends Command {
@@ -99,9 +99,9 @@ class InstallVersion extends Command {
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$appId = trim((string)$input->getArgument('appId'));
-		$version = trim((string)$input->getArgument('version'));
-		$json = (bool)$input->getOption('json');
+		$appId = trim($input->getArgument('appId'));
+		$version = trim($input->getArgument('version'));
+		$json = $input->getOption('json');
 
 		// Self/core guard, mirrored from the API and checked here up front so
 		// this command can report the refusal without an install attempt;
@@ -114,37 +114,62 @@ class InstallVersion extends Command {
 			return self::EXIT_BAD_ARGUMENTS;
 		}
 
-		/** @var mixed $sourceOption */
-		$sourceOption = $input->getOption('source');
-		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
-		$dryRun = (bool)$input->getOption('dry-run');
-		$allowDowngrade = (bool)$input->getOption('allow-downgrade');
-		$acceptNewSha = (bool)$input->getOption('accept-new-sha');
-		$forceIncompatible = (bool)$input->getOption('force-incompatible');
+		$result = $this->installWithProgress($this->requestFrom($input, ['appId' => $appId, 'version' => $version]), $output, $json);
 
-		$result = $this->installWithProgress(new InstallRequest(
-			new InstallTarget($appId, $version, $sourceOverride),
-			new InstallOptions(false, $dryRun, $acceptNewSha, $allowDowngrade, $forceIncompatible, CheckRunner::CONTEXT_CLI),
-			new PinChoice(null, false),
-		), $output, $json);
-
-		$statusCode = $result['statusCode'] ?? Http::STATUS_INTERNAL_SERVER_ERROR;
+		/** @var mixed $statusCode */
+		$statusCode = $result['statusCode'] ?? null;
+		$statusCode = is_int($statusCode) ? $statusCode : Http::STATUS_INTERNAL_SERVER_ERROR;
 		/** @var array<string, mixed> $payload */
 		$payload = $result['payload'] ?? [];
 		$exitCode = self::exitCodeFor($statusCode, $payload);
 
-		if ($json) {
-			$output->writeln(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
-
-			return $exitCode;
-		}
-
-		$this->renderHuman($output, $exitCode, $payload);
-		if ($forceIncompatible && $exitCode === self::EXIT_INCOMPATIBLE) {
-			$this->errorOutput($output)->writeln('An override only lifts the declared maximum, so it cannot help this version: it still does not fit this server, for example because it needs a newer Nextcloud.');
-		}
+		$this->report($output, ['json' => $json, 'exitCode' => $exitCode, 'payload' => $payload, 'forced' => $input->getOption('force-incompatible')]);
 
 		return $exitCode;
+	}
+
+	/**
+	 * The install request the command's options describe.
+	 *
+	 * @param InputInterface $input The command input.
+	 * @param array{appId: string, version: string} $app The app and version to install.
+	 *
+	 * @return InstallRequest The request for the installer.
+	 */
+	private function requestFrom(InputInterface $input, array $app): InstallRequest {
+		/** @var mixed $sourceOption */
+		$sourceOption = $input->getOption('source');
+		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
+		$dryRun = $input->getOption('dry-run');
+		$allowDowngrade = $input->getOption('allow-downgrade');
+		$acceptNewSha = $input->getOption('accept-new-sha');
+		$forceIncompatible = $input->getOption('force-incompatible');
+
+		return new InstallRequest(
+			new InstallTarget($app['appId'], $app['version'], $sourceOverride),
+			new InstallOptions(false, $dryRun, $acceptNewSha, $allowDowngrade, $forceIncompatible, CheckRunner::CONTEXT_CLI),
+			new PinChoice(null, false),
+		);
+	}
+
+	/**
+	 * Print the outcome: the payload as JSON, or the human summary plus the
+	 * note that an override cannot help an incompatible version.
+	 *
+	 * @param OutputInterface $output The command output.
+	 * @param array{json: bool, exitCode: int, payload: array<string, mixed>, forced: bool} $run The outcome: whether the output is JSON, the exit code, the installer's payload and whether an incompatibility override was asked for.
+	 */
+	private function report(OutputInterface $output, array $run): void {
+		if ($run['json']) {
+			$output->writeln(json_encode($run['payload'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+
+			return;
+		}
+
+		$this->renderHuman($output, $run['exitCode'], $run['payload']);
+		if ($run['forced'] && $run['exitCode'] === self::EXIT_INCOMPATIBLE) {
+			$this->errorOutput($output)->writeln('An override only lifts the declared maximum, so it cannot help this version: it still does not fit this server, for example because it needs a newer Nextcloud.');
+		}
 	}
 
 	/**
@@ -153,7 +178,7 @@ class InstallVersion extends Command {
 	 *
 	 * @return array<string, mixed> The installer's result.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/cli-commands/spec.md
 	 */
 	private function installWithProgress(InstallRequest $request, OutputInterface $output, bool $json): array {
 		if (!$json) {
@@ -168,6 +193,9 @@ class InstallVersion extends Command {
 		}
 	}
 
+	/**
+	 * @param array<string, mixed> $payload
+	 */
 	private function renderHuman(OutputInterface $output, int $exitCode, array $payload): void {
 		$this->renderChecks($output, $payload);
 		if ($exitCode === self::EXIT_CHECKS_FAILED) {
@@ -192,13 +220,25 @@ class InstallVersion extends Command {
 	 * the outcome names them.
 	 */
 	private static function renderInstalled(OutputInterface $output, array $payload): void {
-		$output->writeln(sprintf('<info>%s</info>', $payload['message'] ?? 'App installed.'));
+		$output->writeln(sprintf('<info>%s</info>', self::text($payload['message'] ?? null, 'App installed.')));
 		if (isset($payload['toVersion'])) {
-			$output->writeln(sprintf('Version: %s', $payload['toVersion']));
+			$output->writeln(sprintf('Version: %s', self::text($payload['toVersion'], '')));
 		}
 		if (isset($payload['updateType'])) {
-			$output->writeln(sprintf('Update type: %s', $payload['updateType']));
+			$output->writeln(sprintf('Update type: %s', self::text($payload['updateType'], '')));
 		}
+	}
+
+	/**
+	 * A payload value as printable text: scalars and stringable objects as
+	 * they print, anything else (an array, null) as the fallback.
+	 */
+	private static function text(mixed $value, string $fallback): string {
+		if (is_scalar($value) || $value instanceof \Stringable) {
+			return (string)$value;
+		}
+
+		return $fallback;
 	}
 
 	/**
@@ -207,14 +247,14 @@ class InstallVersion extends Command {
 	 */
 	private function renderFailure(OutputInterface $output, int $exitCode, array $payload): void {
 		$error = $this->errorOutput($output);
-		$error->writeln(sprintf('<error>%s</error>', $payload['message'] ?? 'Install failed.'));
+		$error->writeln(sprintf('<error>%s</error>', self::text($payload['message'] ?? null, 'Install failed.')));
 		if (isset($payload['hint']) && is_string($payload['hint']) && $payload['hint'] !== '') {
 			$error->writeln($payload['hint']);
 		}
 		if ($exitCode === self::EXIT_FINALIZE && isset($payload['installStatus'])) {
 			// "8 finalize (check installStatus: reverted vs installed-but-broken,
 			// printed explicitly)" — see design.md.
-			$error->writeln(sprintf('installStatus: %s', $payload['installStatus']));
+			$error->writeln(sprintf('installStatus: %s', self::text($payload['installStatus'], '')));
 		}
 	}
 
@@ -222,7 +262,7 @@ class InstallVersion extends Command {
 	 * Prints each update check of a dry run: its outcome, name, kind and detail.
 	 *
 	 * @param array<string, mixed> $payload
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	private function renderChecks(OutputInterface $output, array $payload): void {
 		$checks = $payload['checks'] ?? null;
@@ -263,7 +303,7 @@ class InstallVersion extends Command {
 	 * this command (see execute()), so a 403 reaching here can only be the
 	 * trusted-source allowlist guard — see "CLI trust context".
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 * @param array<string, mixed> $payload
 	 */
 	public static function exitCodeFor(int $statusCode, array $payload): int {

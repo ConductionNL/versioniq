@@ -13,16 +13,16 @@ use InvalidArgumentException;
 use OCA\Versioniq\Service\Alert\WebhookSender;
 use OCA\Versioniq\Service\Alert\WebhookTargets;
 use OCA\Versioniq\Service\Alert\WebhookTargetStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The test message to one webhook target: sent, recorded, and the target
  * answered with its new last delivery.
  *
- * @covers \OCA\Versioniq\Service\Alert\WebhookTargets
- *
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Alert\WebhookTargets::class)]
 final class WebhookTargetsTest extends TestCase {
 	private const TARGET = ['id' => 'ops', 'name' => 'Ops', 'url' => 'https://hooks.example/ops', 'format' => 'generic', 'kinds' => [], 'enabled' => true, 'secret' => null];
 
@@ -33,7 +33,7 @@ final class WebhookTargetsTest extends TestCase {
 	 */
 	private function targets(?array $target, array $views, int $sends): WebhookTargets {
 		$store = $this->createMock(WebhookTargetStore::class);
-		$store->method('forDelivery')->with('ops')->willReturn($target);
+		$store->method('forDelivery')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['ops'], $args) ?? $target);
 		$store->expects(self::exactly($sends))->method('recordDelivery')->with('ops', ['ok' => true, 'error' => null]);
 		$store->method('all')->willReturn($views);
 		$sender = $this->createMock(WebhookSender::class);

@@ -30,18 +30,20 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `GET /api/policies` carries what the Automatic updates overview needs to
  * say why a security fix waits (autoupdate-security-first 3.2).
  *
- * @covers \OCA\Versioniq\Controller\ApiController
- * @uses \OCA\Versioniq\Service\AutoUpdate\SecurityCandidate
- * @uses \OCA\Versioniq\Service\Policy\PatchPolicy
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
  */
+#[CoversClass(\OCA\Versioniq\Controller\ApiController::class)]
+#[UsesClass(\OCA\Versioniq\Service\AutoUpdate\SecurityCandidate::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\PatchPolicy::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
 final class ApiPoliciesOverviewTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -116,7 +118,7 @@ final class ApiPoliciesOverviewTest extends TestCase {
 	 * releases-minimum-age task 3.1: each app carries its stored plan and
 	 * exception, and the overview says when the plan was worked out.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function testEachAppCarriesItsPlanAndTheSnapshotTime(): void {
 		$policies = $this->createMock(PolicyStore::class);

@@ -13,14 +13,15 @@ use OCA\Versioniq\Service\Advisory\BundledLibraryScanner;
 use OCA\Versioniq\Service\Advisory\LibraryAdvisorySweep;
 use OCA\Versioniq\Service\Advisory\OsvClient;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One pass over the bundled libraries of every enabled app.
  *
- * @spec openspec/changes/advisories-bundled-libraries
- * @covers \OCA\Versioniq\Service\Advisory\LibraryAdvisorySweep
+ * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\LibraryAdvisorySweep::class)]
 final class LibraryAdvisorySweepTest extends TestCase {
 	public function testWithoutBundledLibrariesOsvIsNotAsked(): void {
 		$apps = $this->createMock(IAppManager::class);

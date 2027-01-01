@@ -11,15 +11,17 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\AutoUpdate\UpdateGroupInput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The update groups an admin saves, read from the request.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
- * @covers \OCA\Versioniq\Service\AutoUpdate\UpdateGroupInput
- * @covers \OCA\Versioniq\Service\AutoUpdate\UpdateGroup
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\UpdateGroupInput::class)]
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\UpdateGroup::class)]
 final class UpdateGroupInputTest extends TestCase {
 	private const SAVED = ['by' => 'admin', 'at' => '2026-12-01T00:00:00+00:00'];
 
@@ -43,9 +45,7 @@ final class UpdateGroupInputTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badApps
-	 */
+	#[DataProvider('badApps')]
 	public function testAppsThatAreNotAListOfIdsAreRefused(mixed $entry): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The apps of group "Office" must be a list of app ids.');

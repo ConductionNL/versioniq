@@ -14,14 +14,15 @@ use OCA\Versioniq\Service\Lifecycle\AppReplacer;
 use OCA\Versioniq\Service\Lifecycle\LifecycleServices;
 use OCA\Versioniq\Service\Lifecycle\ServerEolFeed;
 use OCA\Versioniq\Service\Lifecycle\SuccessorList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The life cycle endpoints' services, handed over as given.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
- * @covers \OCA\Versioniq\Service\Lifecycle\LifecycleServices
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  */
+#[CoversClass(\OCA\Versioniq\Service\Lifecycle\LifecycleServices::class)]
 final class LifecycleServicesTest extends TestCase {
 	public function testEachServiceIsKeptAsGiven(): void {
 		$feed = $this->createMock(ServerEolFeed::class);

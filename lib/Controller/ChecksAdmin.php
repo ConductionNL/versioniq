@@ -21,7 +21,7 @@ trait ChecksAdmin {
 	/**
 	 * Whether the caller is a signed-in administrator.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 	 */
 	private function isAdmin(): bool {
 		$user = $this->userSession->getUser();

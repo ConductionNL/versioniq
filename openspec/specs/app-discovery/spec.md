@@ -33,7 +33,7 @@ The system MUST search the Nextcloud App Store catalog by case-insensitive subst
 
 #### Scenario: Match by name
 
-@e2e tests/e2e/discovery.spec.ts
+@e2e exclude covered by tests/unit/Service/Discovery/AppStoreDiscoveryTest.php::testFetchesAndFiltersByName (catalog with Open Register: searching 'register' yields one hit, appId openregister, sourceBinding kind appstore; mutation-checked) (phpunit)
 
 - **GIVEN** the App Store catalog contains an app with name "Open Register"
 - **WHEN** an admin searches for `register`
@@ -156,7 +156,7 @@ The system MUST expose `GET /api/discover` with admin-only access and consistent
 
 #### Scenario: Query too short
 
-@e2e tests/e2e/discovery.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiRequestValidationTest.php::testDiscoverRefusesQueriesOutsideTheBounds (phpunit)
 
 - **GIVEN** an admin calls `GET /api/discover?q=a`
 - **WHEN** the request is processed
@@ -164,6 +164,8 @@ The system MUST expose `GET /api/discover` with admin-only access and consistent
 - **AND** the message MUST explain the minimum query length (2)
 
 #### Scenario: Source filter
+
+@e2e exclude covered by tests/unit/Service/Discovery/DiscoveryAggregatorTest.php::testSourceFilterRestrictsToNamedProvider (phpunit)
 
 
 - **GIVEN** an admin calls `GET /api/discover?q=register&sources=appstore`
@@ -173,7 +175,7 @@ The system MUST expose `GET /api/discover` with admin-only access and consistent
 
 #### Scenario: Non-admin blocked
 
-@e2e tests/e2e/shell.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused and testAnAnonymousCallerIsRefused (discover) (phpunit)
 
 - **GIVEN** a non-admin user calls the endpoint
 - **THEN** the response MUST be 403 Forbidden
@@ -184,7 +186,7 @@ The admin SPA MUST provide a Discover tab containing a debounced search input (c
 
 #### Scenario: Search renders multi-source hits
 
-@e2e tests/e2e/discovery.spec.ts
+@e2e exclude covered by src/components/DiscoverPanel.spec.ts: renders hit cards with source badges and the installed version (vitest)
 
 - GIVEN an admin on the Discover tab with a PAT configured
 - WHEN they type "openregister" (debounced)
@@ -249,6 +251,8 @@ The Discover tab MUST say whether search in public GitHub repositories is on and
 
 #### Scenario: An admin switches public GitHub search on
 
+@e2e tests/e2e/discovery-github-switch.spec.ts
+
 - **GIVEN** public GitHub search is off
 - **WHEN** an admin turns the switch on and confirms their password
 - **THEN** the next search MUST include public GitHub hits
@@ -260,12 +264,16 @@ Every Discover hit and every app card MUST name the app's publisher: the App Sto
 
 #### Scenario: An admin tells two whiteboard apps apart
 
+@e2e tests/e2e/discovery-publisher.spec.ts
+
 - **GIVEN** the App Store lists `whiteboard` by Nextcloud GmbH, marked featured, and `white-board` by another author
 - **WHEN** an admin searches Discover for "whiteboard"
 - **THEN** the `whiteboard` hit MUST show "Nextcloud GmbH" and "Featured in the App Store"
 - **AND** both hits MUST show a similar-name hint naming the other publisher
 
 #### Scenario: A GitHub hit from a verified organisation
+
+@e2e exclude covered by src/components/PublisherMark.spec.ts: names the publisher, and shows each backed mark in a fixed order (vitest), with tests/unit/Service/Discovery/GithubOrganisationLookupTest.php::testTheAnswerFollowsTheOrganisationsFlag and tests/unit/Service/Discovery/DiscoveryPublisherTest.php::testTrustMarksComeFromEveryCandidateInDisplayOrder (phpunit)
 
 - **GIVEN** public GitHub search is on and a hit comes from an organisation whose domain GitHub verified
 - **WHEN** an admin searches Discover

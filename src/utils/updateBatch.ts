@@ -50,7 +50,7 @@ export type BatchRunResult = {
  * app-id order. Pinned apps are listed but unticked.
  *
  * @param updates The snapshot GET /api/updates serves, keyed by app id.
- * @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
  */
 export function updateAllCandidates (updates: Record<string, PendingUpdate>): BatchCandidate[] {
 	return Object.keys(updates)
@@ -75,7 +75,7 @@ export function updateAllCandidates (updates: Record<string, PendingUpdate>): Ba
  * The version "Update to {version}" installs, or null when the card offers no update.
  *
  * @param entry The app's snapshot entry, if the snapshot has one.
- * @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
  */
 export function quickUpdateTarget (entry: PendingUpdate | undefined): string | null {
 	if (!entry || !offersUpdate(entry)) {
@@ -102,7 +102,7 @@ function offersUpdate (entry: PendingUpdate): boolean {
  *
  * @param candidates The listed apps; only ticked ones are installed.
  * @param options The installer, the progress callback and the stop check.
- * @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
  */
 export async function runUpdateBatch (candidates: BatchCandidate[], options: BatchRunOptions): Promise<BatchRunResult> {
 	const queue = candidates.filter((candidate) => candidate.selected)
@@ -157,7 +157,7 @@ export type BatchInstallResponse = {
  * and the version that was already installed reads up to date.
  *
  * @param response The final answer after any pin or checksum retry; null when the admin cancelled.
- * @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+ * @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
  */
 export function batchOutcome (response: BatchInstallResponse): BatchInstallOutcome {
 	if (response === null) {

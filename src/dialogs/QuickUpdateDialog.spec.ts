@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // The one-app confirmation shows the move and the release notes, and only
 // the Update button asks the caller to install.
-// @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md
+// @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 

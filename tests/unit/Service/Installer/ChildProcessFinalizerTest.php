@@ -25,6 +25,8 @@ use OCP\IAppConfig;
 use OCP\IBinaryFinder;
 use OCP\IConfig;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,14 +44,12 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * no Nextcloud is booted; one test runs the real command against a fake server
  * root whose `lib/base.php` loads the unit-only bootstrap. main() is called
  * directly, with stubbed services behind `OCP\Server::get()`.
- *
- * @covers \OCA\Versioniq\Service\Installer\ChildProcessFinalizer
- * @covers \OCA\Versioniq\Service\Installer\InstallFinalizer::finalize
- * @uses \OCA\Versioniq\Service\Installer\ServerAccess
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Installer\InstallFinalizer
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\ChildProcessFinalizer::class)]
+#[CoversClass(\OCA\Versioniq\Service\Installer\InstallFinalizer::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ServerAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class ChildProcessFinalizerTest extends TestCase {
 	private const RESULT_PREFIX = 'VERSIONIQ_FINALIZE_RESULT ';
 
@@ -341,6 +341,42 @@ final class ChildProcessFinalizerTest extends TestCase {
 			->run('/apps/openregister', ['id' => 'openregister'], 'yes', 'appstore'));
 	}
 
+	/**
+	 * A finalizer on a host where no PHP CLI binary can be found.
+	 */
+	private function finalizerWithoutPhpBinary(string $installedVersion): ChildProcessFinalizer {
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'installed_version' ? $installedVersion : $default
+		);
+
+		return new class($this->createMock(IBinaryFinder::class), $this->serverAccess(), $this->logger, $this->tempManager()) extends ChildProcessFinalizer {
+			protected function phpBinary(): ?string {
+				return null;
+			}
+		};
+	}
+
+	public function testAnUpdateStaysInProcessWithAWarningWhenNoPhpBinaryIsFound(): void {
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('no PHP CLI binary or proc_open available'),
+			$this->equalTo(['app' => 'openregister'])
+		);
+
+		$this->assertFalse($this->finalizerWithoutPhpBinary('2.1.41')->applies(['id' => 'openregister']));
+	}
+
+	public function testRunReturnsNullWithAWarningAndStartsNoChildWhenNoPhpBinaryIsFound(): void {
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('no PHP CLI binary for the finalize child'),
+			$this->equalTo(['app' => 'openregister'])
+		);
+		$this->appConfig->expects($this->never())->method('clearCache');
+		$this->appManager->expects($this->never())->method('clearAppsCache');
+		$this->config->expects($this->never())->method('setSystemValues');
+
+		$this->assertNull($this->finalizerWithoutPhpBinary('2.1.41')->run('/apps/openregister', ['id' => 'openregister'], 'yes', 'appstore'));
+	}
+
 	public function testRunReturnsNullWhenNoChildCanBeStarted(): void {
 		self::writeConfigFile($this->configDir . 'config.php', self::baseConfig());
 		$finalizer = new class($this->createMock(IBinaryFinder::class), $this->serverAccess(), $this->logger, $this->tempManager()) extends ChildProcessFinalizer {
@@ -410,7 +446,7 @@ final class ChildProcessFinalizerTest extends TestCase {
 			return 'openregister';
 		});
 		$appPath = $this->appWithInfoXml();
-		$this->appManager->method('getAppInfoByPath')->with($appPath . '/appinfo/info.xml')->willReturn(['id' => 'openregister']);
+		$this->appManager->expects($this->once())->method('getAppInfoByPath')->with($appPath . '/appinfo/info.xml')->willReturn(['id' => 'openregister']);
 		$this->expectOutputRegex('/^VERSIONIQ_FINALIZE_RESULT \{"ok":true/');
 
 		$exitCode = $this->withServices([IAppManager::class => $this->appManager, InstallFinalizer::class => $finalizer], static fn (): int => ChildProcessFinalizer::main(['openregister', $appPath, 'yes', 'github:o/r']));
@@ -451,8 +487,9 @@ final class ChildProcessFinalizerTest extends TestCase {
 	}
 
 	public function testTheConfigSyncIsSkippedWithoutAConfigDirectory(): void {
-		// Nothing booted a server in this process, so \OC::$configDir is unset.
-		\OC::$configDir = null;
+		// No config directory known (a server types the property as string, so
+		// empty rather than null stands for 'unset'); tearDown restores it.
+		\OC::$configDir = '';
 		$this->config->expects($this->never())->method('setSystemValues');
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains('could not read config/config.php, or it has no `version` key'));

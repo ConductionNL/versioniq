@@ -21,7 +21,7 @@ The system MUST expose every install origin (App Store, GitHub releases, future 
 
 #### Scenario: Multiple sources registered
 
-@e2e exclude source-registry wiring is unit-tested (SourceRegistry).
+@e2e exclude covered by tests/unit/Service/Source/SourceRegistryDriverTest.php::testEachBindingResolvesToItsDriver (phpunit: the registry resolves an App Store binding and every forge binding to its driver by the binding alone). The version picker and the controller layer are not driven here.
 
 - **GIVEN** the app has a `SourceRegistry` with `appstore` and `github` sources registered
 - **WHEN** an admin opens the version picker for an app
@@ -34,7 +34,7 @@ The system MUST support querying public releases from any registered forge throu
 
 #### Scenario: Public releases available
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceTest.php::testListVersionsReturnsSortedTags (GitHub releases URL, leading v stripped, newest first, duplicates dropped) (phpunit)
 
 - **GIVEN** an admin has bound app `openregister` to source `github:ConductionNL/openregister`
 - **WHEN** the version picker loads
@@ -62,7 +62,7 @@ The system MUST support querying public releases from any registered forge throu
 
 #### Scenario: GitHub behaviour preserved under generic driver
 
-@e2e exclude the GitHub path through ForgeReleaseSource is unit-tested; e2e drives the codeberg path.
+@e2e exclude covered by tests/unit/Service/Source/ForgeFetchGoldenTest.php::testEveryCaseMatchesTheGolden (phpunit: the github request URL and its `Accept`, `X-GitHub-Api-Version` and `Authorization: Bearer` headers are pinned against a recorded golden) and tests/unit/Service/Source/ForgeReleaseSourceTest.php::testListVersionsReturnsSortedTags (phpunit: parsing and sort). De-duplication is not asserted by name.
 
 - **GIVEN** the driver is now `ForgeReleaseSource` parameterized by the `github` forge
 - **WHEN** a `github:owner/repo` binding lists versions
@@ -74,7 +74,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Forge-qualified source in allowlist
 
-@e2e exclude TrustedSourceList glob matching is unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testStoredCodebergPatternStillTrusted and ::testDefaultTrustsGithubOnly (phpunit: with `github:ConductionNL/*` and `codeberg:Conduction/*` stored, the stored Codeberg pattern still allows its source and the github pattern allows its own; the tests assert `isAllowed`, and `assertAllowed` throwing is covered by the next scenario)
 
 - **GIVEN** trusted_sources is `["github:ConductionNL/*", "codeberg:Conduction/*"]`, the Codeberg pattern stored before Codeberg was retired
 - **WHEN** an admin tries to install from `github:ConductionNL/openregister`
@@ -84,7 +84,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Untrusted Codeberg source rejected
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testAnUntrustedCodebergSourceIsRejectedAndNamed (the throw and the named source) and tests/unit/Controller/ApiBindSourceTest.php::testEveryOutcome (untrusted: HTTP 403 with the message, only bindSource called, nothing downloaded) (phpunit)
 
 - **GIVEN** trusted_sources is `["github:ConductionNL/*", "codeberg:Conduction/*"]`
 - **WHEN** an admin tries to install from `codeberg:randomuser/randomapp`
@@ -94,7 +94,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Legacy bare pattern treated as github
 
-@e2e exclude the legacy-pattern normalisation is unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testLegacyBarePatternNormalizesToGithub (phpunit: a bare `owner/*` pattern allows the github source and never the codeberg one)
 
 - **GIVEN** trusted_sources is the legacy bare `["ConductionNL/*"]`
 - **WHEN** an admin tries to install from `github:ConductionNL/openregister`
@@ -103,7 +103,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Cross-forge isolation
 
-@e2e exclude cross-forge allowlist isolation is unit-tested in TrustedSourceList.
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testAnUntrustedCodebergSourceIsRejectedAndNamed (phpunit: `assertAllowed` throws `UntrustedSourceException` naming the source) and ::testForgeQualifiedCustomPattern and ::testDefaultTrustsGithubOnly (phpunit: a pattern of one forge never allows the other forge's source)
 
 - **GIVEN** trusted_sources is `["github:Conduction/*"]`
 - **WHEN** an admin tries to install from `codeberg:Conduction/openregister`
@@ -111,7 +111,7 @@ The system MUST reject external installs from sources not in the configured allo
 
 #### Scenario: Unset allowlist falls back to default
 
-@e2e exclude the default-allowlist fallback is unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/TrustedSourceListTest.php::testDefaultTrustsGithubOnly (phpunit: with nothing set the allowlist is `["github:ConductionNL/*"]` and no codeberg source is allowed) and ::testEmptyArrayFallsBackToDefault
 
 - **GIVEN** `versioniq.trusted_sources` has never been set
 - **WHEN** the system reads the allowlist
@@ -141,7 +141,7 @@ The system MUST verify the integrity of an externally-sourced artifact before in
 
 #### Scenario: SHA-256 verification when provided
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testTheSha256SiblingIsFetchedAndAMismatchFailsTheInstall (phpunit)
 
 - **GIVEN** the GitHub release has both `openregister-2.5.0.tar.gz` and `openregister-2.5.0.tar.gz.sha256` assets
 - **WHEN** the system downloads the archive
@@ -160,7 +160,7 @@ The system MUST verify the integrity of an externally-sourced artifact before in
 
 #### Scenario: Asset selection unambiguous
 
-@e2e exclude the single-unambiguous-asset rule is unit-tested in ForgeReleaseSource.
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceTest.php::testResolveReleaseFailsWhenMultipleMatchingAssets (phpunit: two `.tar.gz` assets and no `assetPattern` give an error containing "Multiple matching assets", so no artifact is chosen to download)
 
 - **GIVEN** a GitHub release exposes two `.tar.gz` assets ("openregister-2.5.0.tar.gz" and "openregister-2.5.0-debug.tar.gz")
 - **WHEN** the install runs without a configured `assetPattern`
@@ -201,7 +201,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: Matching digest proceeds
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceShaPinningTest.php::testMatchingRecordedShaSurfacesInTheResponsePayload (200 and the response says the artifact matched the first-install checksum) (phpunit)
 
 - GIVEN the binding records `sha256["2.3.0"]` for `openregister`
 - WHEN the admin rolls back to 2.3.0 and the downloaded artifact hashes to the recorded digest
@@ -210,7 +210,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: Rewritten release fails closed
 
-@e2e tests/e2e/forge.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testRewrittenReleaseFailsClosedEvenWithARewrittenSiblingDigest (phpunit: the install throws ShaMismatchException naming both digests, nothing is extracted or enabled, and the rewritten .sha256 sibling is never fetched)
 
 - GIVEN the binding records `sha256["2.3.0"]` and the upstream release asset has since been replaced with different bytes
 - WHEN the admin attempts to reinstall 2.3.0 without `acceptNewSha`
@@ -230,7 +230,7 @@ When the binding records a SHA-256 for the requested version, the system MUST co
 
 #### Scenario: acceptNewSha without a recorded digest is harmless
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerRecordedShaTest.php::testAcceptNewShaWithoutARecordedDigestBehavesLikeAFirstInstall (phpunit)
 
 - GIVEN no digest is recorded for the requested version
 - WHEN the admin installs with `acceptNewSha: true`
@@ -242,7 +242,7 @@ Recorded digests MUST live inside the source binding payload so their lifecycle 
 
 #### Scenario: Rebinding to a different source discards digests
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/SourceBindingStoreTest.php::testSetOnDifferentSourceDiscardsPreviouslyRecordedDigests (phpunit)
 
 - GIVEN `openregister` is bound to `github:ConductionNL/openregister` with recorded digests
 - WHEN the admin rebinds it to `github:myorg/openregister-fork`
@@ -263,15 +263,15 @@ The system MUST provide HTTP endpoints for listing registered sources and the tr
 
 #### Scenario: List sources
 
-@e2e tests/e2e/external-sources.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiRequestValidationTest.php::testSourcesListsEveryForgeAndLeaksNoSecret (phpunit)
 
 - **GIVEN** an admin calls `GET /api/sources`
-- **THEN** the response MUST contain the registered source ids (including both github and codeberg forges) and the trusted-source patterns
+- **THEN** the response MUST contain the registered source ids (the App Store, github and forgejo, which serves Codeberg: Codeberg is not a source of its own since issue #437) and the trusted-source patterns
 - **AND** the response MUST NOT contain any secrets
 
 #### Scenario: Bind a source
 
-@e2e tests/e2e/version-management.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiBindSourceTest.php::testEveryOutcome (github release, default forge and pattern) (phpunit)
 
 - **GIVEN** an admin calls `POST /api/source/openregister/bind` with body `{forge: "github", kind: "github-release", owner: "ConductionNL", repo: "openregister"}`
 - **THEN** the system MUST validate the source against the trusted-source allowlist
@@ -288,7 +288,7 @@ The system MUST provide HTTP endpoints for listing registered sources and the tr
 
 #### Scenario: Allowlist write delegates to TrustedSourceList
 
-@e2e exclude the controller→TrustedSourceList delegation is unit-tested.
+@e2e exclude covered by tests/unit/Service/InstallerServiceTrustedPatternTest.php::testCuratedAddWithRepoPersistsForgeQualifiedPattern, ::testRemoveDeletesExactPattern and ::testAddIsIdempotent (phpunit: add and remove run the real `trust()` and `untrust()` and the result reaches `TrustedSourceList::setPatterns`; the controller-to-installer call is in ApiTest). That the change survives a restart is the config store's own behaviour and is not asserted here.
 
 - **GIVEN** an admin curates the allowlist via `POST /api/trusted-sources` or `DELETE /api/trusted-sources?pattern=…`
 - **THEN** the system MUST persist the change through `TrustedSourceList::setPatterns()`
@@ -300,7 +300,7 @@ The system MUST model each supported release forge as a `Forge` configuration en
 
 #### Scenario: Known forges registered
 
-@e2e exclude ForgeRegistry contents are unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/ForgeRegistryTest.php::testGithubConfig, ::testGitlabDefaultsToGitlabCom and ::testCodebergIsRetiredButStoredBindingsStillResolve (phpunit: github and gitlab resolve to their API base, auth scheme and endpoints, and `selectableIds()` does not list codeberg)
 
 - **GIVEN** the `ForgeRegistry`
 - **WHEN** `get('github')` and `get('gitlab')` are called
@@ -310,7 +310,7 @@ The system MUST model each supported release forge as a `Forge` configuration en
 
 #### Scenario: Unknown forge rejected
 
-@e2e exclude ForgeRegistry rejects unknown forges, unit-tested.
+@e2e exclude covered by tests/unit/Service/Source/ForgeRegistryTest.php::testUnknownForgeThrows (phpunit: `get('bitbucket')` throws InvalidArgumentException)
 
 - **GIVEN** the `ForgeRegistry`
 - **WHEN** `get('bitbucket')` is called
@@ -347,7 +347,7 @@ The system MUST provide admin-only, password-confirmed endpoints to curate the t
 
 #### Scenario: Unknown forge or bad charset rejected
 
-@e2e exclude buildAndValidatePattern charset/forge validation is unit-tested.
+@e2e exclude covered by tests/unit/Service/InstallerServiceTrustedPatternTest.php::testDangerousInputsRejected (phpunit: an unknown forge, a wildcard or empty owner, and an owner or repo outside the safe charset are refused with InvalidArgumentException before anything is stored) and tests/unit/Controller/ApiRequestValidationTest.php::testAnInvalidTrustedPatternIsUnprocessable (the controller answers 422 with the message). The message text naming the rejected forge or character is not asserted.
 
 - **GIVEN** an admin calls `POST /api/trusted-sources` with an unknown `forge`, or an `owner`/`repo` that does not match the safe charset `[A-Za-z0-9_.\-]+`
 - **THEN** the system MUST NOT modify the allowlist
@@ -364,7 +364,7 @@ The system MUST provide admin-only, password-confirmed endpoints to curate the t
 
 #### Scenario: Non-admin forbidden
 
-@e2e tests/e2e/shell.spec.ts
+@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused (addTrustedSource, removeTrustedSource) (phpunit)
 
 - **GIVEN** a non-admin user calls `POST /api/trusted-sources` or `DELETE /api/trusted-sources?pattern=…`
 - **THEN** the system MUST return HTTP 403 Forbidden
@@ -372,7 +372,7 @@ The system MUST provide admin-only, password-confirmed endpoints to curate the t
 
 #### Scenario: A pattern for a retired forge is refused
 
-@e2e exclude retired-forge refusal is unit-tested in tests/unit/Service/Source/ForgeRegistryTest.php (selectableIds).
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testAddTrustedSourceOnTheRetiredCodebergForgeIsRefused (phpunit: the controller answers 400 naming `codeberg` as no longer offered when the installer refuses the pattern) and tests/unit/Service/Source/ForgeRegistryTest.php::testCodebergIsRetiredButStoredBindingsStillResolve (phpunit: codeberg is retired and not selectable). The installer's refusal and that nothing is stored are asserted by tests/unit/Service/InstallerServiceTrustedPatternTest.php::testARetiredForgePatternIsRefusedAndAStoredOneStays.
 
 - **GIVEN** an admin calls `POST /api/trusted-sources` with `{forge: "codeberg", owner: "Conduction"}` and a confirmed password
 - **THEN** the system MUST NOT modify the allowlist
@@ -496,7 +496,7 @@ An admin MUST be able to bind an app to `gitlab:{path}`, where the path is a Git
 
 #### Scenario: An admin installs an app released on self-managed GitLab
 
-@e2e tests/e2e/gitlab.spec.ts
+@e2e exclude covered by tests/unit/Service/Source/ForgeReleaseSourceGitlabTest.php::testASelfManagedGitlabProjectIsReadFromItsOwnHostAndInstalledFromItsAssetLink (phpunit: the host set on the Sources tab, a subgroup path, releases newest first with their notes, and the matching asset link); tests/e2e/gitlab.spec.ts walks the same flow when the forge fixture runs.
 
 - **GIVEN** the admin set `https://gitlab.example.nl` as GitLab host and trusted `gitlab:gemeente/*`
 - **WHEN** the admin binds `zaakapp` to `gitlab:gemeente/team/zaakapp` and opens its versions
@@ -512,11 +512,15 @@ An admin MUST be able to bind an app to `gitlab:{path}`, where the path is a Git
 
 #### Scenario: A token never leaves the forge's host
 
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerTokenHostTest.php::testAnAssetOnAnotherHostIsFetchedWithoutTheToken (phpunit)
+
 - **GIVEN** a GitLab release whose asset link points at `https://downloads.example.org`, and a stored GitLab token
 - **WHEN** an admin installs that release
 - **THEN** the download request to `downloads.example.org` MUST carry no `Authorization` header
 
 #### Scenario: A token only travels over https to the forge's own port
+
+@e2e exclude covered by tests/unit/Service/Installer/ExternalReleaseInstallerTokenHostTest.php::testTheForgeHostAloneDoesNotGetTheToken (phpunit)
 
 - **GIVEN** a release whose asset link is `http://github.com/...` or `https://github.com:8443/...`, and a stored GitHub token
 - **WHEN** an admin installs that release
@@ -537,6 +541,8 @@ The system MUST NOT offer a retired forge (`codeberg`) for a new binding, a new 
 
 #### Scenario: No new Codeberg binding
 
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testBindSourceOnTheRetiredCodebergForgeIsRefused and tests/unit/Service/InstallerServiceTrustedPatternTest.php::testANewCodebergBindingIsRefusedAndStoresNothing (phpunit)
+
 - **WHEN** an admin calls `POST /api/source/{appId}/bind` with forge `codeberg`
 - **THEN** the binding MUST be refused with 400 and nothing MUST be stored
 
@@ -546,6 +552,8 @@ An admin MUST be able to upload a `.tar.gz` app archive and see its app id, vers
 
 #### Scenario: An admin installs a supplier build
 
+@e2e tests/e2e/upload.spec.ts
+
 - **GIVEN** unsigned uploads are on, and the admin has `hermiq-1.4.1.tar.gz` from the supplier with a known SHA-256
 - **WHEN** the admin opens `hermiq`, picks "Install from a file", uploads the archive, pastes the SHA-256 and clicks Install
 - **THEN** `hermiq` 1.4.1 MUST be installed
@@ -553,6 +561,9 @@ An admin MUST be able to upload a `.tar.gz` app archive and see its app id, vers
 - **AND** the `hermiq` source binding MUST be unchanged
 
 #### Scenario: An unsigned upload is refused by default
+
+@e2e exclude covered by tests/unit/Service/InstallerServiceUploadTest.php::testAnUnsignedUploadIsRefusedWhileTheSettingIsOff (phpunit): the refusal is 403 and names the Allow unsigned uploads setting, and neither installer is called
+
 
 - **GIVEN** unsigned uploads are off, and the uploaded archive is not a version the App Store signs
 - **WHEN** the admin clicks Install

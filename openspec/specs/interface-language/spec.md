@@ -19,6 +19,8 @@ Every user-facing string on the Versioniq admin page MUST pass through `t()` or 
 
 #### Scenario: A new English string cannot slip in
 
+@e2e exclude covered by tests/scripts/checkL10nKeys.spec.ts::"fails on a button with bare English text and names the line" (vitest); `npm run lint` runs the same script
+
 - **GIVEN** a developer adds a button with bare English text to `src/App.vue`
 - **WHEN** `npm run lint` runs
 - **THEN** it MUST fail and name the file and line

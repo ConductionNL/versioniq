@@ -79,7 +79,11 @@ final class InstallBackupTest extends TestCase {
 
 	private function appManager(): IAppManager {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppNamespace')->willReturn('OCA\\Notes');
+		if (method_exists(IAppManager::class, 'getAppNamespace')) {
+			// Public since Nextcloud 34; before that AppAutoloader derives the
+			// same OCA\Notes from the app id.
+			$appManager->method('getAppNamespace')->willReturn('OCA\\Notes');
+		}
 
 		return $appManager;
 	}

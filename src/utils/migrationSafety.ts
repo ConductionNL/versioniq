@@ -139,7 +139,7 @@ export type MigrationPreview = {
  * The advice for a table's size class.
  *
  * @param sizeClass `new`, `small`, `large`, `very_large`, or anything else for unknown.
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 export function sizeClassAdvice(sizeClass: string): string {
 	switch (sizeClass) {
@@ -172,7 +172,7 @@ const MIGRATION_ACTION_TEXTS: Record<string, () => string> = {
  * What a Nextcloud migration attribute does; an unknown attribute is shown by its name.
  *
  * @param attribute The attribute's short class name.
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 export function migrationActionText(attribute: string): string {
 	const text = Object.hasOwn(MIGRATION_ACTION_TEXTS, attribute) ? MIGRATION_ACTION_TEXTS[attribute] : undefined
@@ -182,7 +182,7 @@ export function migrationActionText(attribute: string): string {
 /**
  * The fixed texts of the preview panel.
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 export function migrationPreviewTexts(): Record<'noChanges' | 'unreadable' | 'estimated' | 'dataStep' | 'undescribed' | 'repairSteps', string> {
 	return {

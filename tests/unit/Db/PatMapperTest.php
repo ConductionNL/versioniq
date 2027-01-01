@@ -17,6 +17,8 @@ use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,10 +26,9 @@ use PHPUnit\Framework\TestCase;
  * sweep, the tokens a user may see (own or shared with admins, newest
  * first) and the per-owner delete. The query builder is a recording double,
  * so the exact table, predicates and bound parameters are asserted.
- *
- * @covers \OCA\Versioniq\Db\PatMapper
- * @uses \OCA\Versioniq\Db\Pat
  */
+#[CoversClass(\OCA\Versioniq\Db\PatMapper::class)]
+#[UsesClass(\OCA\Versioniq\Db\Pat::class)]
 final class PatMapperTest extends TestCase {
 	/** @var list<list<mixed>> */
 	private array $log = [];
@@ -72,7 +73,13 @@ final class PatMapperTest extends TestCase {
 		$qb->method('expr')->willReturn($expr);
 
 		$result = $this->createMock(IResult::class);
-		$result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+		if (method_exists(IResult::class, 'fetchAssociative')) {
+			// IResult has fetchAssociative() only from Nextcloud 33.
+			$result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+		}
+		// QBMapper reads rows with fetch() before Nextcloud 35 and fetchAssociative()
+		// from 35 (info.xml supports 32-35); each gets the same rows.
+		$result->method('fetch')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
 		$result->method('fetchOne')->willReturnOnConsecutiveCalls(...array_merge($ones, [false]));
 		$result->method('closeCursor')->willReturnCallback(function (): bool {
 			$this->log[] = ['closeCursor'];

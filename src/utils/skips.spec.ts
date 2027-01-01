@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // The skip list API helpers.
-// @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+// @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchSkips, skipVersion, unskipVersion } from './skips.ts'
 

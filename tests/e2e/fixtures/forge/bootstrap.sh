@@ -29,8 +29,10 @@ occ() { docker exec -u www-data "$CT" php occ "$@"; }
 # Point the self-hosted forgejo forge at the fixture and allow local-address fetches.
 occ config:app:set versioniq forge.forgejo.api_base --value="http://forge-fixture:9099/api/v1" >/dev/null
 occ config:app:set versioniq forge.forgejo.web_base --value="http://forge-fixture:9099" >/dev/null
-occ config:app:set versioniq forge.github.api_base --value="http://forge-fixture:9099" >/dev/null
-occ config:app:set versioniq forge.github.web_base --value="http://forge-fixture:9099" >/dev/null
+# GitHub bases over the fixture's https listener: the settings API (and the
+# Settings tab, which sends every stored address back on Save) accepts https only.
+occ config:app:set versioniq forge.github.api_base --value="https://forge-fixture:9443" >/dev/null
+occ config:app:set versioniq forge.github.web_base --value="https://forge-fixture:9443" >/dev/null
 occ config:system:set allow_local_remote_servers --value=true --type=boolean >/dev/null
 
 # Trust the fixture's self-signed certificate: the OSV double is reached over

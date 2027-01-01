@@ -13,17 +13,19 @@ use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\TrustedSourceList;
 use OCA\Versioniq\Service\Source\UntrustedSourceException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit test for how TrustedSourceList stores the allowlist (trimmed, blank
  * entries dropped, as JSON under one key), how it reads back a stored value
  * that is not a JSON list, and the binding-level allowlist check.
- *
- * @covers \OCA\Versioniq\Service\Source\TrustedSourceList
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Service\Source\UntrustedSourceException
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\TrustedSourceList::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\UntrustedSourceException::class)]
 final class TrustedSourceListStorageTest extends TestCase {
 	/** @var array<string, string> */
 	private array $store = [];
@@ -73,9 +75,7 @@ final class TrustedSourceListStorageTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider notAList
-	 */
+	#[DataProvider('notAList')]
 	public function testAStoredValueThatIsNotAListReadsAsTheDefault(string $stored): void {
 		$this->store['versioniq/trusted_sources'] = $stored;
 

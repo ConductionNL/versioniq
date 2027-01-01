@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Install outcomes per version (releases-version-facts D2).
  *
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
  */
 final class InstallOutcomesTest extends TestCase {
 	public function testEveryVersionCarriesItsCountsAndAnUninstalledOneZero(): void {
@@ -38,7 +38,7 @@ final class InstallOutcomesTest extends TestCase {
 
 	public function testForAppReturnsTheMappersCounts(): void {
 		$audit = $this->createMock(AuditEntryMapper::class);
-		$audit->method('countOutcomesByVersion')->with('deck')->willReturn(['2.0.0' => ['succeeded' => 0, 'failed' => 2]]);
+		$audit->expects($this->atLeastOnce())->method('countOutcomesByVersion')->with('deck')->willReturn(['2.0.0' => ['succeeded' => 0, 'failed' => 2]]);
 
 		$this->assertSame(['2.0.0' => ['succeeded' => 0, 'failed' => 2]], (new InstallOutcomes($audit))->forApp('deck'));
 	}

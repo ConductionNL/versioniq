@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Skip and Unskip on an app card's update badge.
-// @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+// @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import UpdateBadgeSkip from './UpdateBadgeSkip.vue'

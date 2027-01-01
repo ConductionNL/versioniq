@@ -383,7 +383,7 @@ describe('DiscoverPanel', () => {
 		expect(wrapper.find('[data-testid="publisher-similar-name"]').exists()).toBe(false)
 	})
 	// releases-new-release-alerts D3: "Follow releases" on a hit that is not installed.
-	// @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	// @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	it('follows a not-installed hit with its forge source, and offers no follow on an installed one', async () => {
 		mockedOcsWrite.mockReset()
 		mockedOcsWrite.mockResolvedValueOnce({ payload: {} }).mockResolvedValueOnce({ payload: {} })

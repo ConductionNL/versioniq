@@ -18,7 +18,7 @@ use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
  * kill switch, the window, the default level and the per-app levels. A null
  * setting is one the file does not name.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  * @psalm-api
  */
 final class PolicyFileContents {
@@ -36,7 +36,7 @@ final class PolicyFileContents {
 	/**
 	 * The stored settings and policies, as a file would hold them.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public static function fromStores(PolicyStore $policyStore, AutoUpdateSettingsStore $settingsStore): self {
 		$policies = PolicyStore::levelsOf($policyStore->all());

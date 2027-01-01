@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisorySettingsStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class AdvisorySettingsStoreTest extends TestCase {
@@ -70,9 +71,8 @@ final class AdvisorySettingsStoreTest extends TestCase {
 	 * A value outside the range must still yield a WORKING schedule. Refusing
 	 * to run because a stored number is out of bounds would silently stop
 	 * security checks — worse than checking at a neighbouring frequency.
-	 *
-	 * @dataProvider outOfRangeValues
 	 */
+	#[DataProvider('outOfRangeValues')]
 	public function testClampsRatherThanRefusing(int $requested, int $expected): void {
 		$store = $this->store();
 		$store->setIntervalHours($requested);

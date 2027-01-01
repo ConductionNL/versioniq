@@ -22,6 +22,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,10 +35,9 @@ use RuntimeException;
  * outcomes: the request, a 200, 401, 403, 404 and an unreachable instance, and
  * that one failing connection does not stop the others (releases-version-facts
  * task 2.3).
- *
- * @covers \OCA\Versioniq\Service\Instance\RemoteInstanceReader
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnection
  */
+#[CoversClass(\OCA\Versioniq\Service\Instance\RemoteInstanceReader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnection::class)]
 final class RemoteInstanceReaderTest extends TestCase {
 	private const PASSWORD = 'app-password-123';
 
@@ -87,7 +88,7 @@ final class RemoteInstanceReaderTest extends TestCase {
 		$clients->method('newClient')->willReturn($client);
 
 		$system = $this->createMock(IConfig::class);
-		$system->method('getSystemValueBool')->with('allow_local_remote_servers', false)->willReturn($allowLocal);
+		$system->method('getSystemValueBool')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['allow_local_remote_servers', false], $args) ?? $allowLocal);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default);
@@ -117,6 +118,11 @@ final class RemoteInstanceReaderTest extends TestCase {
 		]]]);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testItSendsOneAuthenticatedOcsRequestToTheManifestEndpoint(): void {
 		$this->reader(200, self::manifestBody(), allowLocal: true)->fetch($this->connection());
 
@@ -130,6 +136,11 @@ final class RemoteInstanceReaderTest extends TestCase {
 		self::assertSame(['allow_local_address' => true], $options['nextcloud']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testA200CachesTheManifestWithItsReadTime(): void {
 		$record = $this->reader(200, self::manifestBody())->fetch($this->connection());
 
@@ -141,6 +152,11 @@ final class RemoteInstanceReaderTest extends TestCase {
 		self::assertStringNotContainsString(self::PASSWORD, $this->config['instance.acceptance.manifest']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testA401SaysTheAccountIsNotAnAdminThereAndShowsNoData(): void {
 		$record = $this->reader(401, '{"ocs":{"data":{"message":"Forbidden"}}}')->fetch($this->connection());
 
@@ -150,17 +166,32 @@ final class RemoteInstanceReaderTest extends TestCase {
 		self::assertSame($this->now, $record['checkedAt']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testA404SaysTheInstanceRunsAnOlderVersioniq(): void {
 		$record = $this->reader(404)->fetch($this->connection());
 
 		self::assertSame('This instance runs an older Versioniq without instance support.', $record['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testAnotherStatusOrABodyWithoutAppsIsAnError(): void {
 		self::assertSame('The instance answered HTTP 500.', $this->reader(500)->fetch($this->connection())['error']);
 		self::assertSame('The instance did not answer with a manifest.', $this->reader(200, '{"ocs":{"data":{}}}')->fetch($this->connection())['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testATimeoutKeepsThePreviousManifestAndLogsNoPassword(): void {
 		$this->reader(200, self::manifestBody())->fetch($this->connection());
 		$readAt = $this->now;
@@ -177,6 +208,11 @@ final class RemoteInstanceReaderTest extends TestCase {
 		self::assertSame('acceptance', $this->logs[0][1]['connection']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testANeverReadConnectionHasAnEmptyRecord(): void {
 		self::assertSame(
 			['manifest' => null, 'fetchedAt' => null, 'error' => null, 'checkedAt' => null],
@@ -242,6 +278,11 @@ final class RemoteInstanceReaderTest extends TestCase {
 		return (string)json_encode(['ocs' => ['meta' => ['status' => 'ok'], 'data' => ['appId' => 'openregister', 'outcomes' => $outcomes]]]);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testOutcomesAreReadWithOneAuthenticatedOcsRequest(): void {
 		$this->outcomesReader(['acc.example.org' => [200, self::outcomesBody([])]])->outcomes($this->connection(), 'open register');
 
@@ -254,6 +295,11 @@ final class RemoteInstanceReaderTest extends TestCase {
 		self::assertFalse($options['http_errors']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testA200GivesTheOutcomesPerVersionAndCachesNothing(): void {
 		$read = $this->outcomesReader(['acc.example.org' => [200, self::outcomesBody([
 			'2.4.1' => ['succeeded' => 1, 'failed' => 1],
@@ -270,6 +316,11 @@ final class RemoteInstanceReaderTest extends TestCase {
 		self::assertSame([], $this->config);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testOutcomesRefusedWith401Or403SayTheAccountIsNotAnAdminThere(): void {
 		foreach ([401, 403] as $status) {
 			$read = $this->outcomesReader(['acc.example.org' => [$status, '{"ocs":{"data":{"message":"Forbidden"}}}']])->outcomes($this->connection(), 'openregister');
@@ -279,6 +330,11 @@ final class RemoteInstanceReaderTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testOutcomesAnswering404SayTheInstanceRunsAnOlderVersioniq(): void {
 		$read = $this->outcomesReader(['acc.example.org' => [404, '']])->outcomes($this->connection(), 'openregister');
 
@@ -286,11 +342,21 @@ final class RemoteInstanceReaderTest extends TestCase {
 		self::assertSame('This instance runs an older Versioniq without install outcomes.', $read['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testOutcomesWithAnotherStatusOrNoOutcomesMapAreAnError(): void {
 		self::assertSame('The instance answered HTTP 500.', $this->outcomesReader(['acc.example.org' => [500, '']])->outcomes($this->connection(), 'x')['error']);
 		self::assertSame('The instance did not answer with install outcomes.', $this->outcomesReader(['acc.example.org' => [200, '{"ocs":{"data":{}}}']])->outcomes($this->connection(), 'x')['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testOutcomesOfAnUnreachableInstanceAreAnErrorAndLogNoPassword(): void {
 		$read = $this->outcomesReader(['acc.example.org' => new RuntimeException('cURL error 28: timed out for versioniq-reader:' . self::PASSWORD)])->outcomes($this->connection(), 'openregister');
 
@@ -302,6 +368,11 @@ final class RemoteInstanceReaderTest extends TestCase {
 		self::assertSame('acceptance', $this->logs[0][1]['connection']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testOneFailingConnectionDoesNotStopTheOthersAndANamelessOneIsLabelledByItsId(): void {
 		$reads = $this->outcomesReader(
 			[

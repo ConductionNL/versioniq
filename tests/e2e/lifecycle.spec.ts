@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Locator, Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import {
 	FIXTURE_APP,
 	FIXTURE_APP2,
@@ -25,7 +26,7 @@ import {
  * fixtureapp2 1.2.0 first and only then disables fixtureapp; a successor
  * download that fails its checksum leaves fixtureapp enabled.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  */
 
 const SUCCESSOR_SOURCE = `forgejo:fixtureowner/${FIXTURE_APP2}`;

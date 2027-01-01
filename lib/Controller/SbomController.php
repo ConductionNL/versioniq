@@ -27,7 +27,9 @@ use OCP\IUserSession;
  * The inventory of the instance as an SBOM download (inventory-export-sbom-metrics
  * D5). Admin-only: an SBOM names every version that runs.
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ *
+ * @psalm-api
  */
 class SbomController extends OCSController {
 	public function __construct(
@@ -52,7 +54,7 @@ class SbomController extends OCSController {
 	 * 400: The format is not cyclonedx or spdx
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/sbom')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/sbom', postfix: 'v1')]
@@ -83,7 +85,7 @@ class SbomController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: No SBOM was kept for that install
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/sbom/{id}', requirements: ['id' => '\d+'])]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/sbom/{id}', requirements: ['id' => '\d+'], postfix: 'v1')]

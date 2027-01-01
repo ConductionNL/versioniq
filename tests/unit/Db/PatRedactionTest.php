@@ -10,15 +10,16 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Db;
 
 use OCA\Versioniq\Db\Pat;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit test for Pat::toRedacted() — every public field is present, the
  * encrypted token and the warning ledger never are, and the stored scope
  * JSON is decoded only when it is a JSON array — and for an empty ledger.
- *
- * @covers \OCA\Versioniq\Db\Pat
  */
+#[CoversClass(\OCA\Versioniq\Db\Pat::class)]
 final class PatRedactionTest extends TestCase {
 	private function pat(?string $scopes): Pat {
 		$pat = Pat::fromRow([
@@ -78,9 +79,7 @@ final class PatRedactionTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider undecodableScopes
-	 */
+	#[DataProvider('undecodableScopes')]
 	public function testScopesThatAreNotAJsonArrayAreReportedAsNull(?string $scopes): void {
 		$this->assertNull($this->pat($scopes)->toRedacted()['lastValidatedScopes']);
 	}

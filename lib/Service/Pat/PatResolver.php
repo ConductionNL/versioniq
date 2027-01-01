@@ -47,30 +47,37 @@ class PatResolver {
 		$now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
 		$candidates = array_values(array_filter(
 			$this->candidatesFor($currentUid),
-			static fn (Pat $pat): bool => $pat->getForge() === $forge,
+			static fn (Pat $pat): bool => $pat->getForge() === $forge && self::isLive(pat: $pat, now: $now),
 		));
 
 		// Prefer owner-owned PATs over shared ones; within each tier, prefer most-specific pattern.
-		usort($candidates, function (Pat $a, Pat $b) use ($currentUid): int {
-			$aOwn = $a->getOwnerUid() === $currentUid;
-			$bOwn = $b->getOwnerUid() === $currentUid;
-			if ($aOwn !== $bOwn) {
-				return $aOwn ? -1 : 1;
-			}
-
-			return strlen($b->getTargetPattern()) <=> strlen($a->getTargetPattern());
-		});
+		usort($candidates, static fn (Pat $a, Pat $b): int => self::rank($a, $currentUid) <=> self::rank($b, $currentUid));
 
 		foreach ($candidates as $pat) {
-			if ($pat->getExpiresAt() !== null && $pat->getExpiresAt() <= $now) {
-				continue;
-			}
-			if (fnmatch($pat->getTargetPattern(), $ownerRepo, FNM_NOESCAPE)) {
+			if (fnmatch($pat->getTargetPattern(), $ownerRepo, FNM_NOESCAPE) === true) {
 				return $pat;
 			}
 		}
 
 		return null;
+	}
+
+	/**
+	 * Whether a token has not expired at the given moment.
+	 */
+	private static function isLive(Pat $pat, string $now): bool {
+		$expiresAt = $pat->getExpiresAt();
+
+		return $expiresAt === null || $expiresAt > $now;
+	}
+
+	/**
+	 * Sort key: an owner's own token before a shared one, then the longer target pattern first.
+	 *
+	 * @return array{0: int, 1: int}
+	 */
+	private static function rank(Pat $pat, ?string $currentUid): array {
+		return [$pat->getOwnerUid() === $currentUid ? 0 : 1, -strlen($pat->getTargetPattern())];
 	}
 
 	/**

@@ -20,7 +20,7 @@ const RETIRED_FORGES = ['codeberg']
 /**
  * The forges an admin may pick for something new.
  *
- * @spec openspec/changes/sources-gitlab-forge/specs/external-sources/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/specs/external-sources/spec.md
  */
 export function forgeOptions (): ForgeOption[] {
 	return [

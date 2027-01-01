@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, request as playwrightRequest, test } from "@playwright/test";
+import { expect, request as playwrightRequest } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { test } from "./confirmed.ts";
 import {
 	execInInstance,
 	FIXTURE_APP,
@@ -26,8 +28,8 @@ import {
  * check records the resolution, and both the History tab's "Security updates
  * only" filter and the security report then name that fix.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
  */
 
 /** The fixture advisory: affects every fixtureapp before 1.0.1. */
@@ -139,6 +141,63 @@ test.describe("security updates in the history and the report", () => {
 		);
 	});
 
+	// @e2e audit-trail::a-monthly-overview-of-security-updates
+	test("this month's security updates only list the fix, in the history and in the CSV export", async ({
+		page,
+	}) => {
+		// An advisory fixed by updating fixtureapp, and a second app installed
+		// with no advisory behind it: only the first is a security update. (A
+		// same-version reinstall is a no-op that leaves no entry to exclude.)
+		await runJob("AdvisoryRefreshJob");
+		const installed = await installFixture(page, "1.0.1");
+		expect(installed.status, JSON.stringify(installed.body)).toBe(0);
+		await runJob("AdvisoryRefreshJob");
+		const other = await installFixture(page, "1.0.1", {
+			appId: "fixtureapp2",
+		});
+		expect(other.status, JSON.stringify(other.body)).toBe(0);
+
+		await openSettings(page);
+		const history = await openTab(page, "History");
+		await setDate(page, "history-from", firstOfMonth());
+		await setDate(page, "history-to", today());
+
+		// Without the filter the other install is on record, so its absence below is the filter's work.
+		const otherInstall = history.locator(
+			`[data-testid="history-row"][data-app-id="fixtureapp2"]`,
+		);
+		await expect(otherInstall.first()).toBeVisible();
+
+		await history.getByTestId("history-security-only").check();
+		const fix = history.locator(
+			`[data-testid="history-row"][data-operation="install"][data-app-id="${FIXTURE_APP}"]`,
+		);
+		await expect(fix.first()).toBeVisible();
+		await expect(fix.first().getByTestId("history-fixed")).toContainText(
+			ADVISORY_ID,
+		);
+		await expect(otherInstall).toHaveCount(0);
+
+		// The CSV holds the same: the update with the advisory it fixed, not the other install.
+		const download = page.waitForEvent("download");
+		await history.getByTestId("history-export-csv").click();
+		const file = await (await download).path();
+		const csv = readFileSync(file, "utf8");
+		const fixRow = csv
+			.split("\r\n")
+			.find(
+				(line) => line.includes(FIXTURE_APP) && line.includes("1.0.1"),
+			);
+		expect(fixRow, csv).toContain(ADVISORY_ID);
+		expect(csv).not.toContain("fixtureapp2");
+
+		// Leave the second app where the other specs expect it.
+		await installFixture(page, "1.0.0", {
+			appId: "fixtureapp2",
+			allowDowngrade: true,
+		});
+	});
+
 	// @e2e audit-trail::a-non-admin-cannot-read-the-security-report
 	test("a non-admin gets 403 from the security report", async ({ baseURL }) => {
 		await occ("user:delete", "report-e2e-user");
@@ -153,6 +212,9 @@ test.describe("security updates in the history and the report", () => {
 			httpCredentials: {
 				username: "report-e2e-user",
 				password: "reportUserPass123",
+				// Nextcloud answers an unauthenticated OCS call with a 401 that
+				// carries no Basic challenge, so the credentials must go up front.
+				send: "always",
 			},
 		});
 		try {

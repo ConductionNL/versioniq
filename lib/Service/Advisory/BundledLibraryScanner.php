@@ -39,7 +39,7 @@ class BundledLibraryScanner {
 	 * The libraries the app bundles, and how many listed packages were left
 	 * out (development-only packages and branch versions OSV cannot match).
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 * @return array{manifest: ?string, libraries: list<array{name: string, version: string}>, skipped: int}
 	 */
 	public function scan(string $appId): array {
@@ -69,7 +69,7 @@ class BundledLibraryScanner {
 	 * object with `packages` and `dev-package-names`) and the Composer 1
 	 * layout (a plain list of packages). An unreadable body lists nothing.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 * @return array{libraries: list<array{name: string, version: string}>, skipped: int}
 	 */
 	public function parse(string $raw): array {
@@ -90,7 +90,6 @@ class BundledLibraryScanner {
 		if (!is_array($packages)) {
 			return ['libraries' => [], 'skipped' => 0];
 		}
-		/** @var list<string> $devList */
 		$devList = is_array($devNames) ? array_values(array_filter($devNames, is_string(...))) : [];
 
 		return $this->collect($packages, array_fill_keys($devList, true));
@@ -104,7 +103,6 @@ class BundledLibraryScanner {
 	private function collect(array $packages, array $devNames): array {
 		$libraries = [];
 		$skipped = 0;
-		/** @var array<array-key, mixed> $package */
 		foreach (array_filter($packages, is_array(...)) as $package) {
 			$name = self::text($package, 'name');
 			$version = self::text($package, 'version');

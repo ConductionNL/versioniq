@@ -23,6 +23,9 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,12 +41,11 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * logger, last-known-good record) are compared, case by case as JSON text,
  * with fixtures/install-finalizer.golden.json. Set RECORD_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\Versioniq\Service\Installer\InstallFinalizer
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Lkg\Lkg
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\InstallFinalizer::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Lkg\Lkg::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
 final class InstallFinalizerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/install-finalizer.golden.json';
 
@@ -219,14 +221,56 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	}
 
 	/**
+	 * migration-safety "Success updates the record": a finalize that completes
+	 * records the installed version with the time and the source it came from.
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md
+	 */
+	public function testASuccessfulFinalizeRecordsTheVersionTheTimeAndTheSource(): void {
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.5.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => 'github:acme/someapp', 'previous' => '2.4.0', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => null, 'noChild' => true,
+		]);
+
+		self::assertSame('someapp', $outcome['returned']);
+		self::assertSame('2.5.0', $this->writtenLkg?->version);
+		self::assertSame('2026-11-03T12:34:56+00:00', $this->writtenLkg?->recordedAt);
+		self::assertSame('github:acme/someapp', $this->writtenLkg?->sourceId);
+	}
+
+	/**
+	 * migration-safety "Failure preserves the record": an install that fails
+	 * before it completes writes no record, so the stored one still names the
+	 * version that was running.
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md
+	 */
+	public function testAFailedFinalizeLeavesTheStoredRecordAlone(): void {
+		$this->storedLkg = new Lkg('2.5.0', '2026-10-01T08:00:00+00:00', 'github:acme/someapp');
+		$outcome = $this->runCase([
+			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.6.0'], 'enabled' => 'yes',
+			'output' => false, 'sourceId' => 'github:acme/someapp', 'previous' => '2.5.0', 'appVersion' => '1.9.0',
+			'appInfo' => ['types' => []], 'throwAt' => 'migrate', 'noChild' => true,
+		]);
+
+		self::assertSame('migration failed', $outcome['threw']);
+		self::assertNull($this->writtenLkg);
+		self::assertSame('2.5.0', $this->storedLkg->version);
+		foreach ($outcome['calls'] as $call) {
+			self::assertNotSame('lkg.set', $call[0]);
+		}
+	}
+
+	/**
 	 * An install over a disabled app, or over an app enabled for one group,
 	 * writes back exactly the `enabled` value it was handed — the previous one
 	 * the installers read before the install (retro-enabled-state-and-unattended-tokens
 	 * task 2.1; version-management "Install Specific Version").
 	 *
-	 * @dataProvider previousEnabledValues
-	 * @spec openspec/changes/retro-enabled-state-and-unattended-tokens/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-retro-enabled-state-and-unattended-tokens/specs/version-management/spec.md
 	 */
+	#[DataProvider('previousEnabledValues')]
 	public function testTheFinalizeWritesThePreviousEnabledValue(string $previousEnabled): void {
 		$outcome = $this->runCase([
 			'path' => 'plain', 'info' => ['id' => 'someapp', 'version' => '2.0.0'], 'enabled' => $previousEnabled,
@@ -270,7 +314,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	 * Versioniq's own install updates what it last saw, so the hourly check
 	 * never records it again (audit-external-changes).
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testASuccessfulInstallIsRememberedAsSeen(): void {
 		$seen = $this->createMock(SeenStateStore::class);
@@ -289,7 +333,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	 * A seen state that cannot be written does not fail the install that
 	 * already succeeded; it is logged.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testASeenStateThatCannotBeWrittenIsLoggedNotFatal(): void {
 		$seen = $this->createMock(SeenStateStore::class);
@@ -309,7 +353,7 @@ final class InstallFinalizerGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAFailedInstallIsNotRememberedAsSeen(): void {
 		$seen = $this->createMock(SeenStateStore::class);

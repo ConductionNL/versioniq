@@ -4,7 +4,7 @@
 // How the History tab names an audit entry's operation
 // (sources-trust-audit-and-offline-feed 1.2). The trusted-source entries
 // carry the pattern as their message; an unknown operation shows as stored.
-// @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+// @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
 import { t } from '@nextcloud/l10n'
 
 type OperationEntry = {
@@ -18,7 +18,7 @@ type OperationEntry = {
  *
  * @param pattern the stored pattern
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
  */
 export function displayPattern (pattern: string): string {
 	return pattern.trim().replace(/\/\*$/, '').replace(/\/$/, '')
@@ -41,7 +41,7 @@ const OPERATION_LABELS = new Map<string, (pattern: string) => string>([
  *
  * @param entry the audit entry
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
  */
 export function operationLabel (entry: OperationEntry): string {
 	const label = OPERATION_LABELS.get(entry.operation)
@@ -54,7 +54,7 @@ export function operationLabel (entry: OperationEntry): string {
  *
  * @param entry the audit entry
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
  */
 export function labelCarriesMessage (entry: OperationEntry): boolean {
 	return entry.operation === 'trust_source' || entry.operation === 'untrust_source'

@@ -7,7 +7,7 @@
 	<description>> ⚠️ **Active development — not for production use yet.** This app is under active development. Although it may carry a stable release status, **please do not use it in production environments before 12 June 2026.** See [conduction.nl/apps](https://conduction.nl/apps) for release planning and what this app does.
 
 Versioniq gives Nextcloud administrators the ability to roll back apps to previous versions or install specific newer versions. Essential for debugging, testing compatibility, and recovering from broken updates.</description>
-	<version>1.7.0-dev.0</version>
+	<version>1.7.0-dev.1</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://conduction.nl">Conduction B.V.</author>
 	<namespace>Versioniq</namespace>
@@ -15,10 +15,11 @@ Versioniq gives Nextcloud administrators the ability to roll back apps to previo
 	<bugs>https://github.com/ConductionNL/versioniq/issues</bugs>
 	<repository>https://github.com/ConductionNL/versioniq</repository>
 	<dependencies>
-		<!-- Floor raised 31 -> 32 with the fleet. composer.json requires php ^8.3
+		<!-- Floor raised 31 -> 32 with the fleet. composer.json requires php ^8.4
 		     and nextcloud/ocp dev-master, so this app has never been analysed
 		     against the NC 31 API surface — the 31 claim was advertised and
 		     backed by nothing. Every core Conduction app declares 32-34. -->
+		<php min-version="8.4"/>
 		<nextcloud min-version="32" max-version="35"/>
 	</dependencies>
 	<background-jobs>
@@ -112,13 +113,12 @@ Versioniq gives Nextcloud administrators the ability to roll back apps to previo
 			-->
 			<step>OCA\Versioniq\Repair\RemoveRetiredCronJobs</step>
 			<!--
-				The App Store payload cache used to be EAGER app config, which
-				Nextcloud preloads on every request of every app (36 MB, ~300 ms
-				per request, measured 2026-10-06). The code now writes it lazy;
-				this flips the rows already stored. After MigrateAppConfigKeys,
-				which copies keys across eagerly.
+				The App Store payload cache used to live in app config (eager,
+				then lazy; ~18 MB loaded as one blob, part of a 512 MB cron OOM
+				on 24 Dec 2026). It now lives in app data; this deletes the old
+				rows. After MigrateAppConfigKeys, which copies keys across.
 			-->
-			<step>OCA\Versioniq\Repair\MarkPayloadCacheLazy</step>
+			<step>OCA\Versioniq\Repair\DropPayloadCacheConfig</step>
 		</post-migration>
 		<install>
 			<step>OCA\Versioniq\Repair\MigrateAppConfigKeys</step>
@@ -129,8 +129,8 @@ Versioniq gives Nextcloud administrators the ability to roll back apps to previo
 			     step exists for. -->
 			<step>OCA\Versioniq\Repair\MigrateSchemaApplicationId</step>
 			<!-- Same step as in <post-migration>: MigrateAppConfigKeys above
-			     copies any old payload rows eagerly. -->
-			<step>OCA\Versioniq\Repair\MarkPayloadCacheLazy</step>
+			     copies any old payload rows. -->
+			<step>OCA\Versioniq\Repair\DropPayloadCacheConfig</step>
 		</install>
 	</repair-steps>
 	<commands>
@@ -149,6 +149,7 @@ Versioniq gives Nextcloud administrators the ability to roll back apps to previo
 		<command>OCA\Versioniq\Command\ListInstances</command>
 		<command>OCA\Versioniq\Command\PromoteVersion</command>
 		<command>OCA\Versioniq\Command\SetChannel</command>
+		<command>OCA\Versioniq\Command\ClearAppStoreCache</command>
 	</commands>
 	<settings>
 		<admin>OCA\Versioniq\Settings\Admin</admin>

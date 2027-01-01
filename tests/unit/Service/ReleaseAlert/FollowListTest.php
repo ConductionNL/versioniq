@@ -20,15 +20,16 @@ use OCA\Versioniq\Service\ReleaseAlert\FollowList;
 use OCA\Versioniq\Service\ReleaseAlert\ReleaseAlertSettings;
 use OCA\Versioniq\Service\ReleaseAlert\ReleaseEventLog;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The follow list: stored entries, validation, the cap, audit, and the forge
  * scope announcing a followed App Store app.
  *
- * @covers \OCA\Versioniq\Service\ReleaseAlert\FollowList
- * @covers \OCA\Versioniq\Service\ReleaseAlert\ReleaseAlertSettings
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
  */
+#[CoversClass(\OCA\Versioniq\Service\ReleaseAlert\FollowList::class)]
+#[CoversClass(\OCA\Versioniq\Service\ReleaseAlert\ReleaseAlertSettings::class)]
 final class FollowListTest extends ReleaseAlertTestCase {
 	private function follows(): FollowList {
 		$time = $this->createMock(ITimeFactory::class);

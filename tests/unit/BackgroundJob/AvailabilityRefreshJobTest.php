@@ -17,21 +17,22 @@ use OCA\Versioniq\Service\ReleaseAlert\ReleaseNotifier;
 use OCA\Versioniq\Service\ReleaseAlert\ReleaseSweepRecorder;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\Versioniq\Service\ReleaseAlert\FollowList;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @spec openspec/specs/pending-updates/spec.md
- *
- * @uses \OCA\Versioniq\Service\ReleaseAlert\ReleaseSweepRecorder
- * @uses \OCA\Versioniq\Service\ReleaseAlert\ReleaseEventDetector
- * @uses \OCA\Versioniq\Service\ReleaseAlert\FollowList
  */
+#[UsesClass(\OCA\Versioniq\Service\ReleaseAlert\ReleaseSweepRecorder::class)]
+#[UsesClass(\OCA\Versioniq\Service\ReleaseAlert\ReleaseEventDetector::class)]
+#[UsesClass(\OCA\Versioniq\Service\ReleaseAlert\FollowList::class)]
 final class AvailabilityRefreshJobTest extends TestCase {
 	private function runJob(AvailabilityService $service, AvailabilityResultStore $store, ?LoggerInterface $logger = null, ?FollowList $follows = null): AvailabilityRefreshJob {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1_790_000_000);
 
+		$store->method('read')->willReturn(['updates' => [], 'checkedAt' => null, 'failedAt' => null, 'status' => null, 'errors' => []]);
 		$recorder = new ReleaseSweepRecorder($store, $this->createMock(ReleaseNotifier::class), $follows);
 		$job = new AvailabilityRefreshJob($time, $service, $recorder, $logger ?? $this->createMock(LoggerInterface::class));
 		$method = new \ReflectionMethod($job, 'run');
@@ -95,7 +96,7 @@ final class AvailabilityRefreshJobTest extends TestCase {
 	/**
 	 * releases-new-release-alerts D3: the followed apps reach the sweep.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-an-admin-follows-the-releases-of-an-app-that-is-not-installed
 	 */
 	public function testTheFollowedAppsReachTheSweep(): void {
 		$followed = [['appId' => 'forms', 'sourceId' => 'appstore', 'addedBy' => 'alice', 'addedAt' => '2026-11-14T10:00:00+00:00']];
@@ -150,6 +151,7 @@ final class AvailabilityRefreshJobTest extends TestCase {
 		$time->method('getTime')->willReturn(1_790_000_000);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-10-01T10:00:00+00:00'));
 
+		$store->method('read')->willReturn(['updates' => [], 'checkedAt' => null, 'failedAt' => null, 'status' => null, 'errors' => []]);
 		$recorder = new ReleaseSweepRecorder($store, $this->createMock(ReleaseNotifier::class));
 		$job = new AvailabilityRefreshJob($time, $service, $recorder, $logger, $proposals);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);

@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
  * `autoupdate.plan.checkedAt`. A snapshot that cannot be encoded keeps the
  * previous one, and `checkedAt: null` means no plan was ever worked out.
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  *
  * @psalm-api
  */
@@ -39,7 +39,7 @@ class AutoUpdatePlanStore {
 	 *
 	 * @param array<string, array<string, mixed>> $plans Per app id, its plan entry.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function save(array $plans, int $checkedAt): void {
 		try {
@@ -57,7 +57,7 @@ class AutoUpdatePlanStore {
 	 *
 	 * @return array{plans: array<string, mixed>, checkedAt: ?int}
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function read(): array {
 		try {

@@ -27,6 +27,8 @@ use OCP\IAppConfig;
  * audited as `settings`.
  *
  * @psalm-type KnownIssue = array{text: string, workaround: string, link: ?string, addedBy: string, addedAt: string}
+ *
+ * @psalm-api
  */
 class KnownIssueStore {
 	public const KEY_PREFIX = 'known_issues.';
@@ -45,7 +47,7 @@ class KnownIssueStore {
 	/**
 	 * Every admin note of an app, per version.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 * @return array<string, list<KnownIssue>>
 	 */
 	public function forApp(string $appId): array {
@@ -55,6 +57,7 @@ class KnownIssueStore {
 		}
 
 		$notes = [];
+		/** @var mixed $entries */
 		foreach ($decoded as $version => $entries) {
 			if (is_array($entries)) {
 				$notes[(string)$version] = array_values(array_filter($entries, static fn (mixed $entry): bool => is_array($entry) && is_string($entry['text'] ?? null)));
@@ -68,7 +71,7 @@ class KnownIssueStore {
 	/**
 	 * Record a known issue against a version.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 * @param array{appId: string, version: string, actor: string} $target The app, the version and the admin.
 	 * @param array<string, mixed> $issue `text`, and optionally `workaround` and an https `link`.
 	 * @return list<KnownIssue> The version's notes after the change.
@@ -91,7 +94,7 @@ class KnownIssueStore {
 	/**
 	 * Remove one known issue of a version by its position.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 * @param array{appId: string, version: string, actor: string} $target The app, the version and the admin.
 	 * @return list<KnownIssue> The version's notes after the change.
 	 * @throws InvalidArgumentException When the version has no note at that position.
@@ -119,18 +122,43 @@ class KnownIssueStore {
 	 * @return array{text: string, workaround: string, link: ?string}
 	 */
 	private static function validated(array $issue): array {
-		$text = is_string($issue['text'] ?? null) ? trim($issue['text']) : '';
-		$workaround = is_string($issue['workaround'] ?? null) ? trim($issue['workaround']) : '';
+		$text = self::trimmed(value: $issue['text'] ?? null);
+		$workaround = self::trimmed(value: $issue['workaround'] ?? null);
+		self::assertFits(text: $text, workaround: $workaround);
+
+		$link = self::trimmed(value: $issue['link'] ?? null);
+		self::assertHttpsOrEmpty(link: $link);
+
+		return ['text' => $text, 'workaround' => $workaround, 'link' => $link === '' ? null : $link];
+	}
+
+	/**
+	 * Refuses a known issue without a text, or with a text or workaround over the limit.
+	 *
+	 * @throws InvalidArgumentException When the text is empty or either field is too long.
+	 */
+	private static function assertFits(string $text, string $workaround): void {
 		if ($text === '' || mb_strlen($text) > self::MAX_TEXT || mb_strlen($workaround) > self::MAX_TEXT) {
 			throw new InvalidArgumentException('A known issue needs a text, and text and workaround are at most 500 characters.');
 		}
+	}
 
-		$link = is_string($issue['link'] ?? null) ? trim($issue['link']) : '';
+	/**
+	 * Refuses a link that is given but is not a well-formed https address.
+	 *
+	 * @throws InvalidArgumentException When the link is not https.
+	 */
+	private static function assertHttpsOrEmpty(string $link): void {
 		if ($link !== '' && (filter_var($link, FILTER_VALIDATE_URL) === false || strtolower((string)parse_url($link, PHP_URL_SCHEME)) !== 'https')) {
 			throw new InvalidArgumentException('The link of a known issue must be an https address.');
 		}
+	}
 
-		return ['text' => $text, 'workaround' => $workaround, 'link' => $link === '' ? null : $link];
+	/**
+	 * The value trimmed when it is a string, else empty.
+	 */
+	private static function trimmed(mixed $value): string {
+		return is_string($value) ? trim($value) : '';
 	}
 
 	/**
@@ -140,19 +168,54 @@ class KnownIssueStore {
 	 * @return array<string, list<KnownIssue>>
 	 */
 	private static function capped(array $notes): array {
-		$all = [];
-		foreach ($notes as $version => $entries) {
-			foreach ($entries as $position => $entry) {
-				$all[] = ['version' => (string)$version, 'position' => $position, 'addedAt' => $entry['addedAt']];
-			}
-		}
-		usort($all, static fn (array $a, array $b): int => strcmp($a['addedAt'], $b['addedAt']));
-
-		foreach (array_slice($all, 0, max(0, count($all) - self::MAX_PER_APP)) as $oldest) {
+		foreach (array_slice(self::oldestFirst($notes), 0, max(0, self::countNotes($notes) - self::MAX_PER_APP)) as $oldest) {
 			unset($notes[$oldest['version']][$oldest['position']]);
 		}
 
-		return array_filter(array_map('array_values', $notes));
+		return array_filter(
+			array_map(
+				/**
+				 * @param array<int, KnownIssue> $entries
+				 * @return list<KnownIssue>
+				 */
+				static fn (array $entries): array => array_values($entries),
+				$notes
+			)
+		);
+	}
+
+	/**
+	 * The number of notes over all versions.
+	 *
+	 * @param array<string, list<KnownIssue>> $notes
+	 */
+	private static function countNotes(array $notes): int {
+		return array_sum(array_map('count', $notes));
+	}
+
+	/**
+	 * Every note's place (version and position), the oldest added first.
+	 *
+	 * @param array<string, list<KnownIssue>> $notes
+	 * @return list<array{version: string, position: int, addedAt: string}>
+	 */
+	private static function oldestFirst(array $notes): array {
+		$all = [];
+		foreach ($notes as $version => $entries) {
+			foreach ($entries as $position => $entry) {
+				$all[] = ['version' => $version, 'position' => $position, 'addedAt' => $entry['addedAt']];
+			}
+		}
+		usort(
+			$all,
+			/**
+			 * @param array{version: string, position: int, addedAt: string} $a
+			 * @param array{version: string, position: int, addedAt: string} $b
+			 */
+			static fn (array $a, array $b): int => strcmp($a['addedAt'], $b['addedAt'])
+		);
+
+		return $all;
 	}
 
 	/**

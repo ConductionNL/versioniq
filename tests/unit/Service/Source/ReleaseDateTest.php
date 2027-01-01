@@ -10,15 +10,17 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use OCA\Versioniq\Service\Source\ReleaseDate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Release timestamps normalised to UTC, and everything that is not an ISO
  * 8601 date-time with a zone refused.
  *
- * @covers \OCA\Versioniq\Service\Source\ReleaseDate
- * @spec openspec/changes/releases-version-facts/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/tasks.md#task-1.1
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\ReleaseDate::class)]
 final class ReleaseDateTest extends TestCase {
 	/**
 	 * @return iterable<string, array{0: mixed, 1: ?string}>
@@ -34,9 +36,7 @@ final class ReleaseDateTest extends TestCase {
 		yield 'shaped like a date but no date' => ['2026-13-45T25:99Z', null];
 	}
 
-	/**
-	 * @dataProvider values
-	 */
+	#[DataProvider('values')]
 	public function testNormalize(mixed $value, ?string $expected): void {
 		$this->assertSame($expected, ReleaseDate::normalize($value));
 	}

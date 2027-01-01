@@ -17,6 +17,8 @@ use OCA\Versioniq\Service\ReleaseAlert\ReleaseAlertSettings;
  * What the Alerts tab's routes work with (releases-new-release-alerts, design
  * D2, D3 and D5): the release alert settings with the follow list, and the
  * webhook targets. Held together so AlertController keeps four collaborators.
+ *
+ * @psalm-api
  */
 final class AlertServices {
 	public function __construct(

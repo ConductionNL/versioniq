@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * report, and a Codeberg request hands over nothing. The report service is the
  * real one, so this covers the wiring and the mapping together.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
  */
 final class ForgeReleaseSourceConnectionReportTest extends TestCase {
 	use BuildsByParameterName;

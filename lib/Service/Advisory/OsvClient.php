@@ -53,7 +53,7 @@ class OsvClient {
 	private array $limits = ['deadline' => 0.0, 'maxCalls' => 0];
 
 	/** What the resolve step of the check in progress has gathered so far. */
-	/** @var array{distinct: array<string, array{name: string, version: string}>, records: array<string, array<array-key, mixed>|string>, findings: array<string, list<array<string, mixed>>>, unchecked: list<string>, error: ?string} */
+	/** @var array{distinct: array<string, array{name: string, version: string}>, records: array<string, array<array-key, mixed>|string>, findings: array<string, list<array{package: string, version: string, id: string, cveIds: list<string>, severity: string, summary: string, fixedIn: ?string, url: string, malicious: bool}>>, unchecked: list<string>, error: ?string} */
 	private array $run = ['distinct' => [], 'records' => [], 'findings' => [], 'unchecked' => [], 'error' => null];
 
 	/** The advisory ids per library key the batch query of the check in progress found so far. */
@@ -74,7 +74,7 @@ class OsvClient {
 	 * or the detail-call cap), so the caller can say so instead of reading
 	 * them as clean. `error` is why the run stopped early, or null.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 * @param list<array{name: string, version: string}> $libraries
 	 * @return array{findings: array<string, list<array{package: string, version: string, id: string, cveIds: list<string>, severity: string, summary: string, fixedIn: ?string, url: string, malicious: bool}>>, unchecked: list<string>, asked: int, error: ?string}
 	 */
@@ -94,7 +94,7 @@ class OsvClient {
 	/**
 	 * The API base: the stored https override, else the public OSV API.
 	 *
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 */
 	public function apiBase(): string {
 		$stored = rtrim(trim($this->appConfig->getValueString(Application::APP_ID, InstanceSettings::KEY_OSV_API_BASE, '')), '/');
@@ -484,7 +484,7 @@ class OsvClient {
 	 * The key a library's findings are stored under.
 	 *
 	 * @param array{name: string, version: string} $library
-	 * @spec openspec/changes/advisories-bundled-libraries
+	 * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 	 */
 	public static function key(array $library): string {
 		return $library['name'] . '@' . $library['version'];

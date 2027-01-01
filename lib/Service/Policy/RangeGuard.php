@@ -20,7 +20,7 @@ use OCA\Versioniq\Service\AutoUpdate\CandidateSelector;
  * says so ("Also hold manual installs to this level"). Nextcloud's own
  * updater is not held: that needs core changes.
  *
- * @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
  * @psalm-api
  */
 class RangeGuard {
@@ -36,7 +36,7 @@ class RangeGuard {
 	 * policy holds manual installs, the target is newer than installed, and it
 	 * is outside the level. A downgrade is left to the downgrade guard.
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
 	 */
 	public function refusingLevel(string $appId, string $installedVersion, string $targetVersion): ?string {
 		$policy = $this->policyStore->get($appId);
@@ -54,7 +54,7 @@ class RangeGuard {
 	/**
 	 * Record an install that went ahead outside the level on an explicit override.
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
 	 */
 	public function recordOverride(string $actorUid, string $appId, string $level, AuditedVersions $versions): void {
 		$this->auditLogger->record(

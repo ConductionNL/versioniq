@@ -15,7 +15,7 @@ namespace OCA\Versioniq\Service\Instance;
  * How one promotion runs: the acknowledgements the admin gave, the version
  * they saw and whether only to check (install-multi-instance-promotion design D6, D7).
  *
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
  */
 final class PromotionOptions {
 	/**

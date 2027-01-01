@@ -61,6 +61,7 @@ use OCP\ITempManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use phpseclib3\File\X509;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -73,7 +74,7 @@ use ReflectionMethod;
  * An upgrade dry run carries the database changes the target will make; a
  * real install and a downgrade do not, and building it writes nothing.
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
 final class InstallerDryRunSideEffectsTest extends TestCase {
 	use BuildsByParameterName;
@@ -201,9 +202,9 @@ final class InstallerDryRunSideEffectsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider signedDryRunCases
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-a-dry-run-validates-the-package-like-a-real-install
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-a-dry-run-validates-the-package-like-a-real-install
 	 */
+	#[DataProvider('signedDryRunCases')]
 	public function testASignedDryRunValidatesTheUnpackedPackageAndChangesNothing(bool $compatible, ?string $dependencyError, ?string $expectedError): void {
 		if (!InstallerGoldenSupport::isUnitOnly()) {
 			$this->markTestSkipped('Runs on the unit-only bootstrap, whose archive and X509 classes and server container it controls.');
@@ -223,7 +224,7 @@ final class InstallerDryRunSideEffectsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function testASignedDryRunRunsTheChecksOnTheUnpackedPackage(): void {
 		if (!InstallerGoldenSupport::isUnitOnly()) {

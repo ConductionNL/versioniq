@@ -52,7 +52,7 @@ final class ExternalInstallRun {
 	/**
 	 * Whether the requested version is newer than the installed one.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 */
 	public function isUpgrade(): bool {
 		return $this->installedVersion !== '' && version_compare($this->request->version, $this->installedVersion, '>');

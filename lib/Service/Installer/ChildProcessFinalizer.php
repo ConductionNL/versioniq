@@ -183,7 +183,7 @@ class ChildProcessFinalizer {
 		}
 		[$appId, $appPath, $enabled, $sourceId] = array_pad($args, 4, '');
 		if (!self::namesAnApp($appId, $appPath)) {
-			echo self::RESULT_PREFIX . json_encode(['ok' => false, 'message' => 'Bad arguments for the finalize child process.']) . "\n";
+			self::report(['ok' => false, 'message' => 'Bad arguments for the finalize child process.']);
 
 			return 2;
 		}
@@ -192,12 +192,12 @@ class ChildProcessFinalizer {
 			$info = self::appInfoOf($appId, $appPath);
 			Server::get(InstallFinalizer::class)->finalize($appPath, $info, $enabled, null, $sourceId !== '' ? $sourceId : 'appstore');
 		} catch (\Throwable $e) {
-			echo self::RESULT_PREFIX . json_encode(['ok' => false, 'class' => get_class($e), 'message' => $e->getMessage()], JSON_UNESCAPED_SLASHES) . "\n";
+			self::report(['ok' => false, 'class' => get_class($e), 'message' => $e->getMessage()], JSON_UNESCAPED_SLASHES);
 
 			return 1;
 		}
 
-		echo self::RESULT_PREFIX . json_encode(['ok' => true, 'appId' => $appId]) . "\n";
+		self::report(['ok' => true, 'appId' => $appId]);
 
 		return 0;
 	}
@@ -218,7 +218,7 @@ class ChildProcessFinalizer {
 	 */
 	private static function appInfoOf(string $appId, string $appPath): array {
 		$info = Server::get(IAppManager::class)->getAppInfoByPath($appPath . '/appinfo/info.xml');
-		if (!is_array($info) || ($info['id'] ?? null) !== $appId) {
+		if (!is_array($info) || $info['id'] !== $appId) {
 			throw new Exception('appinfo/info.xml of ' . $appId . ' could not be read in the child process.');
 		}
 
@@ -238,12 +238,12 @@ class ChildProcessFinalizer {
 		try {
 			Server::get(InstallFinalizer::class);
 		} catch (\Throwable $e) {
-			echo self::RESULT_PREFIX . json_encode(['ok' => false, 'class' => get_class($e), 'message' => $e->getMessage()], JSON_UNESCAPED_SLASHES) . "\n";
+			self::report(['ok' => false, 'class' => get_class($e), 'message' => $e->getMessage()], JSON_UNESCAPED_SLASHES);
 
 			return 1;
 		}
 
-		echo self::RESULT_PREFIX . json_encode(['ok' => true, 'probe' => true]) . "\n";
+		self::report(['ok' => true, 'probe' => true]);
 
 		return 0;
 	}
@@ -338,10 +338,28 @@ class ChildProcessFinalizer {
 	}
 
 	/**
+	 * Writes one result line on the child's standard output, where the parent reads it.
+	 * It is a line of JSON for a process, not a page, so HTML escaping does not apply.
+	 *
+	 * @param array<string, mixed> $result
+	 * @param int $flags The json_encode flags.
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md
+	 * @psalm-suppress TaintedHtml
+	 * @psalm-suppress TaintedTextWithQuotes
+	 */
+	private static function report(array $result, int $flags = 0): void {
+		echo self::RESULT_PREFIX . (string)json_encode($result, $flags) . "\n";
+	}
+
+	/**
 	 * Starts the child and waits for it; null when it could not be started.
+	 *
+	 * The command is the PHP binary, the occ-style entry script and arguments this class built, started without a shell.
 	 *
 	 * @param list<string> $command
 	 * @return ?array{exitCode: int, stdout: string, stderr: string}
+	 * @psalm-suppress TaintedShell
 	 */
 	private static function runChild(array $command, string $stderrFile): ?array {
 		$env = getenv();
@@ -510,8 +528,12 @@ class ChildProcessFinalizer {
 
 	/**
 	 * The PHP CLI binary for the child, or null when none can be started.
+	 *
+	 * Protected so a test can stand in for a host without a PHP CLI binary.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
-	private function phpBinary(): ?string {
+	protected function phpBinary(): ?string {
 		if (!function_exists('proc_open')) {
 			return null;
 		}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Update all lists the apps with an update, leaves pinned apps unticked with
 // the reason, starts the run with the ticked ones and shows each outcome.
-// @spec openspec/changes/install-one-click-updates/specs/version-management/spec.md
+// @spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 

@@ -18,6 +18,7 @@ use OCA\Versioniq\Service\InstallerService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -25,10 +26,9 @@ use PHPUnit\Framework\TestCase;
  * Versioniq's assistant tools: five read-only descriptors, admin only, each
  * answering from the stored snapshots and services (admin-mcp-assistant).
  *
- * @covers \OCA\Versioniq\Mcp\VersioniqToolProvider
- *
- * @spec openspec/changes/admin-mcp-assistant/specs/assistant-tools/spec.md
+ * @spec openspec/changes/archive/2026-11-24-admin-mcp-assistant/specs/assistant-tools/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Mcp\VersioniqToolProvider::class)]
 final class VersioniqToolProviderTest extends TestCase {
 
 	private InstallerService&MockObject $installer;
@@ -55,7 +55,7 @@ final class VersioniqToolProviderTest extends TestCase {
 			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('alice');
 			$session->method('getUser')->willReturn($user);
-			$groups->method('isAdmin')->with('alice')->willReturn($admin);
+			$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 		}
 
 		return new VersioniqToolProvider($this->installer, $this->advisories, $this->availability, $session, $groups);
@@ -120,6 +120,8 @@ final class VersioniqToolProviderTest extends TestCase {
 	/**
 	 * A user who is not an admin, or no session, is offered nothing and every
 	 * call is refused before any service is read.
+	 *
+	 * @spec openspec/specs/assistant-tools/spec.md#scenario-a-non-admin-gets-nothing
 	 */
 	public function testANonAdminIsOfferedNothingAndRefusedBeforeAnyRead(): void {
 		foreach ([false, null] as $admin) {

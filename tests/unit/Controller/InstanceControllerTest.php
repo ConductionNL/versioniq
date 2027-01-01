@@ -36,20 +36,21 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The connection endpoints: admin-only, password-confirmed writes, no password in any
  * response, one audit row per change (install-multi-instance-promotion task 1.2).
- *
- * @covers \OCA\Versioniq\Controller\InstanceController
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnectionStore
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnection
- * @uses \OCA\Versioniq\Service\Instance\PromotionRefusal
- * @uses \OCA\Versioniq\Service\Instance\PromotionOptions
- * @uses \OCA\Versioniq\Service\Instance\RemoteInstanceReader
  */
+#[CoversClass(\OCA\Versioniq\Controller\InstanceController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnectionStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnection::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\PromotionRefusal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\PromotionOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\RemoteInstanceReader::class)]
 final class InstanceControllerTest extends TestCase {
 
 	/** @var array<string, string> */
@@ -98,7 +99,10 @@ final class InstanceControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(function (string $uid) use ($admin): bool {
+			$this->assertSame('alice', $uid);
+			return $admin;
+		});
 
 		return new InstanceController('versioniq', $this->createMock(IRequest::class), $this->store(), $audit, $groups, $session, $manifest, $reader, $promotions);
 	}
@@ -107,6 +111,11 @@ final class InstanceControllerTest extends TestCase {
 		return $controller->create($id, 'Acceptance', 'acceptance', 1, 'https://acc.example.org', 'versioniq-reader', $password);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testANonAdminIsRefusedEverywhereAndNothingChanges(): void {
 		$controller = $this->controller(admin: false);
 
@@ -118,6 +127,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame([], $this->audits);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testNoResponseCarriesThePassword(): void {
 		$controller = $this->controller();
 		$created = $this->add($controller);
@@ -137,6 +151,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame(['name' => '', 'stage' => '', 'order' => 0], $listed->getData()['self']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testEveryChangeWritesOneAuditRow(): void {
 		$controller = $this->controller();
 		$this->add($controller);
@@ -161,6 +180,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame([], $this->config);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testRefusalsAreNotAudited(): void {
 		$controller = $this->controller();
 
@@ -174,6 +198,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertCount(1, $this->audits, 'only the one successful add');
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+	 *
+	 * @return void
+	 */
 	public function testWritesNeedPasswordConfirmation(): void {
 		foreach (['create', 'update', 'destroy'] as $method) {
 			self::assertCount(1, (new ReflectionMethod(InstanceController::class, $method))->getAttributes(PasswordConfirmationRequired::class), $method);
@@ -181,6 +210,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertCount(0, (new ReflectionMethod(InstanceController::class, 'index'))->getAttributes(PasswordConfirmationRequired::class));
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-every-versioniq-serves-a-read-only-manifest-of-its-apps
+	 *
+	 * @return void
+	 */
 	public function testTheManifestIsForAdminsOnly(): void {
 		$builder = $this->createMock(ManifestBuilder::class);
 		$builder->expects(self::never())->method('build');
@@ -188,6 +222,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame(403, $this->controller(admin: false, manifest: $builder)->manifest()->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-every-versioniq-serves-a-read-only-manifest-of-its-apps
+	 *
+	 * @return void
+	 */
 	public function testAnAdminGetsTheManifest(): void {
 		$manifest = ['instanceName' => 'Test', 'stage' => 'test', 'serverVersion' => '32.0.1', 'versioniqVersion' => '1.9.0', 'apps' => []];
 		$builder = $this->createMock(ManifestBuilder::class);
@@ -199,6 +238,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame($manifest, $response->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-every-versioniq-serves-a-read-only-manifest-of-its-apps
+	 *
+	 * @return void
+	 */
 	public function testWithoutABuilderTheManifestIsUnavailable(): void {
 		self::assertSame(503, $this->controller()->manifest()->getStatus());
 	}
@@ -223,12 +267,22 @@ final class InstanceControllerTest extends TestCase {
 		return $reader;
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testRefreshIsForAdminsOnly(): void {
 		$reads = [];
 		self::assertSame(403, $this->controller(admin: false, reader: $this->reader([], $reads))->refresh()->getStatus());
 		self::assertSame([], $reads);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testOneFailingConnectionDoesNotStopTheOthersOnRefresh(): void {
 		$reads = [];
 		$controller = $this->controller(reader: $this->reader(['acceptance'], $reads));
@@ -247,6 +301,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertNull($byId['test']['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testSavingAConnectionReadsItsManifestOnceAndShowsTheResult(): void {
 		$reads = [];
 		$controller = $this->controller(reader: $this->reader([], $reads));
@@ -260,6 +319,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame(['acceptance' => 1], $reads);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+	 *
+	 * @return void
+	 */
 	public function testWithoutAReaderRefreshIsUnavailableAndListsCarryNoRemote(): void {
 		$controller = $this->controller();
 		$this->add($controller);
@@ -268,6 +332,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertArrayNotHasKey('remote', $controller->index()->getData()['instances'][0]);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testPromotionIsForAdminsOnly(): void {
 		$promotions = $this->createMock(PromotionService::class);
 		$promotions->expects(self::never())->method('promote');
@@ -281,11 +350,21 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame(403, $controller->promotionPlan('openregister', 'acceptance')->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testPromotionIsPasswordConfirmedAndThePlanIsNot(): void {
 		self::assertNotEmpty((new ReflectionMethod(InstanceController::class, 'promote'))->getAttributes(\OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired::class));
 		self::assertEmpty((new ReflectionMethod(InstanceController::class, 'promotionPlan'))->getAttributes(\OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired::class));
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 *
+	 * @return void
+	 */
 	public function testAWaitingPeriodNotMetAnswers409WithTheDaysLeft(): void {
 		$promotions = $this->createMock(PromotionService::class);
 		$promotions->expects(self::once())->method('promote')
@@ -299,6 +378,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame('9 days are left in the waiting period of 14 days.', $response->getData()['message']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testTheOverrideAndDowngradeArePassedThroughAndAnEmptyVersionTakesWhatRunsNow(): void {
 		$promotions = $this->createMock(PromotionService::class);
 		$promotions->expects(self::once())->method('promote')
@@ -311,6 +395,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame('2.3.0', $response->getData()['previousVersion']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testThePlanAnswersTheRefusalsStatusAndCode(): void {
 		$promotions = $this->createMock(PromotionService::class);
 		$promotions->method('plan')->willReturn(new PromotionRefusal('unknown_connection', 404, 'No connection named staging.'));
@@ -321,6 +410,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame(['code' => 'unknown_connection', 'message' => 'No connection named staging.'], $response->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testThePlanIsAnsweredAsIs(): void {
 		$plan = ['appId' => 'openregister', 'version' => '2.4.1', 'direction' => 'upgrade', 'daysLeft' => 0, 'waitMet' => true];
 		$promotions = $this->createMock(PromotionService::class);
@@ -332,6 +426,11 @@ final class InstanceControllerTest extends TestCase {
 		self::assertSame($plan, $response->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testWithoutPromotionsBothRoutesAreUnavailable(): void {
 		$controller = $this->controller();
 

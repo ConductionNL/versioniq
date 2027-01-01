@@ -67,7 +67,7 @@ class NextcloudAdvisoryFeed {
 
 	/**
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function __construct(
 		// Its connection report tells integriq how much of the feed a check read.
@@ -94,7 +94,7 @@ class NextcloudAdvisoryFeed {
 	 * scheduled job, so this is never on a page request.
 	 *
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>, error: ?string}
 	 */
 	public function fetchAll(): array {
@@ -104,7 +104,7 @@ class NextcloudAdvisoryFeed {
 	/**
 	 * Every advisory of the feed address, page by page; see {@see self::fetchAll()}.
 	 *
-	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>>, error: ?string}
+	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>, error: ?string}
 	 */
 	private function fetchRemote(): array {
 		$client = $this->http->clientService->newClient();
@@ -185,7 +185,6 @@ class NextcloudAdvisoryFeed {
 	 */
 	private function collect(FeedCollection $collected, array $records): int {
 		$fresh = 0;
-		/** @var array<array-key, mixed> $record */
 		foreach (array_filter($records, is_array(...)) as $record) {
 			/** @var mixed $ghsa */
 			$ghsa = $record['ghsa_id'] ?? null;
@@ -245,7 +244,7 @@ class NextcloudAdvisoryFeed {
 		if (!is_array($package) || !is_string($package['name'] ?? null)) {
 			return null;
 		}
-		$target = $this->packageMap->resolve((string)$package['name']);
+		$target = $this->packageMap->resolve($package['name']);
 		if ($target === null) {
 			return null;
 		}
@@ -253,8 +252,8 @@ class NextcloudAdvisoryFeed {
 
 		return [
 			'target' => $target,
-			'affected' => $this->splitList(is_string($vulnerability['vulnerable_version_range'] ?? null) ? (string)$vulnerability['vulnerable_version_range'] : ''),
-			'patched' => $this->splitList(is_string($vulnerability['patched_versions'] ?? null) ? (string)$vulnerability['patched_versions'] : ''),
+			'affected' => $this->splitList(is_string($vulnerability['vulnerable_version_range'] ?? null) ? $vulnerability['vulnerable_version_range'] : ''),
+			'patched' => $this->splitList(is_string($vulnerability['patched_versions'] ?? null) ? $vulnerability['patched_versions'] : ''),
 		];
 	}
 
@@ -268,7 +267,7 @@ class NextcloudAdvisoryFeed {
 		return [
 			'id' => $ghsa,
 			'severity' => AdvisorySeverity::normalize($record['severity'] ?? null),
-			'summary' => is_string($record['summary'] ?? null) ? (string)$record['summary'] : '',
+			'summary' => is_string($record['summary'] ?? null) ? $record['summary'] : '',
 		] + AdvisoryReferences::from($record);
 	}
 
@@ -351,7 +350,7 @@ class NextcloudAdvisoryFeed {
 	/**
 	 * Whether advisories are read from the imported copy rather than the feed address.
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 	 */
 	public function usesLocalCopy(): bool {
 		return $this->config->getValueString(Application::APP_ID, self::CONFIG_FEED_SOURCE, self::SOURCE_REMOTE) === self::SOURCE_LOCAL;
@@ -361,8 +360,8 @@ class NextcloudAdvisoryFeed {
 	 * Every advisory of the imported copy, grouped like the feed's, with no
 	 * network request. No copy is an error, not "no advisories".
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
-	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>}>>, error: ?string}
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>, error: ?string}
 	 */
 	private function fetchLocal(): array {
 		$records = $this->localCopy?->records();
@@ -391,7 +390,7 @@ class NextcloudAdvisoryFeed {
 	 * into "no advisories", which is the exact absence-reads-as-reassurance
 	 * failure this whole feature keeps hitting.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 * @param array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>> $collected
 	 * @param int $read How many advisories were read before the failure.
 	 * @return array{advisories: array<string, list<array{id: string, severity: string, summary: string, affected: list<string>, firstPatchedVersion: ?string, patchedVersions: list<string>, cveIds?: list<string>, publishedAt?: ?string, url?: ?string}>>, error: string}

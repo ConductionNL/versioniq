@@ -20,6 +20,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -27,7 +28,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 final class InstallVersionTest extends TestCase {
 	public function testSelfManagementIsRefusedWithoutCallingInstallAppVersion(): void {
 		$installer = $this->createMock(InstallerService::class);
-		$installer->method('isManageableApp')->with('versioniq')->willReturn(false);
+		$installer->expects(self::atLeastOnce())->method('isManageableApp')->with('versioniq')->willReturn(false);
 		$installer->expects(self::never())->method('installAppVersion');
 
 		$tester = new CommandTester(new InstallVersion($installer));
@@ -80,6 +81,29 @@ final class InstallVersionTest extends TestCase {
 
 		self::assertSame(0, $exitCode);
 		self::assertStringContainsString('2.3.0', $tester->getDisplay());
+	}
+
+	public function testAMessageThatIsNotTextPrintsTheFallbackInsteadOfArray(): void {
+		$installer = $this->createMock(InstallerService::class);
+		$installer->method('isManageableApp')->willReturn(true);
+		$installer->method('installAppVersion')->willReturn([
+			'statusCode' => Http::STATUS_OK,
+			'payload' => [
+				'appId' => 'openregister',
+				'toVersion' => '2.3.0',
+				'message' => ['unexpected' => 'shape'],
+				'updateType' => 'upgrade',
+				'installStatus' => 'installed',
+			],
+		]);
+
+		$tester = new CommandTester(new InstallVersion($installer));
+		$exitCode = $tester->execute(['appId' => 'openregister', 'version' => '2.3.0']);
+
+		self::assertSame(0, $exitCode);
+		self::assertStringContainsString('App installed.', $tester->getDisplay());
+		self::assertStringNotContainsString('Array', $tester->getDisplay());
+		self::assertStringContainsString('Version: 2.3.0', $tester->getDisplay());
 	}
 
 	public function testDowngradeWithoutFlagIsRefusedWithDocumentedExitCodeAndSucceedsWithFlag(): void {
@@ -179,9 +203,7 @@ final class InstallVersionTest extends TestCase {
 		self::assertTrue($decoded['dryRun']);
 	}
 
-	/**
-	 * @dataProvider integrityFailureCategoryProvider
-	 */
+	#[DataProvider('integrityFailureCategoryProvider')]
 	public function testIntegrityFailureCategoriesMapToExitSix(string $category): void {
 		$this->assertExitCodeForCategory($category, 6, Http::STATUS_UNPROCESSABLE_ENTITY);
 	}
@@ -278,7 +300,11 @@ final class InstallVersionTest extends TestCase {
 
 	/**
 	 * The force flag reaches the installer as `forceIncompatible` and a
-	 * success exits 0 (install-force-incompatible, CLI).
+	 * success exits 0 (install-force-incompatible, CLI). The command side of
+	 * the scenario only: that `app_install_overwrite` gains the app is the
+	 * installer's job and is not asserted here.
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md#scenario-a-provisioning-script-forces-a-known-good-app
 	 */
 	public function testForceIncompatibleReachesTheInstallerAndExitsZero(): void {
 		$installer = $this->createMock(InstallerService::class);
@@ -297,7 +323,11 @@ final class InstallVersionTest extends TestCase {
 
 	/**
 	 * Without the flag the request does not force, and an incompatible
-	 * version keeps exiting 7.
+	 * version keeps exiting 7. The command side of the scenario only: that
+	 * `app_install_overwrite` stays unchanged is the installer's job and is
+	 * not asserted here.
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md#scenario-without-the-flag-nothing-changes
 	 */
 	public function testWithoutTheFlagNothingIsForcedAndIncompatibleExitsSeven(): void {
 		$installer = $this->createMock(InstallerService::class);
@@ -465,7 +495,7 @@ final class InstallVersionTest extends TestCase {
 	/**
 	 * An operator's smoke test fails: its result is printed and the command exits 12.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function testAFailedCheckInADryRunExitsTwelveAndPrintsEachCheck(): void {
 		$installer = $this->createMock(InstallerService::class);
@@ -528,7 +558,7 @@ final class InstallVersionTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-live-progress/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/cli-commands/spec.md
 	 */
 	public function testEachStageIsPrintedInOrderBeforeTheOutcome(): void {
 		$progress = $this->reporter();
@@ -552,7 +582,7 @@ final class InstallVersionTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/install-live-progress/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/cli-commands/spec.md
 	 */
 	public function testWithJsonNoStageIsPrintedAndTheListenerIsRemoved(): void {
 		$progress = $this->reporter();

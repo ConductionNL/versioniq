@@ -53,11 +53,11 @@ export function isStableOnlyChannel (channel: string): boolean {
 // channel (releases-channel-and-prereleases). When it is known it replaces the
 // update-channel pre-release rule: an off-channel version is blocked, and a
 // pre-release on an app that follows beta is allowed. Downgrades stay blocked.
-// @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+// @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
 /**
  * Whether safe mode blocks a version.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
  *
  * @param version the version
  * @param context safe mode, the installed version, the server update channel and, when the server said, whether the version is on the app's release channel

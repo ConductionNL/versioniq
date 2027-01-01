@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Command;
 
 use OCA\Versioniq\Command\MigrationPreviewOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\BufferedOutput;
 
@@ -18,9 +19,9 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * table a step changes with its rows and size advice, a step without a
  * table, a step that describes nothing, and the repair steps.
  *
- * @covers \OCA\Versioniq\Command\MigrationPreviewOutput
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Command\MigrationPreviewOutput::class)]
 final class MigrationPreviewOutputTest extends TestCase {
 	private static function rendered(?array $preview): string {
 		$output = new BufferedOutput();

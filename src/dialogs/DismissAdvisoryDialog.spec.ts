@@ -2,7 +2,7 @@
 // The dismiss dialog sends a reason from the fixed list, a trimmed comment and
 // an end date, which a planned fix needs; it hands the new triage map up and
 // closes, or stays open showing a refusal.
-// @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+// @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DismissAdvisoryDialog from './DismissAdvisoryDialog.vue'

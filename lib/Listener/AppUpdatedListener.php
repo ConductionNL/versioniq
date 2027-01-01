@@ -48,9 +48,11 @@ class AppUpdatedListener implements IEventListener {
 	 * the change in the history for every app.
 	 *
 	 * @spec openspec/specs/version-pinning/spec.md
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function handle(Event $event): void {
+		// The dispatcher may hand any event to a listener, so the guard stays.
+		/** @psalm-suppress DocblockTypeContradiction */
 		if (!($event instanceof AppUpdateEvent)) {
 			return;
 		}

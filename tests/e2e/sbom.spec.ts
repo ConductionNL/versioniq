@@ -2,13 +2,17 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Download } from "@playwright/test";
 
-import { expect, request as playwrightRequest, test } from "@playwright/test";
-import { readFile } from "node:fs/promises";
+import { expect, request as playwrightRequest } from "@playwright/test";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "./confirmed.ts";
 import {
 	execInInstance,
 	FIXTURE_APP,
 	fixtureAvailable,
 	installFixture,
+	INSTANCE,
 	occ,
 	openSettings,
 	openTab,
@@ -23,7 +27,7 @@ import {
  * install left. The Export SBOM menu downloads the current inventory in both
  * formats, and a non-admin gets 403.
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
  */
 
 /** The JSON body of a finished download. */
@@ -98,7 +102,9 @@ test.describe("SBOM downloads", () => {
 		const context = await playwrightRequest.newContext({
 			baseURL,
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: "sbom-e2e-user", password: "sbomUserPass123" },
+			// Nextcloud answers an unauthenticated OCS call with a 401 that
+			// carries no Basic challenge, so the credentials must go up front.
+			httpCredentials: { username: "sbom-e2e-user", password: "sbomUserPass123", send: "always" },
 		});
 		try {
 			const response = await context.get("/ocs/v2.php/apps/versioniq/api/sbom?format=cyclonedx", {
@@ -109,6 +115,28 @@ test.describe("SBOM downloads", () => {
 		} finally {
 			await context.dispose();
 			await occ("user:delete", "sbom-e2e-user");
+		}
+	});
+});
+
+test.describe("SBOM from the command line", () => {
+	// @e2e inventory-export::a-script-writes-an-spdx-sbom
+	test("occ versioniq:sbom writes a valid SPDX 2.3 file and exits 0", async () => {
+		test.skip(INSTANCE.mode !== "local", "the output file is read from this machine");
+		const dir = await mkdtemp(join(tmpdir(), "versioniq-sbom-"));
+		const file = join(dir, "sbom.json");
+		try {
+			const result = await execInInstance(["php", "occ", "versioniq:sbom", "--format=spdx", `--output=${file}`]);
+			expect(result.code).toBe(0);
+
+			const doc = JSON.parse(await readFile(file, "utf8"));
+			expect(doc.spdxVersion).toBe("SPDX-2.3");
+			expect(doc.dataLicense).toBe("CC0-1.0");
+			expect(doc.SPDXID).toBe("SPDXRef-DOCUMENT");
+			expect(doc.packages.length).toBeGreaterThan(1);
+			expect(doc.packages.map((entry: { name: string }) => entry.name)).toEqual(expect.arrayContaining(["nextcloud-server", "openregister"]));
+		} finally {
+			await rm(dir, { recursive: true, force: true });
 		}
 	});
 });

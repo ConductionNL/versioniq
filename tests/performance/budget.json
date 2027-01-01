@@ -300,6 +300,24 @@
 			"budgetMs": 320,
 			"expires": "2027-03-01",
 			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]) refused on bad input in versioniq-api-error-paths: Newman must authenticate it with the account password, so the admin and non-admin calls pay the login password hash. Measured on a clean NC34+PG16 php -S stack (12 Dec 2026, max of three runs, x1.6)."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/v1/channel",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Same cost as PUT /api/channel, which has this exception; the 14 Dec 2026 main push run (49360765770) measured 302-310 ms against the 300 ms CI budget on a php -S stack."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/update-checks",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Same cost as PUT /api/channel, which has this exception; the 14 Dec 2026 main push run (49360765770) measured 302-310 ms against the 300 ms CI budget on a php -S stack."
+		},
+		{
+			"request": "PUT /ocs/v2.php/apps/versioniq/api/v1/update-checks",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Password-confirmed write (#[PasswordConfirmationRequired]): Newman must authenticate it with the account password, so every call pays the login password hash. Same cost as PUT /api/channel, which has this exception; the 14 Dec 2026 main push run (49360765770) measured 302-310 ms against the 300 ms CI budget on a php -S stack."
 		}
 	]
 }

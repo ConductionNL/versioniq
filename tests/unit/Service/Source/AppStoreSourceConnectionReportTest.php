@@ -30,12 +30,12 @@ use PHPUnit\Framework\TestCase;
  * A catalogue fetch tells the connection report whether the App Store
  * answered, and a cache hit, which makes no request, tells it nothing.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
  */
 final class AppStoreSourceConnectionReportTest extends TestCase {
 	use BuildsByParameterName;
 
-	private function source(IClient $client, ConnectionReportService $reports, ?IAppConfig $appConfig = null): AppStoreSource {
+	private function source(IClient $client, ConnectionReportService $reports, ?IAppConfig $appConfig = null, ?\OCA\Versioniq\Service\Source\CatalogueCache $cache = null): AppStoreSource {
 		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
@@ -51,7 +51,7 @@ final class AppStoreSourceConnectionReportTest extends TestCase {
 			'appConfig' => $appConfig ?? $this->createMock(IAppConfig::class),
 			'l10nFactory' => $l10nFactory,
 			'connectionReports' => $reports,
-		]);
+		] + ($cache !== null ? ['catalogueCache' => $cache] : []));
 	}
 
 	private function answering(int $status, string $body): IClient {
@@ -104,20 +104,9 @@ final class AppStoreSourceConnectionReportTest extends TestCase {
 		$client = $this->createMock(IClient::class);
 		$client->expects($this->never())->method('get');
 
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = ''): string {
-				if (str_starts_with($key, 'appstore.payload_ts.')) {
-					return (string)time();
-				}
-				if (str_starts_with($key, 'appstore.payload.')) {
-					return json_encode(['id' => 'openregister', 'releases' => [['version' => '2.3.0']]], JSON_THROW_ON_ERROR);
-				}
+		$cache = $this->createMock(\OCA\Versioniq\Service\Source\CatalogueCache::class);
+		$cache->method('read')->willReturn(['ts' => time(), 'payload' => ['id' => 'openregister', 'releases' => [['version' => '2.3.0']]]]);
 
-				return $default;
-			},
-		);
-
-		$this->source($client, $reports, $appConfig)->listVersions('openregister', SourceBinding::appStore());
+		$this->source($client, $reports, null, $cache)->listVersions('openregister', SourceBinding::appStore());
 	}
 }

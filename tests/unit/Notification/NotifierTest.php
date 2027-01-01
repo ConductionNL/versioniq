@@ -287,6 +287,32 @@ final class NotifierTest extends TestCase {
 		return $subjects;
 	}
 
+	/**
+	 * The urgent advisory notice names the recommended version when it carries one,
+	 * and keeps its generic advice when it does not.
+	 */
+	public function testPinnedToVulnerableNamesTheRecommendedVersion(): void {
+		$messages = [];
+		foreach ([['recommended' => '1.2.3'], []] as $extra) {
+			$notification = $this->createMock(INotification::class);
+			$notification->method('getApp')->willReturn(Application::APP_ID);
+			$notification->method('getSubject')->willReturn('pinned_to_vulnerable');
+			$notification->method('getSubjectParameters')->willReturn(['app' => 'calendar', 'version' => '4.0.0', 'advisory' => 'GHSA-xxxx'] + $extra);
+			$notification->method('setParsedSubject')->willReturnSelf();
+			$notification->method('setParsedMessage')->willReturnCallback(
+				function (string $message) use ($notification, &$messages): INotification {
+					$messages[] = $message;
+
+					return $notification;
+				}
+			);
+			(new Notifier($this->l10nFactory()))->prepare($notification, 'en');
+		}
+
+		$this->assertSame('calendar is on version 4.0.0, which is affected by advisory GHSA-xxxx. Update to version 1.2.3.', $messages[0]);
+		$this->assertSame('calendar is on version 4.0.0, which is affected by advisory GHSA-xxxx. Review and update to a safe version.', $messages[1]);
+	}
+
 	public function testTheSubjectScanFindsTheKnownSenders(): void {
 		$found = array_keys(self::sentSubjects());
 		foreach (['advisory_assigned', 'advisory_digest', 'auto_update_failure', 'auto_update_planned', 'auto_update_success', 'force_lifted', 'pat_expired', 'pat_expiring', 'pin_drift', 'pinned_to_vulnerable'] as $expected) {
@@ -354,7 +380,7 @@ final class NotifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAnAppLeftDisabledThatRunsSaysToEnableIt(): void {
 		$this->assertSame(
@@ -364,7 +390,7 @@ final class NotifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAnAppLeftDisabledThatDoesNotRunNamesTheServerAndTheVersionThatDoes(): void {
 		$this->assertSame(
@@ -378,7 +404,7 @@ final class NotifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
 	 */
 	public function testNewReleaseNamesTheAppAndVersionAndSaysWhenItDoesNotRunHere(): void {
 		$notifier = new Notifier($this->l10nFactory());
@@ -431,7 +457,7 @@ final class NotifierTest extends TestCase {
 	 * The server end-of-life warning names the major, the date and the days
 	 * left (inventory-lifecycle-signals, design D3).
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 */
 	public function testServerEolNamesTheMajorTheDateAndTheDaysLeft(): void {
 		$notifier = new Notifier($this->l10nFactory());

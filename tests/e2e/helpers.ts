@@ -57,11 +57,23 @@ export async function openSettings(page: Page): Promise<void> {
 }
 
 /**
+ * Tabs whose strip label differs from the name the specs use for them: the
+ * boards draw "Security advisories" and "Environments" (App.vue tabLabel,
+ * #942), the specs keep the short names and the `#advisories` and
+ * `#instances` fragments.
+ */
+export const STRIP_LABELS: Record<string, string> = {
+	Advisories: "Security advisories",
+	Instances: "Environments",
+};
+
+/**
  * A tab's accessible name: its label, followed by its count when it has one
  * (board VqSettings draws "Apps 42"), so a lookup does not depend on the data.
  */
 export function tabName(label: string): RegExp {
-	return new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( \\d+)?$`);
+	const shown = STRIP_LABELS[label] ?? label;
+	return new RegExp(`^${shown.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( \\d+)?$`);
 }
 
 /**
@@ -411,10 +423,15 @@ export async function execInInstance(
 	}
 
 	try {
-		const { stdout, stderr } = await execFileAsync(cmd, args, {
+		const run = execFileAsync(cmd, args, {
 			maxBuffer: 8 * 1024 * 1024,
 			...spawnOpts,
 		});
+		// Nothing is ever typed into a command: close its stdin, or an occ
+		// command that may ask a question (user:auth-tokens:add asks for the
+		// login password) waits on the open pipe until the test times out.
+		run.child.stdin?.end();
+		const { stdout, stderr } = await run;
 		return { code: 0, stdout, stderr };
 	} catch (err) {
 		const e = err as {

@@ -14,16 +14,18 @@ require_once __DIR__ . '/PatchPolicyTest.php';
 use OCA\Versioniq\Service\Policy\PatchPolicy;
 use OCA\Versioniq\Service\Policy\PatchPolicyStatement;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The patch policy as sentences (autoupdate-security-first D5).
  *
- * @covers \OCA\Versioniq\Service\Policy\PatchPolicyStatement
- * @uses \OCA\Versioniq\Service\Policy\PatchPolicy
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  */
+#[CoversClass(\OCA\Versioniq\Service\Policy\PatchPolicyStatement::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\PatchPolicy::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
 final class PatchPolicyStatementTest extends TestCase {
 	private function statement(): PatchPolicyStatement {
 		$l = $this->createMock(IL10N::class);

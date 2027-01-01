@@ -17,7 +17,7 @@ namespace OCA\Versioniq\Service\Policy;
  * app's policy (`policies.<appId>`), from its stored value to the file's. A
  * null side is "not set": a policy the file adds, or one `--prune` removes.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  * @psalm-api
  */
 final class PolicyChange {
@@ -31,7 +31,7 @@ final class PolicyChange {
 	/**
 	 * The app id when this change is a per-app policy, else null.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function appId(): ?string {
 		return str_starts_with($this->key, 'policies.') ? substr($this->key, strlen('policies.')) : null;
@@ -40,7 +40,7 @@ final class PolicyChange {
 	/**
 	 * One line for the import's output, e.g. `policies.openregister: patch -> minor`.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function describe(): string {
 		return $this->key . ': ' . ($this->from ?? '(not set)') . ' -> ' . ($this->to ?? '(removed)');

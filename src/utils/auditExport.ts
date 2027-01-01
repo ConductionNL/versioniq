@@ -6,7 +6,7 @@
  * filter, at most EXPORT_LIMIT rows, as CSV or JSON, with the columns shown
  * on screen plus the fixed advisory ids.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 
 export const EXPORT_LIMIT = 5000
@@ -34,7 +34,7 @@ export const CSV_COLUMNS = ['createdAt', 'actorUid', 'appId', 'operation', 'from
  * @param fetchPage reads one page at an offset
  * @return the rows and whether the limit cut them
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 export async function collectAll (fetchPage: (offset: number, limit: number) => Promise<ExportEntry[]>): Promise<{ rows: ExportEntry[], cut: boolean }> {
 	const rows: ExportEntry[] = []
@@ -65,7 +65,7 @@ function csvField (value: string): string {
  *
  * @param rows the entries
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 export function toCsv (rows: ExportEntry[]): string {
 	const lines = [CSV_COLUMNS.join(',')]
@@ -86,7 +86,7 @@ export function toCsv (rows: ExportEntry[]): string {
  *
  * @param rows the entries
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 export function toJson (rows: ExportEntry[]): string {
 	return JSON.stringify(rows, null, 2) + '\n'
@@ -99,7 +99,7 @@ export function toJson (rows: ExportEntry[]): string {
  * @param type the media type
  * @param content the file's text
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 export function download (name: string, type: string, content: string): void {
 	const url = URL.createObjectURL(new Blob([content], { type }))

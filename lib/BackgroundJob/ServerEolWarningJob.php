@@ -19,7 +19,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Daily: warn the admins before the running server major leaves support.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ *
+ * @psalm-api
  */
 class ServerEolWarningJob extends TimedJob {
 	private const INTERVAL_SECONDS = 24 * 60 * 60;
@@ -36,7 +38,9 @@ class ServerEolWarningJob extends TimedJob {
 	}
 
 	/**
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @param mixed $argument Unused; the job takes no argument.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 */
 	protected function run($argument): void {
 		try {

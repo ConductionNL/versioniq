@@ -19,7 +19,7 @@ use Psr\Log\NullLogger;
 /**
  * The versions of an app an admin skipped (pinning-ranges-and-skips D2).
  *
- * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
  */
 final class SkipListTest extends TestCase {
 	/** @var array<string, string> */

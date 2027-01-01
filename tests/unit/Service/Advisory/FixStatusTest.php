@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * advisories-per-app-detail D2: why an affected version has no installable fix.
  *
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
  */
 final class FixStatusTest extends TestCase {
 	private static function affected(?string $fix, string $appId = 'calendar'): array {

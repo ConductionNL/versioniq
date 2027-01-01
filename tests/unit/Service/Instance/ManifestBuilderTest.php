@@ -24,17 +24,19 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The manifest of this instance (install-multi-instance-promotion design D3).
  *
- * @covers \OCA\Versioniq\Service\Instance\ManifestBuilder
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnectionStore
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Db\AuditEntry
- * @spec openspec/changes/install-multi-instance-promotion/design.md
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Instance\ManifestBuilder::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnectionStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class ManifestBuilderTest extends TestCase {
 	private const FORGE_SHA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
@@ -61,9 +63,9 @@ final class ManifestBuilderTest extends TestCase {
 		$audit->method('findNewestSuccessTo')->willReturnCallback(fn (string $appId, string $version): ?AuditEntry => $this->auditRows[$appId . ':' . $version] ?? null);
 
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getAppVersion')->with('versioniq')->willReturn('1.9.0');
+		$apps->method('getAppVersion')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq'], array_slice($args, 0, count(['versioniq']))) ?? '1.9.0');
 		$url = $this->createMock(IURLGenerator::class);
-		$url->method('getAbsoluteURL')->with('/')->willReturn('https://test.example.org/');
+		$url->method('getAbsoluteURL')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['/'], array_slice($args, 0, count(['/']))) ?? 'https://test.example.org/');
 		$server = $this->createMock(ServerVersionProvider::class);
 		$server->method('current')->willReturn('32.0.1');
 

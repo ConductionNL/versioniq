@@ -4,7 +4,7 @@ SPDX-License-Identifier: EUPL-1.2
 declared maximum means before anything happens. Resolves true only on the
 explicit button; the caller then asks for the password and runs the install
 or enable through the standard path.
-@spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+@spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 -->
 <script setup lang="ts">
 import { CnDialog } from '@conduction/nextcloud-vue'

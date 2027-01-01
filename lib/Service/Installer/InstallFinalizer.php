@@ -98,7 +98,28 @@ class InstallFinalizer {
 		}
 
 		$appId = self::appIdOf($info);
+		$app = new InstalledApp($appId, $appPath, $info, '', $enabled, $sourceId);
+		$this->activateInstalledCode($app, $output);
+		// The version is read after activation: an info.xml without one asks the
+		// app manager, which must see the migrated app.
+		$this->recordInstalledState($app->withVersion($this->installedVersionOf($info)));
 
+		return $appId;
+	}
+
+	/**
+	 * Wires the extracted code into this process and runs its migrations, background jobs, install
+	 * script and install repair steps, in that order.
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md
+	 * @param InstalledApp $app The extracted app; its version is not read yet.
+	 * @param IOutput|null $output Where migrations and repair steps report to.
+	 * @throws Exception
+	 */
+	private function activateInstalledCode(InstalledApp $app, ?IOutput $output): void {
+		$appId = $app->appId;
+		$appPath = $app->appPath;
+		$info = $app->info;
 		// Lazy registration must run before autoload + migrations so app-registered
 		// event listeners are wired up when migrations dispatch events.
 		Server::get(Coordinator::class)->runLazyRegistration($appId);
@@ -112,8 +133,16 @@ class InstallFinalizer {
 		$this->runInstallScript($appPath, $appId);
 		$this->progress?->stage(name: 'install-repair-steps');
 		self::executeRepairSteps($appId, self::repairStepsOf($info, 'install'));
+	}
 
-		$installedVersion = $this->installedVersionOf($info);
+	/**
+	 * Writes the installed version and enabled state, registers routes and records the last-known-good
+	 * version. Reached only after every earlier step succeeded.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
+	 * @param InstalledApp $app The extracted app and the state to record for it.
+	 */
+	private function recordInstalledState(InstalledApp $app): void {
 		/**
 		 * setAppValue, not setValueString, for the keys core owns.
 		 *
@@ -132,12 +161,12 @@ class InstallFinalizer {
 		 * on the typed API; only core's keys use core's semantics.
 		 */
 		/** @psalm-suppress DeprecatedMethod Deliberate — see the block comment above. */
-		$this->configs->config->setAppValue($appId, 'installed_version', $installedVersion);
+		$this->configs->config->setAppValue($app->appId, 'installed_version', $app->version);
 		/** @psalm-suppress DeprecatedMethod Deliberate — see the block comment above. */
-		$this->configs->config->setAppValue($appId, 'enabled', $enabled);
-		$this->registerRoutes($info);
+		$this->configs->config->setAppValue($app->appId, 'enabled', $app->enabled);
+		$this->registerRoutes($app->info);
 
-		$this->persistAppTypes($appId);
+		$this->persistAppTypes($app->appId);
 		$this->appManager->clearAppsCache();
 
 		// Reached only on success: every earlier step throws on failure and
@@ -145,15 +174,13 @@ class InstallFinalizer {
 		// touches the record — see "Last-known-good version record".
 		// The record it replaces becomes `previous`, so an update can be rolled
 		// back one step (safety-rollback-backup-and-preflight D1).
-		$this->lkgStore->set($appId, Lkg::after(
-			$this->lkgStore->get($appId),
-			$installedVersion,
+		$this->lkgStore->set($app->appId, Lkg::after(
+			$this->lkgStore->get($app->appId),
+			$app->version,
 			$this->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
-			$sourceId,
+			$app->sourceId,
 		));
-		$this->rememberInstall($appId, ['version' => $installedVersion, 'enabled' => $enabled !== 'no']);
-
-		return $appId;
+		$this->rememberInstall($app->appId, ['version' => $app->version, 'enabled' => $app->enabled !== 'no']);
 	}
 
 	/**
@@ -161,7 +188,7 @@ class InstallFinalizer {
 	 * recorded a second time as a change made outside Versioniq. Reached only
 	 * after a successful install.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @param array{version: string, enabled: bool} $seen The installed version and whether it is enabled.
 	 */
 	private function rememberInstall(string $appId, array $seen): void {
@@ -318,8 +345,10 @@ class InstallFinalizer {
 	private function persistAppTypes(string $appId): void {
 		$appInfo = $this->appManager->getAppInfo($appId);
 		$types = '';
-		if (is_array($appInfo) && isset($appInfo['types']) && is_array($appInfo['types'])) {
-			$types = implode(',', array_map('strval', $appInfo['types']));
+		/** @var mixed $declared */
+		$declared = is_array($appInfo) ? ($appInfo['types'] ?? null) : null;
+		if (is_array($declared)) {
+			$types = implode(',', array_map('strval', array_filter($declared, 'is_scalar')));
 		}
 		// Core-owned key as well: OC_App writes app types untyped, so a typed
 		// row here would collide the same way installed_version did.

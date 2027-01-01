@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
  * or a table past the cap or with another name, is `unknown`. See design.md
  * D3 of the `safety-upgrade-migration-preview` change.
  *
- * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
  * @psalm-api
  */
 class TableSizeProbe {
@@ -55,7 +55,7 @@ class TableSizeProbe {
 	/**
 	 * The rows and size class of each table, in the order given, each once.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 * @param list<string> $tables Table names without the configured prefix.
 	 * @return list<array{name: string, rows: int|null, sizeClass: string}>
 	 */
@@ -78,7 +78,7 @@ class TableSizeProbe {
 	/**
 	 * The size class of a row count.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 */
 	public static function sizeClass(int $rows): string {
 		if ($rows > self::VERY_LARGE_ABOVE) {
@@ -118,6 +118,7 @@ class TableSizeProbe {
 		$query = $this->db->getQueryBuilder();
 		$query->select($query->func()->count('*', 'row_count'))->from($table);
 		$statement = $query->executeQuery();
+		/** @var mixed $count */
 		$count = $statement->fetchOne();
 		$statement->closeCursor();
 

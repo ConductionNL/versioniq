@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { NC_ADMIN_PASS, NC_ADMIN_USER } from "../../playwright.config";
+import { test } from "./confirmed.ts";
 import { appConfigValue, occ, openSettings, openTab } from "./helpers.ts";
 
 /**
  * The patch policy and the "Security fixes only" level
  * (autoupdate-security-first 4.2), set through the UI.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 const APP = "dashboard";
 

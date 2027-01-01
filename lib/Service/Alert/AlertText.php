@@ -20,7 +20,9 @@ use OCP\Notification\IManager;
  * webhook reads what the bell says (releases-new-release-alerts, design D6:
  * a webhook has no recipient language).
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ *
+ * @psalm-api
  */
 class AlertText {
 	public function __construct(

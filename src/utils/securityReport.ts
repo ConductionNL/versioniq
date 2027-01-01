@@ -4,7 +4,7 @@
 /**
  * The remediation report's shape and its helpers (audit-security-reports D6).
  *
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
  */
 
 export const SEVERITIES = ['critical', 'high', 'medium', 'low', 'unknown'] as const
@@ -52,7 +52,7 @@ function isoDay (day: Date): string {
  *
  * @param today the day the page opens
  *
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
  */
 export function lastMonth (today: Date): { from: string, to: string } {
 	const first = new Date(today.getFullYear(), today.getMonth() - 1, 1)
@@ -74,7 +74,7 @@ function cell (value: number | string | null | undefined): string {
  *
  * @param report the report
  *
- * @spec openspec/changes/audit-security-reports/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/security-advisory-correlation/spec.md
  */
 export function reportCsv (report: SecurityReport): string {
 	const lines = ['severity,opened,resolvedByUpdate,resolvedByDismissal,resolvedWithinDeadline,withinDeadlineShare,openPastDeadline,openExceptions,medianDays,deadlineDays']

@@ -19,6 +19,7 @@ use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\Checks\CheckRunner;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
 use OCA\Versioniq\Service\Installer\EnvironmentCheck;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCA\Versioniq\Service\Installer\InstallFailure;
 use OCA\Versioniq\Service\Installer\InstallOptions;
@@ -322,6 +323,7 @@ final class InstallerServiceTest extends TestCase {
 
 		self::assertSame(InstallFailure::OUTCOME_REVERTED, $result['payload']['installStatus']);
 		self::assertNotSame('', $result['payload']['hint']);
+		self::assertStringContainsString('intact', $result['payload']['hint']);
 	}
 
 	// --- Pin guard matrix (see "Pins are enforced on Versioniq's own install path") ---
@@ -538,6 +540,31 @@ final class InstallerServiceTest extends TestCase {
 		self::assertSame(['Version2040Date20260101000000'], $result['payload']['orphanedMigrations']);
 	}
 
+	/**
+	 * migration-safety "Diff failure degrades gracefully": when the migration
+	 * diff could not be read, the acknowledged downgrade still installs and the
+	 * response says the diff was unavailable (the list is present and null).
+	 *
+	 * @spec openspec/specs/migration-safety/spec.md#requirement-migration-diff-on-downgrade-mvp
+	 */
+	public function testAnUnreadableMigrationDiffDoesNotBlockAnAcknowledgedDowngrade(): void {
+		$this->appManager->method('getAppPath')->willReturn('/writable/app');
+		$this->environmentCheck->method('isDestinationWritable')->willReturn(true);
+		$this->stubSignedSourceReturning();
+		$this->signedInstaller->method('installFromSelectedRelease')->willReturn([
+			'status' => 'installed',
+			'orphanedMigrations' => null,
+		]);
+		$this->appManager->method('getAppInfoByPath')->willReturn(['version' => '0.9.0']);
+
+		$result = InstallArgs::call($this->service(), 'someapp', '0.9.0', false, null, null, false, false, true);
+
+		self::assertSame(Http::STATUS_OK, $result['statusCode']);
+		self::assertSame('installed', $result['payload']['installStatus']);
+		self::assertArrayHasKey('orphanedMigrations', $result['payload']);
+		self::assertNull($result['payload']['orphanedMigrations']);
+	}
+
 	public function testOrphanedMigrationsIsAbsentOnAnUpgrade(): void {
 		$this->stubSuccessfulSignedInstall('2.0.0');
 
@@ -579,7 +606,7 @@ final class InstallerServiceTest extends TestCase {
 	 * With channels wired, an app with its own channel and an app on the
 	 * default are both stamped, unfiltered, and the envelope names the channel.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function testGetAppVersionsStampsEachAppsEffectiveChannel(): void {
 		$source = $this->createMock(SourceInterface::class);
@@ -824,7 +851,7 @@ final class InstallerServiceTest extends TestCase {
 	];
 
 	/**
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function testASignedDryRunPayloadCarriesTheChecks(): void {
 		$this->appManager->method('getAppPath')->willReturn('/writable/app');
@@ -843,7 +870,7 @@ final class InstallerServiceTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function testAnExternalDryRunPayloadCarriesTheChecksAndTheCommandLineContext(): void {
 		$this->appManager->method('getAppPath')->willReturn('/writable/app');
@@ -854,7 +881,7 @@ final class InstallerServiceTest extends TestCase {
 		$this->sourceRegistry->method('get')->willReturn($source);
 		$this->externalInstaller->expects(self::once())
 			->method('installFromExternalRelease')
-			->with('someapp', '2.0.0', self::anything(), self::isInstanceOf(SourceBinding::class), true, false, CheckRunner::CONTEXT_CLI)
+			->with(self::callback(static fn (ExternalInstallRequest $request): bool => $request->appId === 'someapp' && $request->version === '2.0.0' && $request->options->dryRun === true && $request->options->acceptNewSha === false && $request->options->checkContext === CheckRunner::CONTEXT_CLI), self::isInstanceOf(SourceBinding::class))
 			->willReturn(['status' => 'dry-run', 'dryRun' => true, 'binding' => SourceBinding::appStore(), 'integrityWarning' => null, 'recordedShaMatched' => false, 'servedFromCache' => false, 'debug' => [], 'installedVersionBefore' => '1.0.0', 'checks' => [self::CHECKS[0]]]);
 
 		$result = $this->service()->installAppVersion(new InstallRequest(

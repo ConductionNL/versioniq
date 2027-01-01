@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+// @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import LifecycleBadge from './LifecycleBadge.vue'

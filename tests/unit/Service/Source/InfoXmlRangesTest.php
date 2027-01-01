@@ -7,7 +7,7 @@
  * inventory-upgrade-readiness task 1.2: the server and PHP range read from a
  * release's info.xml, stored and turned back into App Store style specs.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
  */
 
 declare(strict_types=1);
@@ -15,11 +15,10 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Source;
 
 use OCA\Versioniq\Service\Source\InfoXmlRanges;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Source\InfoXmlRanges
- */
+#[CoversClass(\OCA\Versioniq\Service\Source\InfoXmlRanges::class)]
 final class InfoXmlRangesTest extends TestCase {
 	private const INFO_XML = <<<'XML'
 <?xml version="1.0"?>

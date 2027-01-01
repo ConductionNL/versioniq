@@ -28,7 +28,7 @@ namespace OCA\Versioniq\Service\Snapshot;
  * without a recorded change follow in alphabetical order. The other steps
  * follow, by kind and then app id.
  *
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  * @psalm-type RollbackStep = array{appId: string, kind: 'unchanged'|'downgrade'|'upgrade'|'pinned'|'removed'|'added', from: ?string, to: ?string, sourceId: ?string, pinnedTo: ?string}
  * @psalm-api
  */
@@ -40,13 +40,13 @@ final class RollbackPlanner {
 	 * @param array<string, string> $pins Pinned version by app id.
 	 * @param array<string, string> $lastChangedAt Time (ISO 8601) of each app's newest audit row after the snapshot.
 	 * @return list<RollbackStep>
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function plan(InstanceSnapshot $snapshot, array $installedApps, array $pins = [], array $lastChangedAt = []): array {
 		$current = self::currentVersions($installedApps);
 		$steps = [];
 		foreach ($snapshot->apps as $appId => $app) {
-			$steps[] = self::step(['appId' => (string)$appId, 'pinnedTo' => $pins[$appId] ?? null] + $app, $current[$appId] ?? null);
+			$steps[] = self::step(['appId' => $appId, 'pinnedTo' => $pins[$appId] ?? null] + $app, $current[$appId] ?? null);
 		}
 
 		return self::ordered(array_merge($steps, self::added($snapshot, $current)), $lastChangedAt);
@@ -61,7 +61,7 @@ final class RollbackPlanner {
 	private static function added(InstanceSnapshot $snapshot, array $current): array {
 		$steps = [];
 		foreach (array_diff_key($current, $snapshot->apps) as $appId => $version) {
-			$steps[] = ['appId' => (string)$appId, 'kind' => 'added', 'from' => $version, 'to' => null, 'sourceId' => null, 'pinnedTo' => null];
+			$steps[] = ['appId' => $appId, 'kind' => 'added', 'from' => $version, 'to' => null, 'sourceId' => null, 'pinnedTo' => null];
 		}
 
 		return $steps;
@@ -75,8 +75,10 @@ final class RollbackPlanner {
 		$current = [];
 		foreach ($installedApps as $card) {
 			$version = InstanceSnapshot::installedVersion($card);
-			if ($version !== null && is_string($card['id'] ?? null)) {
-				$current[$card['id']] = $version;
+			/** @var mixed $appId */
+			$appId = $card['id'] ?? null;
+			if ($version !== null && is_string($appId)) {
+				$current[$appId] = $version;
 			}
 		}
 
@@ -107,9 +109,16 @@ final class RollbackPlanner {
 	 * @return list<RollbackStep>
 	 */
 	private static function ordered(array $steps, array $lastChangedAt): array {
-		usort($steps, static function (array $a, array $b) use ($lastChangedAt): int {
-			return self::sortKey($a, $lastChangedAt) <=> self::sortKey($b, $lastChangedAt);
-		});
+		usort(
+			$steps,
+			/**
+			 * @param RollbackStep $a
+			 * @param RollbackStep $b
+			 */
+			static function (array $a, array $b) use ($lastChangedAt): int {
+				return self::sortKey($a, $lastChangedAt) <=> self::sortKey($b, $lastChangedAt);
+			}
+		);
 
 		return $steps;
 	}

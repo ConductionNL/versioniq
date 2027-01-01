@@ -41,7 +41,7 @@ final class AppUpdatedListenerTest extends TestCase {
 
 	public function testDelegatesToDriftHandlerWithTheFreshVersion(): void {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppVersion')->with('openregister', false)->willReturn('2.5.0');
+		$appManager->expects($this->atLeastOnce())->method('getAppVersion')->with('openregister', false)->willReturn('2.5.0');
 
 		$driftHandler = $this->createMock(PinDriftHandler::class);
 		$driftHandler->expects($this->once())->method('handle')->with('openregister', '2.5.0');
@@ -91,7 +91,7 @@ final class AppUpdatedListenerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAnUnpinnedAppUpdateIsRecordedWithItsActorAndTrigger(): void {
 		$rows = [];
@@ -109,7 +109,7 @@ final class AppUpdatedListenerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAPinnedAppIsRecordedNextToItsDrift(): void {
 		$rows = [];
@@ -126,7 +126,7 @@ final class AppUpdatedListenerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAnUnchangedVersionIsNotRecordedTwice(): void {
 		$rows = [];
@@ -141,7 +141,7 @@ final class AppUpdatedListenerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function testAFailingRecorderNeverFailsTheUpdate(): void {
 		$appManager = $this->createMock(IAppManager::class);

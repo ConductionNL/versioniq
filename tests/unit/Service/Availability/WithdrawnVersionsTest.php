@@ -6,7 +6,7 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Availability;
@@ -16,17 +16,18 @@ use OCA\Versioniq\Service\Availability\WithdrawnVersionStore;
 use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Pin\PinStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Withdrawn versions (safety-withdrawn-and-revoked, design D3): the record kept
  * from successful listings, and the sweep's `installedWithdrawn`.
- *
- * @covers \OCA\Versioniq\Service\Availability\WithdrawnVersionStore
- * @covers \OCA\Versioniq\Service\Availability\AvailabilityService
- * @uses   \OCA\Versioniq\Service\Availability\AppVersionCheck
  */
+#[CoversClass(\OCA\Versioniq\Service\Availability\WithdrawnVersionStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Availability\AvailabilityService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Availability\AppVersionCheck::class)]
 final class WithdrawnVersionsTest extends TestCase {
 	/** @var array<string, string> */
 	private array $stored = [];

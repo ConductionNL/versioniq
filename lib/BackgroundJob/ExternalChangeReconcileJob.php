@@ -41,7 +41,7 @@ class ExternalChangeReconcileJob extends TimedJob {
 	}
 
 	/**
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 * @param mixed $argument
 	 */
 	protected function run($argument): void {
@@ -55,7 +55,7 @@ class ExternalChangeReconcileJob extends TimedJob {
 	/**
 	 * Compares, records what changed, and stores what is now seen.
 	 *
-	 * @spec openspec/changes/audit-external-changes
+	 * @spec openspec/changes/archive/2026-11-17-audit-external-changes/proposal.md
 	 */
 	public function reconcile(): void {
 		$this->reconciler->reconcile();

@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * Translating release notes is for admins only, and the translator's status
  * and payload are the response (releases-notes-reach 2.2).
  *
- * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
  */
 #[CoversClass(ChangelogController::class)]
 final class ChangelogControllerTest extends TestCase {
@@ -43,7 +43,7 @@ final class ChangelogControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn ? $user : null);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 
 		return new ChangelogController('versioniq', $this->createMock(IRequest::class), $this->translator, new ApiCaller($session, $groups, $this->createMock(ITimeFactory::class)));
 	}

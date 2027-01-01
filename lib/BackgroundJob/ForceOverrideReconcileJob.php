@@ -20,7 +20,7 @@ use OCP\BackgroundJob\TimedJob;
  * server runs a higher major; see {@see ForceOverrideReconciler}. Registered
  * via `<background-jobs>` in `appinfo/info.xml`.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  * @psalm-api
  */
 class ForceOverrideReconcileJob extends TimedJob {
@@ -37,7 +37,7 @@ class ForceOverrideReconcileJob extends TimedJob {
 	/**
 	 * @param mixed $argument
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	protected function run($argument): void {
 		$this->reconciler->reconcile();

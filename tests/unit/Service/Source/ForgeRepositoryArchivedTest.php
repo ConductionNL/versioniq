@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The forge's `archived` flag on the repository, read with one request.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
  */
 #[CoversClass(ForgeReleaseSource::class)]
 final class ForgeRepositoryArchivedTest extends TestCase {

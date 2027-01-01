@@ -15,6 +15,7 @@ require_once __DIR__ . '/../Support/BuildsByParameterName.php';
 
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
 use OCA\Versioniq\Service\Installer\EnvironmentCheck;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCA\Versioniq\Service\Installer\InstallOptions;
 use OCA\Versioniq\Service\Installer\InstallRequest;
@@ -205,7 +206,7 @@ final class InstallerServiceShaPinningTest extends TestCase {
 	public function testAcceptNewShaIsForwardedToTheExternalInstaller(): void {
 		$this->externalInstaller->expects(self::once())
 			->method('installFromExternalRelease')
-			->with('openregister', '2.3.0', self::anything(), self::anything(), false, true)
+			->with(self::callback(static fn (ExternalInstallRequest $request): bool => $request->appId === 'openregister' && $request->version === '2.3.0' && $request->options->dryRun === false && $request->options->acceptNewSha === true), self::anything())
 			->willReturn([
 				'status' => 'installed',
 				'installedVersionBefore' => '2.3.0',
@@ -275,7 +276,7 @@ final class InstallerServiceShaPinningTest extends TestCase {
 		$this->bindingIs($this->binding->withRecordedSha('2.5.0', self::SHA_A));
 		$given = [];
 		$this->externalInstaller->expects(self::once())->method('installFromExternalRelease')
-			->willReturnCallback(function (string $appId, string $version, array $release, SourceBinding $binding) use (&$given): array {
+			->willReturnCallback(function (ExternalInstallRequest $request, SourceBinding $binding) use (&$given): array {
 				$given[] = $binding->getRecordedSha('2.5.0');
 				return $this->installedWith($binding);
 			});
@@ -303,8 +304,8 @@ final class InstallerServiceShaPinningTest extends TestCase {
 	public function testWithoutARecordedDigestTheExpectedOneIsAddedAndEnforcedByTheInstaller(): void {
 		$given = [];
 		$this->externalInstaller->expects(self::once())->method('installFromExternalRelease')
-			->willReturnCallback(function (string $appId, string $version, array $release, SourceBinding $binding, bool $dryRun, bool $acceptNewSha) use (&$given): array {
-				$given[] = [$binding->getRecordedSha('2.5.0'), $acceptNewSha];
+			->willReturnCallback(function (ExternalInstallRequest $request, SourceBinding $binding) use (&$given): array {
+				$given[] = [$binding->getRecordedSha('2.5.0'), $request->options->acceptNewSha];
 				throw new ShaMismatchException('openregister', '2.5.0', self::SHA_A, self::SHA_B);
 			});
 		$this->bindingStore->expects(self::never())->method('set');

@@ -21,6 +21,7 @@ use OCA\Versioniq\Service\AutoUpdate\MinimumAgePlanner;
 use OCA\Versioniq\Service\AutoUpdate\MinimumAgeRule;
 use OCA\Versioniq\Service\AutoUpdate\PlanTarget;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -30,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * by the minimum age, an admin's exception and a security fix let through
  * (releases-minimum-age 2.1).
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 #[CoversClass(MinimumAgePlanner::class)]
 #[UsesClass(CandidateSelector::class)]
@@ -152,9 +153,9 @@ final class MinimumAgePlannerTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider spentExceptions
 	 * @param array<string, int> $ages
 	 */
+	#[DataProvider('spentExceptions')]
 	public function testASpentExceptionIsRemovedAndAudited(string $version, array $ages, string $installed, string $message): void {
 		$this->exception = ['version' => $version, 'by' => 'admin', 'at' => self::NOW];
 		$this->exceptions->expects($this->once())->method('remove')->with('deck');

@@ -37,6 +37,8 @@ class UserDeletedListener implements IEventListener {
 	 * @spec openspec/specs/pat-management/spec.md
 	 */
 	public function handle(Event $event): void {
+		// The dispatcher may hand any event to a listener, so the guard stays.
+		/** @psalm-suppress DocblockTypeContradiction */
 		if (!($event instanceof UserDeletedEvent)) {
 			return;
 		}

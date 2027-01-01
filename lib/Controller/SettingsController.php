@@ -74,7 +74,7 @@ class SettingsController extends OCSController {
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
 	 * @spec openspec/specs/external-sources/spec.md
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/instance-settings')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/instance-settings', postfix: 'v1')]
@@ -97,7 +97,7 @@ class SettingsController extends OCSController {
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/update-checks')]
@@ -192,7 +192,7 @@ class SettingsController extends OCSController {
 	 * 400: No file was sent, or it is not a valid feed; the previous copy is kept
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/advisory/feed-copy')]

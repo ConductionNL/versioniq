@@ -103,7 +103,7 @@ const isFailure = (entry: AuditEntry): boolean => entry.status !== 'success'
  * Download the SBOM kept for one install row.
  *
  * @param entry the install row
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
  */
 async function downloadRowSbom (entry: AuditEntry): Promise<void> {
 	try {
@@ -150,7 +150,7 @@ function pageQuery (reset: boolean): Record<string, string | number> {
 /**
  * The period and security filter, as audit query parameters.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 function filterQuery (): Record<string, string> {
 	const query: Record<string, string> = {}
@@ -174,7 +174,7 @@ function filterQuery (): Record<string, string> {
  * EXPORT_LIMIT rows, saying so when the limit cut the list.
  *
  * @param format 'csv' or 'json'
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md
  */
 async function exportAs (format: 'csv' | 'json'): Promise<void> {
 	isExporting.value = true

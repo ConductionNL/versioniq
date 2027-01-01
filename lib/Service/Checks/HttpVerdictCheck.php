@@ -29,7 +29,7 @@ use OCP\Security\ICrypto;
  * outbound call of this app.
  *
  * @psalm-api
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 class HttpVerdictCheck {
 	/** Characters of an error message kept in the result. */
@@ -44,7 +44,7 @@ class HttpVerdictCheck {
 
 	/**
 	 * @return array{passed: bool, detail: string}
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function run(UpdateCheck $check, CheckSubject $subject): array {
 		$url = self::addressFor($check, $subject);
@@ -55,14 +55,7 @@ class HttpVerdictCheck {
 			return ['passed' => false, 'detail' => 'The address is not https; it was not called.'];
 		}
 
-		$options = [
-			'timeout' => UpdateCheck::VERDICT_TIMEOUT,
-			'connect_timeout' => UpdateCheck::VERDICT_TIMEOUT,
-			'http_errors' => false,
-			'allow_redirects' => false,
-			'headers' => ['User-Agent' => 'Nextcloud-Versioniq', 'Accept' => 'application/json, text/plain, */*'],
-			'nextcloud' => ['allow_local_address' => $allowLocal],
-		];
+		$options = self::requestOptions($allowLocal);
 		try {
 			if ($https && $check->hasToken()) {
 				$options['headers']['Authorization'] = 'Bearer ' . $this->crypto->decrypt((string)$check->encryptedToken);
@@ -76,9 +69,23 @@ class HttpVerdictCheck {
 	}
 
 	/**
+	 * @return array{timeout: int|float, connect_timeout: int|float, http_errors: bool, allow_redirects: bool, headers: array<string, string>, nextcloud: array{allow_local_address: bool}}
+	 */
+	private static function requestOptions(bool $allowLocal): array {
+		return [
+			'timeout' => UpdateCheck::VERDICT_TIMEOUT,
+			'connect_timeout' => UpdateCheck::VERDICT_TIMEOUT,
+			'http_errors' => false,
+			'allow_redirects' => false,
+			'headers' => ['User-Agent' => 'Nextcloud-Versioniq', 'Accept' => 'application/json, text/plain, */*'],
+			'nextcloud' => ['allow_local_address' => $allowLocal],
+		];
+	}
+
+	/**
 	 * The check's address with each placeholder URL-encoded.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public static function addressFor(UpdateCheck $check, CheckSubject $subject): string {
 		return strtr($check->url, $subject->placeholders(rawurlencode(...), false));

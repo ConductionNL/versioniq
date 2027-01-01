@@ -17,7 +17,7 @@ namespace OCA\Versioniq\Service\Installer;
  * read it in place of the release URL and record the install under source
  * id `upload`.
  *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
  */
 final class LocalArchive {
 	/** The source id an install from an uploaded archive is audited and cached under. */
@@ -42,7 +42,7 @@ final class LocalArchive {
 	/**
 	 * What the audit row says about the archive: signed or unsigned, and its SHA-256.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.2
 	 */
 	public function auditNote(): string {
 		return sprintf(
@@ -55,7 +55,7 @@ final class LocalArchive {
 	/**
 	 * An installer's audit message with the archive note after it.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.2
 	 */
 	public function withAuditNote(?string $message): string {
 		return $message === null || $message === '' ? $this->auditNote() : $message . ' ' . $this->auditNote();

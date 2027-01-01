@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Covers "An admin records a patch policy and security fixes go first":
-// @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+// @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PatchPolicyPanel from './PatchPolicyPanel.vue'

@@ -95,6 +95,19 @@ final class TrustedSourceListTest extends TestCase {
 		$this->assertFalse($list->isAllowed('github:Conduction/pipelinq'));
 	}
 
+	public function testAnUntrustedCodebergSourceIsRejectedAndNamed(): void {
+		$list = $this->withPatterns('["github:ConductionNL/*","codeberg:Conduction/*"]');
+
+		$this->assertTrue($list->isAllowed('codeberg:Conduction/pipelinq'));
+		try {
+			$list->assertAllowed('codeberg:randomuser/randomapp');
+			$this->fail('assertAllowed let an untrusted Codeberg source through.');
+		} catch (UntrustedSourceException $error) {
+			$this->assertSame('codeberg:randomuser/randomapp', $error->sourceId);
+			$this->assertStringContainsString('"codeberg:randomuser/randomapp"', $error->getMessage());
+		}
+	}
+
 	public function testStoredCodebergPatternStillTrusted(): void {
 		$list = $this->withPatterns('["github:ConductionNL/*","codeberg:Conduction/*"]');
 

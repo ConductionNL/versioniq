@@ -22,7 +22,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * write path for the daily job, the automatic update job, the page and the
  * commands.
  *
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  * @psalm-api
  */
 class SnapshotTaker {
@@ -42,7 +42,7 @@ class SnapshotTaker {
 	 * @param string|null $name An optional name; a named snapshot is kept until deleted.
 	 * @throws \InvalidArgumentException on an unknown reason
 	 * @throws \OverflowException when a named snapshot would pass the named cap
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function take(string $reason, string $takenBy, ?string $name = null): InstanceSnapshot {
 		$snapshot = $this->snapshotNow([

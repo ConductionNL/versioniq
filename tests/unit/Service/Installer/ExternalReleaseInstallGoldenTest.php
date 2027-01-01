@@ -20,6 +20,8 @@ use OCA\Versioniq\Db\Pat;
 use OCA\Versioniq\Service\Audit\AuditLogger;
 use OCA\Versioniq\Service\Cache\ArtifactCache;
 use OCA\Versioniq\Service\ExternalReleaseInstallerService;
+use OCA\Versioniq\Service\Installer\ExternalInstallOptions;
+use OCA\Versioniq\Service\Installer\ExternalInstallRequest;
 use OCA\Versioniq\Service\Installer\InstallFailure;
 use OCA\Versioniq\Service\Installer\InstallFinalizer;
 use OCA\Versioniq\Service\Installer\MigrationDiffer;
@@ -44,6 +46,9 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\ServerVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -59,34 +64,33 @@ require_once __DIR__ . '/InstallerGoldenSupport.php';
  * compared, case by case as JSON text, with
  * fixtures/external-release-install.golden.json. Set RECORD_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Service\ExternalReleaseInstallerService
- * @covers \OCA\Versioniq\Service\Installer\ReplacesAppFolder
- * @uses \OCA\Versioniq\Db\Pat
- * @uses \OCA\Versioniq\Service\Installer\ArchiveCheck
- * @uses \OCA\Versioniq\Service\Installer\ExternalInstall
- * @uses \OCA\Versioniq\Service\Installer\ExternalInstallOptions
- * @uses \OCA\Versioniq\Service\Installer\ExternalInstallRequest
- * @uses \OCA\Versioniq\Service\Installer\ExternalInstallRun
- * @uses \OCA\Versioniq\Service\Installer\InstallFailure
- * @uses \OCA\Versioniq\Service\Installer\ReleaseDownload
- * @uses \OCA\Versioniq\Service\Installer\ShaMismatchException
- * @uses \OCA\Versioniq\Service\Installer\StagedRelease
- * @uses \OCA\Versioniq\Service\Source\ForgeRegistry
- * @uses \OCA\Versioniq\Service\Source\Forge
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Service\Source\UntrustedSourceException
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
- * @uses \OCA\Versioniq\Service\Installer\AppIdFormat
- * @uses \OCA\Versioniq\Service\Installer\AppsRoot
- * @uses \OCA\Versioniq\Service\Installer\ArchiveDownload
- * @uses \OCA\Versioniq\Service\Installer\InstallSteps
- * @uses \OCA\Versioniq\Service\Pat\PatAccess
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
- * @uses \OCA\Versioniq\Service\Source\ForgeUrls
  */
+#[CoversClass(\OCA\Versioniq\Service\ExternalReleaseInstallerService::class)]
+#[CoversTrait(\OCA\Versioniq\Service\Installer\ReplacesAppFolder::class)]
+#[UsesClass(\OCA\Versioniq\Db\Pat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ArchiveCheck::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ExternalInstall::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ExternalInstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ExternalInstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ExternalInstallRun::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallFailure::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseDownload::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ShaMismatchException::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\StagedRelease::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeRegistry::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\Forge::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\UntrustedSourceException::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppsRoot::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ArchiveDownload::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallSteps::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pat\PatAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\ForgeUrls::class)]
 final class ExternalReleaseInstallGoldenTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -315,12 +319,8 @@ final class ExternalReleaseInstallGoldenTest extends TestCase {
 
 			try {
 				$result = $installer->installFromExternalRelease(
-					(string)$s['appId'],
-					(string)$s['version'],
-					(array)$s['release'],
+					new ExternalInstallRequest((string)$s['appId'], (string)$s['version'], (array)$s['release'], new ExternalInstallOptions((bool)$s['dryRun'], (bool)$s['acceptNewSha'])),
 					$binding,
-					(bool)$s['dryRun'],
-					(bool)$s['acceptNewSha'],
 				);
 				$outcome = ['result' => $this->normalize($result)];
 			} catch (Throwable $error) {
@@ -356,7 +356,7 @@ final class ExternalReleaseInstallGoldenTest extends TestCase {
 	 */
 	private function installTwiceFirst(ExternalReleaseInstallerService $installer, array $s, SourceBinding $binding): void {
 		try {
-			$installer->installFromExternalRelease('someapp', (string)$s['version'], (array)$s['release'], $binding, true, false);
+			$installer->installFromExternalRelease(new ExternalInstallRequest('someapp', (string)$s['version'], (array)$s['release'], new ExternalInstallOptions(true, false)), $binding);
 		} catch (Throwable) {
 		}
 		$this->calls = [];

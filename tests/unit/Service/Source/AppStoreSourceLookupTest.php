@@ -21,6 +21,8 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,14 +30,13 @@ use PHPUnit\Framework\TestCase;
  * install and the error results of its version and advisory listings: an
  * unreachable store, an app the store does not list, and payloads of an
  * unexpected shape.
- *
- * @covers \OCA\Versioniq\Service\Source\AppStoreSource
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryClauses
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @uses \OCA\Versioniq\Service\Connection\ReportedHttp
- * @uses \OCA\Versioniq\Service\Source\CatalogueQuery
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\AppStoreSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryClauses::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
+#[UsesClass(\OCA\Versioniq\Service\Connection\ReportedHttp::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\CatalogueQuery::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class AppStoreSourceLookupTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -75,6 +76,41 @@ final class AppStoreSourceLookupTest extends TestCase {
 			'config' => $config,
 			'appConfig' => $appConfig,
 			'l10nFactory' => $l10nFactory,
+		]);
+	}
+
+	/**
+	 * A source whose catalogue answers the given raw body on every page and
+	 * whose app manager cannot list the enabled apps.
+	 */
+	private function sourceAnsweringRaw(string $body): AppStoreSource {
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getBody')->willReturn($body);
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturn($response);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => $key === 'version' ? '30.0.4.1' : $default,
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default,
+		);
+		$l10nFactory = $this->createMock(IFactory::class);
+		$l10nFactory->method('findLanguage')->willReturn('en');
+		$appManager = $this->createMock(\OCP\App\IAppManager::class);
+		$appManager->method('getEnabledApps')->willThrowException(new \RuntimeException('apps unavailable'));
+
+		return $this->buildByName(AppStoreSource::class, [
+			'clientService' => $clientService,
+			'config' => $config,
+			'appConfig' => $appConfig,
+			'l10nFactory' => $l10nFactory,
+			'appManager' => $appManager,
 		]);
 	}
 
@@ -181,6 +217,22 @@ final class AppStoreSourceLookupTest extends TestCase {
 			$source->listVersions('mail', SourceBinding::appStore()),
 		);
 		$this->assertSame(['advisories' => [], 'error' => null], $source->listAdvisories('mail', SourceBinding::appStore()));
+		$this->assertNull($source->resolveRelease('mail', '4.0.0', SourceBinding::appStore()));
+	}
+
+	/**
+	 * A catalogue that arrives as a list cut off halfway is not readable: the
+	 * lookup reports no listing instead of throwing, and a failing list of
+	 * enabled apps only narrows what is cached to the asked-for app.
+	 */
+	public function testAnUnreadableCatalogueListReadsAsAnUnlistedApp(): void {
+		$source = $this->sourceAnsweringRaw('[{"id": "mail", "releases": [');
+
+		$versions = $source->listVersions('mail', SourceBinding::appStore());
+
+		$this->assertSame([], $versions['versions']);
+		$this->assertIsString($versions['error']);
+		$this->assertNotSame('', $versions['error']);
 		$this->assertNull($source->resolveRelease('mail', '4.0.0', SourceBinding::appStore()));
 	}
 }

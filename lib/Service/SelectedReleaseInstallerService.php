@@ -199,7 +199,7 @@ class SelectedReleaseInstallerService {
 	 * @param string $appId
 	 * @param string $certificate
 	 * @throws Exception
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function verifyCertificate(string $appId, string $certificate): void {
 		[$rootCrt, $rootCrl] = $this->codeSigningLists();
@@ -238,7 +238,7 @@ class SelectedReleaseInstallerService {
 	 *
 	 * @return array{0: string, 1: string}
 	 * @throws Exception when either cannot be read
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function codeSigningLists(): array {
 		$revocationList = $this->getRevocationList();
@@ -252,7 +252,7 @@ class SelectedReleaseInstallerService {
 	/**
 	 * Returns the revocation list, or null when the container has none.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function getRevocationList(): ?RevocationList {
 		try {
@@ -422,7 +422,7 @@ class SelectedReleaseInstallerService {
 	 * their results come back as `checks`.
 	 *
 	 * @spec openspec/specs/version-management/spec.md
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 * @param string $appId
 	 * @param array<string, mixed> $release
 	 * @param bool $dryRun
@@ -471,7 +471,7 @@ class SelectedReleaseInstallerService {
 	 * @return array<string, mixed>
 	 * @throws Exception
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.1
 	 */
 	public function installLocalArchive(string $appId, LocalArchive $archive): array {
 		$this->localArchive = $archive;
@@ -486,7 +486,7 @@ class SelectedReleaseInstallerService {
 	 * Whether a release certificate chains to the code-signing root, is not
 	 * revoked and is issued to the app.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
 	 */
 	public function trustsCertificate(string $appId, string $certificate): bool {
 		try {
@@ -541,7 +541,7 @@ class SelectedReleaseInstallerService {
 	 * dry run, while it is still in the temporary folder.
 	 *
 	 * @return list<array{name: string, kind: string, outcome: string, passed: bool, detail: string}>
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	private function runChecks(SignedInstall $install, string $checkContext): array {
 		$version = $install->requestedVersion();
@@ -615,12 +615,12 @@ class SelectedReleaseInstallerService {
 	 *
 	 * @return array<string, mixed> The app's info.
 	 * @throws Exception when one of the checks fails
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-a-dry-run-validates-the-package-like-a-real-install
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-a-dry-run-validates-the-package-like-a-real-install
 	 */
 	private function validatedInfo(string $appId, string $appPath): array {
 		$l = $this->getL10n()->get('core');
 		$info = $this->getAppManager()->getAppInfoByPath($appPath . '/appinfo/info.xml', $l->getLanguageCode());
-		if (!is_array($info) || ($info['id'] ?? null) !== $appId) {
+		if (!is_array($info) || $info['id'] !== $appId) {
 			throw $this->unreadableInfo($appId, $l);
 		}
 		/** @var array<string, mixed> $info */
@@ -791,13 +791,7 @@ class SelectedReleaseInstallerService {
 	 */
 	public function replaceWithSelectedRelease(string $appId, array $release, bool $dryRun): ?string {
 		$signed = SignedRelease::fromRelease($release);
-		$this->addDebug('release-metadata', [
-			'downloadUrl' => $signed->download,
-			'expectedVersion' => $signed->version,
-			'hasSignature' => true,
-			'hasCertificate' => true,
-			'dryRun' => $dryRun,
-		]);
+		$this->addDebug('release-metadata', $this->releaseMetadata($signed, $dryRun));
 
 		$this->verifyCertificate($appId, $signed->certificate);
 
@@ -828,12 +822,27 @@ class SelectedReleaseInstallerService {
 	 * the installed one, and changes nothing either way; see design D1.
 	 *
 	 * @throws Exception when the package would not pass the installer's own checks
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-a-dry-run-validates-the-package-like-a-real-install
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-a-dry-run-validates-the-package-like-a-real-install
 	 */
 	private function validateUnpackedRelease(string $appId, string $unpackedRoot): void {
 		$info = $this->validatedInfo($appId, $unpackedRoot);
 		$this->addDebug(FailureClassifier::STAGE_INFO_VALIDATED, ['appId' => $appId, 'version' => $info['version'] ?? null]);
 		$this->lastUnpackedRoot = $unpackedRoot;
+	}
+
+	/**
+	 * Debug payload describing the release about to be installed.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function releaseMetadata(SignedRelease $signed, bool $dryRun): array {
+		return [
+			'downloadUrl' => $signed->download,
+			'expectedVersion' => $signed->version,
+			'hasSignature' => true,
+			'hasCertificate' => true,
+			'dryRun' => $dryRun,
+		];
 	}
 
 	private function allocateTempArchive(): TempArchive {
@@ -857,15 +866,7 @@ class SelectedReleaseInstallerService {
 			return;
 		}
 		try {
-			$client = $this->getClientService()->newClient();
-			$options = [
-				'sink' => $run->temp->file,
-				'timeout' => $this->getDownloadTimeout(),
-			];
-			if ($this->progress !== null) {
-				$options['progress'] = $this->progress->downloadProgress();
-			}
-			$client->get($run->release->download, $options);
+			$this->fetchRelease($run);
 		} catch (Exception $error) {
 			// Download failed (network error, dead URL, deleted release):
 			// fall back to a cached artifact for this exact appId+version, if
@@ -879,6 +880,17 @@ class SelectedReleaseInstallerService {
 			$this->addDebug('served-from-cache', ['appId' => $run->appId, 'version' => $run->release->version]);
 		}
 		$this->addDebug('downloaded', ['tempFile' => $run->temp->file, 'servedFromCache' => $this->servedFromCache]);
+	}
+
+	private function fetchRelease(SignedReleaseRun $run): void {
+		$options = [
+			'sink' => $run->temp->file,
+			'timeout' => $this->getDownloadTimeout(),
+		];
+		if ($this->progress !== null) {
+			$options['progress'] = $this->progress->downloadProgress();
+		}
+		$this->getClientService()->newClient()->get($run->release->download, $options);
 	}
 
 	/**
@@ -1006,7 +1018,11 @@ class SelectedReleaseInstallerService {
 			throw new Exception('Release signature verification failed.');
 		}
 		$this->addDebug('signature-verified', ['result' => 'ok']);
+		$this->rememberVerifiedArchive($run, $downloadedContent);
+	}
 
+	/** Keeps the verified bytes' path and metadata for ArtifactCache::store(). */
+	private function rememberVerifiedArchive(SignedReleaseRun $run, string $downloadedContent): void {
 		$this->lastArchivePath = $run->temp->file;
 		$this->lastArchiveMeta = [
 			'sha256' => strtolower(hash('sha256', $downloadedContent)),
@@ -1024,7 +1040,7 @@ class SelectedReleaseInstallerService {
 			$previousPath = null;
 		}
 
-		$destination = $previousPath ?? AppsRoot::writablePath() . '/' . $run->appId;
+		$destination = $previousPath ?? AppsRoot::folderOf($run->appId);
 
 		if (!is_dir(dirname($destination))) {
 			throw new Exception('Could not resolve app install folder.');
@@ -1059,7 +1075,7 @@ class SelectedReleaseInstallerService {
 	 * just-extracted target will make, read before any file swap and without
 	 * loading its classes. A real install never builds it.
 	 *
-	 * @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 	 */
 	private function previewUpgrade(SignedReleaseRun $run, ReleaseTarget $target, bool $dryRun): void {
 		if (!$dryRun || $this->preview === null) {

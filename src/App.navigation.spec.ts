@@ -168,6 +168,9 @@ describe('App admin settings shell', () => {
 		expect(wrapper.findComponent({ name: 'TokensPanel' }).exists()).toBe(true)
 	})
 
+	// Scenario "The page opens on Apps with the version card": with no fragment Apps is open and no other panel is mounted.
+	// The version card itself is drawn by the shared shell from the `version` initial state, not by this page.
+	// @spec openspec/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-001-the-admin-page-is-one-admin-settings-shell-with-tabs
 	it('mounts only the open tab, the Apps tab holding the default slot', async () => {
 		const { wrapper, vm } = await mountPage()
 
@@ -180,6 +183,20 @@ describe('App admin settings shell', () => {
 		expect(wrapper.findComponent({ name: 'SourcesPanel' }).exists()).toBe(true)
 	})
 
+	// Scenario "A link to the Sources tab": a fragment naming a tab opens it on load, and mounts its panel only.
+	// @spec openspec/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
+	it('opens the Sources tab for a link to the page with #sources', async () => {
+		window.history.replaceState(null, '', '#sources')
+		const { wrapper, vm } = await mountPage()
+
+		expect(vm.currentTab).toBe('sources')
+		expect(wrapper.find('[role="tab"][data-tab="sources"]').attributes('aria-selected')).toBe('true')
+		expect(wrapper.findComponent({ name: 'SourcesPanel' }).exists()).toBe(true)
+		expect(wrapper.find('#apps-panel').exists()).toBe(false)
+	})
+
+	// Scenario "Back returns to the tab before": opening a tab adds one history entry named by the fragment.
+	// @spec openspec/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
 	// @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/specs/admin-settings-tabs/spec.md#requirement-req-versioniq-ast-002-a-tab-has-its-own-address
 	it('opens a tab of its own through the fragment, so Back returns to the tab before', async () => {
 		const { wrapper, vm } = await mountPage()
@@ -507,7 +524,7 @@ describe('App panel hand-overs', () => {
 describe('App promotion rollback', () => {
 	// install-multi-instance-promotion D6: the rollback a promotion result
 	// offers runs on the Apps tab through the standard last-known-good flow.
-	// @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	// @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
 	it('opens the Apps tab and starts the install of the earlier version', async () => {
 		const { wrapper, vm, calls } = await mountPage()
 		await openTab(vm, 'instances')

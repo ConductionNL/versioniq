@@ -20,7 +20,7 @@ use OCA\Versioniq\Service\Audit\AuditSubject;
  * rows (install-bulk-rollback design D4 and D5). The installs of the run are
  * audited by the installer itself.
  *
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  * @psalm-api
  */
 class RollbackRunLog {
@@ -32,7 +32,7 @@ class RollbackRunLog {
 	/**
 	 * The row at the start of a run.
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function started(string $actorUid, string $snapshotId, int $steps): void {
 		$this->write($actorUid, AuditLogger::STATUS_SUCCESS, sprintf('Rollback to snapshot %s started: %d steps', $snapshotId, $steps));
@@ -43,7 +43,7 @@ class RollbackRunLog {
 	 *
 	 * @param array{succeeded: int, failed: int, skipped: int} $counts The steps per outcome, as {@see RollbackRunner::counts()} gives them.
 	 * @throws \InvalidArgumentException on a negative count
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	public function finished(string $actorUid, string $snapshotId, array $counts): void {
 		if (min($counts['succeeded'], $counts['failed'], $counts['skipped']) < 0) {

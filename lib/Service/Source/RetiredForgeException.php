@@ -19,7 +19,7 @@ use InvalidArgumentException;
  * (`codeberg`). What was stored under the forge before keeps working; only
  * new entries are refused. The HTTP layer maps this to 400.
  *
- * @spec openspec/changes/codeberg-is-no-release-source/specs/external-sources/spec.md
+ * @spec openspec/changes/archive/2026-11-17-codeberg-is-no-release-source/specs/external-sources/spec.md
  *
  * @psalm-api
  */

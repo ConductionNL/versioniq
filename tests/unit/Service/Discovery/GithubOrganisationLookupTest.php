@@ -13,6 +13,7 @@ use OCA\Versioniq\Service\Discovery\GithubOrganisationLookup;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -20,9 +21,9 @@ use RuntimeException;
 /**
  * GitHub's verified-organisation flag for an owner.
  *
- * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
- * @covers \OCA\Versioniq\Service\Discovery\GithubOrganisationLookup
+ * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
  */
+#[CoversClass(\OCA\Versioniq\Service\Discovery\GithubOrganisationLookup::class)]
 final class GithubOrganisationLookupTest extends TestCase {
 	private function lookup(int|\Exception $status, string $body = '', ?LoggerInterface $logger = null): GithubOrganisationLookup {
 		$client = $this->createMock(IClient::class);

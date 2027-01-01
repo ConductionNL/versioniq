@@ -15,7 +15,7 @@ namespace OCA\Versioniq\Service\Advisory;
  * at most {@see COMMENT_MAX} characters and an end date, which `fix_planned`
  * requires (advisories-triage, design D2).
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  *
  * @psalm-api
  */
@@ -45,7 +45,7 @@ final class Dismissal {
 	/**
 	 * A dismissal from the request's fields.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array{reason: string, comment: string, until: string} $fields The trimmed fields.
 	 * @throws TriageRefusal When a field cannot be accepted.
 	 */
@@ -64,7 +64,7 @@ final class Dismissal {
 	/**
 	 * The end date as ISO 8601, or null when none was given.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @throws TriageRefusal When the date cannot be read, or `fix_planned` has none.
 	 */
 	private static function until(string $reason, string $until): ?string {

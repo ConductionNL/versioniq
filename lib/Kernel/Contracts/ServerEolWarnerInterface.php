@@ -21,7 +21,7 @@ interface ServerEolWarnerInterface {
 	/**
 	 * Send the warning the running major is due, if any, and say which.
 	 *
-	 * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+	 * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
 	 * @return int|null The threshold sent, or null when nothing was due.
 	 */
 	public function warnIfDue(): ?int;

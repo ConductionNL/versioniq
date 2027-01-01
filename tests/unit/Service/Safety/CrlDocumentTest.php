@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Safety;
 
 use OCA\Versioniq\Service\Safety\CrlDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -18,11 +19,10 @@ use UnexpectedValueException;
  * DER: what is no list, extensions other than the CRL number, and an
  * unknown signature algorithm.
  *
- * @covers \OCA\Versioniq\Service\Safety\CrlDocument
- * @covers \OCA\Versioniq\Service\Safety\DerElement
- *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
+#[CoversClass(\OCA\Versioniq\Service\Safety\CrlDocument::class)]
+#[CoversClass(\OCA\Versioniq\Service\Safety\DerElement::class)]
 final class CrlDocumentTest extends TestCase {
 	/** sha256WithRSAEncryption. */
 	private const SHA256_RSA = '2a864886f70d01010b';

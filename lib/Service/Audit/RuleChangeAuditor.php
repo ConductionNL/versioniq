@@ -17,7 +17,9 @@ namespace OCA\Versioniq\Service\Audit;
  * the advisory settings. Each row carries the value before and after, in the form
  * `field: before -> after`, and only the fields that changed.
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+ *
+ * @psalm-api
  */
 final class RuleChangeAuditor {
 	/** The app id the instance-wide settings rows are recorded under. */
@@ -31,12 +33,12 @@ final class RuleChangeAuditor {
 	/**
 	 * An app's policy was set.
 	 *
-	 * @param string      $actorUid The admin.
-	 * @param string      $appId    The app.
-	 * @param string|null $before   The level before, or null when it had none.
-	 * @param string      $after    The level now.
+	 * @param string $actorUid The admin.
+	 * @param string $appId The app.
+	 * @param string|null $before The level before, or null when it had none.
+	 * @param string $after The level now.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
 	 */
 	public function policySet(string $actorUid, string $appId, ?string $before, string $after): void {
 		$this->record(
@@ -48,11 +50,11 @@ final class RuleChangeAuditor {
 	/**
 	 * An app's policy was cleared.
 	 *
-	 * @param string      $actorUid The admin.
-	 * @param string      $appId    The app.
-	 * @param string|null $before   The level before, or null when it had none.
+	 * @param string $actorUid The admin.
+	 * @param string $appId The app.
+	 * @param string|null $before The level before, or null when it had none.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
 	 */
 	public function policyCleared(string $actorUid, string $appId, ?string $before): void {
 		$this->record(
@@ -64,11 +66,11 @@ final class RuleChangeAuditor {
 	/**
 	 * The automatic update switch or window changed; nothing is written when neither did.
 	 *
-	 * @param string                                $actorUid The admin.
-	 * @param array{enabled: bool, window: string} $before   The settings before.
-	 * @param array{enabled: bool, window: string} $after    The settings now.
+	 * @param string $actorUid The admin.
+	 * @param array{enabled?: bool, window?: string, maxPerRun?: ?int, maxPerWeek?: ?int} $before The settings before.
+	 * @param array{enabled: bool, window: string, maxPerRun: ?int, maxPerWeek: ?int} $after The settings now.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
 	 */
 	public function autoUpdateSettings(string $actorUid, array $before, array $after): void {
 		$this->recordSettings(
@@ -81,11 +83,11 @@ final class RuleChangeAuditor {
 	/**
 	 * The advisory check interval or the digest switch changed; nothing is written when neither did.
 	 *
-	 * @param string                                     $actorUid The admin.
-	 * @param array{intervalHours: int, digestEnabled: bool} $before The settings before.
-	 * @param array{intervalHours: int, digestEnabled: bool} $after  The settings now.
+	 * @param string $actorUid The admin.
+	 * @param array{intervalHours?: int, digestEnabled?: bool, ncscEnabled?: bool, librariesEnabled?: bool} $before The settings before.
+	 * @param array{intervalHours: int, digestEnabled: bool, ncscEnabled: bool, librariesEnabled: bool} $after The settings now.
 	 *
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
 	 */
 	public function advisorySettings(string $actorUid, array $before, array $after): void {
 		$this->recordSettings(
@@ -98,9 +100,9 @@ final class RuleChangeAuditor {
 	/**
 	 * One `field: before -> after` per changed field, or nothing when none changed.
 	 *
-	 * @param AuditSubject                     $subject Who changed what.
-	 * @param array<string, bool|int|string> $before  The values before.
-	 * @param array<string, bool|int|string> $after   The values now.
+	 * @param AuditSubject $subject Who changed what.
+	 * @param array<string, bool|int|string|null> $before The values before.
+	 * @param array<string, bool|int|string|null> $after The values now.
 	 */
 	private function recordSettings(AuditSubject $subject, array $before, array $after): void {
 		$changes = [];

@@ -26,6 +26,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * (install-multi-instance-promotion design D8). Exits with the
  * `versioniq:install` code of the first failure, 10 when the waiting period is
  * not met and 11 when the connection is unknown or cannot be read.
+ *
+ * @psalm-api
  */
 class PromoteVersion extends Command {
 	public const EXIT_OK = 0;
@@ -39,7 +41,7 @@ class PromoteVersion extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function configure(): void {
 		$this
@@ -54,12 +56,12 @@ class PromoteVersion extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$connection = (string)$input->getArgument('connection');
+		$connection = $input->getArgument('connection');
 		/** @var list<string> $appIds */
-		$appIds = (array)$input->getArgument('appIds');
+		$appIds = $input->getArgument('appIds');
 		$options = self::optionsFrom($input);
 		$exitCode = self::EXIT_OK;
 
@@ -68,7 +70,7 @@ class PromoteVersion extends Command {
 			$code = self::exitCodeFor($result['statusCode'], $result['payload']);
 			self::outputFor($output, $code)->writeln(self::decorated($code, $appId . ': ' . self::outcomeLine($code, $result['payload'])));
 			$exitCode = $exitCode === self::EXIT_OK ? $code : $exitCode;
-			if ($code !== self::EXIT_OK && !(bool)$input->getOption('continue')) {
+			if ($code !== self::EXIT_OK && !$input->getOption('continue')) {
 				break;
 			}
 		}
@@ -78,16 +80,16 @@ class PromoteVersion extends Command {
 
 	private static function optionsFrom(InputInterface $input): PromotionOptions {
 		return new PromotionOptions(
-			allowDowngrade: (bool)$input->getOption('allow-downgrade'),
-			overrideMinDays: (bool)$input->getOption('override-min-days'),
-			dryRun: (bool)$input->getOption('dry-run'),
+			allowDowngrade: $input->getOption('allow-downgrade'),
+			overrideMinDays: $input->getOption('override-min-days'),
+			dryRun: $input->getOption('dry-run'),
 		);
 	}
 
 	/**
 	 * The exit code of one promotion's outcome.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/cli-commands/spec.md#requirement-compare-instances-and-promote-versions-from-the-cli
 	 * @param array<string, mixed> $payload
 	 */
 	public static function exitCodeFor(int $statusCode, array $payload): int {

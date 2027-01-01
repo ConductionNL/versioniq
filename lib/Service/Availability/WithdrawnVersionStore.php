@@ -23,7 +23,7 @@ use OCP\IAppConfig;
  * back in a later listing is no longer withdrawn. The withdrawn list is kept
  * under `withdrawn.<appId>`, at most {@see MAX_WITHDRAWN} entries, newest last.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
  *
  * @psalm-api
  */
@@ -40,7 +40,7 @@ class WithdrawnVersionStore {
 	 * Record a successful listing and return the versions it newly shows withdrawn.
 	 * The first listing of an app only sets the baseline.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
 	 * @param list<string> $versions The versions the listing contained.
 	 * @return list<string> Versions the previous listing had and this one has not.
 	 */
@@ -65,7 +65,7 @@ class WithdrawnVersionStore {
 	/**
 	 * The versions recorded as withdrawn for an app, oldest first.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
 	 * @return list<string>
 	 */
 	public function withdrawnVersions(string $appId): array {
@@ -75,7 +75,7 @@ class WithdrawnVersionStore {
 	/**
 	 * Whether a version of an app is recorded as withdrawn.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
 	 */
 	public function isWithdrawn(string $appId, string $version): bool {
 		return in_array($version, $this->withdrawnVersions($appId), true);

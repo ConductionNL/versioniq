@@ -5,6 +5,8 @@ declare(strict_types=1);
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/pat-management/spec.md
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Pat;
@@ -13,116 +15,117 @@ use InvalidArgumentException;
 use OCA\Versioniq\Db\Pat;
 use OCA\Versioniq\Service\Pat\PatDeeplinkBuilder;
 use OCA\Versioniq\Service\Source\ForgeRegistry;
+use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The token-creation link and the steps shown beside it depend on the kind of token and the forge.
+ */
+#[CoversClass(PatDeeplinkBuilder::class)]
 final class PatDeeplinkBuilderTest extends TestCase {
-	private function buildBuilder(string $host = 'cloud.example.com'): PatDeeplinkBuilder {
+	private function builder(string $host = 'cloud.example.org'): PatDeeplinkBuilder {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getServerHost')->willReturn($host);
 
-		return new PatDeeplinkBuilder($request, new ForgeRegistry($this->createMock(\OCP\IAppConfig::class)));
+		return new PatDeeplinkBuilder($request, new ForgeRegistry($this->createMock(IAppConfig::class)));
 	}
 
-	public function testClassicDeeplinkContainsScopeAndDescription(): void {
-		$result = $this->buildBuilder('cloud.example.com')->build(Pat::KIND_CLASSIC);
+	public function testAClassicTokenLinkPrefillsTheRepoScopeAndTheHostDescription(): void {
+		$link = $this->builder()->build(Pat::KIND_CLASSIC);
 
-		$this->assertSame(Pat::KIND_CLASSIC, $result['kind']);
-		$this->assertStringContainsString('https://github.com/settings/tokens/new?', $result['url']);
-		$this->assertStringContainsString('scopes=repo', $result['url']);
-		$this->assertStringContainsString('description=Nextcloud', $result['url']);
-		$this->assertStringContainsString('cloud.example.com', $result['url']);
-		$this->assertNotEmpty($result['instructions']);
+		self::assertSame(Pat::KIND_CLASSIC, $link['kind']);
+		self::assertStringStartsWith('https://github.com/settings/tokens/new?', $link['url']);
+		parse_str((string)parse_url($link['url'], PHP_URL_QUERY), $query);
+		self::assertSame('repo', $query['scopes']);
+		self::assertSame('Nextcloud Versioniq - cloud.example.org', $query['description']);
+		self::assertNotEmpty($link['instructions']);
 	}
 
-	public function testFineGrainedDeeplinkUsesPageUrlWithoutPrefill(): void {
-		$result = $this->buildBuilder()->build(Pat::KIND_FINE_GRAINED);
+	public function testTheDescriptionFallsBackToNextcloudWithoutAHost(): void {
+		$link = $this->builder(host: '')->build(Pat::KIND_CLASSIC);
 
-		$this->assertSame(Pat::KIND_FINE_GRAINED, $result['kind']);
-		$this->assertSame('https://github.com/settings/personal-access-tokens/new', $result['url']);
-		$this->assertGreaterThan(2, count($result['instructions']));
-		$this->assertTrue(
-			str_contains(implode(' ', $result['instructions']), 'Read-only'),
-			'Instructions should remind admin to use Read-only permissions'
-		);
+		parse_str((string)parse_url($link['url'], PHP_URL_QUERY), $query);
+		self::assertSame('Nextcloud Versioniq - Nextcloud', $query['description']);
 	}
 
-	public function testCodebergDeeplinkReturnsForgeTokenKindAndUrl(): void {
-		$result = $this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN);
+	public function testAFineGrainedTokenLinkIsThePageWithInstructions(): void {
+		$link = $this->builder()->build(Pat::KIND_FINE_GRAINED);
 
-		$this->assertSame(Pat::KIND_FORGE_TOKEN, $result['kind']);
-		$this->assertStringContainsString('codeberg.org', $result['url']);
-		$this->assertNotEmpty($result['instructions']);
+		self::assertSame('https://github.com/settings/personal-access-tokens/new', $link['url']);
+		self::assertSame(Pat::KIND_FINE_GRAINED, $link['kind']);
+		self::assertCount(5, $link['instructions']);
 	}
 
-	public function testUnknownKindRejected(): void {
-		$this->expectException(InvalidArgumentException::class);
+	public function testAForgeTokenLinkOpensTheTokenPageOfTheForge(): void {
+		$link = $this->builder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_CODEBERG);
 
-		$this->buildBuilder()->build('mystery');
+		self::assertSame(Pat::KIND_FORGE_TOKEN, $link['kind']);
+		self::assertSame('https://codeberg.org/user/settings/applications', $link['url']);
+		self::assertCount(4, $link['instructions']);
 	}
 
-	public function testEmptyHostFallsBackToNextcloudLabel(): void {
-		$result = $this->buildBuilder('')->build(Pat::KIND_CLASSIC);
+	public function testAGitlabTokenLinkPrefillsTheNameAndTheReadApiScope(): void {
+		$link = $this->builder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
 
-		$this->assertStringContainsString('Nextcloud', $result['url']);
+		self::assertSame(Pat::KIND_FORGE_TOKEN, $link['kind']);
+		parse_str((string)parse_url($link['url'], PHP_URL_QUERY), $query);
+		self::assertSame('read_api', $query['scopes']);
+		self::assertSame('Nextcloud Versioniq', $query['name']);
 	}
 
-	public function testForgejoDeeplinkPointsAtTheConfiguredHost(): void {
-		$request = $this->createMock(IRequest::class);
-		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+	public function testAForgejoTokenLinkPointsAtTheConfiguredHost(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $key === 'forge.forgejo.web_base' ? 'https://git.example.org' : $default,
 		);
-		$builder = new PatDeeplinkBuilder($request, new ForgeRegistry($appConfig));
+		$builder = new PatDeeplinkBuilder($this->createMock(IRequest::class), new ForgeRegistry($appConfig));
 
-		$result = $builder->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_FORGEJO);
+		$link = $builder->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_FORGEJO);
 
-		$this->assertSame(Pat::KIND_FORGE_TOKEN, $result['kind']);
-		$this->assertSame('https://git.example.org/user/settings/applications', $result['url']);
-		$this->assertStringNotContainsString('Codeberg', implode(' ', $result['instructions']));
+		self::assertSame(Pat::KIND_FORGE_TOKEN, $link['kind']);
+		self::assertSame('https://git.example.org/user/settings/applications', $link['url']);
+		self::assertStringNotContainsString('Codeberg', implode(' ', $link['instructions']));
 	}
 
-	public function testForgejoDeeplinkWithoutAHostIsRejected(): void {
+	public function testAForgejoTokenLinkWithoutAHostIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		$this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_FORGEJO);
+		$this->builder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_FORGEJO);
 	}
 
-	public function testAForgeTokenLinkForGithubIsRejected(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('A forge-token link is for a Forgejo or Gitea forge, not GitHub.');
-
-		$this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITHUB);
-	}
-
-	/**
-	 * GitLab opens its token page with the name and read_api filled in, on gitlab.com by default.
-	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
-	 */
-	public function testGitlabDeeplinkPrefillsNameAndReadApi(): void {
-		$result = $this->buildBuilder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
-
-		$this->assertSame(Pat::KIND_FORGE_TOKEN, $result['kind']);
-		$this->assertSame('https://gitlab.com/-/user_settings/personal_access_tokens?name=Nextcloud%20Versioniq&scopes=read_api', $result['url']);
-		$this->assertStringContainsString('read_api', implode(' ', $result['instructions']));
-		$this->assertStringNotContainsString('Forgejo', implode(' ', $result['instructions']));
-	}
-
-	/**
-	 * A self-managed GitLab host gets its own token page.
-	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
-	 */
-	public function testGitlabDeeplinkPointsAtTheSelfManagedHost(): void {
-		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+	public function testAGitlabTokenLinkPointsAtTheSelfManagedHost(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $key === 'forge.gitlab.web_base' ? 'https://gitlab.example.org' : $default,
 		);
 		$builder = new PatDeeplinkBuilder($this->createMock(IRequest::class), new ForgeRegistry($appConfig));
 
-		$result = $builder->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
+		$link = $builder->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITLAB);
 
-		$this->assertStringStartsWith('https://gitlab.example.org/-/user_settings/personal_access_tokens?', $result['url']);
+		self::assertStringStartsWith('https://gitlab.example.org/-/user_settings/personal_access_tokens?', $link['url']);
+	}
+
+	public function testTheCodebergInstructionsAskForReadOnlyScopesAndAPasteBack(): void {
+		$link = $this->builder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_CODEBERG);
+
+		self::assertSame('https://codeberg.org/user/settings/applications', $link['url']);
+		$text = implode(' ', $link['instructions']);
+		self::assertStringContainsString('read-only', $text);
+		self::assertStringContainsString('paste the resulting value back into Versioniq', $text);
+	}
+
+	public function testAForgeTokenLinkIsRefusedForGithub(): void {
+		$this->expectException(InvalidArgumentException::class);
+
+		$this->builder()->build(Pat::KIND_FORGE_TOKEN, ForgeRegistry::FORGE_GITHUB);
+	}
+
+	public function testAnUnknownKindIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Unknown PAT kind: bogus');
+
+		$this->builder()->build('bogus');
 	}
 }

@@ -38,6 +38,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -47,21 +49,20 @@ use Psr\Log\NullLogger;
  * shipped and forge-bound apps skipped, an app disabled only with the switch
  * on, and an audit row when it is.
  *
- * @covers \OCA\Versioniq\BackgroundJob\CertificateRecheckJob
- * @covers \OCA\Versioniq\Service\Safety\InstalledCertificateCheck
- * @covers \OCA\Versioniq\Service\Safety\RevokedAppResponder
- * @covers \OCA\Versioniq\Service\Safety\RevokedAppDisabler
- * @covers \OCA\Versioniq\Service\Safety\RevokedCertificateStore
- * @uses   \OCA\Versioniq\Service\Safety\RevocationList
- * @uses   \OCA\Versioniq\Service\Safety\CrlDocument
- * @uses   \OCA\Versioniq\Service\Safety\DerElement
- * @uses   \OCA\Versioniq\Service\Settings\AppDataFiles
- * @uses   \OCA\Versioniq\Service\AdminNotice
- * @uses   \OCA\Versioniq\Service\AdminNotificationServices
- * @uses   \OCA\Versioniq\BackgroundJob\JobRuntime
- *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
+#[CoversClass(\OCA\Versioniq\BackgroundJob\CertificateRecheckJob::class)]
+#[CoversClass(\OCA\Versioniq\Service\Safety\InstalledCertificateCheck::class)]
+#[CoversClass(\OCA\Versioniq\Service\Safety\RevokedAppResponder::class)]
+#[CoversClass(\OCA\Versioniq\Service\Safety\RevokedAppDisabler::class)]
+#[CoversClass(\OCA\Versioniq\Service\Safety\RevokedCertificateStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Safety\RevocationList::class)]
+#[UsesClass(\OCA\Versioniq\Service\Safety\CrlDocument::class)]
+#[UsesClass(\OCA\Versioniq\Service\Safety\DerElement::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\AppDataFiles::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotice::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
+#[UsesClass(\OCA\Versioniq\BackgroundJob\JobRuntime::class)]
 final class CertificateRecheckJobTest extends TestCase {
 	/** @var array{key: \OpenSSLAsymmetricKey, cert: string} */
 	private static array $authority;
@@ -310,7 +311,7 @@ final class CertificateRecheckJobTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $group);
 
 		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturnCallback(function (): INotification {

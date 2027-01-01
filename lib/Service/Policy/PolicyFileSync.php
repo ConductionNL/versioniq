@@ -23,7 +23,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * would change, and applying it through the same stores as the API, with one
  * audit row per changed policy and `setBy` `occ`.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  * @psalm-api
  */
 class PolicyFileSync {
@@ -41,7 +41,7 @@ class PolicyFileSync {
 	/**
 	 * The stored settings and policies, in the file's shape.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function export(): PolicyFileContents {
 		return PolicyFileContents::fromStores($this->policyStore, $this->settingsStore);
@@ -52,7 +52,7 @@ class PolicyFileSync {
 	 * app id. Settings and policies the file does not name stay as they are,
 	 * except that `$prune` removes stored policies the file does not name.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 * @return list<PolicyChange>
 	 */
 	public function plan(PolicyFileContents $file, bool $prune): array {
@@ -102,7 +102,7 @@ class PolicyFileSync {
 	/**
 	 * Writes the changes of {@see plan()} and records one audit row per changed policy.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 * @param list<PolicyChange> $changes
 	 */
 	public function apply(array $changes): void {

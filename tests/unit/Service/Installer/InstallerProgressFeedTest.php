@@ -31,7 +31,7 @@ use ReflectionProperty;
  * the progress record as it happens, in the debug log's order and names, and
  * without the debug detail (temporary paths, URLs).
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
  */
 final class InstallerProgressFeedTest extends TestCase {
 	private const TOKEN = 'progress-token-for-tests-0001';

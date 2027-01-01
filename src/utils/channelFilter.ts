@@ -2,7 +2,7 @@
 // The version picker's release channel: which versions it lists, how an
 // off-channel version is tagged, and when the long-term support channel has
 // no line to offer. Kept out of App.vue so the rule has one tested home.
-// @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+// @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
 import { t } from '@nextcloud/l10n'
 
 export type ReleaseChannel = 'server' | 'stable' | 'beta' | 'lts'
@@ -22,7 +22,7 @@ export type ChannelVersion = {
 /**
  * The versions the picker lists.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
  *
  * @param versions the stamped versions
  * @param showAll whether "Show all versions" is on
@@ -38,7 +38,7 @@ export function pickerVersions<T extends ChannelVersion> (versions: T[], showAll
 /**
  * Why a revealed version is off the channel.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
  *
  * @param version the version
  * @param channel the effective channel
@@ -62,7 +62,7 @@ export function offChannelTags (version: ChannelVersion, channel: string): strin
 /**
  * Whether the long-term support channel has no marked line.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
  *
  * @param channel the effective channel
  * @param adminLines the lines an admin marked
@@ -76,7 +76,7 @@ export function noLtsLinesMarked (channel: string, adminLines: string[], version
 /**
  * A channel's display name.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
  *
  * @param channel the channel
  */
@@ -99,7 +99,7 @@ export function channelLabel (channel: string): string {
 /**
  * Parse the lines field.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
  *
  * @param text the field's text
  */

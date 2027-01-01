@@ -60,21 +60,21 @@ class ListVersions extends Command {
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$appId = trim((string)$input->getArgument('appId'));
+		$appId = trim($input->getArgument('appId'));
 
 		/** @var mixed $sourceOption */
 		$sourceOption = $input->getOption('source');
 		$sourceOverride = is_string($sourceOption) && trim($sourceOption) !== '' ? trim($sourceOption) : null;
-		$json = (bool)$input->getOption('json');
+		$json = $input->getOption('json');
 
 		$result = $this->installerService->getAppVersions($appId, $sourceOverride);
-		$statusCode = $result['statusCode'] ?? Http::STATUS_OK;
-		$hasError = $result['hasError'] ?? false;
+		$statusCode = $result['statusCode'];
+		$hasError = $result['hasError'];
 		$error = $result['error'] ?? null;
 		unset($result['statusCode'], $result['hasError']);
 
 		if ($json) {
-			$output->writeln((string)json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+			$output->writeln(json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 		} else {
 			$this->renderTable($output, $appId, $result);
 		}
@@ -89,49 +89,69 @@ class ListVersions extends Command {
 	}
 
 	/**
-	 * @param array{installedVersion:?string, availableVersions:list<array{version:string,changelog?:?string,recordedSha?:?string,serverCompatible?:?bool,preRelease?:bool,onChannel?:bool,releasedAt?:?string}>, versions:list<array{version:string,changelog?:?string,recordedSha?:?string}>, source:string, sourceId:string, channel?:string, error?:string} $result
+	 * @param array{installedVersion:?string, availableVersions:list<array{version:string,changelog?:?string,changelogLanguage?:?string,recordedSha?:?string,cachedOffline?:bool,serverCompatible?:?bool,preRelease?:bool,lts?:bool,onChannel?:bool,releasedAt?:?string}>, versions:list<array{version:string,changelog?:?string,changelogLanguage?:?string,recordedSha?:?string,cachedOffline?:bool,serverCompatible?:?bool,lts?:bool,onChannel?:bool,preRelease?:bool,releasedAt?:?string}>, source:string, sourceId:string, channel?:string, error?:string} $result
 	 */
 	private function renderTable(OutputInterface $output, string $appId, array $result): void {
 		$installedVersion = $result['installedVersion'] ?? null;
-
 		$output->writeln(sprintf('App: %s', $appId));
-		$output->writeln(sprintf('Source: %s', $result['sourceId'] ?? 'none'));
-		$output->writeln(sprintf('Installed version: %s', $installedVersion ?? '(not installed)'));
-		if (isset($result['channel'])) {
-			$output->writeln(sprintf('Release channel: %s', $result['channel']));
-		}
+		$this->renderSummary($output, $result);
 
-		$availableVersions = $result['availableVersions'] ?? [];
+		$availableVersions = $result['availableVersions'];
 		if ($availableVersions === []) {
 			$output->writeln('No versions available.');
 
 			return;
 		}
 
-		$rows = [];
-		foreach ($availableVersions as $entry) {
-			$version = is_string($entry['version'] ?? null) ? $entry['version'] : '';
-			$rows[] = [
-				$version,
-				$this->compatibilityMarker($version, $installedVersion),
-				$this->serverCompatibilityMarker($entry['serverCompatible'] ?? null),
-				self::channelMarker($entry),
-				$entry['recordedSha'] ?? '',
-				self::releasedOn($entry['releasedAt'] ?? null),
-			];
-		}
-
 		$table = new Table($output);
 		$table->setHeaders(['Version', 'Relative to installed', 'Runs on this server', 'On the channel', 'Recorded SHA-256', 'Released']);
-		$table->setRows($rows);
+		$table->setRows(array_map(fn (array $entry): array => $this->versionRow($entry, $installedVersion), $availableVersions));
 		$table->render();
+	}
+
+	/**
+	 * Writes the lines above the version table, after the app: its source, the
+	 * installed version and, when set, the release channel.
+	 *
+	 * @param array{installedVersion:?string, sourceId?:string, channel?:string, source?:string, error?:string, availableVersions?:list<array<string, mixed>>, versions?:list<array<string, mixed>>} $result
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md
+	 */
+	private function renderSummary(OutputInterface $output, array $result): void {
+		$output->writeln(sprintf('Source: %s', $result['sourceId'] ?? 'none'));
+		$output->writeln(sprintf('Installed version: %s', $result['installedVersion'] ?? '(not installed)'));
+		if (isset($result['channel'])) {
+			$output->writeln(sprintf('Release channel: %s', $result['channel']));
+		}
+	}
+
+	/**
+	 * One table row for a listed version.
+	 *
+	 * @param array{version:string,recordedSha?:?string,cachedOffline?:bool,serverCompatible?:?bool,preRelease?:bool,lts?:bool,onChannel?:bool,releasedAt?:?string, changelog?:?string, changelogLanguage?:?string} $entry
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md
+	 */
+	private function versionRow(array $entry, ?string $installedVersion): array {
+		$version = $entry['version'];
+
+		return [
+			$version,
+			$this->compatibilityMarker($version, $installedVersion),
+			$this->serverCompatibilityMarker($entry['serverCompatible'] ?? null),
+			self::channelMarker($entry),
+			$entry['recordedSha'] ?? '',
+			self::releasedOn($entry['releasedAt'] ?? null),
+		];
 	}
 
 	/**
 	 * The release day of a version (releases-version-facts D1), from its
 	 * ISO-8601 `releasedAt`; blank when the source gave none.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-carries-its-release-date
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-carries-its-release-date
 	 */
 	private static function releasedOn(mixed $releasedAt): string {
 		if (!is_string($releasedAt) || preg_match('/^\d{4}-\d{2}-\d{2}/', $releasedAt, $day) !== 1) {
@@ -178,7 +198,7 @@ class ListVersions extends Command {
 	 *
 	 * @param array<string, mixed> $entry A listed version.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-channel-is-visible-and-settable-from-the-cli
 	 */
 	private static function channelMarker(array $entry): string {
 		if (!is_bool($entry['onChannel'] ?? null)) {

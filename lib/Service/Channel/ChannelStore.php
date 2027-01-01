@@ -37,7 +37,7 @@ class ChannelStore {
 	/**
 	 * The instance default channel; `server` when unset or malformed.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function defaultChannel(): string {
 		return $this->readChannel(self::KEY_DEFAULT) ?? ReleaseChannel::SERVER;
@@ -46,7 +46,7 @@ class ChannelStore {
 	/**
 	 * An app's own channel, or null when it follows the default.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function appChannel(string $appId): ?string {
 		return $this->readChannel(self::KEY_APP_PREFIX . $appId);
@@ -55,7 +55,7 @@ class ChannelStore {
 	/**
 	 * The channel an app follows: its own, else the default.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function effectiveChannel(string $appId): string {
 		return $this->appChannel($appId) ?? $this->defaultChannel();
@@ -65,7 +65,7 @@ class ChannelStore {
 	 * Sets the instance default.
 	 *
 	 * @throws InvalidArgumentException For an unknown channel.
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function setDefault(string $channel): void {
 		$this->config->setValueString(Application::APP_ID, self::KEY_DEFAULT, self::known($channel));
@@ -75,7 +75,7 @@ class ChannelStore {
 	 * Sets an app's own channel.
 	 *
 	 * @throws InvalidArgumentException For an unknown channel.
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function setAppChannel(string $appId, string $channel): void {
 		$this->config->setValueString(Application::APP_ID, self::KEY_APP_PREFIX . $appId, self::known($channel));
@@ -84,7 +84,7 @@ class ChannelStore {
 	/**
 	 * Clears an app's own channel, so it follows the default again.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function clearAppChannel(string $appId): void {
 		$this->config->deleteKey(Application::APP_ID, self::KEY_APP_PREFIX . $appId);
@@ -94,7 +94,7 @@ class ChannelStore {
 	 * The lines an admin marked for an app; invalid entries are left out.
 	 *
 	 * @return list<string>
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
 	 */
 	public function ltsLines(string $appId): array {
 		$raw = $this->config->getValueString(Application::APP_ID, self::KEY_LINES_PREFIX . $appId, '');
@@ -116,7 +116,7 @@ class ChannelStore {
 	 *
 	 * @param list<string> $lines
 	 * @throws InvalidArgumentException For a value that is not `major` or `major.minor`.
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
 	 */
 	public function setLtsLines(string $appId, array $lines): void {
 		$key = self::KEY_LINES_PREFIX . $appId;
@@ -142,7 +142,7 @@ class ChannelStore {
 	 * Every app's own channel, by app id; malformed values are left out.
 	 *
 	 * @return array<string, string>
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function appChannels(): array {
 		$channels = [];
@@ -160,7 +160,7 @@ class ChannelStore {
 	 * Every app's marked lines, by app id; apps without valid lines are left out.
 	 *
 	 * @return array<string, list<string>>
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
 	 */
 	public function allLtsLines(): array {
 		$lines = [];

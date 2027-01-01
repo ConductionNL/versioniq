@@ -107,7 +107,7 @@ describe('PolicySelector', () => {
 		expect(wrapper.find('[data-testid="policy-disabled-hint"]').text()).not.toContain('\u2014')
 	})
 
-	// @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	it('saves the app\'s own minimum age, and empty as the instance value', async () => {
 		const wrapper = shallowMount(PolicySelector, {
 			props: { appId: 'openregister', level: 'patch', autoUpdateEnabled: true, minAgeDays: null, instanceMinAgeDays: 7 },
@@ -144,7 +144,7 @@ describe('PolicySelector', () => {
 	})
 
 	// autoupdate-default-and-config-file: own or default, reset, read-only file mode.
-	// @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	it('marks a level that follows the default and offers no reset', () => {
 		const wrapper = shallowMount(PolicySelector, {
 			props: { appId: 'calendar', level: 'patch', autoUpdateEnabled: true, source: 'default' },
@@ -176,7 +176,7 @@ describe('PolicySelector', () => {
 	})
 
 	// pinning-ranges-and-skips: "Also hold manual installs to this level"
-	// @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+	// @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
 	it('offers the hold-manual switch for patch and minor only, with help text that leaves the platform updater out', () => {
 		for (const [level, shown] of [['none', false], ['patch', true], ['minor', true], ['all', false]] as const) {
 			const wrapper = shallowMount(PolicySelector, { props: { appId: 'openregister', level, autoUpdateEnabled: true }, global: { renderStubDefaultSlot: true } })
@@ -197,7 +197,7 @@ describe('PolicySelector', () => {
 		expect(hold.props('modelValue')).toBe(false)
 	})
 
-	// @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	// @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	it('offers the approval checkbox for an active policy and emits the choice', async () => {
 		const wrapper = shallowMount(PolicySelector, {
 			props: { appId: 'openregister', level: 'patch', autoUpdateEnabled: true, requireApproval: false },
@@ -225,7 +225,7 @@ describe('PolicySelector', () => {
 	})
 
 	// audit-attribution-and-forwarding D2: who set the policy and when.
-	// @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
+	// @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-changes-to-the-update-rules-are-audited
 	it('shows who set an active policy and when', () => {
 		const setAt = '2026-11-14T10:00:00+00:00'
 		const wrapper = shallowMount(PolicySelector, {

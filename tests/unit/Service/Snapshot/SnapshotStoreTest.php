@@ -11,6 +11,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Snapshot;
 use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
 use OCA\Versioniq\Service\Snapshot\SnapshotStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -19,10 +20,10 @@ use Psr\Log\LoggerInterface;
  * design D1): write and read, lazy keys, pruning of unnamed snapshots only,
  * the named cap, and a malformed value read as absent.
  *
- * @covers \OCA\Versioniq\Service\Snapshot\SnapshotStore
- * @covers \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\SnapshotStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\InstanceSnapshot::class)]
 final class SnapshotStoreTest extends TestCase {
 	/** @var array<string, string> */
 	private array $values = [];

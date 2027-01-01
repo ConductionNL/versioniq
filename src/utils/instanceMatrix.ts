@@ -3,7 +3,7 @@
 // per instance in chain order, this one included, and one row per app id that
 // appears on any of them. Kept out of the component so the rules are plain
 // functions a spec can read.
-// @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+// @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
 
 /** One app as a manifest reports it. */
 export type ManifestApp = {
@@ -168,7 +168,7 @@ function compareColumns (left: InstanceColumn, right: InstanceColumn): number {
  * @param self This instance's place in the chain.
  * @param own This instance's manifest, or null when it could not be read.
  * @param connections The connections, each with its remembered remote state.
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
  */
 export function instanceColumns (self: SelfInstance, own: Manifest | null, connections: InstanceConnection[]): InstanceColumn[] {
 	const remotes = connections.map((connection) => remoteColumn(connection, self.order))
@@ -181,7 +181,7 @@ export function instanceColumns (self: SelfInstance, own: Manifest | null, conne
  * manifest takes no part in "differs": nothing is known about it.
  *
  * @param columns The columns, in chain order.
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-the-instances-tab-shows-every-instances-versions-side-by-side
  */
 export function instanceRows (columns: InstanceColumn[]): InstanceRow[] {
 	const appIds = new Set<string>()
@@ -209,7 +209,7 @@ export function instanceRows (columns: InstanceColumn[]): InstanceRow[] {
  * @param row The row.
  * @param columns The columns, in the row's order.
  * @param index The column of the cell.
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
  */
 export function canPromoteFrom (row: InstanceRow, columns: InstanceColumn[], index: number): boolean {
 	const version = promotableVersion(columns[index], row.cells[index])
@@ -251,7 +251,7 @@ function ownVersion (row: InstanceRow, columns: InstanceColumn[]): string | null
  *
  * @param iso The moment, ISO 8601.
  * @param now The present.
- * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+ * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
  */
 export function daysSince (iso: string | null, now: Date = new Date()): number | null {
 	if (!iso) {

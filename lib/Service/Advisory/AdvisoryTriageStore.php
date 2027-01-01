@@ -27,8 +27,8 @@ use Psr\Log\LoggerInterface;
  * still in the snapshot, so an entry for an advisory that left the feed is
  * pruned once it has been unseen for longer than {@see PRUNE_AFTER_DAYS}.
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
  *
  * @psalm-api
  */
@@ -52,7 +52,7 @@ class AdvisoryTriageStore {
 	/**
 	 * The key of one app's advisory in the triage map.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	public static function key(string $appId, string $advisoryId): string {
 		return $appId . '|' . $advisoryId;
@@ -62,7 +62,7 @@ class AdvisoryTriageStore {
 	 * The triage map; empty when nothing is stored or what is stored is not a
 	 * JSON object, so a damaged value hides nothing it should not.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @return array<string, array<string, mixed>>
 	 */
 	public function read(): array {
@@ -85,13 +85,16 @@ class AdvisoryTriageStore {
 			return [];
 		}
 
-		return array_filter($decoded, static fn (mixed $entry): bool => is_array($entry));
+		/** @var array<string, array<string, mixed>> $map */
+		$map = array_filter($decoded, static fn (mixed $entry): bool => is_array($entry));
+
+		return $map;
 	}
 
 	/**
 	 * Whether a decoded value is a map (an object), not a list or a scalar.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @psalm-assert-if-true array<string, mixed> $value
 	 */
 	private static function isMap(mixed $value): bool {
@@ -101,7 +104,7 @@ class AdvisoryTriageStore {
 	/**
 	 * Store the whole triage map.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, array<string, mixed>> $triage
 	 * @throws \JsonException When the map cannot be encoded.
 	 */
@@ -114,7 +117,7 @@ class AdvisoryTriageStore {
 	 * then drop the entries unseen for longer than {@see PRUNE_AFTER_DAYS}.
 	 * An entry never stamped counts from when it was made.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param list<string> $seenKeys The `{appId}|{advisoryId}` keys of the snapshot.
 	 * @param string $now ISO 8601 time of the sweep.
 	 * @return int How many entries were pruned.
@@ -150,7 +153,7 @@ class AdvisoryTriageStore {
 	 * Whether an unseen entry was last seen, assigned or dismissed after the
 	 * cutoff. An entry with no readable time is kept.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, mixed> $entry The triage entry.
 	 * @param DateTimeImmutable $cutoff The oldest time an entry is kept for.
 	 */
@@ -163,7 +166,7 @@ class AdvisoryTriageStore {
 	/**
 	 * Drop the entries unseen for longer than {@see PRUNE_AFTER_DAYS}, stamping nothing.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @return int How many entries were pruned.
 	 * @throws \JsonException When the map cannot be encoded.
 	 */
@@ -174,7 +177,7 @@ class AdvisoryTriageStore {
 	/**
 	 * A stored time, or null when it is missing or not a time.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	public static function time(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || $value === '') {

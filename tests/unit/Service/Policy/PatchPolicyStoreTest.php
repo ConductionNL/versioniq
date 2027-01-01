@@ -14,17 +14,19 @@ require_once __DIR__ . '/PatchPolicyTest.php';
 use OCA\Versioniq\Service\Policy\PatchPolicy;
 use OCA\Versioniq\Service\Policy\PatchPolicyStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Stores the patch policy in app config key `patch_policy` (autoupdate-security-first D3).
  *
- * @covers \OCA\Versioniq\Service\Policy\PatchPolicyStore
- * @uses \OCA\Versioniq\Service\Policy\PatchPolicy
- * @uses \OCA\Versioniq\Service\Advisory\AdvisorySeverity
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  */
+#[CoversClass(\OCA\Versioniq\Service\Policy\PatchPolicyStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Policy\PatchPolicy::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
 final class PatchPolicyStoreTest extends TestCase {
 	/** @var array<string, string> */
 	private array $stored = [];

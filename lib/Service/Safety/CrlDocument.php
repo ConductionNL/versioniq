@@ -21,7 +21,7 @@ use UnexpectedValueException;
  * Serial and CRL numbers are kept as upper-case hex without leading zeros,
  * so they compare without a big-number library.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
 final class CrlDocument {
 	/** OID 2.5.29.20, the CRL number extension, as DER content bytes in hex. */
@@ -77,7 +77,7 @@ final class CrlDocument {
 	 * Reads a list from PEM or DER.
 	 *
 	 * @throws UnexpectedValueException when the text is not a certificate revocation list
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public static function parse(string $text): self {
 		return new self(self::der($text));
@@ -86,7 +86,7 @@ final class CrlDocument {
 	/**
 	 * Whether the list revokes the certificate with this serial number (hex, any case, leading zeros allowed).
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function revokes(string $serialHex): bool {
 		return isset($this->revoked[DerElement::normalHex($serialHex)]);
@@ -95,7 +95,7 @@ final class CrlDocument {
 	/**
 	 * Whether one of the PEM certificates in $certificates signed this list.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function isSignedByOneOf(string $certificates): bool {
 		$digest = self::SIGNATURE_DIGESTS[$this->signatureAlgorithm] ?? null;
@@ -117,7 +117,7 @@ final class CrlDocument {
 	 * Whether this list carries a higher CRL number than $other. A list
 	 * without a number is never newer.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function isNewerThan(self $other): bool {
 		if ($this->number === null) {

@@ -20,7 +20,9 @@ use OCP\IUserSession;
 /**
  * Records a channel change in the audit trail as operation `settings`, by the signed-in admin.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+ *
+ * @psalm-api
  */
 class ChannelAuditor {
 	public function __construct(
@@ -32,7 +34,7 @@ class ChannelAuditor {
 	/**
 	 * Records one change: the app it concerns (`versioniq` for the default) and the old and new value in words.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public function changed(string $appId, string $message): void {
 		$this->auditLogger->record(

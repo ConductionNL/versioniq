@@ -4,7 +4,7 @@
 // The local copy of the advisory feed on the settings page
 // (sources-trust-audit-and-offline-feed 3.3): the import, and the line that
 // names the copy's date and warns when it is older than 30 days.
-// @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+// @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 import { t } from '@nextcloud/l10n'
 import { ocsUpload } from '../ocs.ts'
 import { errorMessage } from './errorMessage.ts'
@@ -22,7 +22,7 @@ export type FeedCopyState = { text: string, stale: boolean }
  * @param now the current time in milliseconds
  * @param locale the locale to write the date in; the browser's when omitted
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
  */
 export function feedCopyState (copiedAt: number | null, maxAgeDays: number, now: number, locale?: string): FeedCopyState | null {
 	if (copiedAt === null || copiedAt === undefined) {
@@ -41,7 +41,7 @@ export function feedCopyState (copiedAt: number | null, maxAgeDays: number, now:
  *
  * @param file the chosen feed file
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
  */
 export async function importFeedCopy (file: Blob): Promise<{ copiedAt: number } | { error: string }> {
 	try {

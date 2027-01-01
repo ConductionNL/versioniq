@@ -167,7 +167,7 @@ const gitlabError = ref('')
  * Loads the GitLab host: gitlab.com, or the self-managed host. The field
  * shows only a self-managed host, so empty means gitlab.com.
  *
- * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-4.1
  */
 async function loadGitlabHost (): Promise<void> {
 	try {
@@ -181,7 +181,7 @@ async function loadGitlabHost (): Promise<void> {
 /**
  * Saves the self-managed GitLab host, or with an empty field returns to gitlab.com.
  *
- * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-4.1
  */
 async function saveGitlabHost (): Promise<void> {
 	gitlabError.value = ''

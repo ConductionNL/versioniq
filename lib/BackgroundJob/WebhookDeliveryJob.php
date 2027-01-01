@@ -23,7 +23,11 @@ use OCP\BackgroundJob\QueuedJob;
  * answer the job queues itself again, up to three attempts in all, and then
  * records the failure on the target; a success is recorded as well.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+ *
+ * @psalm-api
+ *
+ * @psalm-import-type Alert from \OCA\Versioniq\Service\Alert\WebhookSender
  */
 class WebhookDeliveryJob extends QueuedJob {
 	public const MAX_ATTEMPTS = 3;
@@ -39,15 +43,28 @@ class WebhookDeliveryJob extends QueuedJob {
 
 	/**
 	 * @param mixed $argument `{targetId, alert, attempt}`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
 	 */
 	protected function run($argument): void {
-		$target = is_array($argument) && is_string($argument['targetId'] ?? null) ? $this->targets->forDelivery($argument['targetId']) : null;
-		if ($target === null || $target['enabled'] !== true || !is_array($argument['alert'] ?? null)) {
+		if (!is_array($argument)) {
 			return;
 		}
 
-		$result = $this->sender->send($target, $argument['alert']);
-		$attempt = (int)($argument['attempt'] ?? 1);
+		/** @var mixed $targetId */
+		$targetId = $argument['targetId'] ?? null;
+		/** @var mixed $alert */
+		$alert = $argument['alert'] ?? null;
+		/** @var mixed $attempt */
+		$attempt = $argument['attempt'] ?? 1;
+		$target = is_string($targetId) ? $this->targets->forDelivery($targetId) : null;
+		if ($target === null || $target['enabled'] !== true || !is_array($alert)) {
+			return;
+		}
+
+		/** @var Alert $alert */
+		$result = $this->sender->send(['url' => $target['url'], 'format' => $target['format'], 'secret' => $target['secret']], $alert);
+		$attempt = is_numeric($attempt) ? (int)$attempt : 1;
 		if (!$result['ok'] && $attempt < self::MAX_ATTEMPTS) {
 			$this->jobList->add(self::class, ['attempt' => $attempt + 1] + $argument);
 

@@ -20,11 +20,15 @@ For every installed app the system MUST record whether it was removed from the A
 
 #### Scenario: An admin sees an app that left the App Store
 
+@e2e exclude covered by tests/unit/Service/Lifecycle/LifecycleSignalsTest.php::testAStoreAppTheCatalogueNoLongerListsIsRemovedFromTheStore (phpunit)
+
 - **GIVEN** `oldmaps` is bound to the App Store, is not shipped with the server, and the App Store catalogue no longer lists it
 - **WHEN** the availability sweep has run and an admin opens the Apps tab
 - **THEN** the `oldmaps` card MUST show "Removed from the App Store"
 
 #### Scenario: An app with no release for any maintained server is out of support
+
+@e2e exclude covered by tests/unit/Service/Lifecycle/LifecycleSignalsTest.php::testAnAppWhoseReleasesOnlySupportPastMajorsIsOutOfSupport (phpunit)
 
 - **GIVEN** every Nextcloud major that `legacyapp` supports has passed its end-of-life date
 - **WHEN** an admin opens the Apps tab
@@ -35,6 +39,9 @@ For every installed app the system MUST record whether it was removed from the A
 The system MUST read the end-of-life date of each Nextcloud major from a feed address the admin can change or empty, MUST show the running major's date on the Advisories tab, and MUST notify every admin 90 days and 30 days before that date, once per threshold. An empty or unreachable feed MUST switch the warnings off and MUST NOT mark any app as out of support.
 
 #### Scenario: Admins get a 90-day warning
+
+@e2e exclude covered by tests/unit/Service/Lifecycle/ServerEolWarnerTest.php::testTheNinetyDayWarningIsSentOnceAndRecorded and testTheSameThresholdIsNotSentTwice (phpunit): the admin is notified once at 90 days and the recorded threshold stops a second send; the notification wording is not run
+
 
 - **GIVEN** the running Nextcloud major reaches end of life in 90 days according to the feed
 - **WHEN** the daily warning job runs
@@ -47,12 +54,17 @@ The system MUST keep a successor list of `{from, to, source}` entries, shipped w
 
 #### Scenario: An admin moves to a renamed app
 
+@e2e tests/e2e/lifecycle.spec.ts
+
 - **GIVEN** the successor list has `{from: "oldname", to: "newname", source: "appstore"}` and the App Store lists `newname` 1.0.0 for this server
 - **WHEN** an admin clicks "Replace with newname" on the `oldname` card and confirms with their password
 - **THEN** `newname` 1.0.0 MUST be installed and enabled, and `oldname` MUST be disabled
 - **AND** the History tab MUST show an install row for `newname` and a replace row for `oldname`
 
 #### Scenario: A failed successor install leaves the old app running
+
+@e2e exclude covered by tests/unit/Service/Lifecycle/AppReplacerTest.php::testAFailedSuccessorInstallLeavesTheOldAppEnabled (phpunit): the install failure is returned, the old app is neither disabled nor audited
+
 
 - **GIVEN** the same successor entry and the `newname` download fails its checksum
 - **WHEN** an admin replaces `oldname`

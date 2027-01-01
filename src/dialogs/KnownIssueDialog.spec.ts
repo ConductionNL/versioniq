@@ -2,7 +2,7 @@
 // The known-issue dialog sends the issue to the version's endpoint, emits the
 // returned notes and closes; it refuses an empty issue and a link that is not
 // https before sending, and stays open with the server's refusal.
-// @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+// @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import KnownIssueDialog from './KnownIssueDialog.vue'

@@ -69,6 +69,11 @@ final class EnvironmentCheckTest extends TestCase {
 		@rmdir($dir);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testWritableParentReportsManageable(): void {
 		$appPath = $this->makeAppDir();
 		$result = $this->build()->inspect($appPath);
@@ -76,6 +81,11 @@ final class EnvironmentCheckTest extends TestCase {
 		self::assertTrue($result['manageable']);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testNonWritableParentReportsNotManageableWithWarning(): void {
 		if (function_exists('posix_getuid') && posix_getuid() === 0) {
 			self::markTestSkipped('Running as root bypasses directory permissions.');
@@ -95,6 +105,11 @@ final class EnvironmentCheckTest extends TestCase {
 		self::assertNotSame('', $result['warning']);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testGitCheckoutEnrichesWarningButDoesNotBlock(): void {
 		$appPath = $this->makeAppDir();
 		mkdir($appPath . '/.git', 0777, true);
@@ -106,6 +121,11 @@ final class EnvironmentCheckTest extends TestCase {
 		self::assertNotNull($result['warning']);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testWritablePlainAppHasNoWarning(): void {
 		$appPath = $this->makeAppDir();
 		$result = $this->build()->inspect($appPath);
@@ -137,6 +157,11 @@ final class EnvironmentCheckTest extends TestCase {
 		self::assertSame(['manageable' => false, 'warning' => self::NOT_WRITABLE_WARNING], $check->inspect($appPath));
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testGitCheckoutWarningIsTheDevCheckoutText(): void {
 		$appPath = $this->makeAppDir();
 		mkdir($appPath . '/.git', 0777, true);
@@ -144,6 +169,11 @@ final class EnvironmentCheckTest extends TestCase {
 		self::assertSame(['manageable' => true, 'warning' => self::DEV_CHECKOUT_WARNING], $this->build()->inspect($appPath));
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testFolderOwnedByAnotherUserEnrichesWarningButDoesNotBlock(): void {
 		if (!function_exists('posix_getuid') || posix_getuid() !== 0) {
 			self::markTestSkipped('Changing a folder\'s owner needs root.');
@@ -155,6 +185,11 @@ final class EnvironmentCheckTest extends TestCase {
 		self::assertSame(['manageable' => true, 'warning' => self::DEV_CHECKOUT_WARNING], $this->build()->inspect($appPath));
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testGitCheckoutOwnedByAnotherUserStillWarnsOnce(): void {
 		if (!function_exists('posix_getuid') || posix_getuid() !== 0) {
 			self::markTestSkipped('Changing a folder\'s owner needs root.');
@@ -167,6 +202,11 @@ final class EnvironmentCheckTest extends TestCase {
 		self::assertSame(['manageable' => true, 'warning' => self::DEV_CHECKOUT_WARNING], $this->build()->inspect($appPath));
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testPlainFolderOwnedByThisUserHasNoWarning(): void {
 		if (!function_exists('posix_getuid')) {
 			self::markTestSkipped('posix is needed to know the process owner.');
@@ -213,6 +253,11 @@ final class EnvironmentCheckTest extends TestCase {
 		self::assertFalse($this->withFreeSpace(['/apps-extra' => 300, '/tmp-vq' => 199])->hasSpaceFor('/apps-extra/procest', 100)['fits']);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testAnUnknownPackageSizeAssumesFiftyMegabytes(): void {
 		$space = $this->withFreeSpace(['/apps-extra' => 1, '/tmp-vq' => 1])->hasSpaceFor('/apps-extra/procest', null);
 		self::assertSame(3 * EnvironmentCheck::DEFAULT_PACKAGE_BYTES, $space['appsNeeded']);
@@ -221,6 +266,11 @@ final class EnvironmentCheckTest extends TestCase {
 		self::assertSame(3 * EnvironmentCheck::DEFAULT_PACKAGE_BYTES, $this->withFreeSpace([])->hasSpaceFor('/a/b', 0)['appsNeeded']);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-pre-flight-environment-checks-mvp
+	 *
+	 * @return void
+	 */
 	public function testUnknownFreeSpaceDoesNotBlockAndAFreshInstallChecksTempOnly(): void {
 		self::assertTrue($this->withFreeSpace([])->hasSpaceFor('/apps-extra/procest', 100)['fits']);
 

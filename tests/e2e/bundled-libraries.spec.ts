@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	appConfigValue,
 	FIXTURE_APP,
@@ -27,7 +28,7 @@ import {
  * Docker layout (the fixture container's name) and CI (the runner itself).
  * `OSV_FIXTURE_BASE` overrides both.
  *
- * @spec openspec/changes/advisories-bundled-libraries
+ * @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
  */
 const OSV_FIXTURE_BASE =
 	process.env.OSV_FIXTURE_BASE ??
@@ -109,6 +110,7 @@ test.describe("bundled libraries", () => {
 		await setLibraryCheck(page, previousEnabled);
 	});
 
+	// @e2e security-advisory-correlation::a-vulnerable-library-inside-an-app-is-shown
 	test("a bundled library with an advisory is listed with its fixed version under its app", async ({
 		page,
 	}) => {

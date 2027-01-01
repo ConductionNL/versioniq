@@ -58,7 +58,9 @@ class PatExpiryNotifier {
 
 			$this->notificationManager->notify($notification);
 			// releases-new-release-alerts D6: queue the same alert for the webhook targets.
-			$this->alerts?->dispatch($notification->getSubject(), $notification->getSubjectParameters());
+			/** @var array<string, mixed> $parameters */
+			$parameters = $notification->getSubjectParameters();
+			$this->alerts?->dispatch($notification->getSubject(), $parameters);
 
 			return true;
 		} catch (\Throwable $error) {

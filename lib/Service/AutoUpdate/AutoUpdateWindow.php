@@ -81,7 +81,7 @@ final class AutoUpdateWindow {
 	 * inside a midnight-crossing window. The weekday a schedule tests is this
 	 * date's, so the 00:30 wake-up in a 23:00-03:00 window opened on Friday is a
 	 * Friday run (autoupdate-schedules, design D3).
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public static function openedOn(string $window, \DateTimeInterface $now): \DateTimeImmutable {
 		$openedOn = \DateTimeImmutable::createFromInterface($now);
@@ -111,7 +111,7 @@ final class AutoUpdateWindow {
 	 * The first opening of the window at or after `$from`, in `$from`'s time
 	 * zone; null for a malformed or zero-width window, which never opens.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	public static function nextOpening(string $window, \DateTimeImmutable $from): ?\DateTimeImmutable {
 		if (preg_match(self::PATTERN, trim($window), $matches) !== 1 || $matches[1] . $matches[2] === $matches[3] . $matches[4]) {

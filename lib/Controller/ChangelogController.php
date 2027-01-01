@@ -54,9 +54,9 @@ class ChangelogController extends OCSController {
 	 * 409: The instance has no machine translation provider
 	 * 502: The source or the translation provider failed
 	 *
-	 * @psalm-suppress InvalidReturnType, InvalidReturnStatement The status is the translator's, one of those documented
+	 * @psalm-suppress InvalidReturnType, InvalidReturnStatement, ArgumentTypeCoercion The status is the translator's, one of those documented
 	 *
-	 * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
 	 */
 	#[ApiRoute(verb: 'POST', url: '/api/changelog/translate')]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/changelog/translate', postfix: 'v1')]

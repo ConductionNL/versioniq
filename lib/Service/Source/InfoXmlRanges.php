@@ -16,7 +16,7 @@ namespace OCA\Versioniq\Service\Source;
  * (`<nextcloud min-version max-version>` and `<php min-version max-version>`),
  * each bound '' when it is absent or not a plain dotted number.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
  * @psalm-api
  */
 final class InfoXmlRanges {
@@ -33,7 +33,7 @@ final class InfoXmlRanges {
 	/**
 	 * The ranges of an info.xml document; no bounds when it is empty or does not parse.
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
 	 */
 	public static function fromXml(string $infoXml): self {
 		$dom = self::document($infoXml);

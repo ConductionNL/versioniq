@@ -20,11 +20,17 @@ After each availability sweep has been stored, the system MUST compare, for ever
 
 #### Scenario: A forge release is logged
 
+@e2e exclude covered by tests/unit/Service/ReleaseAlert/ReleaseEventDetectorTest.php::testAHigherNewestVersionIsANewRelease and tests/unit/Service/ReleaseAlert/ReleaseSweepRecorderTest.php::testANewReleaseIsStoredLoggedAndAnnounced (phpunit): a higher newest version yields an event with app, version, source and detection time, and the recorder logs it
+
+
 - **GIVEN** the previous sweep recorded `hermiq` newest 1.4.0 from `github:ConductionNL/hermiq`, and 1.5.0 is published
 - **WHEN** the next availability sweep is stored
 - **THEN** the release log MUST gain `hermiq` 1.5.0 with that source and the detection time
 
 #### Scenario: The first sweep announces nothing
+
+@e2e exclude covered by tests/unit/Service/ReleaseAlert/ReleaseEventDetectorTest.php::testAnAppNewToTheSnapshotAndTheFirstSnapshotSetABaseline and tests/unit/Service/ReleaseAlert/ReleaseSweepRecorderTest.php::testTheFirstSweepAnnouncesNothing (phpunit)
+
 
 - **GIVEN** a fresh install where no sweep was stored before
 - **WHEN** the first availability sweep is stored
@@ -36,11 +42,16 @@ For every logged release inside the scope, the system MUST send every admin a Ne
 
 #### Scenario: A forge release reaches the bell
 
+@e2e exclude covered by tests/unit/Service/ReleaseAlert/ReleaseNotifierTest.php::testForgeNotifiesEveryAdminOfForgeAppsOnly (phpunit): every admin gets a notification for a forge release; the bell rendering in Nextcloud is not run
+
+
 - **GIVEN** the scope is `forge` and `hermiq` 1.5.0 was just logged
 - **WHEN** admin `alice` opens her notifications
 - **THEN** she MUST see "New version of hermiq: 1.5.0"
 
 #### Scenario: An App Store release is left to Nextcloud by default
+
+@e2e exclude covered by tests/unit/Service/ReleaseAlert/ReleaseNotifierTest.php::testForgeNotifiesEveryAdminOfForgeAppsOnly and testAllNotifiesEveryApp (phpunit)
 
 - **GIVEN** the scope is `forge` and `calendar` 5.2.0 from the App Store was just logged
 - **WHEN** the notifications are sent
@@ -53,6 +64,8 @@ An admin MUST be able to follow an app that is not installed, with its source, f
 
 #### Scenario: An admin watches an app before adopting it
 
+@e2e exclude covered by tests/unit/Service/ReleaseAlert/FollowListTest.php::testAFollowedAppIsStoredWithItsSourceAndWhoAddedIt and testTheForgeScopeAnnouncesAFollowedAppStoreApp (phpunit)
+
 - **GIVEN** `forms` is not installed and the Discover tab shows it from the App Store
 - **WHEN** alice picks "Follow releases" and confirms her password
 - **THEN** the Alerts tab MUST list `forms` as followed
@@ -64,11 +77,16 @@ An admin MUST be able to follow an app that is not installed, with its source, f
 
 #### Scenario: A feed reader signs in with an app password
 
+@e2e tests/e2e/alerts.spec.ts
+
 - **GIVEN** alice created an app password and the log holds `hermiq` 1.5.0
 - **WHEN** her feed reader requests the feed with Basic authentication
 - **THEN** the response MUST be `application/rss+xml` with an item titled "hermiq 1.5.0"
 
 #### Scenario: The feed is not public
+
+@e2e exclude covered by tests/unit/Controller/FeedControllerTest.php::testANonAdminOrAnonymousCallerGets403AndNoRelease (phpunit): an anonymous or non-admin caller gets 403 and no release
+
 
 - **GIVEN** a request without credentials, or with those of a user who is not an admin
 - **WHEN** it asks for the feed

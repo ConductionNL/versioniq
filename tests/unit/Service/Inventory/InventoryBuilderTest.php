@@ -6,7 +6,7 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Inventory;
@@ -17,12 +17,12 @@ use OCA\Versioniq\Service\Inventory\InventoryBuilder;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCA\Versioniq\Service\Source\SourceBindingStore;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Inventory\InventoryBuilder
- * @uses   \OCA\Versioniq\Service\Source\SourceBinding
- */
+#[CoversClass(\OCA\Versioniq\Service\Inventory\InventoryBuilder::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 class InventoryBuilderTest extends TestCase {
 	private const SHA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 

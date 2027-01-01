@@ -61,7 +61,7 @@ class SnapshotController extends OCSController {
 	 * 400: The date is not a YYYY-MM-DD date
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/snapshots')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/snapshots', postfix: 'v1')]
@@ -95,7 +95,7 @@ class SnapshotController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 409: The named snapshot cap is reached
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/snapshots')]
@@ -128,7 +128,7 @@ class SnapshotController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: No such snapshot
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/snapshots/{id}')]
@@ -155,7 +155,7 @@ class SnapshotController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: No such snapshot
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/snapshots/{id}/plan')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/snapshots/{id}/plan', postfix: 'v1')]
@@ -188,7 +188,7 @@ class SnapshotController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: No such snapshot
 	 *
-	 * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/snapshots/{id}/run-log')]

@@ -7,7 +7,7 @@
 // `githubSearchEnabled` through the instance settings, which ask for the
 // password and audit the change. Private repositories are searched with the
 // admin's tokens whatever it says.
-// @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
+// @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
 import { t } from '@nextcloud/l10n'
 import { ocsWrite } from '../ocs.ts'
 import { errorMessage } from './errorMessage.ts'
@@ -24,7 +24,7 @@ type Provider = { id: string, label: string, enabled: boolean }
  *
  * @param providers the providers of the last search answer
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
  */
 export function githubSearchState (providers: Provider[]): boolean | null {
 	const provider = providers.find((entry) => entry.id === GITHUB_SEARCH_PROVIDER)
@@ -37,7 +37,7 @@ export function githubSearchState (providers: Provider[]): boolean | null {
  * @param providers the providers of the last search answer
  * @param enabled the new state
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
  */
 export function withGithubSearch (providers: Provider[], enabled: boolean): Provider[] {
 	return providers.map((entry) => entry.id === GITHUB_SEARCH_PROVIDER ? { ...entry, enabled } : entry)
@@ -48,7 +48,7 @@ export function withGithubSearch (providers: Provider[], enabled: boolean): Prov
  *
  * @param enabled the state
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
  */
 export function githubSearchStateText (enabled: boolean): string {
 	return enabled
@@ -61,7 +61,7 @@ export function githubSearchStateText (enabled: boolean): string {
  *
  * @param enabled the requested state
  *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
  */
 export async function saveGithubSearch (enabled: boolean): Promise<{ enabled: boolean } | { error: string }> {
 	try {

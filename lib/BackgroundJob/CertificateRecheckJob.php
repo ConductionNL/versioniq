@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
  * certificate of every installed App Store app against the newest trusted
  * list, and act on the revoked ones (safety-withdrawn-and-revoked, design D2).
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  *
  * @psalm-api
  */
@@ -44,7 +44,7 @@ class CertificateRecheckJob extends TimedJob {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 * @param mixed $argument
 	 */
 	protected function run($argument): void {

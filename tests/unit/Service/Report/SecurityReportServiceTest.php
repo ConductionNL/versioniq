@@ -18,14 +18,14 @@ use OCA\Versioniq\Service\Audit\AuditPeriod;
 use OCA\Versioniq\Service\Report\SecurityReportService;
 use OCA\Versioniq\Tests\Unit\Support\AuditRows;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Report\SecurityReportService
- * @uses   \OCA\Versioniq\Service\Audit\AuditPeriod
- * @uses   \OCA\Versioniq\Service\Audit\SecurityUpdateMatcher
- * @uses   \OCA\Versioniq\Db\AuditEntry
- */
+#[CoversClass(\OCA\Versioniq\Service\Report\SecurityReportService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditPeriod::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\SecurityUpdateMatcher::class)]
+#[UsesClass(\OCA\Versioniq\Db\AuditEntry::class)]
 final class SecurityReportServiceTest extends TestCase {
 	private function service(?AuditEntryMapper $mapper = null, int $retention = 365): SecurityReportService {
 		$config = $this->createMock(IAppConfig::class);
@@ -136,17 +136,35 @@ final class SecurityReportServiceTest extends TestCase {
 		$this->assertSame(['month' => '2026-11', 'opened' => 0, 'resolved' => 1, 'withinDeadlineShare' => null, 'medianDays' => null], end($report['trend']));
 	}
 
+	public function testAnAdvisoryThatReopensAfterItsResolutionIsASecondExposure(): void {
+		$report = $this->service()->compute(
+			entries: [
+				AuditRows::entry(1, '2026-11-02 00:00:00', 'advisory_open', self::advisory('M-1', 'medium')),
+				AuditRows::entry(2, '2026-11-03 00:00:00', 'advisory_resolved', ['message' => 'update', 'to' => '1.0.1'] + self::advisory('M-1', 'medium')),
+				AuditRows::entry(3, '2026-11-10 00:00:00', 'advisory_open', self::advisory('M-1', 'medium')),
+				AuditRows::entry(4, '2026-11-12 00:00:00', 'advisory_resolved', ['message' => 'update', 'to' => '1.0.2'] + self::advisory('M-1', 'medium')),
+			],
+			period: AuditPeriod::fromDays('2026-11-01', '2026-11-30', ''),
+			context: ['deadlines' => array_fill_keys(SecurityReportService::SEVERITIES, null), 'retentionDays' => 365, 'retentionCut' => '2026-01-01 00:00:00', 'trackingSince' => null],
+		);
+		$medium = $report['severities']['medium'];
+
+		$this->assertSame(2, $medium['opened']);
+		$this->assertSame(2, $medium['resolvedByUpdate']);
+		$this->assertSame(1.5, $medium['medianDays']);
+	}
+
 	public function testReportReadsFromTheRetentionCutAndTheFirstOpening(): void {
 		$mapper = $this->createMock(AuditEntryMapper::class);
 		$first = AuditRows::entry(1, '2026-03-01 00:00:00', 'advisory_open', self::advisory('X', 'low'));
 		$mapper->expects($this->exactly(2))->method('findBetween')->willReturnCallback(
-			function (string $from, ?string $to, ?string $app, ?string $operation, int $limit) use ($first): array {
-				if ($operation === 'advisory_open') {
-					$this->assertSame(['1970-01-01 00:00:00', null, null, 1], [$from, $to, $app, $limit]);
+			function (AuditPeriod $period, array $options) use ($first): array {
+				if (($options['operation'] ?? null) === 'advisory_open') {
+					$this->assertSame(['1970-01-01 00:00:00', null, 1], [$period->fromUtc, $period->toUtc, $options['limit']]);
 					return [$first];
 				}
 
-				$this->assertSame(['2026-10-15 12:00:00', null, null, null], [$from, $to, $app, $operation]);
+				$this->assertSame(['2026-10-15 12:00:00', null, null], [$period->fromUtc, $period->toUtc, $options['operation'] ?? null]);
 				return $this->history();
 			}
 		);

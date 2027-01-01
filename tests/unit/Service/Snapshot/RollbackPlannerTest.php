@@ -10,6 +10,8 @@ namespace OCA\Versioniq\Tests\Unit\Service\Snapshot;
 
 use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
 use OCA\Versioniq\Service\Snapshot\RollbackPlanner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,10 +19,10 @@ use PHPUnit\Framework\TestCase;
  * order by newest change, and apps without a recorded change last in
  * alphabetical order.
  *
- * @covers \OCA\Versioniq\Service\Snapshot\RollbackPlanner
- * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\RollbackPlanner::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\InstanceSnapshot::class)]
 final class RollbackPlannerTest extends TestCase {
 	/**
 	 * @param array<string, string> $apps Version by app id.

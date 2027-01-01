@@ -7,7 +7,7 @@
  * inventory-upgrade-readiness task 1.2: a forge release's range is kept per
  * source and version, a release with no range included.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
  */
 
 declare(strict_types=1);
@@ -18,13 +18,13 @@ use OCA\Versioniq\Service\Source\ForgeRangeStore;
 use OCA\Versioniq\Service\Source\InfoXmlRanges;
 use OCA\Versioniq\Service\Source\SourceBinding;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Source\ForgeRangeStore
- * @uses \OCA\Versioniq\Service\Source\InfoXmlRanges
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- */
+#[CoversClass(\OCA\Versioniq\Service\Source\ForgeRangeStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\InfoXmlRanges::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class ForgeRangeStoreTest extends TestCase {
 	/** @var array<string, string> */
 	private array $values = [];

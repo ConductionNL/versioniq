@@ -281,9 +281,7 @@ class AppStoreDiscovery implements DiscoveryProviderInterface {
 		$projected = [];
 		foreach (self::CACHED_FIELDS as $field) {
 			if (array_key_exists($field, $app)) {
-				/** @var mixed $value */
-				$value = $app[$field];
-				$projected[$field] = $value;
+				$projected += [$field => $app[$field]];
 			}
 		}
 		// Author names only: the catalogue also carries e-mail addresses and

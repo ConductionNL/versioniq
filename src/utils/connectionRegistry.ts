@@ -12,7 +12,7 @@
 // Pure: the translator is passed in, so this runs under vitest with nothing
 // mocked.
 //
-// @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+// @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
 
 /** This app's id, as integriq stores it on every row it declares. */
 export const CONNECTION_APP_ID = 'versioniq'
@@ -81,7 +81,7 @@ export type Translate = (source: string) => string
  *
  * @param value The row's `status`.
  * @param translate Translates an English source string for this app.
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
  */
 export function connectionStatus (value: unknown, translate: Translate): string {
 	if (typeof value === 'string' && Object.hasOwn(CONNECTION_STATUS_LABELS, value)) {
@@ -96,7 +96,7 @@ export function connectionStatus (value: unknown, translate: Translate): string 
  *
  * @param value The row's `settingsUrl`.
  * @param translate Translates an English source string for this app.
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
  */
 export function connectionSettingsLabel (value: unknown, translate: Translate): string {
 	return typeof value === 'string' && value.length > 0 ? translate('Open settings') : ''
@@ -109,7 +109,7 @@ export function connectionSettingsLabel (value: unknown, translate: Translate): 
  * must show fewer rows, never another app's rows as ours.
  *
  * @param body The decoded objects response.
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
  */
 export function ownConnectionRows (body: unknown): ConnectionRow[] {
 	const results = (body as { results?: unknown } | null)?.results
@@ -128,8 +128,8 @@ export function ownConnectionRows (body: unknown): ConnectionRow[] {
  * The tab a location hash points into, or null when it names no known anchor.
  *
  * @param hash The location hash, with or without the leading `#`.
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
  */
 export function tabForHash (hash: string): { tab: string, anchor: string } | null {
 	const anchor = hash.replace(/^#/, '')

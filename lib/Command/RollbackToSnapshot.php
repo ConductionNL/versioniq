@@ -35,7 +35,7 @@ use Symfony\Component\Console\Question\ConfirmationQuestion;
  * succeeded, else with the `versioniq:install` exit code of the first failed
  * step.
  *
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  * @psalm-api
  */
 class RollbackToSnapshot extends Command {
@@ -50,7 +50,7 @@ class RollbackToSnapshot extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	protected function configure(): void {
 		$this
@@ -67,7 +67,7 @@ class RollbackToSnapshot extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$snapshot = $this->resolveSnapshot($input, $output);
@@ -75,13 +75,13 @@ class RollbackToSnapshot extends Command {
 			return InstallExitCode::BAD_ARGUMENTS;
 		}
 
-		$movePins = (bool)$input->getOption('move-pins');
+		$movePins = $input->getOption('move-pins');
 		$steps = $this->plans->planFor($snapshot);
 		$output->writeln(sprintf('Plan to roll back to snapshot %s (%s, %s):', $snapshot->id, $snapshot->takenAt, $snapshot->reason));
 		$this->printPlan($output, $steps);
 		$runnable = self::runnable($steps, $movePins);
 
-		if ((bool)$input->getOption('dry-run')) {
+		if ($input->getOption('dry-run')) {
 			return $this->exitCode($this->runner->run($steps, new RunMode(true, $movePins, true, fn (array $outcome) => $this->printCheck($output, $outcome))));
 		}
 		$refused = $this->refusal($input, $output, $runnable);
@@ -89,7 +89,7 @@ class RollbackToSnapshot extends Command {
 			return $refused;
 		}
 
-		$mode = new RunMode(false, $movePins, (bool)$input->getOption('continue'), fn (array $outcome) => $this->printOutcome($output, $outcome));
+		$mode = new RunMode(false, $movePins, $input->getOption('continue'), fn (array $outcome) => $this->printOutcome($output, $outcome));
 
 		return $this->runPlan($output, $snapshot, $steps, $mode);
 	}
@@ -172,7 +172,7 @@ class RollbackToSnapshot extends Command {
 
 			return InstallExitCode::OK;
 		}
-		if (!(bool)$input->getOption('yes') && !$this->confirmed($input, $output, $runnable)) {
+		if (!$input->getOption('yes') && !$this->confirmed($input, $output, $runnable)) {
 			$output->writeln('Cancelled; nothing changed.');
 
 			return InstallExitCode::BAD_ARGUMENTS;
@@ -224,9 +224,13 @@ class RollbackToSnapshot extends Command {
 	 */
 	private static function orphanedLine(array $outcome): string {
 		$payload = is_array($outcome['payload']) ? $outcome['payload'] : [];
-		$migrations = is_array($payload['orphanedMigrations'] ?? null) ? $payload['orphanedMigrations'] : [];
+		/** @var mixed $migrations */
+		$migrations = $payload['orphanedMigrations'] ?? null;
+		if (!is_array($migrations) || $migrations === []) {
+			return 'no migrations orphaned';
+		}
 
-		return $migrations === [] ? 'no migrations orphaned' : 'would orphan ' . implode(', ', array_map('strval', $migrations));
+		return 'would orphan ' . implode(', ', array_map(static fn (mixed $migration): string => is_scalar($migration) ? (string)$migration : '', $migrations));
 	}
 
 	/**
@@ -234,14 +238,16 @@ class RollbackToSnapshot extends Command {
 	 */
 	private function printOutcome(OutputInterface $output, array $outcome): void {
 		$payload = is_array($outcome['payload']) ? $outcome['payload'] : [];
-		$message = is_string($payload['message'] ?? null) ? ': ' . $payload['message'] : '';
+		/** @var mixed $failure */
+		$failure = $payload['message'] ?? null;
+		$message = is_string($failure) ? ': ' . $failure : '';
 		$output->writeln(sprintf('%s %s -> %s %s%s', (string)$outcome['appId'], (string)$outcome['from'], (string)$outcome['to'], (string)$outcome['outcome'], $outcome['outcome'] === 'failed' ? $message : ''));
 	}
 
 	/**
 	 * 0 when no step failed, else the install exit code of the first failure.
 	 *
-	 * @param list<array{outcome: string, statusCode: ?int, payload: array<array-key, mixed>}> $outcomes
+	 * @param list<array{outcome: string, statusCode: ?int, payload: array<array-key, mixed>, ...<string, mixed>}> $outcomes
 	 */
 	private function exitCode(array $outcomes): int {
 		foreach ($outcomes as $outcome) {

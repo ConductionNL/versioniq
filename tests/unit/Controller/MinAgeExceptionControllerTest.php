@@ -20,18 +20,20 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * releases-minimum-age task 3.1: releasing one held version early.
  *
- * @covers \OCA\Versioniq\Controller\MinAgeExceptionController
- * @uses \OCA\Versioniq\Service\Api\ApiCaller
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Controller\MinAgeExceptionController::class)]
+#[UsesClass(\OCA\Versioniq\Service\Api\ApiCaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class MinAgeExceptionControllerTest extends TestCase {
 	private MinAgeExceptionStore&MockObject $exceptions;
 	private AuditLogger&MockObject $audit;

@@ -27,7 +27,9 @@ use Psr\Log\LoggerInterface;
  * newest `sbom.keep` (default 200) only. Best-effort: a failure is logged and never
  * reaches the install.
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+ *
+ * @psalm-api
  */
 class SbomArchive {
 	public const FOLDER = 'sbom';
@@ -44,7 +46,7 @@ class SbomArchive {
 	 * dependency cycle and every page or command that builds InstallerService
 	 * (the admin page among them) answers 500.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	public function __construct(
 		private IAppDataFactory $appDataFactory,
@@ -58,7 +60,7 @@ class SbomArchive {
 	/**
 	 * The SBOM exporter, resolved on first use (see the constructor).
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	private function exporter(): SbomExporter {
 		/** @var SbomExporter */
@@ -69,7 +71,7 @@ class SbomArchive {
 	 * Write the SBOM of the state an install of the app produced, under its newest
 	 * successful install row, then prune to the newest `sbom.keep`.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	public function writeFor(string $appId): void {
 		try {
@@ -80,6 +82,10 @@ class SbomArchive {
 			}
 
 			$folder = $this->folder(create: true);
+			if ($folder === null) {
+				$this->logger->warning('SbomArchive: the sbom folder could not be created', ['appId' => $appId]);
+				return;
+			}
 			$folder->newFile($entry->getId() . self::SUFFIX, $this->exporter()->export(SbomWriter::FORMAT_CYCLONEDX));
 			$this->prune($folder);
 		} catch (\Throwable $error) {
@@ -93,7 +99,7 @@ class SbomArchive {
 	/**
 	 * The SBOM kept for an install row, or null when there is none.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	public function read(int $auditEntryId): ?string {
 		try {
@@ -108,7 +114,7 @@ class SbomArchive {
 	 *
 	 * @return array<int, true>
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	public function storedIds(): array {
 		try {
@@ -132,7 +138,7 @@ class SbomArchive {
 	/**
 	 * How many SBOM copies the archive keeps, at least one.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	public function keep(): int {
 		return max(1, $this->appConfig->getValueInt(Application::APP_ID, self::CONFIG_KEEP, self::DEFAULT_KEEP));

@@ -34,7 +34,7 @@ use ReflectionClass;
  * records progress under the page's token; GET /api/install-progress/{token}
  * serves that record to admins and 404s an unknown token.
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
  */
 final class ApiInstallProgressTest extends TestCase {
 	use BuildsByParameterName;
@@ -87,7 +87,7 @@ final class ApiInstallProgressTest extends TestCase {
 
 	public function testAnUnknownTokenIsNotFound(): void {
 		$controller = $this->controller();
-		$this->progress->method('read')->with('nope-nope-nope-nope')->willReturn(null);
+		$this->progress->method('read')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['nope-nope-nope-nope'], $args) ?? null);
 
 		$response = $controller->installProgress('nope-nope-nope-nope');
 
@@ -97,7 +97,7 @@ final class ApiInstallProgressTest extends TestCase {
 	public function testAKnownTokenReturnsItsRecord(): void {
 		$controller = $this->controller();
 		$record = ['stages' => [['name' => 'downloaded', 'startedAt' => 1, 'endedAt' => 2, 'detail' => []]], 'outcome' => null];
-		$this->progress->method('read')->with(self::TOKEN)->willReturn($record);
+		$this->progress->method('read')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([self::TOKEN], $args) ?? $record);
 
 		$response = $controller->installProgress(self::TOKEN);
 

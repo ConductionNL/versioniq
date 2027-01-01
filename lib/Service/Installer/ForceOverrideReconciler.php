@@ -32,7 +32,9 @@ use Throwable;
  * declare support for the new major, drops the record, writes the audit row
  * and tells the admins. An entry without a Versioniq record is never touched.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
+ *
+ * @psalm-api
  */
 class ForceOverrideReconciler {
 	use NotifiesAdmins;
@@ -53,7 +55,7 @@ class ForceOverrideReconciler {
 	 *
 	 * @return list<string> The app ids whose override was lifted.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	public function reconcile(): array {
 		$major = $this->serverVersion->getMajorVersion();

@@ -59,11 +59,7 @@ class AppRestorer {
 		$subject = new AuditSubject($this->userSession->getUser()?->getUID() ?? 'system', $appId, AuditLogger::OPERATION_RESTORE);
 
 		try {
-			$this->putBackFolder(appId: $appId, backup: $backup);
-			$tables = $this->store->tables($backup);
-			$rows = $this->dumper->restore($tables);
-			$this->appConfig->setValueString($appId, 'installed_version', $backup['version']);
-			$this->appConfig->setValueString($appId, 'enabled', $backup['enabled']);
+			[$tables, $rows] = $this->putBack($appId, $backup);
 		} catch (\Throwable $error) {
 			$this->auditLogger->record($subject, $versions, AuditLogger::STATUS_FAILURE, $error->getMessage());
 			throw $error;
@@ -76,10 +72,26 @@ class AppRestorer {
 			'appId' => $appId,
 			'version' => $backup['version'],
 			'enabled' => $backup['enabled'],
-			'tables' => count($tables),
+			'tables' => $tables,
 			'rows' => $rows,
 			'backupCreatedAt' => $restoredAt,
 		];
+	}
+
+	/**
+	 * Put back the folder, the tables and the app's config values from the backup.
+	 *
+	 * @param array{appId: string, version: string, enabled: string, createdAt: int, keptUntil: int, sizeBytes: int, tables: list<string>} $backup
+	 * @return array{int, int} The number of tables and of rows restored.
+	 */
+	private function putBack(string $appId, array $backup): array {
+		$this->putBackFolder(appId: $appId, backup: $backup);
+		$tables = $this->store->tables($backup);
+		$rows = $this->dumper->restore($tables);
+		$this->appConfig->setValueString($appId, 'installed_version', $backup['version']);
+		$this->appConfig->setValueString($appId, 'enabled', $backup['enabled']);
+
+		return [count($tables), $rows];
 	}
 
 	/**

@@ -13,7 +13,7 @@ import { firstDayOfWeek, shortDayNames } from '../utils/weekdays.ts'
  * first of these days each month". Emits the whole schedule on every change; the
  * page saves it with the switch and the window.
  *
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
  */
 const props = withDefaults(defineProps<{
 	modelValue: AutoUpdateSchedule

@@ -23,7 +23,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * `occ versioniq:advisories` (advisories-per-app-detail D5).
  *
- * @spec openspec/changes/advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/cli-commands/spec.md#requirement-read-advisories-and-the-compliance-status-from-the-cli
  */
 final class ListAdvisoriesTest extends TestCase {
 	private const NOW = 1_790_000_600;
@@ -161,7 +161,7 @@ final class ListAdvisoriesTest extends TestCase {
 	 * the dash, a pin holding the app below the fix wins, and a target with
 	 * an error and no history reads "not checked".
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#5.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#5.1
 	 */
 	public function testTheTableNamesWhyAnAffectedTargetHasNoFix(): void {
 		$row = static fn (string $app, ?string $fixStatus, ?string $fix, array $history, ?string $error = null): array => [

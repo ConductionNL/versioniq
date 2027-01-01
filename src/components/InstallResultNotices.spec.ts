@@ -2,7 +2,7 @@
 // Covers "Unverified install warning" and "Served from cache" (#438 items 4 and 5):
 // @spec openspec/specs/external-sources/spec.md
 // And the update checks of a dry run (safety-update-checks 4.1):
-// @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+// @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import InstallResultNotices from './InstallResultNotices.vue'

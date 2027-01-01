@@ -76,4 +76,34 @@ final class AppsRootTest extends TestCase {
 
 		AppsRoot::writablePath();
 	}
+
+	public function testAnAppFolderLiesUnderTheWritableRoot(): void {
+		\OC::$APPSROOTS = [
+			['path' => $this->dir, 'url' => '/custom_apps', 'writable' => true],
+		];
+
+		self::assertSame($this->dir . '/someapp', AppsRoot::folderOf('someapp'));
+	}
+
+	public function testAnIdThatIsNotAnAppIdNamesNoFolder(): void {
+		\OC::$APPSROOTS = [
+			['path' => $this->dir, 'url' => '/custom_apps', 'writable' => true],
+		];
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('The app id is not valid.');
+
+		AppsRoot::folderOf('../etc');
+	}
+
+	public function testAnAppFolderNeedsAUsableRootBeforeItsIdIsJudged(): void {
+		\OC::$APPSROOTS = [
+			['path' => $this->dir, 'url' => '/apps', 'writable' => false],
+		];
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('No writable apps directory found.');
+
+		AppsRoot::folderOf('../etc');
+	}
 }

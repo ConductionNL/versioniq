@@ -5,7 +5,7 @@ D5). States that the old app's data stays and that moving it is the
 successor's job, then sends the password-confirmed replace request: the
 successor is installed first and the old app disabled only after that
 succeeded. A failed install is shown here and the old app stays enabled.
-@spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+@spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
 -->
 <script setup lang="ts">
 import type { SuccessorOffer } from '../utils/pendingUpdates.ts'

@@ -155,7 +155,7 @@ export function splitAdvisoryRows (snapshot: Record<string, AdvisoryCorrelation>
  * The anchor of an app's block on the Advisories tab; the card badge links to it.
  *
  * @param appId The app id.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
  */
 export function advisoryAnchor (appId: string): string {
 	return ADVISORY_ANCHOR_PREFIX + appId
@@ -167,7 +167,7 @@ export function advisoryAnchor (appId: string): string {
  * `advisories`; those read as undated, and as affecting when the row does.
  *
  * @param row The target's advisory correlation.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
  */
 export function advisoryHistory (row: AdvisoryCorrelation): AdvisoryHistoryEntry[] {
 	if (Array.isArray(row.history)) {
@@ -189,7 +189,7 @@ export function advisoryHistory (row: AdvisoryCorrelation): AdvisoryHistoryEntry
  * The CVE ids of an advisory as one line, or "No CVE id".
  *
  * @param entry The history entry.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
  */
 export function cveLabel (entry: Pick<AdvisoryHistoryEntry, 'cveIds'>): string {
 	return entry.cveIds.length > 0 ? entry.cveIds.join(', ') : t('versioniq', 'No CVE id')
@@ -199,7 +199,7 @@ export function cveLabel (entry: Pick<AdvisoryHistoryEntry, 'cveIds'>): string {
  * The publication date of an advisory as a calendar date, or "Date unknown".
  *
  * @param entry The history entry.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
  */
 export function publishedLabel (entry: Pick<AdvisoryHistoryEntry, 'publishedAt'>): string {
 	return entry.publishedAt ? entry.publishedAt.slice(0, 10) : t('versioniq', 'Date unknown')
@@ -211,7 +211,7 @@ export function publishedLabel (entry: Pick<AdvisoryHistoryEntry, 'publishedAt'>
  *
  * @param row The target's advisory correlation.
  * @param isServer Whether the row is the Nextcloud server's own.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
  */
 export function fixSentence (row: AdvisoryCorrelation, isServer = false): string {
 	if (row.state !== 'pinned-to-vulnerable') {
@@ -228,7 +228,7 @@ export function fixSentence (row: AdvisoryCorrelation, isServer = false): string
  *
  * @param row The target's advisory correlation.
  * @param isServer Whether the row is the Nextcloud server's own.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-an-affected-version-without-an-installable-fix-says-why
  */
 function fixStatusSentence (row: AdvisoryCorrelation, isServer: boolean): string {
 	const version = row.recommendedVersion ?? ''
@@ -248,7 +248,7 @@ function fixStatusSentence (row: AdvisoryCorrelation, isServer: boolean): string
  * The patch compliance status of the instance in one line.
  *
  * @param compliance The status from GET /api/advisories, or null before it loaded.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
  */
 export function complianceSentence (compliance: Compliance | null): string {
 	if (compliance === null) {
@@ -267,7 +267,7 @@ export function complianceSentence (compliance: Compliance | null): string {
  * The compliance line of an instance running affected versions, with the counts per severity.
  *
  * @param compliance The not-compliant status.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
  */
 function notCompliantSentence (compliance: Compliance): string {
 	const counts = Object.entries(Array.isArray(compliance.bySeverity) ? {} : compliance.bySeverity)
@@ -286,7 +286,7 @@ function notCompliantSentence (compliance: Compliance): string {
  * The compliance line when the status is unknown, by its reason.
  *
  * @param compliance The unknown status.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
  */
 function unknownComplianceSentence (compliance: Compliance): string {
 	if (compliance.reason === 'never_checked') {
@@ -351,7 +351,7 @@ export const DISMISS_REASONS = ['not_used', 'inaccurate', 'tolerable_risk', 'mit
  *
  * @param appId The app id, or `:server`.
  * @param advisoryId The advisory id.
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 export function triageKey (appId: string, advisoryId: string): string {
 	return `${appId}|${advisoryId}`
@@ -364,7 +364,7 @@ export function triageKey (appId: string, advisoryId: string): string {
  * @param dismissal The stored dismissal, if any.
  * @param installedVersion The installed version of the row.
  * @param now The time to judge the end date by, in milliseconds.
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 export function isDismissalActive (dismissal: AdvisoryDismissal | undefined, installedVersion: string | null, now: number): boolean {
 	if (!dismissal || (dismissal.installedVersion ?? null) !== installedVersion) {
@@ -387,24 +387,59 @@ export function isDismissalActive (dismissal: AdvisoryDismissal | undefined, ins
  * @param row The stored row.
  * @param triage The triage map.
  * @param now The time to judge end dates by, in milliseconds.
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 export function applyTriage (row: AdvisoryCorrelation, triage: AdvisoryTriageMap, now: number = Date.now()): TriagedCorrelation {
-	const kept: TriagedAdvisory[] = []
-	const dismissed: TriagedAdvisory[] = []
-	for (const advisory of row.advisories ?? []) {
-		const entry = triage[triageKey(row.appId, advisory.id)] ?? {}
-		const triaged: TriagedAdvisory = entry.assignee ? { ...advisory, assignee: entry.assignee } : { ...advisory }
-		if (isDismissalActive(entry.dismissal, row.installedVersion ?? null, now)) {
-			dismissed.push({ ...triaged, dismissal: entry.dismissal })
-		} else {
-			kept.push(triaged)
-		}
-	}
+	const { kept, dismissed } = splitByDismissal({ row, triage, now })
 	const applied: TriagedCorrelation = { ...row, advisories: kept, dismissedAdvisories: dismissed }
 	if (dismissed.length === 0 || kept.length > 0) {
 		return applied
 	}
+	return settleWhenAllDismissed(row, applied)
+}
+
+/** What judging one row's advisories needs: the row, the triage map and the time. */
+type TriageContext = { row: AdvisoryCorrelation, triage: AdvisoryTriageMap, now: number }
+
+/**
+ * One advisory with its owner, and its dismissal when that is active.
+ *
+ * @param advisory The advisory to triage.
+ * @param context The row, the triage map and the time.
+ */
+function triageAdvisory (advisory: AdvisoryRecord, context: TriageContext): { triaged: TriagedAdvisory, dismissed: boolean } {
+	const entry = context.triage[triageKey(context.row.appId, advisory.id)] ?? {}
+	const triaged: TriagedAdvisory = entry.assignee ? { ...advisory, assignee: entry.assignee } : { ...advisory }
+	if (!isDismissalActive(entry.dismissal, context.row.installedVersion ?? null, context.now)) {
+		return { triaged, dismissed: false }
+	}
+	return { triaged: { ...triaged, dismissal: entry.dismissal }, dismissed: true }
+}
+
+/**
+ * Splits a row's advisories into the ones still shown and the ones whose
+ * dismissal is active, each carrying its assignee.
+ *
+ * @param context The row, the triage map and the time to judge end dates by, in milliseconds.
+ */
+function splitByDismissal (context: TriageContext): { kept: TriagedAdvisory[], dismissed: TriagedAdvisory[] } {
+	const kept: TriagedAdvisory[] = []
+	const dismissed: TriagedAdvisory[] = []
+	for (const advisory of context.row.advisories ?? []) {
+		const result = triageAdvisory(advisory, context)
+		;(result.dismissed ? dismissed : kept).push(result.triaged)
+	}
+	return { kept, dismissed }
+}
+
+/**
+ * The row's state once every advisory is dismissed: a pin to a vulnerable
+ * version is no longer pinned to one, an advisory-available row has none left.
+ *
+ * @param row The stored row.
+ * @param applied The row with its advisories split.
+ */
+function settleWhenAllDismissed (row: AdvisoryCorrelation, applied: TriagedCorrelation): TriagedCorrelation {
 	if (row.state === 'pinned-to-vulnerable') {
 		return { ...applied, state: 'advisory-available', recommendedVersion: null }
 	}
@@ -418,7 +453,7 @@ export function applyTriage (row: AdvisoryCorrelation, triage: AdvisoryTriageMap
  * @param advisory The triaged advisory.
  * @param uid The current user's id.
  * @param groups The current user's groups.
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
  */
 export function isAssignedTo (advisory: TriagedAdvisory, uid: string, groups: string[]): boolean {
 	const owner = advisory.assignee
@@ -432,7 +467,7 @@ export function isAssignedTo (advisory: TriagedAdvisory, uid: string, groups: st
  * A readable name for a dismissal reason.
  *
  * @param reason The stored reason.
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 export function dismissReasonLabel (reason: string): string {
 	return {
@@ -448,7 +483,7 @@ export function dismissReasonLabel (reason: string): string {
  * A readable name for an advisory's owner.
  *
  * @param assignee The owner.
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
  */
 export function assigneeLabel (assignee: AdvisoryAssignee): string {
 	return assignee.type === 'group'

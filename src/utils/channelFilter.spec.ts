@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
+// @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
 import { describe, expect, it, vi } from 'vitest'
 import { channelLabel, noLtsLinesMarked, offChannelTags, parseLtsLines, pickerVersions } from './channelFilter.ts'
 

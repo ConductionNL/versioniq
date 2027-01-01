@@ -22,11 +22,11 @@ use OCA\Versioniq\Kernel\Contracts\AdvisorySettingsStoreInterface;
 use OCA\Versioniq\Service\Advisory\ComplianceStatus;
 use OCA\Versioniq\Service\Advisory\FixStatus;
 use OCA\Versioniq\Service\Api\AccessCollaborators;
-use OCA\Versioniq\Service\Audit\AuditPeriod;
-use OCA\Versioniq\Service\Audit\AuditPeriodQuery;
 use OCA\Versioniq\Service\Api\InstallCollaborators;
 use OCA\Versioniq\Service\Api\ReportCollaborators;
 use OCA\Versioniq\Service\Audit\AuditOrigin;
+use OCA\Versioniq\Service\Audit\AuditPeriod;
+use OCA\Versioniq\Service\Audit\AuditPeriodQuery;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSchedule;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateSettingsStore;
 use OCA\Versioniq\Service\AutoUpdate\AutoUpdateStores;
@@ -74,7 +74,7 @@ class ApiController extends OCSController {
 	private const AUDIT_ORIGINS = [AuditOrigin::WEB, AuditOrigin::CLI, AuditOrigin::JOB, AuditOrigin::LISTENER, AuditEntryMapper::ORIGIN_UNKNOWN];
 
 	/**
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	public function __construct(
 		string $appName,
@@ -145,8 +145,8 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/specs/security-advisory-correlation/spec.md
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/advisories')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/advisories', postfix: 'v1')]
@@ -227,7 +227,7 @@ class ApiController extends OCSController {
 	 * 200: Stored readiness report returned
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/readiness')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/readiness', postfix: 'v1')]
@@ -259,7 +259,7 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 503: Background jobs are not available
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/readiness')]
@@ -528,9 +528,10 @@ class ApiController extends OCSController {
 	 *
 	 * @param string|null $repo Restrict the pattern to a single repository; omit or leave blank to trust the whole owner
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array{trustedPatterns: list<string>}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_UNPROCESSABLE_ENTITY, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{trustedPatterns: list<string>}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_UNPROCESSABLE_ENTITY, array{message: string}, array{}>
 	 *
 	 * 200: The full trusted-pattern list after the addition
+	 * 400: The forge is retired or the pattern is invalid
 	 * 403: Caller is not an administrator
 	 * 422: The pattern is not forge-qualified or is otherwise unacceptable
 	 *
@@ -633,7 +634,7 @@ class ApiController extends OCSController {
 		$sourceOverride = ($source !== null && trim($source) !== '') ? trim($source) : null;
 
 		$result = $this->install->installerService->getAppVersions($appId, $sourceOverride);
-		$statusCode = $result['statusCode'] ?? Http::STATUS_OK;
+		$statusCode = $result['statusCode'];
 		unset($result['statusCode'], $result['hasError']);
 
 		/** @psalm-suppress InvalidReturnStatement Dynamic status passthrough — see the docblock. */
@@ -652,7 +653,7 @@ class ApiController extends OCSController {
 	 * 200: Successful and failed installs per version
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/app/{appId}/outcomes')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/app/{appId}/outcomes', postfix: 'v1')]
@@ -684,7 +685,7 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 503: Known issues cannot be stored on this instance
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/versions/{version}/known-issues')]
@@ -711,7 +712,7 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 503: Known issues cannot be stored on this instance
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/app/{appId}/versions/{version}/known-issues/{index}')]
@@ -785,7 +786,7 @@ class ApiController extends OCSController {
 	 * @spec openspec/specs/external-sources/spec.md
 	 * @spec openspec/specs/migration-safety/spec.md
 	 * @spec openspec/specs/cli-commands/spec.md
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/app/{appId}/versions/{version}/install')]
@@ -813,7 +814,7 @@ class ApiController extends OCSController {
 		$request = $this->installRequest($fields, $target);
 		$this->startProgress($fields->progressToken);
 		$result = $this->install->installerService->installAppVersion($request);
-		$this->install->progress?->finish((int)($result['statusCode'] ?? 500) < 400 ? (string)($result['payload']['status'] ?? 'installed') : 'failed');
+		$this->install->progress?->finish($result['statusCode'] < 400 ? (string)($result['payload']['status'] ?? 'installed') : 'failed');
 		$echo = ['requestedVersion' => $target->version, 'routeVersion' => $version] + self::deprecationNotice($fields, $request);
 
 		/** @psalm-suppress InvalidReturnStatement Dynamic status passthrough — see the docblock. */
@@ -825,7 +826,7 @@ class ApiController extends OCSController {
 	 * blocked by its lock (the install writes nothing to it), and start the
 	 * progress record when the page sent a token.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
 	 */
 	private function startProgress(?string $token): void {
 		$this->install->session?->close();
@@ -846,7 +847,7 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 404: The token is unknown or its record expired
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/install-progress/{token}')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/install-progress/{token}', postfix: 'v1')]
@@ -944,16 +945,18 @@ class ApiController extends OCSController {
 	 *
 	 * @param array{statusCode:int, payload:array<string, mixed>} $result The installer's result.
 	 * @param array<string, string> $echo The request fields to echo.
+	 *
+	 * @return DataResponse<Http::STATUS_*, array<string, mixed>, array<string, mixed>>
 	 */
 	private function installResponse(array $result, array $echo): DataResponse {
-		$payload = $result['payload'] ?? [];
+		$payload = $result['payload'];
 		foreach ($echo as $key => $value) {
 			$payload[$key] = $value;
 		}
 
 		return new DataResponse(
 			$payload,
-			$this->toHttpStatus($result['statusCode'] ?? Http::STATUS_INTERNAL_SERVER_ERROR, Http::STATUS_INTERNAL_SERVER_ERROR)
+			$this->toHttpStatus($result['statusCode'], Http::STATUS_INTERNAL_SERVER_ERROR)
 		);
 	}
 
@@ -974,7 +977,7 @@ class ApiController extends OCSController {
 	 *
 	 * @psalm-suppress InvalidReturnType Status passthrough from ForceEnabler.
 	 *
-	 * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/app/{appId}/force-enable')]
@@ -1208,7 +1211,7 @@ class ApiController extends OCSController {
 	 * page never works out dates in the browser's zone (autoupdate-schedules, design D5).
 	 *
 	 * @return array{autoUpdateSchedule: array<string, array{days: list<int>, monthly: bool}>, nextRuns: array<string, ?string>}
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	private function scheduleView(): array {
 		$settings = $this->autoUpdate->settingsStore;
@@ -1228,7 +1231,7 @@ class ApiController extends OCSController {
 	 * settings and levels, read-only, and `managedBy` naming the file, when it
 	 * was read and why it cannot be used, if it cannot.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 * @spec openspec/changes/archive/2026-12-01-admin-settings-tabs/tasks.md
 	 * @return array<string, mixed>
 	 */
@@ -1269,7 +1272,9 @@ class ApiController extends OCSController {
 	 * 409 naming the policy file while `config.php` names one, else null: the
 	 * stores are not read then, so a write through the API would change nothing.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 *
+	 * @return DataResponse<Http::STATUS_CONFLICT, array{message: string}, array{}>|null
 	 */
 	private function fileModeRefusal(): ?DataResponse {
 		$path = $this->autoUpdate->policySource?->filePath();
@@ -1293,7 +1298,7 @@ class ApiController extends OCSController {
 	 * 200: The skip list, oldest first
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/app/{appId}/skips')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/app/{appId}/skips', postfix: 'v1')]
@@ -1310,7 +1315,7 @@ class ApiController extends OCSController {
 	 * `reason`: the nightly job never chooses it and it is not shown as the
 	 * pending update; later versions arrive as usual.
 	 *
-	 * @param string $appId   The app
+	 * @param string $appId The app
 	 * @param string $version The version to skip
 	 *
 	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, skipped: bool}, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
@@ -1320,7 +1325,7 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 503: The skip list is not available
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/skip/{version}')]
@@ -1354,7 +1359,7 @@ class ApiController extends OCSController {
 	/**
 	 * Takes a version off an app's skip list (password-confirmed).
 	 *
-	 * @param string $appId   The app
+	 * @param string $appId The app
 	 * @param string $version The version to unskip
 	 *
 	 * @return DataResponse<Http::STATUS_OK, array{appId: string, version: string, unskipped: bool}, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_SERVICE_UNAVAILABLE, array{message: string}, array{}>
@@ -1363,7 +1368,7 @@ class ApiController extends OCSController {
 	 * 403: Caller is not an administrator
 	 * 503: The skip list is not available
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/app/{appId}/skip/{version}')]
@@ -1386,7 +1391,7 @@ class ApiController extends OCSController {
 	 * Whether the last advisory check is recent enough for the `security`
 	 * level to act on it (autoupdate-security-first D2).
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
 	 */
 	private function advisoriesFresh(): bool {
 		$checkedAt = $this->autoUpdate->security->advisoryResults->read()['checkedAt'] ?? null;
@@ -1415,7 +1420,7 @@ class ApiController extends OCSController {
 	 * 409: The policies are read from the policy file config.php names
 	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/policy')]
@@ -1443,12 +1448,12 @@ class ApiController extends OCSController {
 		// level change from an older client never drops the approval step.
 		$approval = $this->readBinaryBool(
 			$requireApproval === '' ? '0' : $requireApproval,
-			$this->autoUpdate->policyStore->get($appId)?->requireApproval ?? false,
+			$this->autoUpdate->policyStore->get($appId)->requireApproval ?? false,
 		);
 		// Left out, the switch keeps its stored value (pinning-ranges-and-skips).
 		$holdManual = $this->readBinaryBool(
 			$holdManual ?? $this->rawParam('holdManual'),
-			$this->autoUpdate->policyStore->get($appId)?->holdManual ?? false
+			$this->autoUpdate->policyStore->get($appId)->holdManual ?? false
 		);
 		$minAgeDays = $this->optionalMinAgeDays();
 		if ($minAgeDays === false) {
@@ -1520,7 +1525,7 @@ class ApiController extends OCSController {
 	 * 400: The list is refused
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/auto-update/groups')]
@@ -1575,8 +1580,8 @@ class ApiController extends OCSController {
 	 * 409: The settings are read from the policy file config.php names
 	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/auto-update/settings')]
@@ -1591,6 +1596,55 @@ class ApiController extends OCSController {
 			return $refusal;
 		}
 
+		$raw = ['enabled' => $enabled, 'noticeDays' => $noticeDays, 'noticeGroup' => $noticeGroup, 'schedule' => $schedule];
+		$input = $this->autoUpdateSettingsInput($raw);
+		if ($input instanceof DataResponse) {
+			return $input;
+		}
+
+		$this->storeAutoUpdateSettings($input, $raw);
+
+		return new DataResponse($this->storedSettingsView() + [
+			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
+			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
+		] + $this->autoUpdateCaps() + $this->scheduleView());
+	}
+
+	/**
+	 * Read and check everything an auto-update settings request carries, before
+	 * anything is stored, so a bad value leaves the settings as they were.
+	 *
+	 * @param array{enabled: string|null, noticeDays: string|null, noticeGroup: string|null, schedule: mixed} $raw What the request sent: `enabled` is `1`/`0` for the kill switch (null leaves it untouched), `noticeDays` the days a planned update is announced before it installs, `noticeGroup` the group told of planned updates besides the admins, `schedule` the automatic update schedule
+	 *
+	 * @return array{enabled: string|null, window: string, schedule: mixed, defaultLevel: string, caps: array<string, int|null>, minAgeDays: int|null}|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}> The checked values, or the refusal to answer with
+	 */
+	private function autoUpdateSettingsInput(array $raw): array|DataResponse {
+		$values = $this->autoUpdateRequestValues($raw);
+		// The window and the schedule are checked in full before anything is written, so a bad
+		// one leaves the switch and the window as they were (autoupdate-schedules, D6).
+		$problem = $this->autoUpdateSettingsProblem($values['window'], $values['schedule'])
+			?? $this->defaultLevelProblem($values['defaultLevel'])
+			?? $this->timeZoneProblem();
+		if ($problem !== null) {
+			return $problem;
+		}
+
+		$extras = $this->autoUpdateCapsAndAge($raw);
+		if ($extras instanceof DataResponse) {
+			return $extras;
+		}
+
+		return $values + $extras;
+	}
+
+	/**
+	 * The kill switch, window, schedule and default level a settings request carries, unchecked.
+	 *
+	 * @param array{enabled: string|null, noticeDays: string|null, noticeGroup: string|null, schedule: mixed} $raw The request values.
+	 *
+	 * @return array{enabled: string|null, window: string, schedule: mixed, defaultLevel: string}
+	 */
+	private function autoUpdateRequestValues(array $raw): array {
 		// The null default is load-bearing, as it was with getParam() and no
 		// default: an omitted `enabled` must leave the kill switch untouched,
 		// which is a different thing from `enabled=0` turning it off.
@@ -1605,22 +1659,26 @@ class ApiController extends OCSController {
 		// gets the behaviour it asked for.
 		// GET names these autoUpdateEnabled/Window/DefaultLevel; a client that sends
 		// those names back has them checked and stored, not silently dropped.
-		$enabled ??= $this->optionalStringParam('autoUpdateEnabled');
-		$enabledParam = ($enabled === '') ? '0' : $enabled;
-		$windowParam = $this->stringParam('window', $this->stringParam('autoUpdateWindow', ''));
+		$enabled = $raw['enabled'] ?? $this->optionalStringParam('autoUpdateEnabled');
+		/** @var mixed $schedule */
+		$schedule = $raw['schedule'] ?? $this->rawParam('schedule');
 
-		// The window and the schedule are checked in full before anything is written, so a bad
-		// one leaves the switch and the window as they were (autoupdate-schedules, D6).
-		/** @var mixed $scheduleParam */
-		$scheduleParam = $schedule ?? $this->rawParam('schedule');
-		$defaultLevelParam = $this->stringParam('defaultLevel', $this->stringParam('autoUpdateDefaultLevel', ''));
-		$problem = $this->autoUpdateSettingsProblem($windowParam, $scheduleParam)
-			?? $this->defaultLevelProblem($defaultLevelParam)
-			?? $this->timeZoneProblem();
-		if ($problem !== null) {
-			return $problem;
-		}
+		return [
+			'enabled' => ($enabled === '') ? '0' : $enabled,
+			'window' => $this->stringParam('window', $this->stringParam('autoUpdateWindow', '')),
+			'schedule' => $schedule,
+			'defaultLevel' => $this->stringParam('defaultLevel', $this->stringParam('autoUpdateDefaultLevel', '')),
+		];
+	}
 
+	/**
+	 * The run caps and the minimum release age a settings request carries, checked.
+	 *
+	 * @param array{enabled: string|null, noticeDays: string|null, noticeGroup: string|null, schedule: mixed} $raw The request values.
+	 *
+	 * @return array{caps: array<string, int|null>, minAgeDays: int|null}|DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}> The checked values, or the refusal to answer with
+	 */
+	private function autoUpdateCapsAndAge(array $raw): array|DataResponse {
 		// autoupdate-run-batching D4: both caps are checked before anything is
 		// stored, so a bad one changes nothing.
 		$caps = $this->capParams();
@@ -1628,7 +1686,7 @@ class ApiController extends OCSController {
 			return $caps;
 		}
 
-		$noticeRefusal = $this->noticeRefusal($noticeDays, $noticeGroup);
+		$noticeRefusal = $this->noticeRefusal($raw['noticeDays'], $raw['noticeGroup']);
 		if ($noticeRefusal !== null) {
 			return $noticeRefusal;
 		}
@@ -1638,22 +1696,29 @@ class ApiController extends OCSController {
 			return self::minAgeRefusal();
 		}
 
+		return ['caps' => $caps, 'minAgeDays' => $minAgeDays];
+	}
+
+	/**
+	 * Store the checked auto-update settings and audit the rule change.
+	 *
+	 * @param array{enabled: string|null, window: string, schedule: mixed, defaultLevel: string, caps: array<string, int|null>, minAgeDays: int|null} $input The values autoUpdateSettingsInput() checked
+	 * @param array{enabled: string|null, noticeDays: string|null, noticeGroup: string|null, schedule: mixed} $raw The notice values the request sent
+	 *
+	 * @return void
+	 */
+	private function storeAutoUpdateSettings(array $input, array $raw): void {
 		$before = $this->reports->ruleAudit === null ? [] : $this->autoUpdateRule();
-		$this->storeNotice($noticeDays, $noticeGroup);
-		$this->storeSwitchAndWindow($enabledParam, $windowParam);
-		if ($defaultLevelParam !== '') {
-			$this->autoUpdate->settingsStore->setDefaultLevel($defaultLevelParam);
+		$this->storeNotice($raw['noticeDays'], $raw['noticeGroup']);
+		$this->storeSwitchAndWindow($input['enabled'], $input['window']);
+		if ($input['defaultLevel'] !== '') {
+			$this->autoUpdate->settingsStore->setDefaultLevel($input['defaultLevel']);
 		}
-		$this->storeCaps($caps);
-		$this->storeSchedule($scheduleParam);
-		$this->storeMinAgeDays($minAgeDays);
+		$this->storeCaps($input['caps']);
+		$this->storeSchedule($input['schedule']);
+		$this->storeMinAgeDays($input['minAgeDays']);
 		$this->storeApprovalRule();
 		$this->reports->ruleAudit?->autoUpdateSettings($this->callerUid(), $before, $this->autoUpdateRule());
-
-		return new DataResponse($this->storedSettingsView() + [
-			'noticeDays' => $this->autoUpdate->settingsStore->getNoticeDays(),
-			'noticeGroup' => $this->autoUpdate->settingsStore->getNoticeGroup(),
-		] + $this->autoUpdateCaps() + $this->scheduleView());
 	}
 
 	/**
@@ -1691,6 +1756,8 @@ class ApiController extends OCSController {
 	/**
 	 * 400 for an autoUpdateTimeZone other than the one in force: it follows
 	 * Nextcloud's default_timezone and cannot be set here. Sending it back unchanged is fine.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
 	private function timeZoneProblem(): ?DataResponse {
 		$zone = $this->optionalStringParam('autoUpdateTimeZone');
@@ -1723,7 +1790,9 @@ class ApiController extends OCSController {
 	/**
 	 * 400 for a default level that is not a policy level; null for a valid or omitted one.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
 	private function defaultLevelProblem(string $defaultLevelParam): ?DataResponse {
 		if ($defaultLevelParam === '' || Policy::isValidLevel($defaultLevelParam)) {
@@ -1739,8 +1808,8 @@ class ApiController extends OCSController {
 	/**
 	 * The stored kill switch, window, time zone and default level, as the page reads them.
 	 *
-	 * @return array{autoUpdateEnabled: bool, autoUpdateWindow: string, autoUpdateTimeZone: string, autoUpdateDefaultLevel: string}
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
+	 * @return array{autoUpdateEnabled: bool, autoUpdateWindow: string, autoUpdateTimeZone: string, autoUpdateDefaultLevel: string, autoUpdateMinAgeDays: int, approvalRequiredFor: string, autoApplyPatches: bool}
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md
 	 */
 	private function storedSettingsView(): array {
 		$settings = $this->autoUpdate->settingsStore;
@@ -1775,7 +1844,9 @@ class ApiController extends OCSController {
 	/**
 	 * The 400 answer for a malformed window or schedule, or null when both are fine or absent.
 	 *
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
 	private function autoUpdateSettingsProblem(string $windowParam, mixed $scheduleParam): ?DataResponse {
 		if ($windowParam !== '' && !AutoUpdateWindow::isValid($windowParam)) {
@@ -1796,7 +1867,7 @@ class ApiController extends OCSController {
 	/**
 	 * Store a schedule that was sent; one left out keeps the stored schedule.
 	 *
-	 * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	private function storeSchedule(mixed $scheduleParam): void {
 		if (is_array($scheduleParam)) {
@@ -1918,22 +1989,32 @@ class ApiController extends OCSController {
 		}
 
 		$before = $this->reports->ruleAudit === null ? [] : $this->advisoryRule();
-		if ($intervalHours !== null && $intervalHours !== '') {
-			$refusal = $this->storeIntervalHours($intervalHours);
-			if ($refusal !== null) {
-				return $refusal;
-			}
+		$refusal = ($intervalHours === null || $intervalHours === '') ? null : $this->storeIntervalHours($intervalHours);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$this->storeAdvisoryFlags($digestEnabled, $librariesEnabled);
-
-		if ($ncscEnabled !== null) {
-			$store = $this->reports->stores->advisorySettingsStore;
-			$store->setNcscEnabled($this->readBinaryBool($ncscEnabled === '' ? '0' : $ncscEnabled, $store->isNcscEnabled()));
-		}
+		$this->storeNcscFlag($ncscEnabled);
 		$this->reports->ruleAudit?->advisorySettings($this->callerUid(), $before, $this->advisoryRule());
 
 		return $this->advisorySettingsResponse();
+	}
+
+	/**
+	 * Store the NCSC feed switch when the request carries it; an empty string is an explicit off.
+	 *
+	 * @param string|null $ncscEnabled `1`/`0`, or null to leave it untouched
+	 *
+	 * @return void
+	 */
+	private function storeNcscFlag(?string $ncscEnabled): void {
+		if ($ncscEnabled === null) {
+			return;
+		}
+
+		$store = $this->reports->stores->advisorySettingsStore;
+		$store->setNcscEnabled($this->readBinaryBool($ncscEnabled === '' ? '0' : $ncscEnabled, $store->isNcscEnabled()));
 	}
 
 	/**
@@ -2122,7 +2203,7 @@ class ApiController extends OCSController {
 	 * throws and never changes the response.
 	 *
 	 * @spec openspec/specs/pat-management/spec.md
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'POST', url: '/api/pats')]
@@ -2246,7 +2327,7 @@ class ApiController extends OCSController {
 	 * connection again.
 	 *
 	 * @spec openspec/specs/pat-management/spec.md
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+	 * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/pats/{id}')]
@@ -2365,9 +2446,10 @@ class ApiController extends OCSController {
 	 *
 	 * @param mixed $securityOnly `1`/`0` (or `true`/`false`): only the security-relevant entries; OMIT for all
 	 *
-	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{message: string}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array<string, mixed>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>
 	 *
 	 * 200: A page of audit entries, newest first
+	 * 400: The from/to period or its time zone is invalid
 	 * 403: Caller is not an administrator
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
@@ -2390,9 +2472,7 @@ class ApiController extends OCSController {
 		$operation = $this->stringParam('operation', '');
 		$securityOnly = $this->readBinaryBool($securityOnly ?? $this->rawParam('securityOnly'), false);
 		if ($from === '' && $to === '' && $operation === '' && $securityOnly === false) {
-			$entries = in_array($origin, self::AUDIT_ORIGINS, true)
-				? $this->reports->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset, $origin)
-				: $this->reports->auditEntryMapper->findPage($appId !== '' ? $appId : null, $limit, $offset);
+			$entries = $this->reports->auditEntryMapper->findPage(['appId' => $appId !== '' ? $appId : null, 'origin' => in_array($origin, self::AUDIT_ORIGINS, true) ? $origin : null], ['limit' => $limit, 'offset' => $offset]);
 
 			return new DataResponse([
 				'entries' => $this->withSbomFlags($entries),
@@ -2428,7 +2508,7 @@ class ApiController extends OCSController {
 	 *
 	 * @return list<mixed>
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-every-update-leaves-an-sbom-of-the-state-it-produced
 	 */
 	private function withSbomFlags(array $entries): array {
 		$archive = $this->install->sbomArchive;
@@ -2441,7 +2521,9 @@ class ApiController extends OCSController {
 		return array_map(static function ($entry) use ($stored) {
 			$row = is_array($entry) ? $entry : $entry->jsonSerialize();
 			if (($row['operation'] ?? null) === 'install') {
-				$row['sbomAvailable'] = isset($stored[$row['id'] ?? -1]);
+				/** @var mixed $id */
+				$id = $row['id'] ?? null;
+				$row['sbomAvailable'] = is_numeric($id) && isset($stored[(int)$id]);
 			}
 
 			return $row;
@@ -2552,7 +2634,7 @@ class ApiController extends OCSController {
 	 *
 	 * @return array{maxPerRun: int|null, maxPerWeek: int|null}
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	private function autoUpdateCaps(): array {
 		return [
@@ -2565,7 +2647,7 @@ class ApiController extends OCSController {
 	 * One cap from the request: true when it was not sent, null for an empty
 	 * value (no limit), the number for 1 to $limit, false for anything else.
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	private function capParam(string $name, int $limit): bool|int|null {
 		/** @var mixed $value */
@@ -2596,7 +2678,7 @@ class ApiController extends OCSController {
 	/**
 	 * Store the instance's minimum age when the request sent one.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	private function storeMinAgeDays(?int $minAgeDays): void {
 		if ($minAgeDays !== null) {
@@ -2608,7 +2690,7 @@ class ApiController extends OCSController {
 	 * The optional `minAgeDays` parameter: null when absent or empty, the
 	 * number when it is a whole number from 0 to 90, false otherwise.
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	private function optionalMinAgeDays(): int|false|null {
 		/** @var mixed $value */

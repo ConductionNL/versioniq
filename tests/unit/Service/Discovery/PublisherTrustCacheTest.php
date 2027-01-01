@@ -12,14 +12,15 @@ namespace OCA\Versioniq\Tests\Unit\Service\Discovery;
 use OCA\Versioniq\Service\Discovery\PublisherTrustCache;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GitHub's verified-organisation answer, kept a week per owner.
  *
- * @spec openspec/changes/inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
- * @covers \OCA\Versioniq\Service\Discovery\PublisherTrustCache
+ * @spec openspec/changes/archive/2026-11-17-inventory-verified-publisher/specs/app-discovery/spec.md#requirement-hits-and-cards-name-the-publisher-and-the-trust-marks-the-data-backs
  */
+#[CoversClass(\OCA\Versioniq\Service\Discovery\PublisherTrustCache::class)]
 final class PublisherTrustCacheTest extends TestCase {
 	private const NOW = 1_800_000_000;
 

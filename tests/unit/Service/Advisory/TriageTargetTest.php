@@ -6,19 +6,19 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisoryTriageStore;
 use OCA\Versioniq\Service\Advisory\TriageTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Advisory\TriageTarget
- * @uses   \OCA\Versioniq\Service\Advisory\AdvisoryTriageStore
- */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\TriageTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageStore::class)]
 final class TriageTargetTest extends TestCase {
 	public function testItCarriesTheTargetAndKeysItLikeTheTriageMap(): void {
 		$target = new TriageTarget(':server', 'GHSA-aaaa-bbbb-cccc', 'alice');

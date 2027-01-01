@@ -2,7 +2,7 @@
 // The connection dialog (install-multi-instance-promotion D1, D2): a new
 // connection is POSTed with its app password, an edit is PUT and an empty
 // password keeps the stored one, and a refusal stays on screen.
-// @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
+// @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-an-admin-connects-other-instances-that-run-versioniq
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import InstanceConnectionDialog from './InstanceConnectionDialog.vue'

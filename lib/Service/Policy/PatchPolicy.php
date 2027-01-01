@@ -23,7 +23,7 @@ use OCA\Versioniq\Service\Advisory\AdvisorySeverity;
  * `scheduled` without a deadline and every kind `automatic`, which is exactly
  * how the nightly job behaved before the patch policy existed.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
  */
 final class PatchPolicy {
 	public const SEVERITIES = AdvisorySeverity::ORDER;
@@ -64,7 +64,7 @@ final class PatchPolicy {
 	/**
 	 * The policy read when none is stored: today's behaviour.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public static function none(): self {
 		$security = [];
@@ -85,7 +85,7 @@ final class PatchPolicy {
 	 *
 	 * @throws InvalidArgumentException With a message naming the first invalid field.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public static function fromArray(array $payload): self {
 		$none = self::none();
@@ -103,7 +103,7 @@ final class PatchPolicy {
 	 * This policy as recorded by an administrator at a moment: who set it and
 	 * when replace what the payload said.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function recordedBy(string $setBy, string $setAt): self {
 		return new self($this->security, $this->regular, $this->statement, $setBy, $setAt);
@@ -128,17 +128,24 @@ final class PatchPolicy {
 			if (!array_key_exists($severity, $raw)) {
 				continue;
 			}
-			$row = $raw[$severity];
-			if (!is_array($row)) {
-				throw new InvalidArgumentException('security.' . $severity . ' must be an object.');
-			}
-			$security[$severity] = [
-				'deadlineDays' => self::deadlineFrom($severity, $row['deadlineDays'] ?? null),
-				'handling' => self::oneOf('security.' . $severity . '.handling', $row['handling'] ?? self::HANDLING_SCHEDULED, self::SECURITY_HANDLINGS),
-			];
+			$security[$severity] = self::securityRow($severity, $raw[$severity]);
 		}
 
 		return $security;
+	}
+
+	/**
+	 * @return array{deadlineDays: ?int, handling: string}
+	 */
+	private static function securityRow(string $severity, mixed $row): array {
+		if (!is_array($row)) {
+			throw new InvalidArgumentException('security.' . $severity . ' must be an object.');
+		}
+
+		return [
+			'deadlineDays' => self::deadlineFrom($severity, $row['deadlineDays'] ?? null),
+			'handling' => self::oneOf('security.' . $severity . '.handling', $row['handling'] ?? self::HANDLING_SCHEDULED, self::SECURITY_HANDLINGS),
+		];
 	}
 
 	private static function deadlineFrom(string $severity, mixed $raw): ?int {
@@ -218,7 +225,7 @@ final class PatchPolicy {
 	 * How the fix for an advisory of this severity is handled; an unknown
 	 * severity reads as `unknown`.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function securityHandling(string $severity): string {
 		return ($this->security[$severity] ?? $this->security[AdvisorySeverity::UNKNOWN])['handling'];
@@ -227,7 +234,7 @@ final class PatchPolicy {
 	/**
 	 * How a regular update of this kind is handled.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function regularHandling(string $kind): string {
 		return $this->regular[$kind] ?? self::HANDLING_AUTOMATIC;
@@ -238,7 +245,7 @@ final class PatchPolicy {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function manualKinds(): array {
 		return array_values(array_filter(self::KINDS, fn (string $kind): bool => $this->regularHandling($kind) === self::HANDLING_MANUAL));
@@ -251,7 +258,7 @@ final class PatchPolicy {
 	 *
 	 * @param list<mixed> $advisories Rows with a `severity`.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public static function highestSeverity(array $advisories): string {
 		$found = array_map(
@@ -266,12 +273,12 @@ final class PatchPolicy {
 	 * The kind of the step from one version to another: `major` when the
 	 * first number moves, `minor` when the second does, else `patch`.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public static function kindOf(string $from, string $to): string {
 		$fromParts = explode('.', ltrim($from, 'vV'));
 		$toParts = explode('.', ltrim($to, 'vV'));
-		if (($fromParts[0] ?? '') !== ($toParts[0] ?? '')) {
+		if ($fromParts[0] !== $toParts[0]) {
 			return self::KIND_MAJOR;
 		}
 
@@ -284,7 +291,7 @@ final class PatchPolicy {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function changedFrom(self $previous): array {
 		$changed = [];
@@ -308,7 +315,7 @@ final class PatchPolicy {
 	/**
 	 * @return array{security: array<string, array{deadlineDays: ?int, handling: string}>, regular: array<string, string>, statement: string, setBy: ?string, setAt: ?string}
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function toArray(): array {
 		return [

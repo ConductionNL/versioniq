@@ -44,6 +44,8 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionObject;
 use RuntimeException;
@@ -55,29 +57,28 @@ use RuntimeException;
  * is compared, case by case as JSON text, with
  * fixtures/install-app-version.golden.json. Set RECORD_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\Versioniq\Service\InstallerService
- * @uses \OCA\Versioniq\Service\Installer\FailureClassifier
- * @uses \OCA\Versioniq\Service\Installer\InstallFailure
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallRun
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @uses \OCA\Versioniq\Service\Installer\ReleaseInstall
- * @uses \OCA\Versioniq\Service\Installer\ShaMismatchException
- * @uses \OCA\Versioniq\Service\Pin\Pin
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- * @uses \OCA\Versioniq\Service\Source\SourceRegistry
- * @uses \OCA\Versioniq\Service\Source\UntrustedSourceException
- * @uses \OCA\Versioniq\Service\Installer\AppIdFormat
- * @uses \OCA\Versioniq\Service\Installer\InstallState
- * @uses \OCA\Versioniq\Service\Installer\ReleaseInstallers
- * @uses \OCA\Versioniq\Service\Installer\ServerAccess
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
- * @uses \OCA\Versioniq\Service\Source\SourceLookup
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversClass(\OCA\Versioniq\Service\InstallerService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\FailureClassifier::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallFailure::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRun::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseInstall::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ShaMismatchException::class)]
+#[UsesClass(\OCA\Versioniq\Service\Pin\Pin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceRegistry::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\UntrustedSourceException::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallState::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseInstallers::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ServerAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceLookup::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class InstallerServiceInstallGoldenTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -560,7 +561,7 @@ final class InstallerServiceInstallGoldenTest extends TestCase {
 	 * so a stale catalogue that still lists it cannot install it
 	 * (safety-withdrawn-and-revoked, design D3).
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
 	 */
 	public function testAWithdrawnTargetIsRefusedBeforeTheSourceIsAsked(): void {
 		$result = json_decode($this->runCase(['withdrawn' => ['2.0.0']]), true, 512, JSON_THROW_ON_ERROR);
@@ -568,6 +569,7 @@ final class InstallerServiceInstallGoldenTest extends TestCase {
 		$this->assertSame(409, $result['result']['statusCode']);
 		$this->assertSame('withdrawn', $result['result']['payload']['category']);
 		$this->assertSame('Version 2.0.0 of someapp was withdrawn by its publisher.', $result['result']['payload']['message']);
+		$this->assertSame('Choose another version from the list.', $result['result']['payload']['hint'], 'the refusal points the admin at another version');
 		$this->assertSame('failed', $result['result']['payload']['installStatus']);
 		$called = array_column($result['calls'], 0);
 		$this->assertContains('withdrawnVersions.isWithdrawn', $called);
@@ -579,7 +581,7 @@ final class InstallerServiceInstallGoldenTest extends TestCase {
 	/**
 	 * Another version being withdrawn does not stand in the way.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-a-withdrawn-installed-version-is-marked-and-never-reinstalled-by-accident
 	 */
 	public function testAnotherWithdrawnVersionDoesNotBlockTheInstall(): void {
 		$plain = json_decode($this->runCase([]), true, 512, JSON_THROW_ON_ERROR);

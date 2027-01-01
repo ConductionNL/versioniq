@@ -185,7 +185,7 @@ final class SourceBindingStoreTest extends TestCase {
 
 	public function testListBoundAppIdsReturnsOnlyAppsWithASourceKey(): void {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getKeys')->with(Application::APP_ID)->willReturn([
+		$config->method('getKeys')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([Application::APP_ID], $args) ?? [
 			'source.hermiq',
 			'advisory.interval_hours',
 			'source.deck',
@@ -265,7 +265,7 @@ final class SourceBindingStoreTest extends TestCase {
 		$config->method('getValueString')->willReturn(json_encode($existing->toArray(), JSON_THROW_ON_ERROR));
 
 		$captured = null;
-		$config->method('setValueString')
+		$config->expects($this->once())->method('setValueString')
 			->with(
 				Application::APP_ID,
 				'source.openregister',
@@ -360,7 +360,7 @@ final class SourceBindingStoreTest extends TestCase {
 	 * A trusted-source pattern added is audited as Versioniq's own entry by
 	 * the acting admin, with the pattern as the message.
 	 *
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
 	 */
 	public function testTrustingAPatternIsAuditedByTheActingAdmin(): void {
 		$auditLogger = $this->createMock(AuditLogger::class);

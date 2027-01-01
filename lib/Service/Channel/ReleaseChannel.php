@@ -39,7 +39,7 @@ final class ReleaseChannel {
 	/**
 	 * Whether a channel name is one of the four.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public static function isKnown(string $channel): bool {
 		return in_array($channel, self::ALL, true);
@@ -48,7 +48,7 @@ final class ReleaseChannel {
 	/**
 	 * Whether a value is a valid long-term support line.
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
 	 */
 	public static function isLine(string $line): bool {
 		return preg_match(self::LINE_PATTERN, $line) === 1;
@@ -60,7 +60,7 @@ final class ReleaseChannel {
 	 * copied onto the entry as `sourcePreRelease`.
 	 *
 	 * @param array<array-key, mixed> $entry
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-every-listed-version-says-whether-it-is-a-pre-release
 	 */
 	public static function isPreRelease(array $entry): bool {
 		if (($entry['sourcePreRelease'] ?? false) === true) {
@@ -74,7 +74,7 @@ final class ReleaseChannel {
 	 *
 	 * @param array<array-key, mixed> $entry
 	 * @param list<string> $lines The app's long-term support lines, marked and publisher-marked.
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	public static function admits(string $channel, array $entry, string $serverChannel, array $lines): bool {
 		$preRelease = self::isPreRelease($entry);
@@ -92,7 +92,7 @@ final class ReleaseChannel {
 	 * line, or starts with the line and a dot.
 	 *
 	 * @param list<string> $lines
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
 	 */
 	public static function onLine(string $version, array $lines): bool {
 		$core = self::core($version);
@@ -111,7 +111,7 @@ final class ReleaseChannel {
 	 *
 	 * @param list<array<array-key, mixed>> $entries
 	 * @return list<string>
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
 	 */
 	public static function publisherLines(array $entries): array {
 		$lines = [];

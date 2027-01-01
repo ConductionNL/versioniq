@@ -17,6 +17,8 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PharData;
 use PHPUnit\Framework\TestCase;
 
@@ -24,11 +26,10 @@ use PHPUnit\Framework\TestCase;
  * install-manual-upload task 1.1: an uploaded archive is read without being
  * installed, and kept for an hour under a token.
  *
- * @covers \OCA\Versioniq\Service\Installer\UploadedArchive
- * @uses   \OCA\Versioniq\Service\Installer\AppIdFormat
- *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.1
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\UploadedArchive::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
 final class UploadedArchiveTest extends TestCase {
 	/** @var array<string, string> The app data folder `uploads`, by file name. */
 	private array $files = [];
@@ -36,6 +37,9 @@ final class UploadedArchiveTest extends TestCase {
 	private int $now = 1_800_000_000;
 
 	private bool $folderExists = false;
+
+	/** Whether newFile() closes the stream it is given, as Nextcloud 34 does. */
+	private bool $newFileClosesStream = false;
 
 	private string $dir = '';
 
@@ -74,6 +78,17 @@ final class UploadedArchiveTest extends TestCase {
 			$this->uploads()->inspected($result['token']),
 		);
 		self::assertTrue($this->folderExists);
+	}
+
+	public function testAnArchiveIsKeptWhenTheFolderClosesTheStream(): void {
+		// Nextcloud 34 closes the stream newFile() writes; a second fclose()
+		// was a TypeError that failed every upload with a 500 (live, 7 Dec).
+		$this->newFileClosesStream = true;
+		$path = $this->archive(['myapp/appinfo/info.xml' => self::infoXml('myapp', '2.1.0')]);
+
+		$result = $this->uploads()->store($path);
+
+		self::assertSame((string)file_get_contents($path), $this->files[$result['token'] . '.tar.gz']);
 	}
 
 	public function testOnlyTheInfoXmlOfTheAppFolderCounts(): void {
@@ -435,7 +450,11 @@ final class UploadedArchiveTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$random = $this->createMock(ISecureRandom::class);
-		$random->method('generate')->with(32, ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS)->willReturn('abcdefghijklmnopqrstuvwxyz012345');
+		$random->method('generate')->willReturnCallback(function (int $length, string $characters): string {
+			$this->assertSame(32, $length);
+			$this->assertSame(ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS, $characters);
+			return 'abcdefghijklmnopqrstuvwxyz012345';
+		});
 
 		$appData = $this->createMock(IAppData::class);
 		$appData->method('getFolder')->willReturnCallback(function (string $name): ISimpleFolder {
@@ -463,6 +482,9 @@ final class UploadedArchiveTest extends TestCase {
 		$folder->method('getFile')->willReturnCallback(fn (string $name): ISimpleFile => $this->file($name));
 		$folder->method('newFile')->willReturnCallback(function (string $name, $content = null): ISimpleFile {
 			$this->files[$name] = is_resource($content) ? (string)stream_get_contents($content) : (string)$content;
+			if ($this->newFileClosesStream && is_resource($content)) {
+				fclose($content);
+			}
 			return $this->file($name);
 		});
 		$folder->method('getDirectoryListing')->willReturnCallback(

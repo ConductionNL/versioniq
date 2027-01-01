@@ -11,14 +11,15 @@ namespace OCA\Versioniq\Tests\Unit\Service\Installer;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Installer\ForceOverride;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A force override always names the server major it was set on.
  *
- * @spec openspec/changes/install-force-incompatible/specs/version-management/spec.md
- * @covers \OCA\Versioniq\Service\Installer\ForceOverride
+ * @spec openspec/changes/archive/2026-11-24-install-force-incompatible/specs/version-management/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\ForceOverride::class)]
 final class ForceOverrideTest extends TestCase {
 	public function testAnOverrideWithoutAServerMajorIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);

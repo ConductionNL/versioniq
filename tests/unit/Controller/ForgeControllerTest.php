@@ -16,6 +16,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -105,9 +106,7 @@ final class ForgeControllerTest extends TestCase {
 		self::assertArrayNotHasKey('forge.forgejo.api_base', $this->config);
 	}
 
-	/**
-	 * @dataProvider invalidHosts
-	 */
+	#[DataProvider('invalidHosts')]
 	public function testInvalidHostIsRejected(string $host): void {
 		$response = $this->controller()->setForgejoHost($host);
 
@@ -140,7 +139,7 @@ final class ForgeControllerTest extends TestCase {
 	/**
 	 * GitLab reads gitlab.com until a self-managed host is set, and only admins read or set it.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-4.1
 	 */
 	public function testGitlabHostDefaultsToGitlabComAndIsAdminOnly(): void {
 		self::assertSame(['host' => 'https://gitlab.com', 'selfManaged' => false], $this->controller()->gitlabHost()->getData());
@@ -154,7 +153,7 @@ final class ForgeControllerTest extends TestCase {
 	/**
 	 * A self-managed host is stored like the Forgejo host, a bad one refused, and empty returns to gitlab.com.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-4.1
 	 */
 	public function testGitlabHostIsSetRefusedAndCleared(): void {
 		$this->config['forge.gitlab.api_base'] = 'https://stale.example.org/api/v4';

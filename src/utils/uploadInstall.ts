@@ -64,7 +64,7 @@ async function readOcs <T>(response: Response): Promise<{ data: T | undefined, m
  *
  * @param file The `.tar.gz` the admin picked.
  * @param credentials The login name and the password strict confirmation requires.
- * @spec openspec/changes/install-manual-upload/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-3.1
  */
 export async function inspectArchive (file: File, credentials: UploadCredentials): Promise<InspectedUpload> {
 	const form = new FormData()
@@ -87,7 +87,7 @@ export async function inspectArchive (file: File, credentials: UploadCredentials
  *
  * @param choices The token inspectArchive() returned, the SHA-256 the admin expects (blank for none) and whether they accept the shown one.
  * @param credentials The login name and the password strict confirmation requires.
- * @spec openspec/changes/install-manual-upload/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-3.1
  */
 export async function installUpload (choices: UploadInstallChoices, credentials: UploadCredentials): Promise<UploadInstallOutcome> {
 	const response = await fetch(apiUrl(withOcsJson(`${BASE}/${encodeURIComponent(choices.token)}/install`)), {

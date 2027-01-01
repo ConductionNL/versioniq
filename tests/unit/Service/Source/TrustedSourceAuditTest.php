@@ -17,6 +17,8 @@ use OCA\Versioniq\Service\Source\TrustedSourceList;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -24,11 +26,10 @@ use Psr\Log\LoggerInterface;
  * Trusting and untrusting a source is audited once per real change, with the
  * pattern as the message (sources-trust-audit-and-offline-feed 1.1).
  *
- * @covers \OCA\Versioniq\Service\Source\TrustedSourceList
- * @uses \OCA\Versioniq\Service\Source\SourceBindingStore
- *
- * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/audit-trail/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\TrustedSourceList::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBindingStore::class)]
 final class TrustedSourceAuditTest extends TestCase {
 	private string $stored = '';
 

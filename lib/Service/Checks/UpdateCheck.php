@@ -20,7 +20,7 @@ namespace OCA\Versioniq\Service\Checks;
  * plaintext exists only inside {@see HttpVerdictCheck} for the one request.
  *
  * @psalm-api
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 final class UpdateCheck {
 	public const KIND_VERDICT = 'verdict';
@@ -53,7 +53,7 @@ final class UpdateCheck {
 
 	/**
 	 * @param list<string> $apps
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public static function verdict(string $id, string $name, string $url, array $apps, ?string $encryptedToken): self {
 		return new self(self::KIND_VERDICT, $id, $name, $apps, $url, $encryptedToken, [], self::VERDICT_TIMEOUT);
@@ -62,7 +62,7 @@ final class UpdateCheck {
 	/**
 	 * @param list<string> $command
 	 * @param list<string> $apps
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public static function command(string $name, array $command, array $apps, int $timeout): self {
 		return new self(self::KIND_COMMAND, '', $name, $apps, '', null, $command, $timeout);
@@ -71,7 +71,7 @@ final class UpdateCheck {
 	/**
 	 * Whether the check applies to the app: it lists the app, or lists none.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function appliesTo(string $appId): bool {
 		return $this->apps === [] || in_array($appId, $this->apps, true);
@@ -80,7 +80,7 @@ final class UpdateCheck {
 	/**
 	 * Whether a token is stored for the check.
 	 *
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function hasToken(): bool {
 		return $this->encryptedToken !== null && $this->encryptedToken !== '';
@@ -90,7 +90,7 @@ final class UpdateCheck {
 	 * What the page and the API may show: never the token, only whether there is one.
 	 *
 	 * @return array{id: string, name: string, url: string, apps: list<string>, hasToken: bool}|array{name: string, command: list<string>, apps: list<string>, timeout: int}
-	 * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
 	 */
 	public function toPublicArray(): array {
 		if ($this->kind === self::KIND_VERDICT) {

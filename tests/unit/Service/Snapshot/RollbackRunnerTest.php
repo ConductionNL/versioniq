@@ -13,6 +13,8 @@ use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Snapshot\RollbackRunner;
 use OCA\Versioniq\Service\Snapshot\RunMode;
 use OCA\Versioniq\Service\Snapshot\SnapshotInstaller;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,15 +23,15 @@ use PHPUnit\Framework\TestCase;
  * when asked, a stop at the first failure unless told to continue, and a dry
  * run that only checks downgrades.
  *
- * @covers \OCA\Versioniq\Service\Snapshot\RollbackRunner
- * @uses \OCA\Versioniq\Service\Snapshot\SnapshotInstaller
- * @uses \OCA\Versioniq\Service\Snapshot\RunMode
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\RollbackRunner::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\SnapshotInstaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\RunMode::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
 final class RollbackRunnerTest extends TestCase {
 	/** @var list<InstallRequest> */
 	private array $requests = [];

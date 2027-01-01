@@ -18,7 +18,9 @@ use OCP\IL10N;
  * The activity setting for version changes (audit-attribution-and-forwarding D4):
  * on for the stream, off for mail, and both changeable by each admin.
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-audit-rows-reach-the-platforms-audit-log-and-activity-stream
+ *
+ * @psalm-api
  */
 class Setting extends ActivitySettings {
 	public function __construct(

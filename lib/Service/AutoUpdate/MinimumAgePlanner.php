@@ -31,7 +31,7 @@ use OCA\Versioniq\Service\Audit\AuditSubject;
  * @psalm-type SecurityBypass = array{version: string, advisories: list<string>, reason: string}
  * @psalm-type Plan = array{next: ?string, heldBack: list<HeldVersion>, securityBypass: ?SecurityBypass, exception: ?string, eligible: list<string>, bypassed: ?string}
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  * @psalm-api
  */
 class MinimumAgePlanner {
@@ -40,6 +40,11 @@ class MinimumAgePlanner {
 	public const REASON_SECURITY_FIX = 'security_fix';
 	/** A security fix the policy level does not reach, so it is not installed automatically. */
 	public const REASON_OUTSIDE_LEVEL = 'outside_level';
+
+	private const VERDICT_OLD_ENOUGH = 'old_enough';
+	private const VERDICT_EXCEPTED = 'excepted';
+	private const VERDICT_BYPASSED = 'bypassed';
+	private const VERDICT_HELD = 'held';
 
 	public function __construct(
 		private CandidateSelector $candidateSelector,
@@ -59,60 +64,98 @@ class MinimumAgePlanner {
 	 *
 	 * @return Plan
 	 *
-	 * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
 	 */
 	public function plan(AgeQuery $query): array {
 		$appId = $query->target->appId;
 		$installedVersion = $query->installedVersion;
 		$level = $query->target->level;
-		$minAgeDays = $query->target->minAgeDays;
-		$now = $query->now();
 
-		$exception = $this->liveException($query);
-		$security = $this->securityFix($appId);
+		$known = ['exception' => $this->liveException($query), 'security' => $this->securityFix($appId)];
 
 		$eligible = [];
 		$heldBack = [];
 		$bypassed = null;
 		$excepted = null;
-		foreach ($query->byVersion as $version => $entry) {
-			$version = (string)$version;
-			if ($this->candidateSelector->select($installedVersion, [$version], $level) !== $version) {
+		foreach ($this->versionsInLevel($query) as $version) {
+			$verdict = $this->ageVerdict($query, ['version' => $version, 'known' => $known]);
+			if ($verdict === self::VERDICT_HELD) {
+				$heldBack[] = $this->heldVersion($query, $version);
 				continue;
 			}
-			if (!$this->minimumAgeRule->isHeld($appId, $entry, $minAgeDays, $now)) {
-				$eligible[] = $version;
-				continue;
-			}
-			if ($version === $exception) {
-				$eligible[] = $version;
-				$excepted = $version;
-				continue;
-			}
-			if ($security !== null && $version === $security['version']) {
-				$eligible[] = $version;
-				$bypassed = $version;
-				continue;
-			}
-			$releasedAt = $this->minimumAgeRule->releasedAt($appId, $entry, $now);
-			$heldBack[] = [
-				'version' => $version,
-				'releasedAt' => $releasedAt->format(DATE_ATOM),
-				'eligibleAt' => MinimumAgeRule::eligibleAt($releasedAt, $minAgeDays)->format(DATE_ATOM),
-				'reason' => self::REASON_MINIMUM_AGE,
-			];
+			$eligible[] = $version;
+			$excepted = $verdict === self::VERDICT_EXCEPTED ? $version : $excepted;
+			$bypassed = $verdict === self::VERDICT_BYPASSED ? $version : $bypassed;
 		}
-		usort($heldBack, static fn (array $a, array $b): int => version_compare($a['version'], $b['version']));
+		usort(
+			$heldBack,
+			/**
+			 * @param array{version: string, releasedAt: string, eligibleAt: string, reason: string} $a
+			 * @param array{version: string, releasedAt: string, eligibleAt: string, reason: string} $b
+			 */
+			static fn (array $a, array $b): int => version_compare($a['version'], $b['version'])
+		);
 
 		$next = $this->candidateSelector->select($installedVersion, $eligible, $level);
 
 		return [
 			'next' => $next,
 			'heldBack' => $heldBack,
-			'securityBypass' => $this->securityBypass($query, ['security' => $security, 'bypassed' => $bypassed, 'next' => $next]),
+			'securityBypass' => $this->securityBypass($query, ['security' => $known['security'], 'bypassed' => $bypassed, 'next' => $next]),
 			'exception' => $excepted,
 			'eligible' => $eligible,
 			'bypassed' => $bypassed,
+		];
+	}
+
+	/**
+	 * The listed versions the app's level admits.
+	 *
+	 * @return list<string>
+	 */
+	private function versionsInLevel(AgeQuery $query): array {
+		$versions = [];
+		foreach (array_keys($query->byVersion) as $version) {
+			/** @psalm-suppress RedundantCastGivenDocblockType Numeric version keys such as "5" are ints at runtime. */
+			$version = (string)$version;
+			if ($this->candidateSelector->select($query->installedVersion, [$version], $query->target->level) === $version) {
+				$versions[] = $version;
+			}
+		}
+
+		return $versions;
+	}
+
+	/**
+	 * Whether the version is old enough, or let through by the exception or the security fix.
+	 *
+	 * @param array{version: string, known: array{exception: ?string, security: array{version: string, advisories: list<string>}|null}} $candidate The version, and the exception and security fix that may let it through.
+	 */
+	private function ageVerdict(AgeQuery $query, array $candidate): string {
+		['version' => $version, 'known' => $known] = $candidate;
+		$held = $this->minimumAgeRule->isHeld($query->target->appId, $query->byVersion[$version], $query->target->minAgeDays, $query->now());
+
+		return match (true) {
+			!$held => self::VERDICT_OLD_ENOUGH,
+			$version === $known['exception'] => self::VERDICT_EXCEPTED,
+			$known['security'] !== null && $version === $known['security']['version'] => self::VERDICT_BYPASSED,
+			default => self::VERDICT_HELD,
+		};
+	}
+
+	/**
+	 * The held-back entry of a version: when it was released and when it becomes eligible.
+	 *
+	 * @return HeldVersion
+	 */
+	private function heldVersion(AgeQuery $query, string $version): array {
+		$releasedAt = $this->minimumAgeRule->releasedAt($query->target->appId, $query->byVersion[$version], $query->now());
+
+		return [
+			'version' => $version,
+			'releasedAt' => $releasedAt->format(DATE_ATOM),
+			'eligibleAt' => MinimumAgeRule::eligibleAt($releasedAt, $query->target->minAgeDays)->format(DATE_ATOM),
+			'reason' => self::REASON_MINIMUM_AGE,
 		];
 	}
 
@@ -172,8 +215,13 @@ class MinimumAgePlanner {
 		$ids = [];
 		/** @var mixed $advisory */
 		foreach ((array)($correlation['advisories'] ?? []) as $advisory) {
-			if (is_array($advisory) && is_string($advisory['id'] ?? null)) {
-				$ids[] = $advisory['id'];
+			if (!is_array($advisory)) {
+				continue;
+			}
+			/** @var mixed $id */
+			$id = $advisory['id'] ?? null;
+			if (is_string($id)) {
+				$ids[] = $id;
 			}
 		}
 

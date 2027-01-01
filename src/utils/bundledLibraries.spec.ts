@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// @spec openspec/changes/advisories-bundled-libraries
+// @spec openspec/changes/archive/2026-11-24-advisories-bundled-libraries/proposal.md
 import { describe, expect, it, vi } from 'vitest'
 import { hasLibraryFindings, librariesFreshnessLabel, libraryRows } from './bundledLibraries.ts'
 

@@ -32,7 +32,7 @@ final class AdvisoryReferences {
 	 * @param array<array-key, mixed> $record
 	 * @return array{cveIds: list<string>, publishedAt: ?string, url: ?string}
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
 	 */
 	public static function from(array $record): array {
 		return [
@@ -46,7 +46,7 @@ final class AdvisoryReferences {
 	 * @param array<array-key, mixed> $record
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.1
 	 */
 	private static function cveIds(array $record): array {
 		/** @var mixed $first */
@@ -70,7 +70,7 @@ final class AdvisoryReferences {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.1
 	 */
 	private static function cveIdentifiers(mixed $identifiers): array {
 		if (!is_array($identifiers)) {
@@ -92,7 +92,7 @@ final class AdvisoryReferences {
 	}
 
 	/**
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.1
 	 */
 	private static function publishedAt(mixed $value): ?string {
 		if (!is_string($value) || trim($value) === '') {
@@ -108,7 +108,7 @@ final class AdvisoryReferences {
 	}
 
 	/**
-	 * @spec openspec/changes/advisories-per-app-detail/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#1.1
 	 */
 	private static function url(mixed $value): ?string {
 		if (!is_string($value)) {

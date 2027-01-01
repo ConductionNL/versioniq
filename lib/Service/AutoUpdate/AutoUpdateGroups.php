@@ -23,7 +23,7 @@ namespace OCA\Versioniq\Service\AutoUpdate;
  * do not hold a group: they are already current. Apps without a policy are
  * not planned, so they never install and never hold their group.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 final class AutoUpdateGroups {
 	/** The reasons that hold a whole group. */
@@ -42,7 +42,7 @@ final class AutoUpdateGroups {
 	 *
 	 * @return list<array{member: AutoUpdateMember, first: bool}>
 	 *
-	 * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
 	 */
 	public static function apply(array $planned, array $groups): array {
 		$byApp = array_column(
@@ -55,7 +55,8 @@ final class AutoUpdateGroups {
 		$result = [];
 		$placed = [];
 		foreach ($planned as $place) {
-			$group = $groupOf[$place['member']->appId] ?? null;
+			$appId = $place['member']->appId;
+			$group = isset($groupOf[$appId]) ? $groupOf[$appId] : null;
 			if ($group === null) {
 				$result[] = $place;
 			} elseif (!isset($placed[$group->name])) {
@@ -78,7 +79,9 @@ final class AutoUpdateGroups {
 		$groupOf = [];
 		foreach ($groups as $group) {
 			foreach ($group->apps as $appId) {
-				$groupOf[$appId] ??= $group;
+				if (!isset($groupOf[$appId])) {
+					$groupOf[$appId] = $group;
+				}
 			}
 		}
 

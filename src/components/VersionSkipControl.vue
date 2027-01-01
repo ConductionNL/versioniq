@@ -4,7 +4,7 @@ One version's skip state in the version picker (pinning-ranges-and-skips):
 "Skipped" with the reason and Unskip, or Skip with an optional reason. A
 skipped version is never chosen by the nightly job and never shown as the
 pending update; later versions arrive as usual.
-@spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+@spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 -->
 <script setup lang="ts">
 import type { SkipEntry } from '../utils/skips.ts'

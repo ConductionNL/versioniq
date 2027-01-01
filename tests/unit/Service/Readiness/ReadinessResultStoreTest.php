@@ -12,6 +12,7 @@ namespace OCA\Versioniq\Tests\Unit\Service\Readiness;
 use OCA\Versioniq\AppInfo\Application;
 use OCA\Versioniq\Service\Readiness\ReadinessResultStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -19,11 +20,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The last upgrade readiness report, kept in app config.
  *
- * @covers \OCA\Versioniq\Service\Readiness\ReadinessResultStore
- * @covers \OCA\Versioniq\Service\Settings\StoredSnapshot
- *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  */
+#[CoversClass(\OCA\Versioniq\Service\Readiness\ReadinessResultStore::class)]
+#[CoversClass(\OCA\Versioniq\Service\Settings\StoredSnapshot::class)]
 final class ReadinessResultStoreTest extends TestCase {
 	/** @var array<string, string|int> */
 	private array $values = [];

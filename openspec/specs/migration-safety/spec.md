@@ -37,7 +37,7 @@ When the requested version is lower than the installed version (`version_compare
 
 #### Scenario: Upgrades are unaffected
 
-@e2e tests/e2e/version-management.spec.ts
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testUpgradesAreUnaffectedByTheDowngradeGuard (installed 1.0.0, 2.0.0 requested without allowDowngrade answers 200; its twin testDowngradeWithoutAcknowledgementIsRefusedBeforeAnyDownload shows the guard fires the other way) (phpunit)
 
 - GIVEN installed 2.3.0
 - WHEN 2.5.0 is requested without `allowDowngrade`
@@ -51,7 +51,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: Diff names the orphaned steps
 
-@e2e exclude the fixture app ships no migrations; MigrationDiffer is unit-tested with fabricated Version*.php fixtures.
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testDiffNamesStepsPresentInInstalledButAbsentFromTarget (phpunit: a step in the installed folder and not in the target is returned by name, from fabricated Version*.php files). The dialog rendering the list is not driven here.
 
 - GIVEN installed 2.5.0 contains `Version2040Date20260101000000.php` and target 2.3.0 does not
 - WHEN a dry-run downgrade to 2.3.0 runs
@@ -60,7 +60,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: No schema drift
 
-@e2e exclude the empty-diff case is unit-tested in MigrationDiffer.
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testDiffIsEmptyWhenMigrationSetsAreIdentical (phpunit: identical migration sets give an empty list). The UI sentence is not driven here.
 
 - GIVEN target and installed ship identical migration sets
 - WHEN the dry-run runs
@@ -68,7 +68,7 @@ For a downgrade (acknowledged or dry-run), after extracting the target archive a
 
 #### Scenario: Diff failure degrades gracefully
 
-@e2e exclude an unreadable migration directory is not reproducible in e2e; the degrade path is unit-tested.
+@e2e exclude covered by tests/unit/Service/InstallerServiceTest.php::testAnUnreadableMigrationDiffDoesNotBlockAnAcknowledgedDowngrade (phpunit: the downgrade installs and the response carries `orphanedMigrations` as null); an unreadable migration directory is not reproducible in e2e.
 
 - GIVEN a target archive whose migration directory cannot be read
 - WHEN an acknowledged downgrade runs
@@ -82,7 +82,7 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 
 #### Scenario: Success updates the record
 
-@e2e tests/e2e/install-effects.spec.ts
+@e2e exclude covered by tests/unit/Service/Installer/InstallFinalizerGoldenTest.php::testASuccessfulFinalizeRecordsTheVersionTheTimeAndTheSource (finalize 2.5.0 with a source; the stored record carries version, time and source; mutation-checked) (phpunit)
 
 - GIVEN `openregister` finalizes 2.5.0 successfully
 - THEN `lkg.openregister` MUST record version 2.5.0 with timestamp and source
@@ -96,6 +96,8 @@ After every successful finalize, the system MUST record `lkg.{appId}` (JSON: `ve
 - THEN `lkg.openregister` MUST still record 2.5.0
 
 #### Scenario: One-click rollback target
+
+@e2e tests/e2e/rollback-card.spec.ts
 
 - GIVEN installed 2.6.0 (broken) and `lkg.openregister` = 2.5.0
 - WHEN the admin clicks "Roll back to last known good"
@@ -115,7 +117,7 @@ Code: `lib/Service/SelectedReleaseInstallerService.php` (`verifyCertificate`, th
 
 #### Scenario: A certificate issued to another app is refused
 
-@e2e exclude needs a release signed by the Nextcloud code-signing root for a different app id, which CI cannot produce.
+@e2e exclude needs a release signed by the Nextcloud code-signing root for a different app id, which CI cannot produce. Covered by SelectedReleaseInstallGoldenTest::testACertificateIssuedToAnotherAppIsRefused (phpunit).
 
 - **GIVEN** an App Store release of `openregister` whose certificate CN is `calendar`
 - **WHEN** the admin installs that version
@@ -124,7 +126,7 @@ Code: `lib/Service/SelectedReleaseInstallerService.php` (`verifyCertificate`, th
 
 #### Scenario: A tampered archive is refused
 
-@e2e exclude needs a store archive altered in transit; the signature step is a single openssl_verify call on the downloaded bytes.
+@e2e exclude needs a store archive altered in transit; the signature step is a single openssl_verify call on the downloaded bytes. Covered by SelectedReleaseInstallGoldenTest::testATamperedArchiveIsRefused (phpunit).
 
 - **GIVEN** a valid certificate and an archive whose bytes do not match the release signature
 - **WHEN** the install verifies the download
@@ -143,7 +145,7 @@ automatic-update job, which share `InstallerService`. Code: `lib/Service/Install
 
 #### Scenario: A real install takes and releases maintenance mode
 
-@e2e exclude maintenance mode locks every other request on the shared CI instance, including the test's own. No unit test asserts the on and off pair yet (InstallerServiceTest only runs with maintenance already on); listed as a gap in the PR.
+@e2e exclude covered by tests/unit/Service/InstallerServiceMaintenanceHoldTest.php::testAFailedRealInstallHoldsMaintenanceWhileSwappingAndReleasesIt (phpunit); maintenance mode locks every other request on the shared CI instance, including a browser test's own.
 
 - **GIVEN** maintenance mode is off
 - **WHEN** the admin installs another version of an app and the install fails halfway
@@ -151,6 +153,8 @@ automatic-update job, which share `InstallerService`. Code: `lib/Service/Install
 - **AND** maintenance mode MUST be off again when the response returns
 
 #### Scenario: A dry run leaves maintenance mode alone
+
+@e2e exclude covered by tests/unit/Service/InstallerDryRunSideEffectsTest.php::testDryRunNeverTakesMaintenanceMode (phpunit)
 
 - **GIVEN** maintenance mode is off
 - **WHEN** the admin runs a dry run of an install
@@ -162,11 +166,15 @@ The last-known-good record MUST keep the version that ran before the last succes
 
 #### Scenario: An admin undoes an update made through Versioniq
 
+@e2e tests/e2e/rollback-card.spec.ts
+
 - **GIVEN** Dossiq ran 0.4.44 and an admin updated it to 0.4.48 through Versioniq
 - **WHEN** the admin opens the Apps tab
 - **THEN** the Dossiq card MUST offer "Roll back to 0.4.44"
 
 #### Scenario: Two rollback targets
+
+@e2e tests/e2e/rollback-card.spec.ts
 
 - **GIVEN** the last good version of Dossiq is 0.4.46, `previous` is 0.4.44 and 0.4.48 was put in place outside Versioniq
 - **WHEN** the admin opens the Apps tab
@@ -178,11 +186,16 @@ Before a real install replaces an app, Versioniq MUST keep a backup of the old a
 
 #### Scenario: The install result names the backup
 
+@e2e exclude covered by tests/unit/Service/Installer/InstallBackupTest.php::testABackupDumpsTheAppsTablesAndNamesSizeAndKeepDate (phpunit): with keep_days 14 the result carries made, the size and the keep date; the wording on the install result panel is not run
+
+
 - **GIVEN** `backup.keep_days` is 14
 - **WHEN** an admin updates Dossiq on 1 October
 - **THEN** the result MUST show "Backup made: database and app folder" with its size and "kept until 15 Oct"
 
 #### Scenario: Expired backups are removed
+
+@e2e exclude covered by tests/unit/Service/Installer/AppBackupStoreTest.php::testAnExpiredBackupIsNotOfferedAndIsPruned (phpunit)
 
 - **GIVEN** a backup older than `backup.keep_days`
 - **WHEN** the daily prune runs
@@ -193,6 +206,8 @@ Before a real install replaces an app, Versioniq MUST keep a backup of the old a
 When an install ends installed-but-broken, the result MUST offer "Restore installation". Restoring MUST put back the old app folder and the app's tables from the backup made before that install, then the previous installed version and enabled state. It MUST require password confirmation. Without a backup it MUST refuse and point to a rollback instead.
 
 #### Scenario: A failed migration is undone
+
+@e2e exclude covered by tests/unit/Service/Installer/AppRestorerTest.php::testARestorePutsBackFolderTablesVersionAndEnabledStateInThatOrder (phpunit)
 
 - **GIVEN** an update of Dossiq to 0.4.50 applied one migration and then failed to finalize
 - **WHEN** the admin chooses "Restore installation" and confirms their password
@@ -205,11 +220,15 @@ The system MUST take a snapshot of every app it manages, recording per app the i
 
 #### Scenario: A snapshot precedes the night's updates
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOneSnapshotIsTakenBeforeTheFirstInstallOfASweep (phpunit)
+
 - **GIVEN** the automatic update job is about to install `openregister` 2.3.4 as the first update of tonight's sweep
 - **WHEN** the job runs
 - **THEN** a snapshot with reason `before_auto_update` MUST be stored before the install starts, recording `openregister` 2.3.0
 
 #### Scenario: An admin names a snapshot before a risky change
+
+@e2e exclude covered by tests/unit/Controller/SnapshotControllerTest.php::testANamedSnapshotIsTakenAndAudited (phpunit)
 
 - **WHEN** admin `alice` takes a snapshot named "Before the October upgrade" from the History tab and confirms her password
 - **THEN** it MUST be listed with that name and kept until she deletes it
@@ -220,12 +239,16 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 
 #### Scenario: Last night's updates are undone
 
+@e2e exclude covered by tests/unit/Service/Snapshot/RollbackRunnerTest.php::testEveryMoveIsInstalledInOrderFromTheSnapshotSource and tests/unit/Service/Snapshot/RollbackRunLogTest.php::testTheStartRowNamesTheSnapshotAndTheSteps (phpunit)
+
 - **GIVEN** last night's sweep moved `openregister` from 2.3.0 to 2.3.4 and `opencatalogi` from 1.8.0 to 1.8.2, after a `before_auto_update` snapshot
 - **WHEN** alice picks that snapshot on the History tab, runs the check, and runs the plan
 - **THEN** the page MUST install `opencatalogi` 1.8.0 and then `openregister` 2.3.0 through the standard installer, each with its own audit row
 - **AND** the trail MUST hold a `bulk_rollback` row at the start and one at the end saying 2 steps succeeded
 
 #### Scenario: A failure stops the run
+
+@e2e exclude covered by tests/unit/Service/Snapshot/RollbackRunnerTest.php::testTheFirstFailureStopsTheRunAndTheRestAreSkipped and testContinueGoesOnAfterAFailure (phpunit)
 
 - **GIVEN** a plan with three downgrade steps where the second fails its checksum
 - **WHEN** alice runs it
@@ -234,11 +257,16 @@ An admin MUST be able to pick a snapshot, or a date that selects the newest snap
 
 #### Scenario: Rolling back to a date
 
+@e2e exclude covered by tests/unit/Controller/SnapshotControllerTest.php::testADatePicksTheNewestSnapshotOnOrBeforeIt (phpunit)
+
 - **GIVEN** snapshots taken on 20 and 25 September
 - **WHEN** alice asks for the state of 23 September
 - **THEN** the plan MUST be built from the snapshot of 20 September and MUST say so
 
 #### Scenario: An admin rolls back to a snapshot
+
+@e2e tests/e2e/rollback.spec.ts
+
 - GIVEN an admin took a snapshot between two installs of an app
 - WHEN they roll back to that snapshot
 - THEN the app runs the version the snapshot recorded
@@ -249,6 +277,8 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An admin sees a large table change before the upgrade
 
+@e2e tests/e2e/version-management.spec.ts
+
 - **GIVEN** `openregister` 2.3.0 is installed, 2.4.0 ships a step declaring an added index on `openregister_objects`, and that table holds 4,200,000 rows
 - **WHEN** admin `alice` selects 2.4.0 and picks "Preview database changes"
 - **THEN** the panel MUST list that step with "adds an index" on `openregister_objects`, 4,200,000 rows, and "may take long; plan a maintenance window"
@@ -256,17 +286,24 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: A step that already ran is not listed
 
+@e2e exclude covered by tests/unit/Service/Installer/MigrationDifferTest.php::testAStepThatRanAndShipsAgainIsNotListed (phpunit)
+
 - **GIVEN** 2.4.0 ships steps A and B, and Nextcloud recorded A as run during an earlier install of 2.4.0 that was later downgraded
 - **WHEN** the preview is built
 - **THEN** only B MUST be listed
 
 #### Scenario: An upgrade without schema steps
 
+@e2e tests/e2e/version-management.spec.ts
+
 - **GIVEN** 2.3.1 ships the same migration steps as 2.3.0
 - **WHEN** alice previews the upgrade to 2.3.1
 - **THEN** the panel MUST say there are no database changes, and list any repair steps
 
 #### Scenario: A script reads the preview
+
+@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testTheJsonOutputCarriesTheMigrationPreview (phpunit)
+
 
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.0 --dry-run --json`
 - **THEN** stdout MUST carry `migrationPreview` with the steps, their tables and size classes

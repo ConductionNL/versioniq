@@ -14,6 +14,7 @@ use OCA\Versioniq\Service\Installer\FailureClassifier;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class FailureClassifierTest extends TestCase {
@@ -34,9 +35,7 @@ final class FailureClassifierTest extends TestCase {
 		return new FailureClassifier($factory);
 	}
 
-	/**
-	 * @dataProvider statusProvider
-	 */
+	#[DataProvider('statusProvider')]
 	public function testHttpStatusForEveryCategory(string $category, int $expected): void {
 		self::assertSame($expected, $this->build()->httpStatusFor($category));
 	}
@@ -72,9 +71,7 @@ final class FailureClassifierTest extends TestCase {
 		self::assertNotSame('', $result['hint']);
 	}
 
-	/**
-	 * @dataProvider messageProvider
-	 */
+	#[DataProvider('messageProvider')]
 	public function testCategoryDerivedFromMessage(string $message, string $expected): void {
 		self::assertSame($expected, $this->build()->categoryFor(new Exception($message)));
 	}
@@ -181,7 +178,7 @@ final class FailureClassifierTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
+	 * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/auto-update-policies/spec.md#requirement-the-nightly-job-installs-only-after-the-attached-checks-pass
 	 */
 	public function testTheChecksFailedHintsNameTheCheckAndItsDetail(): void {
 		$classifier = $this->build();

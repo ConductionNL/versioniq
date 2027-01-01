@@ -31,7 +31,7 @@ use OCP\IUserSession;
  * app's long-term support lines. Admin-only; every change is
  * password-confirmed and audited as `settings` with the old and new value.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
  *
  * @psalm-api
  */
@@ -59,7 +59,7 @@ class ChannelController extends OCSController {
 	 * 200: The channels
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/channels')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/channels', postfix: 'v1')]
@@ -82,7 +82,7 @@ class ChannelController extends OCSController {
 	 * 400: The channel is unknown
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/channel')]
@@ -115,7 +115,7 @@ class ChannelController extends OCSController {
 	 * 400: The channel or the app id is unknown, or the app is not installed
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/channel')]
@@ -152,7 +152,7 @@ class ChannelController extends OCSController {
 	 * 400: The app id is unknown
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-an-admin-sets-a-release-channel-for-the-instance-and-per-app
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/app/{appId}/channel')]
@@ -188,7 +188,7 @@ class ChannelController extends OCSController {
 	 * 400: A line is not `major` or `major.minor`, the app id is unknown, or the app is not installed
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
+	 * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md#requirement-the-long-term-support-channel-offers-only-marked-release-lines
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/app/{appId}/lts-lines')]
@@ -268,13 +268,10 @@ class ChannelController extends OCSController {
 	}
 
 	/**
-	 * The refusal of a change to an app's settings: 403 for a non-admin, 400 for a malformed app id; null when it may go ahead.
-	 *
-	 * @return DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>|null
-	 */
-	/**
 	 * 400 for a well-formed app id that is not installed, as pinning answers;
 	 * clearing stays allowed so a channel left by a removed app can be tidied.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST, array{message: string}, array{}>|null
 	 */
 	private function notInstalledRefusal(string $appId): ?DataResponse {
 		try {
@@ -290,6 +287,11 @@ class ChannelController extends OCSController {
 		return null;
 	}
 
+	/**
+	 * The refusal of a change to an app's settings: 403 for a non-admin, 400 for a malformed app id; null when it may go ahead.
+	 *
+	 * @return DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, array{message: string}, array{}>|null
+	 */
 	private function appRefusal(string $appId): ?DataResponse {
 		if (!$this->isAdmin()) {
 			return self::forbidden();

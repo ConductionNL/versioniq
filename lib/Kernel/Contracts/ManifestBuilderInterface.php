@@ -23,7 +23,7 @@ interface ManifestBuilderInterface {
 	/**
 	 * The manifest of this instance.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/design.md
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/design.md
 	 * @return InstanceManifest
 	 */
 	public function build(): array;

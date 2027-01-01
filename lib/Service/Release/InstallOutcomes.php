@@ -18,6 +18,8 @@ use OCA\Versioniq\Db\AuditEntryMapper;
  * target version. The picker shows them next to each version, and
  * `GET /api/app/{appId}/outcomes` returns them so another Versioniq can add
  * them to its own.
+ *
+ * @psalm-api
  */
 final class InstallOutcomes {
 	/** The counts of a version nothing was installed as. */
@@ -31,7 +33,7 @@ final class InstallOutcomes {
 	/**
 	 * The counts per version of one app.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 * @return array<string, array{succeeded: int, failed: int}>
 	 */
 	public function forApp(string $appId): array {
@@ -42,7 +44,7 @@ final class InstallOutcomes {
 	 * Each version entry with its `outcomes`; a version never installed here
 	 * carries zero of each.
 	 *
-	 * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md#requirement-every-version-shows-how-widely-it-runs-and-how-installs-of-it-went
 	 * @param list<array<string, mixed>> $versions
 	 * @return list<array<string, mixed>>
 	 */

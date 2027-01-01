@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Each scope with a forge app, an App Store app and an app without a source.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md#requirement-admins-are-notified-of-new-releases-in-the-scope-they-choose
  */
 final class ReleaseNotifierTest extends ReleaseAlertTestCase {
 	/** @var list<array{0: string, 1: string, 2: array<string, string>}> */
@@ -66,7 +66,7 @@ final class ReleaseNotifierTest extends ReleaseAlertTestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['admin'], $args) ?? $group);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-11-14T08:00:00+00:00'));
 		$url = $this->createMock(IURLGenerator::class);

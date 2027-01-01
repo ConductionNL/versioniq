@@ -6,18 +6,17 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Inventory;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Inventory\SbomWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\Inventory\SbomWriter
- */
+#[CoversClass(\OCA\Versioniq\Service\Inventory\SbomWriter::class)]
 class SbomWriterTest extends TestCase {
 	private const UUID = '123e4567-e89b-42d3-a456-426614174000';
 	private const SHA = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';

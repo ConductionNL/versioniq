@@ -26,7 +26,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
  */
 #[CoversClass(AppReplacer::class)]
 #[UsesClass(AuditedVersions::class)]
@@ -65,7 +65,7 @@ final class AppReplacerTest extends TestCase {
 	}
 
 	public function testASuccessfulInstallEnablesTheSuccessorThenDisablesTheOldAppAndAuditsIt(): void {
-		$this->successors->method('offerFor')->with('oldname')->willReturn(self::OFFER);
+		$this->successors->expects($this->atLeastOnce())->method('offerFor')->with('oldname')->willReturn(self::OFFER);
 		$this->installer->expects($this->once())->method('installAppVersion')
 			->with($this->callback(static fn (InstallRequest $request): bool => $request->target->appId === 'newname'
 				&& $request->target->version === '1.0.0'

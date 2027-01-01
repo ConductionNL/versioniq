@@ -11,20 +11,22 @@ namespace OCA\Versioniq\Tests\Unit\Service\Snapshot;
 use OCA\Versioniq\Service\Installer\InstallRequest;
 use OCA\Versioniq\Service\InstallerService;
 use OCA\Versioniq\Service\Snapshot\SnapshotInstaller;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The installer as the snapshot classes see it: the installed apps passed
  * through, and one rollback step turned into an install request.
  *
- * @covers \OCA\Versioniq\Service\Snapshot\SnapshotInstaller
- * @uses \OCA\Versioniq\Service\Snapshot\RollbackRunner
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\SnapshotInstaller::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\RollbackRunner::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
 final class SnapshotInstallerTest extends TestCase {
 	public function testInstalledAppsAreTheInstallersCards(): void {
 		$cards = [['id' => 'mail', 'installedVersion' => '3.0.0']];

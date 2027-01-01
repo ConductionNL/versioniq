@@ -22,7 +22,7 @@ namespace OCA\Versioniq\Service\Inventory;
  * @psalm-type SbomStamp = array{instanceId:string,timestamp:string,uuid:string}
  * @psalm-type SpdxComponent = array{name:string,version:string,purl:string,licence:?string,sha256:?string}
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
  */
 class SbomWriter {
 	public const FORMAT_CYCLONEDX = 'cyclonedx';
@@ -50,7 +50,7 @@ class SbomWriter {
 	 *
 	 * @throws \InvalidArgumentException For an unknown format.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
 	 */
 	public function write(array $inventory, string $format, array $stamp): string {
 		$document = match ($format) {
@@ -59,7 +59,7 @@ class SbomWriter {
 			default => throw new \InvalidArgumentException('Unknown SBOM format: ' . $format),
 		};
 
-		return (string)json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+		return json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 	}
 
 	/**
@@ -67,7 +67,7 @@ class SbomWriter {
 	 *
 	 * @param string|null $licence The declared licence.
 	 *
-	 * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md
 	 */
 	public static function spdxId(?string $licence): ?string {
 		if ($licence === null) {
@@ -214,8 +214,14 @@ class SbomWriter {
 		$packages = [self::spdxPackage(ref: 'SPDXRef-Package-nextcloud-server', component: $server)];
 		foreach ($inventory['apps'] as $app) {
 			$packages[] = self::spdxPackage(
-				ref: 'SPDXRef-Package-' . preg_replace('/[^A-Za-z0-9.\-]/', '-', $app['id']),
-				component: ['name' => $app['id']] + $app
+				ref: 'SPDXRef-Package-' . (string)preg_replace('/[^A-Za-z0-9.\-]/', '-', $app['id']),
+				component: [
+					'name' => $app['id'],
+					'version' => $app['version'],
+					'purl' => $app['purl'],
+					'licence' => $app['licence'],
+					'sha256' => $app['sha256'],
+				]
 			);
 		}
 

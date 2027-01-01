@@ -84,7 +84,7 @@ class AvailabilityRefreshJob extends TimedJob {
 	 * Runs the proposal step on the version lists the sweep just fetched; a
 	 * failure keeps the previous proposals and never undoes the saved sweep.
 	 *
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 */
 	private function refreshProposals(): void {
 		if ($this->proposalService === null) {

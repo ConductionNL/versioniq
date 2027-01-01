@@ -2,7 +2,7 @@
 // Install from a file: the dialog reads the archive first and shows its app,
 // version, SHA-256 and signed state; an unsigned archive needs a pasted or
 // accepted SHA-256 before Install is enabled; a refusal stays in the dialog.
-// @spec openspec/changes/install-manual-upload/tasks.md#task-3.1
+// @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-3.1
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import UploadInstallDialog from './UploadInstallDialog.vue'

@@ -7,7 +7,7 @@ import { computed } from 'vue'
  * The life cycle signals the availability sweep records for one app, as the
  * snapshot GET /api/updates serves them under `lifecycle`.
  *
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
  */
 export interface LifecycleSignals {
 	removedFromStore?: boolean | null
@@ -30,7 +30,7 @@ type Signal = typeof ORDER[number]
  * The label of one signal.
  *
  * @param signal The signal.
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-abandoned-and-unsupported-apps-are-flagged-on-their-card
  */
 function labelOf (signal: Signal): string {
 	switch (signal) {

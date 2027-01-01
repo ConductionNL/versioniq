@@ -18,7 +18,7 @@ use OCA\Versioniq\Service\Policy\PatchPolicy;
  * snapshot, whether it is fresh, and the patch policy; and why a security
  * fix was held back, by app id, as the run finds out.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 final class PlanRun {
 	/** @var array<string, string> */
@@ -47,7 +47,7 @@ final class PlanRun {
 	 *
 	 * @param list<string> $dueKinds
 	 *
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public function withDueKinds(array $dueKinds): self {
 		$run = clone $this;
@@ -59,7 +59,7 @@ final class PlanRun {
 	/**
 	 * Whether the step from `$installedVersion` to `$candidate` is a kind the schedule lets run.
 	 *
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 	 */
 	public function isDue(string $installedVersion, string $candidate): bool {
 		return in_array(UpdateType::classify($installedVersion, $candidate), $this->dueKinds, true);
@@ -70,18 +70,23 @@ final class PlanRun {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
 	 */
 	public function rowOf(string $appId): ?array {
+		/** @var mixed $row */
 		$row = $this->rows[$appId] ?? null;
+		if (!is_array($row)) {
+			return null;
+		}
 
-		return is_array($row) ? $row : null;
+		/** @var array<string, mixed> $row A decoded advisory row: keys are field names. */
+		return $row;
 	}
 
 	/**
 	 * Records why the app's security fix was held back.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
 	 */
 	public function hold(string $appId, string $reason): void {
 		$this->holds[$appId] = $reason;
@@ -90,7 +95,7 @@ final class PlanRun {
 	/**
 	 * @return array<string, string> Why a fix was held back, by app id.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-the-security-level-installs-only-advisory-fixes-in-the-window
 	 */
 	public function holds(): array {
 		return $this->holds;

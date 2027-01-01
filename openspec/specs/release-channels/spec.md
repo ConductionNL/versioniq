@@ -19,6 +19,8 @@ Every entry `GET /api/app/{appId}/versions` returns MUST carry `preRelease`. It 
 
 #### Scenario: A suffixed version is a pre-release
 
+@e2e tests/e2e/release-channels.spec.ts
+
 - **GIVEN** the App Store lists `openregister` 2.6.0-beta.1 and 2.5.2
 - **WHEN** the version list loads
 - **THEN** 2.6.0-beta.1 MUST carry `preRelease: true`
@@ -37,6 +39,8 @@ An admin MUST be able to set an instance default channel and a channel per app, 
 - **AND** the version list of `openregister` MUST still mark 2.6.0-beta.1 `onChannel: false`
 
 #### Scenario: A non-admin cannot change a channel
+
+@e2e exclude covered by tests/unit/Controller/ChannelControllerTest.php::testANonAdminIsRefusedEverywhereAndNothingChanges (phpunit)
 
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `PUT /ocs/v2.php/apps/versioniq/api/app/hermiq/channel`
@@ -61,6 +65,8 @@ The automatic update job MUST pass only versions with `onChannel: true` to candi
 
 #### Scenario: A policy of all skips a pre-release on a stable channel
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOnlyVersionsOnTheChannelReachTheSelector (phpunit)
+
 - **GIVEN** `openregister` 2.5.2 is installed with policy `all`, its effective channel is `stable`, and the source lists 2.6.0-beta.1 and 2.5.3
 - **WHEN** the job runs inside the window
 - **THEN** it MUST install 2.5.3 and MUST NOT consider 2.6.0-beta.1
@@ -71,12 +77,16 @@ An admin MUST be able to mark release lines of an app, as `major.minor` or `majo
 
 #### Scenario: Only the long-term support line is offered
 
+@e2e tests/e2e/release-channels.spec.ts
+
 - **GIVEN** `openregister` is on the `lts` channel with line 2.3 marked, and the source lists 2.3.9, 2.4.1 and 2.5.0
 - **WHEN** alice opens its version list
 - **THEN** only 2.3.9 MUST be listed
 - **AND** the nightly job MUST NOT consider 2.4.1 or 2.5.0
 
 #### Scenario: No lines are marked
+
+@e2e tests/e2e/release-channels.spec.ts
 
 - **GIVEN** `calendar` is on the `lts` channel and no line is marked, by an admin or a publisher
 - **WHEN** alice opens its version list

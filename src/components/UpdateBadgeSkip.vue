@@ -4,7 +4,7 @@ Skip and Unskip for the version an app card's update badge offers
 (pinning-ranges-and-skips, design D2). The badge never shows a skipped version,
 so the control starts as Skip; once skipped it shows "Skipped" with Unskip
 until the next sweep offers the version after it.
-@spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+@spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
 -->
 <script setup lang="ts">
 import type { SkipEntry } from '../utils/skips.ts'
@@ -36,7 +36,7 @@ watch(() => [props.appId, props.version], () => {
 /**
  * Reads the badge version's skip state after a skip or unskip, and tells the page.
  *
- * @spec openspec/changes/pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
+ * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/version-pinning/spec.md#requirement-an-admin-skips-one-version-and-keeps-later-ones
  */
 async function onChanged (): Promise<void> {
 	skip.value = (await fetchSkips(props.appId))[props.version] ?? null

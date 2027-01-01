@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Installer;
 
 use OCA\Versioniq\Service\Installer\MigrationAttributeReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads fabricated migration step files as text, never loading them.
- *
- * @covers \OCA\Versioniq\Service\Installer\MigrationAttributeReader
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\MigrationAttributeReader::class)]
 final class MigrationAttributeReaderTest extends TestCase {
 	private string $root;
 

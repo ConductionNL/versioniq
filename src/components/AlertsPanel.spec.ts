@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 // The Alerts tab: scope, followed apps, recent releases, webhook targets with their last delivery and Send test.
-// @spec openspec/changes/releases-new-release-alerts/specs/release-alerts/spec.md
-// @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md
+// @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/release-alerts/spec.md
+// @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AlertsPanel from './AlertsPanel.vue'

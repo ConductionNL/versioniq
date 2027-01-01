@@ -15,6 +15,8 @@ use OCA\Versioniq\Service\Installer\StoreSignatureCheck;
 use OCA\Versioniq\Service\SelectedReleaseInstallerService;
 use OCA\Versioniq\Service\Source\AppStoreSource;
 use OCA\Versioniq\Service\Source\SourceBinding;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -24,12 +26,11 @@ use RuntimeException;
  * Store's signature for that app and version verifies its bytes, with a
  * certificate issued to the app.
  *
- * @covers \OCA\Versioniq\Service\Installer\StoreSignatureCheck
- * @covers \OCA\Versioniq\Service\Installer\ArchiveSignature
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
- *
- * @spec openspec/changes/install-manual-upload/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-1.2
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\StoreSignatureCheck::class)]
+#[CoversClass(\OCA\Versioniq\Service\Installer\ArchiveSignature::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class StoreSignatureCheckTest extends TestCase {
 	private const BYTES = "the uploaded archive\x00\x01";
 

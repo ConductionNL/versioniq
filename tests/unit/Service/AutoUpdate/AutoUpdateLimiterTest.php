@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * (autoupdate-run-batching D4, D5): what a run may install, what waits, and
  * who goes first next time.
  *
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 final class AutoUpdateLimiterTest extends TestCase {
 	private AutoUpdateSettingsStore&MockObject $settings;

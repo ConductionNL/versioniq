@@ -9,14 +9,15 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Snapshot;
 
 use OCA\Versioniq\Service\Snapshot\RunMode;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How a rollback run goes: the flags, and the listener that hears each outcome.
  *
- * @covers \OCA\Versioniq\Service\Snapshot\RunMode
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  */
+#[CoversClass(\OCA\Versioniq\Service\Snapshot\RunMode::class)]
 final class RunModeTest extends TestCase {
 	public function testTheDefaultIsARealRunThatStopsAndLeavesPins(): void {
 		$mode = new RunMode();

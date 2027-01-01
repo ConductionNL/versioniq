@@ -12,7 +12,7 @@ import { getCanonicalLocale, t } from '@nextcloud/l10n'
  * (safety-update-checks).
  *
  * @spec openspec/specs/external-sources/spec.md
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 const props = withDefaults(defineProps<{
 	integrityWarning: string | null

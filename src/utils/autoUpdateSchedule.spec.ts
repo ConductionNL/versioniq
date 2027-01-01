@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+// @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
 import { describe, expect, it } from 'vitest'
 import { describeDays, kindsReachedBy, scheduleFrom, weekdayOrder, withKind } from './autoUpdateSchedule.ts'
 

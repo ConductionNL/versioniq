@@ -86,7 +86,7 @@ const scheduled = computed(() => Object.entries(props.policies)
 /**
  * When the plan was last worked out, or that it never was (releases-minimum-age D4).
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 const planCheckedLine = computed((): string => {
 	if (props.planCheckedAt === null || props.planCheckedAt === undefined) {
@@ -99,7 +99,7 @@ const planCheckedLine = computed((): string => {
  * The "Next update" line of a planned app.
  *
  * @param plan The app's plan entry.
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 function nextLine (plan: AutoUpdatePlanEntry): string {
 	return plan.next === null
@@ -112,7 +112,7 @@ function nextLine (plan: AutoUpdatePlanEntry): string {
  *
  * @param held The held version.
  * @param days The minimum age in days.
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 function heldLine (held: HeldVersion, days: number): string {
 	return n('versioniq', '{version} held back until {date} (minimum age {days} day)', '{version} held back until {date} (minimum age {days} days)', days, {
@@ -126,7 +126,7 @@ function heldLine (held: HeldVersion, days: number): string {
  * Why a security fix is or is not let through before the minimum age.
  *
  * @param plan The app's plan entry.
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 function bypassLine (plan: AutoUpdatePlanEntry): string {
 	const bypass = plan.securityBypass
@@ -179,7 +179,7 @@ const waitingRows = computed(() => Object.entries(props.waiting ?? {})
 
 /**
  * @param apps The group's apps, in install order.
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function groupStatus (apps: string[]): { held: boolean, text: string } {
 	const pinned = apps.find((appId) => props.updates?.[appId]?.pinned === true)
@@ -196,7 +196,7 @@ function groupStatus (apps: string[]): { held: boolean, text: string } {
 /**
  * @param unit The waiting-list key: `app:<id>` or `group:<name>`.
  * @param since When the limit first held it back (ISO-8601).
- * @spec openspec/changes/autoupdate-run-batching/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-run-batching/specs/auto-update-policies/spec.md
  */
 function waitingText (unit: string, since: string): string {
 	const date = since.slice(0, 10)
@@ -215,7 +215,7 @@ const byHand = computed(() => (props.manualKinds ?? []).map((kind) => kindByHand
 /**
  * @param reason The reason the job recorded.
  * @param app The app's name.
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function holdText (reason: string, app: string): string {
 	return {
@@ -229,7 +229,7 @@ function holdText (reason: string, app: string): string {
 
 /**
  * @param kind The regular kind of update.
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function kindByHand (kind: string): string {
 	return {
@@ -243,7 +243,7 @@ function kindByHand (kind: string): string {
  * One line per kind of update a scheduled app's policy can reach: its days and
  * next run, or "never automatically" when it has no days (autoupdate-schedules D5).
  *
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
  */
 const kindLines = computed(() => {
 	const schedule = props.schedule
@@ -275,7 +275,7 @@ const nothingRuns = computed(() => Boolean(props.schedule) && UPDATE_KINDS.every
 
 /**
  * @param kind The kind of update.
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
  */
 function kindLabel (kind: UpdateKind): string {
 	return {
@@ -289,7 +289,7 @@ function kindLabel (kind: UpdateKind): string {
  * A next run the server computed, shown in the zone the window uses; '' when there is none.
  *
  * @param iso The ISO 8601 time, or null.
- * @spec openspec/changes/autoupdate-schedules/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-schedules/specs/auto-update-policies/spec.md
  */
 function formatRun (iso: string | null): string {
 	if (!iso) {

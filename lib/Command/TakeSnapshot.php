@@ -20,7 +20,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * `occ versioniq:snapshot [--name=]`: takes a snapshot of every managed app's
  * version (install-bulk-rollback design D5).
  *
- * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
  * @psalm-api
  */
 class TakeSnapshot extends Command {
@@ -31,7 +31,7 @@ class TakeSnapshot extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	protected function configure(): void {
 		$this
@@ -41,7 +41,7 @@ class TakeSnapshot extends Command {
 	}
 
 	/**
-	 * @spec openspec/changes/install-bulk-rollback/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/cli-commands/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		/** @var mixed $name */

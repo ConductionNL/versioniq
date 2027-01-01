@@ -29,7 +29,7 @@ use Psr\Log\NullLogger;
  * unreached app kept open, the first run marked `tracking started`, and a
  * changed server version recorded as `server_update`.
  *
- * @spec openspec/changes/audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
+ * @spec openspec/changes/archive/2026-11-24-audit-security-reports/specs/audit-trail/spec.md#requirement-advisory-exposure-and-server-updates-are-recorded-in-the-history
  */
 final class AdvisoryExposureTrackerTest extends TestCase {
 	/** @var array<string, string> In-memory app config. */
@@ -174,5 +174,36 @@ final class AdvisoryExposureTrackerTest extends TestCase {
 
 		$this->assertSame(['advisory_open fixtureapp tracking started'], $this->operations());
 		$this->assertArrayHasKey('fixtureapp|GHSA-1', json_decode($this->config[AdvisoryExposureTracker::CONFIG_EXPOSURES], true));
+	}
+
+	public function testOpenExposuresThatAreNotAnObjectAreReadAsFirstRunWithoutAWarning(): void {
+		$this->config[AdvisoryExposureTracker::CONFIG_EXPOSURES] = '7';
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$this->tracker($logger)->track(['fixtureapp' => self::vulnerable('1.0.0', 'GHSA-1')], 2000);
+
+		$this->assertSame(['advisory_open fixtureapp tracking started'], $this->operations());
+	}
+
+	public function testAnAdvisoryListThatIsNotAListOpensNothing(): void {
+		$this->tracker()->track([], 1000);
+		$this->tracker()->track(['fixtureapp' => ['installedVersion' => '1.0.0', 'state' => AdvisoryService::STATE_VULNERABLE, 'advisories' => 'GHSA-1', 'error' => null]], 2000);
+
+		$this->assertSame([], $this->entries);
+		$this->assertSame('{}', $this->config[AdvisoryExposureTracker::CONFIG_EXPOSURES]);
+	}
+
+	public function testACorrelationThatIsNotARowResolvesAnOpenPairLikeAnAppThatIsGone(): void {
+		$this->tracker()->track([], 1000);
+		$this->tracker()->track(['fixtureapp' => self::vulnerable('1.0.0', 'GHSA-1')], 2000);
+		$this->entries = [];
+
+		$this->tracker()->track(['fixtureapp' => 'unreadable'], 3000);
+
+		$this->assertCount(1, $this->entries);
+		$this->assertSame('advisory_resolved', $this->entries[0]['operation']);
+		$this->assertSame('fixtureapp', $this->entries[0]['appId']);
+		$this->assertSame('{}', $this->config[AdvisoryExposureTracker::CONFIG_EXPOSURES]);
 	}
 }

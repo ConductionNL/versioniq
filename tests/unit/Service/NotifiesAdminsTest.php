@@ -22,6 +22,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,12 +33,11 @@ use RuntimeException;
  * the notice is linked to the app's admin settings page, one notification is
  * sent per distinct admin, and a failure for one admin is logged and does
  * not stop the others.
- *
- * @covers \OCA\Versioniq\Service\NotifiesAdmins
- * @covers \OCA\Versioniq\Service\ResolvesAdminUids
- * @uses \OCA\Versioniq\Service\AdminNotice
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
  */
+#[CoversTrait(\OCA\Versioniq\Service\NotifiesAdmins::class)]
+#[CoversTrait(\OCA\Versioniq\Service\ResolvesAdminUids::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotice::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
 final class NotifiesAdminsTest extends TestCase {
 	/** @var list<array<array-key, mixed>> */
 	private array $calls = [];
@@ -230,7 +231,7 @@ final class NotifiesAdminsTest extends TestCase {
 	 * releases-new-release-alerts D6: after the bell, the alert is queued for the webhooks once, however many admins
 	 * there are and even when one notification fails; the last notifier step, so a dead target never delays the bell.
 	 *
-	 * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
+	 * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-every-versioniq-alert-is-delivered-to-matching-targets-in-the-background
 	 */
 	public function testTheAlertIsDispatchedOnceAfterTheAdminsAreNotified(): void {
 		$alerts = $this->createMock(AlertDispatcher::class);

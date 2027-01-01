@@ -11,15 +11,17 @@ namespace OCA\Versioniq\Tests\Unit\Service\Alert;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Alert\WebhookTargetInput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A webhook target's fields as an admin sends them: validated, merged over
  * the stored target, and the secret kept unless a new one is sent.
  *
- * @covers \OCA\Versioniq\Service\Alert\WebhookTargetInput
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  */
+#[CoversClass(\OCA\Versioniq\Service\Alert\WebhookTargetInput::class)]
 final class WebhookTargetInputTest extends TestCase {
 	private const VALID = ['name' => ' Ops chat ', 'url' => ' https://chat.example.org/hooks/abc ', 'format' => 'chat', 'kinds' => ['security', 'security', 'token', 3], 'enabled' => false];
 
@@ -69,9 +71,9 @@ final class WebhookTargetInputTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refused
 	 * @param array<string, mixed> $change
 	 */
+	#[DataProvider('refused')]
 	public function testAnInvalidFieldIsRefusedWithItsMessage(array $change, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

@@ -84,6 +84,8 @@ final class AppAutoloader {
 	 * @spec openspec/specs/version-management/spec.md
 	 */
 	public static function resolveNamespace(string $appId, IAppManager $appManager, array $info = []): string {
+		// Servers before Nextcloud 34 lack the method; the stubs this is checked against all have it.
+		/** @psalm-suppress RedundantCondition */
 		if (method_exists($appManager, 'getAppNamespace')) {
 			try {
 				// Public since Nextcloud 34.

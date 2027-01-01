@@ -21,7 +21,9 @@ namespace OCA\Versioniq\Service\Audit;
  * method passing it on. Outside that, a command-line process is `cli` and
  * anything else `web`.
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md
+ *
+ * @psalm-api
  */
 final class AuditOrigin {
 	public const WEB = 'web';
@@ -42,7 +44,7 @@ final class AuditOrigin {
 	 * @param string $origin One of the constants.
 	 * @param callable():T $work The work.
 	 * @return T What the work returned.
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md
 	 */
 	public static function during(string $origin, callable $work): mixed {
 		self::$stack[] = $origin;
@@ -57,7 +59,7 @@ final class AuditOrigin {
 	 * The origin of what is running now.
 	 *
 	 * @return string One of the constants.
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md
 	 */
 	public static function current(): string {
 		if (self::$stack !== []) {
@@ -71,7 +73,7 @@ final class AuditOrigin {
 	 * Pretend a SAPI, for tests; null reads the real one again.
 	 *
 	 * @param string|null $sapi The SAPI.
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md
 	 */
 	public static function useSapi(?string $sapi): void {
 		self::$sapi = $sapi;

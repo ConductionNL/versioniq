@@ -27,7 +27,9 @@ use Throwable;
  * Progress only observes: every write swallows its own failure, so a cache
  * that is down never breaks an install. Without a token nothing is recorded.
  *
- * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+ * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+ *
+ * @psalm-api
  */
 class InstallProgress {
 	/** The cache namespace. */
@@ -67,7 +69,7 @@ class InstallProgress {
 	/**
 	 * Whether a string can be a progress token.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public static function isToken(string $token): bool {
 		return preg_match(self::TOKEN_PATTERN, $token) === 1;
@@ -76,7 +78,7 @@ class InstallProgress {
 	/**
 	 * Start reporting under a token; an invalid token reports nothing.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public function start(string $token): void {
 		$this->token = null;
@@ -95,7 +97,7 @@ class InstallProgress {
 	 *
 	 * @param array<string, mixed> $detail What the stage reports, such as bytes downloaded.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public function stage(string $name, array $detail = []): void {
 		$this->tell(name: $name);
@@ -106,7 +108,9 @@ class InstallProgress {
 		$now = $this->time->getTime();
 		$last = array_key_last($this->record['stages']);
 		if ($last !== null && $this->record['stages'][$last]['name'] === $name && $this->record['stages'][$last]['endedAt'] === null) {
-			$this->record['stages'][$last]['detail'] = $detail;
+			$running = $this->record['stages'][$last];
+			$running['detail'] = $detail;
+			$this->replaceRunning(running: $running);
 			$this->save();
 			return;
 		}
@@ -120,7 +124,7 @@ class InstallProgress {
 	 * A Guzzle `progress` callback that reports the download as the `downloading`
 	 * stage every 5 %, when the response carries a length.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md
 	 * @return callable(mixed, mixed, mixed=, mixed=): void
 	 */
 	public function downloadProgress(): callable {
@@ -147,7 +151,7 @@ class InstallProgress {
 	 *
 	 * @param string $outcome `success`, `failed` or `rolled-back`.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public function finish(string $outcome): void {
 		if ($this->token === null) {
@@ -166,7 +170,7 @@ class InstallProgress {
 	 *
 	 * @return array{stages: list<array<string, mixed>>, outcome: ?string}|null
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	public function read(string $token): ?array {
 		if (self::isToken($token) === false) {
@@ -174,6 +178,7 @@ class InstallProgress {
 		}
 
 		try {
+			/** @var mixed $stored */
 			$stored = $this->cache()->get($token);
 		} catch (Throwable $e) {
 			$this->logger->debug('Versioniq install progress could not be read: ' . $e->getMessage());
@@ -188,13 +193,14 @@ class InstallProgress {
 	 *
 	 * @return array{stages: list<array<string, mixed>>, outcome: ?string}|null
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	private static function decode(mixed $stored): ?array {
 		if (is_string($stored) === false) {
 			return null;
 		}
 
+		/** @var mixed $record */
 		$record = json_decode($stored, true);
 
 		return is_array($record) ? self::shape($record) : null;
@@ -207,7 +213,7 @@ class InstallProgress {
 	 *
 	 * @return array{stages: list<array<string, mixed>>, outcome: ?string}|null
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/version-management/spec.md#requirement-an-admin-sees-each-stage-of-an-install-while-it-runs
 	 */
 	private static function shape(array $record): ?array {
 		$stages = $record['stages'] ?? null;
@@ -215,16 +221,26 @@ class InstallProgress {
 			return null;
 		}
 
+		$list = [];
+		/** @var mixed $stage */
+		foreach ($stages as $stage) {
+			if (is_array($stage)) {
+				/** @var array<string, mixed> $stage */
+				$list[] = $stage;
+			}
+		}
+
+		/** @var mixed $outcome */
 		$outcome = $record['outcome'] ?? null;
 
-		return ['stages' => array_values($stages), 'outcome' => is_string($outcome) ? $outcome : null];
+		return ['stages' => $list, 'outcome' => is_string($outcome) ? $outcome : null];
 	}
 
 	/**
 	 * Be told the name of each stage as it starts, for `occ versioniq:install`;
 	 * null stops it. A failing listener never fails the install.
 	 *
-	 * @spec openspec/changes/install-live-progress/specs/cli-commands/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-install-live-progress/specs/cli-commands/spec.md
 	 * @param (callable(string): void)|null $listener
 	 */
 	public function listen(?callable $listener): void {
@@ -246,12 +262,26 @@ class InstallProgress {
 	}
 
 	/**
+	 * Put the updated running stage back as the last stage.
+	 *
+	 * @param array{name: string, startedAt: int, endedAt: ?int, detail: array<string, mixed>} $running
+	 */
+	private function replaceRunning(array $running): void {
+		$stages = $this->record['stages'];
+		array_pop($stages);
+		$stages[] = $running;
+		$this->record['stages'] = $stages;
+	}
+
+	/**
 	 * End the running stage, if any.
 	 */
 	private function endRunning(int $now): void {
 		$last = array_key_last($this->record['stages']);
 		if ($last !== null && $this->record['stages'][$last]['endedAt'] === null) {
-			$this->record['stages'][$last]['endedAt'] = $now;
+			$running = $this->record['stages'][$last];
+			$running['endedAt'] = $now;
+			$this->replaceRunning(running: $running);
 		}
 	}
 

@@ -72,7 +72,7 @@ describe('orphanedMigrationsSummary', () => {
 	})
 })
 
-// @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+// @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 describe('sizeClassAdvice', () => {
 	it('gives the advice of each size class and never a duration in seconds', () => {
 		expect(sizeClassAdvice('new')).toBe('New table; fast')

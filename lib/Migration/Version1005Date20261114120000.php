@@ -22,7 +22,9 @@ use OCP\Migration\SimpleMigrationStep;
  * (web, cli, job, listener). Nullable, so the rows written before it read as
  * unknown.
  *
- * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+ * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+ *
+ * @psalm-api
  */
 class Version1005Date20261114120000 extends SimpleMigrationStep {
 	/**
@@ -32,7 +34,7 @@ class Version1005Date20261114120000 extends SimpleMigrationStep {
 	 * @param Closure $schemaClosure Returns the schema.
 	 * @param array $options The options.
 	 * @return ISchemaWrapper|null
-	 * @spec openspec/changes/audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
+	 * @spec openspec/changes/archive/2026-11-20-audit-attribution-and-forwarding/specs/audit-trail/spec.md#requirement-every-audit-row-says-where-it-came-from
 	 */
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/** @var ISchemaWrapper $schema */

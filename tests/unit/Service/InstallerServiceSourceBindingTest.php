@@ -17,24 +17,30 @@ use OCA\Versioniq\Service\Source\SourceBindingStore;
 use OCA\Versioniq\Service\Source\SourceRegistry;
 use OCA\Versioniq\Service\Source\TrustedSourceList;
 use OCA\Versioniq\Tests\Unit\Support\BuildsByParameterName;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit test for the source-management accessors of InstallerService: an
  * allowed binding is checked before it is stored, and reading, clearing and
  * the registry / allowlist getters delegate to the injected collaborators.
- *
- * @covers \OCA\Versioniq\Service\InstallerService
- * @uses \OCA\Versioniq\Service\Installer\InstallState
- * @uses \OCA\Versioniq\Service\Installer\ReleaseInstallers
- * @uses \OCA\Versioniq\Service\Installer\ServerAccess
- * @uses \OCA\Versioniq\Service\Source\SourceLookup
- * @uses \OCA\Versioniq\Service\Settings\ConfigStores
- * @uses \OCA\Versioniq\Service\Source\SourceBinding
  */
+#[CoversClass(\OCA\Versioniq\Service\InstallerService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallState::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ReleaseInstallers::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\ServerAccess::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceLookup::class)]
+#[UsesClass(\OCA\Versioniq\Service\Settings\ConfigStores::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\SourceBinding::class)]
 final class InstallerServiceSourceBindingTest extends TestCase {
 	use BuildsByParameterName;
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-source-binding-mvp
+	 *
+	 * @return void
+	 */
 	public function testAnAllowedBindingIsCheckedBeforeItIsStored(): void {
 		$binding = SourceBinding::github('conduction', 'mail');
 		$order = [];
@@ -59,6 +65,11 @@ final class InstallerServiceSourceBindingTest extends TestCase {
 		$this->assertSame(['assert', 'set'], $order);
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-source-binding-mvp
+	 *
+	 * @return void
+	 */
 	public function testGetBindingReturnsWhatTheStoreHolds(): void {
 		$binding = SourceBinding::github('conduction', 'deck');
 		$store = $this->createMock(SourceBindingStore::class);
@@ -73,6 +84,11 @@ final class InstallerServiceSourceBindingTest extends TestCase {
 		$this->assertNull($service->getBinding('unbound'));
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-source-binding-mvp
+	 *
+	 * @return void
+	 */
 	public function testClearBindingClearsOnlyThatApp(): void {
 		$store = $this->createMock(SourceBindingStore::class);
 		$store->expects($this->once())->method('clear')->with('calendar');
@@ -81,6 +97,11 @@ final class InstallerServiceSourceBindingTest extends TestCase {
 		$this->buildByName(InstallerService::class, ['bindingStore' => $store])->clearBinding('calendar');
 	}
 
+	/**
+	 * @spec openspec/specs/version-management/spec.md#requirement-source-binding-mvp
+	 *
+	 * @return void
+	 */
 	public function testGettersExposeTheInjectedAllowlistAndRegistry(): void {
 		$trusted = $this->createMock(TrustedSourceList::class);
 		$registry = $this->createMock(SourceRegistry::class);

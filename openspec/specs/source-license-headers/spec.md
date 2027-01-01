@@ -22,7 +22,7 @@ with an absent or contradictory licence header.
 - **THEN** its top docblock MUST contain `@license EUPL-1.2`, `@copyright`, and `SPDX-License-Identifier: EUPL-1.2`
 - **AND** the value MUST match the repository `LICENSE` (EUPL-1.2) and `composer.json`
 
-@e2e exclude source-header presence is a static REUSE/gate check, not a runtime UI flow.
+@e2e exclude source-header presence is a static check, not a runtime UI flow; asserted by phpunit:Quality\SourceLicenseHeadersTest::testEveryLibFileDeclaresTheEuplLicenceTag, testEveryLibFileDeclaresACopyrightTag, testEveryLibFileCarriesTheSpdxIdentifier and testDeclaredLicenceMatchesComposerJsonAndLicenceFile
 
 #### Scenario: The spdx-headers gate passes
 
@@ -30,5 +30,5 @@ with an absent or contradictory licence header.
 - **THEN** it MUST report zero files missing `@license`/`@copyright`
 - **AND** the count of `lib/**/*.php` files with `SPDX-License-Identifier` MUST equal the total count of such files
 
-@e2e exclude source-header presence is a static REUSE/gate check, not a runtime UI flow.
+@e2e exclude source-header presence is a static check, not a runtime UI flow; asserted by phpunit:Quality\SourceLicenseHeadersTest::testEveryLibFileDeclaresTheEuplLicenceTag, testEveryLibFileDeclaresACopyrightTag and testSpdxIdentifierCountEqualsTheTotalFileCount
 

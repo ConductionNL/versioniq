@@ -20,6 +20,8 @@ Every day the system MUST check the signing certificate of every installed App S
 
 #### Scenario: A certificate revoked after install is caught
 
+@e2e exclude covered by tests/unit/BackgroundJob/CertificateRecheckJobTest.php::testEveryAdminIsNotifiedOncePerAppAndSerial (phpunit)
+
 - **GIVEN** `badapp` was installed from the App Store last month, and Nextcloud has since revoked its certificate in a newer, validly signed revocation list
 - **WHEN** the daily certificate recheck runs
 - **THEN** every admin MUST receive one notification naming `badapp`
@@ -27,6 +29,8 @@ Every day the system MUST check the signing certificate of every installed App S
 - **AND** `badapp` MUST stay enabled while automatic disabling is off
 
 #### Scenario: A list with a bad signature is ignored
+
+@e2e exclude covered by tests/unit/Service/Safety/RevocationListTest.php::testAListWithABadSignatureIsIgnored (phpunit)
 
 - **GIVEN** the configured address serves a revocation list whose signature does not validate against Nextcloud's root certificate
 - **WHEN** the recheck runs
@@ -38,17 +42,24 @@ When a source listing succeeds and no longer contains the installed version, the
 
 #### Scenario: An admin learns the running version was withdrawn
 
+@e2e tests/e2e/withdrawn.spec.ts; unit: tests/unit/Service/Availability/WithdrawnVersionsTest.php::testTheSweepMarksAnInstalledVersionThatASuccessfulListingNoLongerOffers and src/components/SafetyBadges.spec.ts (the badge text) (phpunit, vitest)
+
 - **GIVEN** `hermiq` 1.4.0 is installed and the publisher deleted the 1.4.0 release on GitHub
 - **WHEN** the availability sweep has run and the admin opens the Apps tab
 - **THEN** the `hermiq` card MUST show "Version withdrawn by the publisher"
 
 #### Scenario: A stale listing does not bring a withdrawn version back
 
+@e2e tests/e2e/withdrawn.spec.ts
+
 - **GIVEN** the App Store withdrew `openregister` 2.4.0, and the store is unreachable so the stale cached catalogue still lists 2.4.0
 - **WHEN** an admin tries to install `openregister` 2.4.0
 - **THEN** the install MUST be refused with category `withdrawn` and a hint to pick another version
 
 #### Scenario: A listing that fails marks nothing withdrawn
+
+@e2e tests/e2e/withdrawn.spec.ts
+
 - GIVEN the app's source cannot be listed
 - WHEN Versioniq rechecks the installed version
 - THEN the version is not marked withdrawn

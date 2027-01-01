@@ -88,8 +88,7 @@ class PatValidator {
 
 		// GitLab describes the token itself: probe that, so its scopes and
 		// expiry are read rather than guessed (sources-gitlab-forge D5).
-		$tokenInfo = $f->tokenInfoEndpoint();
-		$response = $this->probe($f, $token, $tokenInfo ?? $f->userEndpoint());
+		$response = $this->probe($f, $token, $f->tokenInfoEndpoint() ?? $f->userEndpoint());
 		if ($response instanceof ValidationResult) {
 			return $response;
 		}
@@ -103,7 +102,7 @@ class PatValidator {
 	 * accepted with a warning when the forge shows no scopes; null when the
 	 * scope header must be read.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	private function probeResult(Forge $f, IResponse $response): ?ValidationResult {
 		$rejection = $this->statusRejection($f, $response->getStatusCode());
@@ -119,14 +118,22 @@ class PatValidator {
 		// Codeberg/Forgejo, GitHub fine-grained PATs) are accepted best-effort
 		// with an explicit warning to verify least privilege manually.
 		if (!$f->exposesScopeHeader) {
-			return ValidationResult::accepted(
-				[],
-				[sprintf('unverifiable_scope: %s does not expose token permissions to the holder; please verify the token is read-only (repository contents read access only).', ucfirst($f->id))],
-				null,
-			);
+			return self::unverifiableScopeResult($f);
 		}
 
 		return null;
+	}
+
+	/**
+	 * Accepted best-effort, with a warning to verify least privilege by hand:
+	 * the forge does not show the token's permissions to its holder.
+	 */
+	private static function unverifiableScopeResult(Forge $f): ValidationResult {
+		return ValidationResult::accepted(
+			[],
+			[sprintf('unverifiable_scope: %s does not expose token permissions to the holder; please verify the token is read-only (repository contents read access only).', ucfirst($f->id))],
+			null,
+		);
 	}
 
 	/**
@@ -169,11 +176,30 @@ class PatValidator {
 	}
 
 	/**
+	 * Why GitLab's scopes for a token refuse it: none at all, or any scope
+	 * beyond the read-only ones; null when every scope is read-only.
+	 *
+	 * @param list<string> $scopes The token's scopes.
+	 */
+	private static function gitlabScopeRejection(array $scopes): ?ValidationResult {
+		if ($scopes === []) {
+			return ValidationResult::rejected('GitLab reports no scopes for this token; create one with read_api.');
+		}
+
+		$disallowed = array_values(array_diff($scopes, self::ALLOWED_GITLAB_SCOPES));
+		if ($disallowed !== []) {
+			return ValidationResult::rejected(sprintf('The token has write or admin scopes (%s); create one with only read_api.', implode(', ', $disallowed)));
+		}
+
+		return null;
+	}
+
+	/**
 	 * GitLab's own description of the token: accepted only when every scope
 	 * is read-only (`read_api`, `read_repository`), refused when it can write
 	 * or impersonate, with its expiry captured (design D5).
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-3.1
 	 */
 	private function tokenInfoResult(string $body): ValidationResult {
 		$info = self::decodeTokenInfo($body);
@@ -182,13 +208,9 @@ class PatValidator {
 		}
 
 		$scopes = self::tokenInfoScopes($info);
-		if ($scopes === []) {
-			return ValidationResult::rejected('GitLab reports no scopes for this token; create one with read_api.');
-		}
-
-		$disallowed = array_values(array_diff($scopes, self::ALLOWED_GITLAB_SCOPES));
-		if ($disallowed !== []) {
-			return ValidationResult::rejected(sprintf('The token has write or admin scopes (%s); create one with only read_api.', implode(', ', $disallowed)));
+		$rejection = self::gitlabScopeRejection($scopes);
+		if ($rejection !== null) {
+			return $rejection;
 		}
 
 		/** @var mixed $rawExpires */

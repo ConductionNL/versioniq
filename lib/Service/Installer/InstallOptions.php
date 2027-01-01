@@ -21,7 +21,7 @@ use OCA\Versioniq\Service\Checks\CheckRunner;
  * (`web` or `cli`), which decides the update checks a dry run runs.
  *
  * @spec openspec/specs/version-management/spec.md
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 final class InstallOptions {
 	public function __construct(

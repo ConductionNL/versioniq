@@ -29,26 +29,27 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Promotion from an earlier stage: what it installs and through which
  * request, the downgrade, pin and waiting-period outcomes, the override in the
  * audit message, and a remote that moved on (install-multi-instance-promotion task 3.2).
- *
- * @covers \OCA\Versioniq\Service\Instance\PromotionService
- * @covers \OCA\Versioniq\Service\Instance\PromotionPlanner
- * @uses \OCA\Versioniq\Service\Instance\PromotionOptions
- * @covers \OCA\Versioniq\Service\Settings\InstanceSettings
- * @uses \OCA\Versioniq\Service\Instance\InstanceConnection
- * @uses \OCA\Versioniq\Service\Instance\PromotionRefusal
- * @uses \OCA\Versioniq\Service\Installer\InstallRequest
- * @uses \OCA\Versioniq\Service\Installer\InstallTarget
- * @uses \OCA\Versioniq\Service\Installer\InstallOptions
- * @uses \OCA\Versioniq\Service\Installer\PinChoice
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
  */
+#[CoversClass(\OCA\Versioniq\Service\Instance\PromotionService::class)]
+#[CoversClass(\OCA\Versioniq\Service\Instance\PromotionPlanner::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\PromotionOptions::class)]
+#[CoversClass(\OCA\Versioniq\Service\Settings\InstanceSettings::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\InstanceConnection::class)]
+#[UsesClass(\OCA\Versioniq\Service\Instance\PromotionRefusal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallRequest::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\InstallOptions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\PinChoice::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
 final class PromotionServiceTest extends TestCase {
 	private const SHA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 	private const NOW = 1_794_729_600; // 2026-11-15T08:00:00Z
@@ -138,6 +139,11 @@ final class PromotionServiceTest extends TestCase {
 		return new PromotionService(new PromotionPlanner($store, $reader, new InstanceSettings($appConfig), $apps, $time), $installer, $audit, $session);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testAnUpgradeInstallsTheRemoteVersionFromItsSourceWithItsDigestAndIsAudited(): void {
 		$this->remoteRuns('2.4.1', 30);
 
@@ -161,6 +167,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertSame('Promoted from Acceptance (acceptance)', $message);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testAnAppStoreVersionIsPromotedWithoutADigest(): void {
 		$this->remoteRuns('2.4.1', 30, '');
 
@@ -170,6 +181,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertNull($this->installs[0]->target->expectedSha);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testADowngradeIsPlannedAsOneAndPassesTheAcknowledgementThrough(): void {
 		$this->remoteRuns('2.2.0', 30);
 		self::assertSame('downgrade', $this->service()->plan('acceptance', 'openregister')['direction']);
@@ -186,6 +202,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertSame('success', $this->audits[1][2]);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testAPinnedAppKeepsTheInstallersRefusal(): void {
 		$this->remoteRuns('2.4.1', 30);
 		$this->installAnswer = ['statusCode' => 409, 'payload' => ['code' => 'pinned', 'message' => 'openregister is pinned to 2.3.0.']];
@@ -197,6 +218,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertSame('failure', $this->audits[0][2]);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 *
+	 * @return void
+	 */
 	public function testTheWaitingPeriodNotMetIsRefusedWithTheDaysLeftAndInstallsNothing(): void {
 		$this->remoteRuns('2.4.1', 5);
 
@@ -210,6 +236,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertSame([], $this->audits);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 *
+	 * @return void
+	 */
 	public function testAnUnknownRunningSinceDoesNotMeetTheWaitingPeriod(): void {
 		$this->remoteRuns('2.4.1', null);
 
@@ -222,6 +253,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertStringContainsString('is unknown', $result['payload']['message']);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testAnOverrideInstallsAndIsWrittenIntoTheAuditMessage(): void {
 		$this->remoteRuns('2.4.1', 5);
 
@@ -232,6 +268,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertSame('Promoted from Acceptance (acceptance); the waiting period of 14 days was overridden with 9 days left', $this->audits[0][3]);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testARemoteThatNoLongerRunsThePlannedVersionIsRefused(): void {
 		$this->remoteRuns('2.4.2', 30);
 
@@ -243,6 +284,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertSame([], $this->installs);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testUnknownUnreadableAndMissingAppsAreRefusedBeforeAnyInstall(): void {
 		$this->remoteRuns('2.4.1', 30);
 		self::assertSame([404, 'unknown_connection'], self::codeOf($this->service()->promote('production', 'openregister')));
@@ -255,6 +301,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertSame([], $this->installs);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-an-admin-promotes-the-exact-package-an-earlier-stage-runs
+	 *
+	 * @return void
+	 */
 	public function testADryRunPlansWithoutInstalling(): void {
 		$this->remoteRuns('2.4.1', 30);
 
@@ -266,6 +317,11 @@ final class PromotionServiceTest extends TestCase {
 		self::assertSame([], $this->audits);
 	}
 
+	/**
+	 * @spec openspec/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 *
+	 * @return void
+	 */
 	public function testTheWaitingPeriodSettingAcceptsZeroToNinety(): void {
 		$this->service();
 		$appConfig = $this->createMock(IAppConfig::class);

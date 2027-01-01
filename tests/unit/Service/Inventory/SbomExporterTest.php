@@ -6,7 +6,7 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\Inventory;
@@ -18,15 +18,16 @@ use OCA\Versioniq\Service\Inventory\SbomWriter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SBOM of what runs now, stamped with the instance id, the time and a fresh
  * version 4 UUID (inventory-export-sbom-metrics task 2.1).
- *
- * @covers \OCA\Versioniq\Service\Inventory\SbomExporter
- * @uses \OCA\Versioniq\Service\Inventory\SbomWriter
  */
+#[CoversClass(\OCA\Versioniq\Service\Inventory\SbomExporter::class)]
+#[UsesClass(\OCA\Versioniq\Service\Inventory\SbomWriter::class)]
 final class SbomExporterTest extends TestCase {
 	private function exporter(string $instanceId = 'oc1a2b3c', ?InventoryBuilder $builder = null): SbomExporter {
 		if ($builder === null) {
@@ -38,11 +39,11 @@ final class SbomExporterTest extends TestCase {
 			]);
 		}
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->with('instanceid', '')->willReturn($instanceId);
+		$config->method('getSystemValueString')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['instanceid', ''], $args) ?? $instanceId);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-11-14T10:00:00+00:00'));
 		$random = $this->createMock(ISecureRandom::class);
-		$random->method('generate')->with(32, '0123456789abcdef')->willReturn('0123456789abcdeffedcba9876543210');
+		$random->method('generate')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([32, '0123456789abcdef'], $args) ?? '0123456789abcdeffedcba9876543210');
 
 		return new SbomExporter($builder, new SbomWriter(), $config, $time, $random);
 	}

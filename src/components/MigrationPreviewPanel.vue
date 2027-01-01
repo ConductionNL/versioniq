@@ -7,7 +7,7 @@ import type { MigrationPreview } from '../utils/migrationSafety.ts'
 // (safety-upgrade-migration-preview, design D5). Receives the preview the
 // page fetched; issues no requests of its own. Every value renders as text.
 //
-// @spec openspec/changes/safety-upgrade-migration-preview/specs/migration-safety/spec.md
+// @spec openspec/changes/archive/2026-11-24-safety-upgrade-migration-preview/specs/migration-safety/spec.md
 import { n, t } from '@nextcloud/l10n'
 import { migrationActionText, migrationPreviewTexts, sizeClassAdvice } from '../utils/migrationSafety.ts'
 

@@ -21,7 +21,9 @@ use Psr\Log\LoggerInterface;
  * AvailabilityResultStore pattern. The page reads it and never lists versions
  * itself (issue #160).
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ *
+ * @psalm-api
  */
 class ReadinessResultStore {
 	private const KEY = 'readiness.results';
@@ -37,7 +39,7 @@ class ReadinessResultStore {
 	 *
 	 * @param array{server: string, php: string, apps: list<array<string, mixed>>} $report
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
 	 */
 	public function save(array $report, int $checkedAt): void {
 		try {
@@ -54,7 +56,7 @@ class ReadinessResultStore {
 	 *
 	 * @return array{report: ?array<string, mixed>, checkedAt: ?int}
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
 	 */
 	public function read(): array {
 		try {

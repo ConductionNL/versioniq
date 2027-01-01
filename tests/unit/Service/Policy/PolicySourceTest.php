@@ -24,7 +24,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  */
 #[CoversClass(PolicySource::class)]
 #[UsesClass(PolicyFile::class)]
@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 final class PolicySourceTest extends TestCase {
 	private function source(string $configured, ?PolicyStore $policies = null): PolicySource {
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->with('versioniq.policy_file', '')->willReturn($configured);
+		$config->method('getSystemValueString')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['versioniq.policy_file', ''], $args) ?? $configured);
 		$settings = $this->createMock(AutoUpdateSettingsStore::class);
 		$settings->method('isEnabled')->willReturn(true);
 		$settings->method('getWindow')->willReturn('01:00-05:00');

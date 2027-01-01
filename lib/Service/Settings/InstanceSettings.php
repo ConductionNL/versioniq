@@ -103,9 +103,24 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
 	 * @spec openspec/specs/external-sources/spec.md
-	 * @return array{auditRetentionDays: int, auditRetentionMinDays: int, auditRetentionMaxDays: int, artifactCacheKeep: int, artifactCacheKeepMax: int, appStoreApiBase: string, appStoreApiDefault: string, githubApiBase: string, githubApiDefault: string, githubWebBase: string, githubWebDefault: string, advisoryFeedUrl: string, advisoryFeedDefault: string, eolFeedUrl: string, eolFeedOff: bool, eolFeedDefault: string, ncscFeedUrl: string, ncscFeedDefault: string, osvApiBase: string, osvApiDefault: string, maxLinesBehind: ?int, maxLinesBehindMax: int, reactivateAuto: bool, githubSearchEnabled: bool, advisoryFeedSource: string, advisoryFeedCopiedAt: ?int, advisoryFeedCopyMaxAgeDays: int, notifyUsersOnUpdate: bool, allowUnsignedUpload: bool, crlUrl: string, crlUrlDefault: string, disableRevoked: bool}
+	 * @return array{auditRetentionDays: int, auditRetentionMinDays: int, auditRetentionMaxDays: int, artifactCacheKeep: int, artifactCacheKeepMax: int, appStoreApiBase: string, appStoreApiDefault: string, githubApiBase: string, githubApiDefault: string, githubWebBase: string, githubWebDefault: string, advisoryFeedUrl: string, advisoryFeedDefault: string, eolFeedUrl: string, eolFeedOff: bool, eolFeedDefault: string, ncscFeedUrl: string, ncscFeedDefault: string, osvApiBase: string, osvApiDefault: string, maxLinesBehind: ?int, maxLinesBehindMax: int, reactivateAuto: bool, githubSearchEnabled: bool, advisoryFeedSource: string, advisoryFeedCopiedAt: ?int, advisoryFeedCopyMaxAgeDays: int, notifyUsersOnUpdate: bool, promotionMinDays: int, promotionMinDaysMax: int, allowUnsignedUpload: bool, crlUrl: string, crlUrlDefault: string, disableRevoked: bool}
+	 * @psalm-suppress MoreSpecificReturnType, LessSpecificReturnStatement the parts come from helpers typed array<string, mixed>
 	 */
 	public function read(): array {
+		return [
+			...$this->retention(),
+			...$this->endpoints(),
+			...$this->limitsAndToggles(),
+			...$this->tail(),
+		];
+	}
+
+	/**
+	 * The audit retention and artifact cache values.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function retention(): array {
 		$retention = $this->config->getValueInt(Application::APP_ID, PruneAuditJob::CONFIG_KEY_RETENTION_DAYS, PruneAuditJob::DEFAULT_RETENTION_DAYS);
 
 		return [
@@ -115,12 +130,43 @@ class InstanceSettings implements InstanceSettingsInterface {
 			'auditRetentionMaxDays' => self::MAX_RETENTION_DAYS,
 			'artifactCacheKeep' => $this->config->getValueInt(Application::APP_ID, ArtifactCache::CONFIG_KEEP, ArtifactCache::DEFAULT_KEEP),
 			'artifactCacheKeepMax' => self::MAX_CACHE_KEEP,
+		];
+	}
+
+	/**
+	 * The stored endpoint overrides and the defaults they fall back to.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function endpoints(): array {
+		return $this->apiEndpoints() + $this->feedEndpoints();
+	}
+
+	/**
+	 * The stored app store, GitHub and OSV API overrides and their defaults.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function apiEndpoints(): array {
+		return [
 			'appStoreApiBase' => $this->stored(self::KEY_APPSTORE_API_BASE),
 			'appStoreApiDefault' => AppStoreSource::DEFAULT_API_BASE,
 			'githubApiBase' => $this->stored(self::KEY_GITHUB_API_BASE),
 			'githubApiDefault' => ForgeRegistry::GITHUB_API_DEFAULT,
 			'githubWebBase' => $this->stored(self::KEY_GITHUB_WEB_BASE),
 			'githubWebDefault' => ForgeRegistry::GITHUB_WEB_DEFAULT,
+			'osvApiBase' => $this->stored(self::KEY_OSV_API_BASE),
+			'osvApiDefault' => OsvClient::DEFAULT_API_BASE,
+		];
+	}
+
+	/**
+	 * The stored advisory, end-of-life and NCSC feed overrides and their defaults.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function feedEndpoints(): array {
+		return [
 			'advisoryFeedUrl' => $this->stored(self::KEY_ADVISORY_FEED),
 			'advisoryFeedDefault' => NextcloudAdvisoryFeed::DEFAULT_FEED_URL,
 			// '' with the key present means the admin switched the feed off.
@@ -129,14 +175,32 @@ class InstanceSettings implements InstanceSettingsInterface {
 			'eolFeedDefault' => ServerEolFeed::DEFAULT_FEED_URL,
 			'ncscFeedUrl' => $this->stored(NcscAdvisoryFeed::CONFIG_BASE),
 			'ncscFeedDefault' => NcscAdvisoryFeed::DEFAULT_BASE,
-			'osvApiBase' => $this->stored(self::KEY_OSV_API_BASE),
-			'osvApiDefault' => OsvClient::DEFAULT_API_BASE,
+		];
+	}
+
+	/**
+	 * The line, promotion and reactivation limits and the search toggle.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function limitsAndToggles(): array {
+		return [
 			'maxLinesBehind' => $this->maxLinesBehind(),
 			'maxLinesBehindMax' => self::MAX_LINES_BEHIND,
 			'promotionMinDays' => $this->promotionMinDays(),
 			'promotionMinDaysMax' => self::MAX_PROMOTION_MIN_DAYS,
 			'reactivateAuto' => $this->config->getValueBool(Application::APP_ID, self::KEY_REACTIVATE_AUTO, false),
 			'githubSearchEnabled' => $this->config->getValueString(Application::APP_ID, self::KEY_GITHUB_SEARCH, 'false') === 'true',
+		];
+	}
+
+	/**
+	 * The feed source, upload, notification and safety values.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function tail(): array {
+		return [
 			...$this->feedSource(),
 			'allowUnsignedUpload' => $this->allowsUnsignedUpload(),
 			'notifyUsersOnUpdate' => $this->config->getValueBool(Application::APP_ID, self::KEY_NOTIFY_USERS_ON_UPDATE, true),
@@ -149,7 +213,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * default, and whether apps with a revoked certificate are disabled.
 	 *
 	 * @return array{crlUrl: string, crlUrlDefault: string, disableRevoked: bool}
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function safety(): array {
 		return [
@@ -166,7 +230,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * @param array<string, string> $fields
 	 * @return array{crlUrl?: string, disableRevoked?: bool}
 	 * @throws InvalidArgumentException when the address or the switch is not acceptable
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function validatedSafety(array $fields): array {
 		$safety = [];
@@ -186,7 +250,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * it switches fetching off instead of falling back to the default.
 	 *
 	 * @param array{crlUrl?: string, disableRevoked?: bool} $safety
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	private function storeSafety(array $safety): void {
 		if (isset($safety['crlUrl']) && $safety['crlUrl'] === RevocationList::DEFAULT_URL) {
@@ -206,8 +270,8 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 *
 	 * @spec openspec/specs/audit-trail/spec.md
 	 * @spec openspec/specs/external-sources/spec.md
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 * @param array<string, string> $fields
 	 * @return list<string> The names of the fields that were applied
 	 * @throws InvalidArgumentException when any field is out of range or not an acceptable URL
@@ -215,43 +279,81 @@ class InstanceSettings implements InstanceSettingsInterface {
 	public function update(array $fields): array {
 		// Every field is validated before anything is written, so a refusal
 		// leaves the stored settings as they were.
-		$ints = $this->validatedInts($fields);
-		$cleared = [...$this->validatedLagLimit($fields), ...$this->validatedWaitDays($fields), ...$this->validatedUrls($fields)];
-		$reactivate = self::validatedSwitch($fields, 'reactivateAuto', 'Automatic re-enabling');
-		$githubSearch = self::validatedSwitch($fields, 'githubSearchEnabled', 'GitHub search');
-		$notify = self::validatedSwitch($fields, 'notifyUsersOnUpdate', 'Telling users about updates');
-		$feedSource = self::validatedFeedSource($fields);
-		$unsigned = self::validatedSwitch($fields, 'allowUnsignedUpload', 'Allow unsigned uploads');
-		$eolFeed = isset($fields['eolFeedUrl']) ? $this->url($fields['eolFeedUrl'], false) : null;
-		$safety = $this->validatedSafety($fields);
+		/** @var array{ints: array<string, int>, safety: array{crlUrl?: string, disableRevoked?: bool}, cleared: array<string, string>} $valid */
+		$valid = $this->validatedFields($fields);
 
-		$this->storeInts($ints);
-		$this->storeSafety($safety);
-		if ($githubSearch !== null) {
-			$this->config->setValueString(Application::APP_ID, self::KEY_GITHUB_SEARCH, $githubSearch);
-		}
-		if ($notify !== null) {
-			$this->config->setValueBool(Application::APP_ID, self::KEY_NOTIFY_USERS_ON_UPDATE, $notify === 'true');
-		}
-		if ($feedSource !== null) {
-			$this->config->setValueString(Application::APP_ID, NextcloudAdvisoryFeed::CONFIG_FEED_SOURCE, $feedSource);
-		}
-		if ($unsigned !== null) {
-			$this->config->setValueBool(Application::APP_ID, self::KEY_ALLOW_UNSIGNED_UPLOAD, $unsigned === 'true');
-		}
-		foreach ($cleared as $key => $value) {
+		$this->storeInts($valid['ints']);
+		$this->storeSafety($valid['safety']);
+		$this->storeChoices($valid);
+		foreach ($valid['cleared'] as $key => $value) {
 			$this->storeOrClear($key, $value);
 		}
-		if ($reactivate !== null) {
-			$this->config->setValueBool(Application::APP_ID, self::KEY_REACTIVATE_AUTO, $reactivate === 'true');
-		}
-		if ($eolFeed !== null) {
-			// Unlike the other addresses, an empty end-of-life feed is kept:
-			// it switches the warnings off instead of falling back to the default.
-			$this->config->setValueString(Application::APP_ID, ServerEolFeed::KEY_FEED, $eolFeed);
-		}
+		$this->storeReactivateAndEolFeed($valid);
 
 		return self::appliedFields($fields);
+	}
+
+	/**
+	 * Every given field validated, in the order the checks have always run.
+	 *
+	 * @param array<string, string> $fields
+	 * @return array<string, mixed>
+	 * @throws InvalidArgumentException when any field is out of range or not an acceptable URL
+	 *
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
+	private function validatedFields(array $fields): array {
+		return [
+			'ints' => $this->validatedInts($fields),
+			'cleared' => [...$this->validatedLagLimit($fields), ...$this->validatedWaitDays($fields), ...$this->validatedUrls($fields)],
+			'reactivate' => self::validatedSwitch($fields, 'reactivateAuto', 'Automatic re-enabling'),
+			'githubSearch' => self::validatedSwitch($fields, 'githubSearchEnabled', 'GitHub search'),
+			'notify' => self::validatedSwitch($fields, 'notifyUsersOnUpdate', 'Telling users about updates'),
+			'feedSource' => self::validatedFeedSource($fields),
+			'unsigned' => self::validatedSwitch($fields, 'allowUnsignedUpload', 'Allow unsigned uploads'),
+			'eolFeed' => isset($fields['eolFeedUrl']) ? $this->url($fields['eolFeedUrl'], false) : null,
+			'safety' => $this->validatedSafety($fields),
+		];
+	}
+
+	/**
+	 * Store the GitHub search, user notice, advisory feed and unsigned upload choices that were given.
+	 *
+	 * @param array<string, mixed> $valid The validated fields.
+	 *
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
+	private function storeChoices(array $valid): void {
+		if ($valid['githubSearch'] !== null) {
+			$this->config->setValueString(Application::APP_ID, self::KEY_GITHUB_SEARCH, (string)$valid['githubSearch']);
+		}
+		if ($valid['notify'] !== null) {
+			$this->config->setValueBool(Application::APP_ID, self::KEY_NOTIFY_USERS_ON_UPDATE, $valid['notify'] === 'true');
+		}
+		if ($valid['feedSource'] !== null) {
+			$this->config->setValueString(Application::APP_ID, NextcloudAdvisoryFeed::CONFIG_FEED_SOURCE, (string)$valid['feedSource']);
+		}
+		if ($valid['unsigned'] !== null) {
+			$this->config->setValueBool(Application::APP_ID, self::KEY_ALLOW_UNSIGNED_UPLOAD, $valid['unsigned'] === 'true');
+		}
+	}
+
+	/**
+	 * Store the re-enabling switch and the end-of-life feed when given.
+	 *
+	 * @param array<string, mixed> $valid The validated fields.
+	 *
+	 * @spec openspec/specs/external-sources/spec.md
+	 */
+	private function storeReactivateAndEolFeed(array $valid): void {
+		if ($valid['reactivate'] !== null) {
+			$this->config->setValueBool(Application::APP_ID, self::KEY_REACTIVATE_AUTO, $valid['reactivate'] === 'true');
+		}
+		if ($valid['eolFeed'] !== null) {
+			// Unlike the other addresses, an empty end-of-life feed is kept:
+			// it switches the warnings off instead of falling back to the default.
+			$this->config->setValueString(Application::APP_ID, ServerEolFeed::KEY_FEED, (string)$valid['eolFeed']);
+		}
 	}
 
 	/**
@@ -272,7 +374,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 *
 	 * @param array<string, string> $fields The sent fields.
 	 * @throws InvalidArgumentException When the value is not on or off.
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/app-discovery/spec.md
 	 */
 	private static function validatedSwitch(array $fields, string $field, string $label): ?string {
 		if (!isset($fields[$field])) {
@@ -291,7 +393,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * it was imported and the age past which the page warns about it.
 	 *
 	 * @return array{advisoryFeedSource: string, advisoryFeedCopiedAt: ?int, advisoryFeedCopyMaxAgeDays: int}
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 	 */
 	private function feedSource(): array {
 		$copiedAt = $this->config->getValueInt(Application::APP_ID, LocalFeedCopy::CONFIG_COPIED_AT, 0);
@@ -310,7 +412,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 *
 	 * @param array<string, string> $fields The sent fields.
 	 * @throws InvalidArgumentException When the value is neither.
-	 * @spec openspec/changes/sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
+	 * @spec openspec/changes/archive/2026-11-17-sources-trust-audit-and-offline-feed/specs/security-advisory-correlation/spec.md
 	 */
 	private static function validatedFeedSource(array $fields): ?string {
 		if (!isset($fields['advisoryFeedSource'])) {
@@ -360,7 +462,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	/**
 	 * Whether an admin allowed installing an archive upload the App Store does not sign.
 	 *
-	 * @spec openspec/changes/install-manual-upload/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-24-install-manual-upload/tasks.md#task-2.3
 	 */
 	public function allowsUnsignedUpload(): bool {
 		return $this->config->getValueBool(Application::APP_ID, self::KEY_ALLOW_UNSIGNED_UPLOAD, false);
@@ -386,7 +488,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	/**
 	 * The waiting period among $fields, by config key; '' (for 0) switches it off.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 * @param array<string, string> $fields
 	 * @return array<string, string>
 	 * @throws InvalidArgumentException when the value is outside 0 to 90
@@ -448,7 +550,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	 * How many days a version must run on the earlier stage before it may be
 	 * promoted, 0 to 90; 0 (also for an unset or damaged value) is off.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 */
 	public function promotionMinDays(): int {
 		$raw = $this->stored(self::KEY_PROMOTION_MIN_DAYS);
@@ -462,7 +564,7 @@ class InstanceSettings implements InstanceSettingsInterface {
 	/**
 	 * Store the waiting period; 0 switches it off.
 	 *
-	 * @spec openspec/changes/install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
+	 * @spec openspec/changes/archive/2026-11-24-install-multi-instance-promotion/specs/multi-instance/spec.md#requirement-a-version-waits-a-set-number-of-days-on-the-earlier-stage
 	 * @throws InvalidArgumentException when the value is outside 0 to 90
 	 */
 	public function setPromotionMinDays(int $days): void {

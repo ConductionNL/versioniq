@@ -22,14 +22,14 @@ namespace OCA\Versioniq\Service\Advisory;
  * record left gets its `match` against the installed version: `affected`,
  * `not_affected` or `version_not_stated`. Only `affected` makes it active.
  *
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
  * @psalm-api
  */
 final class NcscCorrelation {
 	/**
 	 * The advisories with NCSC-NL duplicates folded in and NCSC-NL records matched.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param list<array<string, mixed>> $advisories One target's advisories.
 	 * @param string $installed The installed version.
 	 * @return list<array<string, mixed>>
@@ -39,20 +39,39 @@ final class NcscCorrelation {
 		foreach ($ncsc as $record) {
 			$twin = self::twin(others: $others, record: $record);
 			if ($twin === null) {
-				$others[] = $record + ['match' => NcscDocument::match((array)$record['ranges'], $installed)];
+				$others[] = $record + ['match' => NcscDocument::match(self::ranges(value: $record['ranges'] ?? null), $installed)];
 				continue;
 			}
 
-			$others[$twin]['relatedIds'] = [...($others[$twin]['relatedIds'] ?? []), $record['id']];
+			$entry = $others[$twin];
+			/** @var mixed $related */
+			$related = $entry['relatedIds'] ?? [];
+			$entry['relatedIds'] = [...(is_array($related) ? $related : []), $record['id']];
+			$others[$twin] = $entry;
 		}
 
 		return $others;
 	}
 
 	/**
+	 * The version ranges of an NCSC-NL record as the matcher reads them.
+	 *
+	 * @return list<string|null>
+	 */
+	private static function ranges(mixed $value): array {
+		$ranges = [];
+		/** @var mixed $range */
+		foreach ((is_array($value) ? $value : []) as $range) {
+			$ranges[] = is_string($range) ? $range : null;
+		}
+
+		return $ranges;
+	}
+
+	/**
 	 * Whether an advisory is an NCSC-NL record.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param array<string, mixed> $advisory The advisory.
 	 */
 	public static function isNcsc(array $advisory): bool {
@@ -63,7 +82,7 @@ final class NcscCorrelation {
 	 * The advisories that are not NCSC-NL records. An NCSC-NL record names no
 	 * fixed version, so only the others decide a recommended one.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param list<array<string, mixed>> $advisories The advisories.
 	 * @return list<array<string, mixed>>
 	 */
@@ -74,7 +93,7 @@ final class NcscCorrelation {
 	/**
 	 * The other advisories and the NCSC-NL records, each in order.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
 	 * @param list<array<string, mixed>> $advisories The advisories.
 	 * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>}
 	 */
@@ -95,8 +114,8 @@ final class NcscCorrelation {
 	/**
 	 * The position of the first other advisory that shares a CVE id with the record, or null.
 	 *
-	 * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
-	 * @param list<array<string, mixed>> $others The other advisories.
+	 * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+	 * @param array<int, array<string, mixed>> $others The other advisories.
 	 * @param array<string, mixed> $record The NCSC-NL record.
 	 */
 	private static function twin(array $others, array $record): ?int {

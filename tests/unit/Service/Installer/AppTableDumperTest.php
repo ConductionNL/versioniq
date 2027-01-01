@@ -16,13 +16,14 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IMigrationStep;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @spec openspec/specs/migration-safety/spec.md#requirement-a-real-install-keeps-a-restorable-backup-of-the-app-folder-and-its-tables
- * @covers \OCA\Versioniq\Service\Installer\AppTableDumper
  */
+#[CoversClass(\OCA\Versioniq\Service\Installer\AppTableDumper::class)]
 final class AppTableDumperTest extends TestCase {
 	/** @var list<string> */
 	private array $schemaTables = [];
@@ -214,7 +215,9 @@ final class AppTableDumperTest extends TestCase {
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('createTable')->willReturnCallback(function (string $name) {
 			$this->schemaTables[] = $name;
-			return $this->createMock(\OCP\DB\Schema\ITable::class);
+			// OCP\DB\Schema\ITable is Nextcloud 35's; before that createTable()
+			// returns Doctrine's Table (info.xml supports 32-35).
+			return $this->createMock(interface_exists(\OCP\DB\Schema\ITable::class) ? \OCP\DB\Schema\ITable::class : 'Doctrine\\DBAL\\Schema\\Table');
 		});
 		$schema->method('dropTable')->willReturnCallback(function (string $name) use ($schema): ISchemaWrapper {
 			$this->schemaTables = array_values(array_diff($this->schemaTables, [$name]));

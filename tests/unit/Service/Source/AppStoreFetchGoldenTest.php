@@ -20,6 +20,8 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -32,12 +34,11 @@ use ReflectionProperty;
  * app-config read and write, the returned payload and the connection outcome
  * are compared, case by case as JSON text, with
  * fixtures/appstore-fetch.golden.json. Set RECORD_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\Versioniq\Service\Source\AppStoreSource
- * @uses \OCA\Versioniq\Service\Source\CatalogueQuery
- * @uses \OCA\Versioniq\Service\Connection\ReportedHttp
- * @uses \OCA\Versioniq\Service\Installer\AppAutoloader
  */
+#[CoversClass(\OCA\Versioniq\Service\Source\AppStoreSource::class)]
+#[UsesClass(\OCA\Versioniq\Service\Source\CatalogueQuery::class)]
+#[UsesClass(\OCA\Versioniq\Service\Connection\ReportedHttp::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppAutoloader::class)]
 final class AppStoreFetchGoldenTest extends TestCase {
 	use BuildsByParameterName;
 
@@ -185,11 +186,24 @@ final class AppStoreFetchGoldenTest extends TestCase {
 			return true;
 		});
 
+		$cache = $this->createMock(\OCA\Versioniq\Service\Source\CatalogueCache::class);
+		$cache->method('write')->willReturnCallback(function (string $appId, array $payload): void {
+			$this->calls[] = ['cache.write', $appId, json_encode($payload)];
+		});
+		$cache->method('writeIndex')->willReturnCallback(function (array $ids): void {
+			$this->calls[] = ['cache.index', array_keys($ids)];
+		});
+		// `other` is installed here, so the catalogue's copy of it is kept too.
+		$appManager = $this->createMock(\OCP\App\IAppManager::class);
+		$appManager->method('getEnabledApps')->willReturn(['other']);
+
 		$source = $this->buildByName(AppStoreSource::class, [
 			'clientService' => $clientService,
 			'config' => $config,
 			'appConfig' => $appConfig,
 			'l10nFactory' => $this->createMock(IFactory::class),
+			'catalogueCache' => $cache,
+			'appManager' => $appManager,
 		]);
 		$result = (new ReflectionMethod($source, 'fetchAppPayloadUncached'))->invoke($source, 'someapp');
 		$outcome = (new ReflectionProperty($source, 'catalogueOutcome'))->getValue($source);

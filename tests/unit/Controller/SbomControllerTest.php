@@ -20,6 +20,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,10 +28,9 @@ use PHPUnit\Framework\TestCase;
  * admin, 403 for anyone else, 400 for an unknown format; GET /api/sbom/{id}
  * (task 3.2): the copy kept for one install, 404 when none was kept.
  *
- * @covers \OCA\Versioniq\Controller\SbomController
- *
- * @spec openspec/changes/inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
+ * @spec openspec/changes/archive/2026-11-20-inventory-export-sbom-metrics/specs/inventory-export/spec.md#requirement-an-admin-exports-the-inventory-as-an-sbom
  */
+#[CoversClass(\OCA\Versioniq\Controller\SbomController::class)]
 final class SbomControllerTest extends TestCase {
 	private function controller(bool $admin, ?SbomExporter $exporter = null, bool $signedIn = true, ?SbomArchive $archive = null): SbomController {
 		$user = $this->createMock(IUser::class);
@@ -38,7 +38,7 @@ final class SbomControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn ? $user : null);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 
 		return new SbomController('versioniq', $this->createMock(IRequest::class), $exporter ?? $this->createMock(SbomExporter::class), $groups, $session, $archive ?? $this->createMock(SbomArchive::class));
 	}
@@ -56,7 +56,7 @@ final class SbomControllerTest extends TestCase {
 	public function testAnAdminDownloadsTheSbom(): void {
 		$exporter = $this->createMock(SbomExporter::class);
 		$exporter->expects(self::once())->method('export')->with('spdx')->willReturn('{"spdxVersion":"SPDX-2.3"}');
-		$exporter->method('fileName')->with('spdx')->willReturn('nextcloud-sbom-20261114-100000.spdx.json');
+		$exporter->method('fileName')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['spdx'], $args) ?? 'nextcloud-sbom-20261114-100000.spdx.json');
 
 		$response = $this->controller(true, $exporter)->export('spdx');
 
@@ -97,7 +97,7 @@ final class SbomControllerTest extends TestCase {
 
 	public function testAnAdminDownloadsTheCopyKeptForAnInstall(): void {
 		$archive = $this->createMock(SbomArchive::class);
-		$archive->method('read')->with(42)->willReturn('{"bomFormat":"CycloneDX"}');
+		$archive->method('read')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals([42], $args) ?? '{"bomFormat":"CycloneDX"}');
 
 		$response = $this->controller(true, null, true, $archive)->archived(42);
 

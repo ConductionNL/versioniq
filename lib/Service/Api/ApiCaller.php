@@ -33,7 +33,7 @@ final class ApiCaller {
 	/**
 	 * The signed-in administrator's uid, or null for anyone else.
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	public function adminUid(): ?string {
 		$user = $this->userSession->getUser();

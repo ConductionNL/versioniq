@@ -6,8 +6,8 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
  */
 
 namespace OCA\Versioniq\Tests\Unit\Controller;
@@ -31,21 +31,21 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Versioniq\Controller\AdvisoryTriageController
- * @uses \OCA\Versioniq\Service\AdminNotificationServices
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryOwners
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryTriageService
- * @uses \OCA\Versioniq\Service\Advisory\AdvisoryTriageStore
- * @uses \OCA\Versioniq\Service\Advisory\Dismissal
- * @uses \OCA\Versioniq\Service\Advisory\TriageRefusal
- * @uses \OCA\Versioniq\Service\Advisory\TriageTarget
- * @uses \OCA\Versioniq\Service\Audit\AuditedVersions
- * @uses \OCA\Versioniq\Service\Audit\AuditSubject
- */
+#[CoversClass(\OCA\Versioniq\Controller\AdvisoryTriageController::class)]
+#[UsesClass(\OCA\Versioniq\Service\AdminNotificationServices::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryOwners::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageService::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\AdvisoryTriageStore::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\Dismissal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\TriageRefusal::class)]
+#[UsesClass(\OCA\Versioniq\Service\Advisory\TriageTarget::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditedVersions::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditSubject::class)]
 final class AdvisoryTriageControllerTest extends TestCase {
 	/** @var array<string, string> In-memory app config. */
 	private array $config = [];

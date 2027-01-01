@@ -84,7 +84,7 @@ describe('VersionChangelog', () => {
  * provider and the notes are in another or an unknown language; the
  * translation is labelled and the original is one click away.
  *
- * @spec openspec/changes/releases-notes-reach/specs/changelog-visibility/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/specs/changelog-visibility/spec.md
  */
 describe('VersionChangelog translation', () => {
 	beforeEach(() => {

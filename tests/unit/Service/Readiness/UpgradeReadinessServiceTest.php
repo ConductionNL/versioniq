@@ -7,7 +7,7 @@
  * inventory-upgrade-readiness task 2.1: one case per verdict, the ranges an
  * installed app's info.xml declares, and the range rules.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  */
 
 declare(strict_types=1);
@@ -103,6 +103,33 @@ final class UpgradeReadinessServiceTest extends TestCase {
 			array_map(static fn (array $row): array => [$row['id'], $row['verdict'], $row['version']], $report['apps'])
 		);
 		self::assertSame(['id' => 'openregister', 'label' => 'Openregister', 'installedVersion' => '2.3.0', 'verdict' => 'updateFirst', 'version' => '2.5.0'], $report['apps'][2]);
+	}
+
+	public function testTheRunningMajorListsEveryInstalledAppWithItsVerdict(): void {
+		$report = $this->service(
+			[
+				self::app('files', '2.0.0', true),
+				self::app('calendar', '5.0.0'),
+				self::app('outdated', '1.0.0'),
+				self::app('notinstalled', null),
+			],
+			[
+				'calendar' => self::info('31', '34'),
+				'outdated' => self::info('28', '30'),
+			],
+			[],
+		)->check('32', '8.2');
+
+		self::assertSame('32', $report['server']);
+		self::assertSame(
+			['files' => 'shipped', 'calendar' => 'ready', 'outdated' => 'blocked'],
+			array_column($report['apps'], 'verdict', 'id'),
+			'every installed app is listed once, an app that is not installed is not'
+		);
+
+		foreach ($report['apps'] as $row) {
+			self::assertContains($row['verdict'], UpgradeReadinessService::VERDICTS);
+		}
 	}
 
 	public function testAPhpUpgradeIsCheckedTheSameWay(): void {

@@ -19,6 +19,8 @@ use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\IAppData;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -33,10 +35,9 @@ use RuntimeException;
  * result, every log line and the files left behind are compared, case by case
  * as JSON text, with fixtures/artifact-cache-read.golden.json. Set
  * RECORD_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\Versioniq\Service\Cache\ArtifactCache
- * @uses \OCA\Versioniq\Service\Installer\AppIdFormat
  */
+#[CoversClass(\OCA\Versioniq\Service\Cache\ArtifactCache::class)]
+#[UsesClass(\OCA\Versioniq\Service\Installer\AppIdFormat::class)]
 final class ArtifactCacheReadGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/artifact-cache-read.golden.json';
 

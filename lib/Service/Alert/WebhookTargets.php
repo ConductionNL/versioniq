@@ -18,8 +18,10 @@ use InvalidArgumentException;
  * design D5): list, add, change, remove, and send a test message right away,
  * recording its outcome as the target's last delivery.
  *
- * @spec openspec/changes/releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
+ * @spec openspec/changes/archive/2026-11-24-releases-new-release-alerts/specs/alert-webhooks/spec.md#requirement-an-admin-manages-webhook-targets
  * @psalm-import-type TargetView from WebhookTargetStore
+ *
+ * @psalm-api
  */
 class WebhookTargets {
 	public const TEST_ALERT = ['kind' => 'test', 'subject' => 'test', 'parameters' => [], 'text' => 'Test message from Versioniq: this webhook target works.'];

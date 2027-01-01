@@ -14,6 +14,8 @@ use OCA\Versioniq\Service\Audit\AuditOrigin;
 use OCA\Versioniq\Service\Snapshot\InstanceSnapshot;
 use OCA\Versioniq\Service\Snapshot\SnapshotTaker;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -21,12 +23,12 @@ use ReflectionMethod;
 /**
  * The daily snapshot job (install-bulk-rollback design D2).
  *
- * @covers \OCA\Versioniq\BackgroundJob\SnapshotJob
- * @uses \OCA\Versioniq\BackgroundJob\JobRuntime
- * @uses \OCA\Versioniq\Service\Audit\AuditOrigin
- * @uses \OCA\Versioniq\Service\Snapshot\InstanceSnapshot
- * @spec openspec/changes/install-bulk-rollback/specs/migration-safety/spec.md
+ * @spec openspec/changes/archive/2026-11-24-install-bulk-rollback/specs/migration-safety/spec.md
  */
+#[CoversClass(\OCA\Versioniq\BackgroundJob\SnapshotJob::class)]
+#[UsesClass(\OCA\Versioniq\BackgroundJob\JobRuntime::class)]
+#[UsesClass(\OCA\Versioniq\Service\Audit\AuditOrigin::class)]
+#[UsesClass(\OCA\Versioniq\Service\Snapshot\InstanceSnapshot::class)]
 final class SnapshotJobTest extends TestCase {
 	private function runJob(SnapshotJob $job): void {
 		(new ReflectionMethod(SnapshotJob::class, 'run'))->invoke($job, null);

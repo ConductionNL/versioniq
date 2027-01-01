@@ -4,8 +4,8 @@ The single confirmation behind "Update to {version}" and "Update to safe
 version {version}": the app, the move, the release notes in between and an
 Update button. The install itself runs through the caller's normal install
 path, with every guard of the install endpoint in place.
-@spec openspec/changes/install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
-@spec openspec/changes/install-one-click-updates/specs/security-advisory-correlation/spec.md#requirement-an-admin-updates-to-the-safe-version-straight-from-the-advisory
+@spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/version-management/spec.md#requirement-an-admin-updates-one-app-or-all-apps-in-one-action
+@spec openspec/changes/archive/2026-11-17-install-one-click-updates/specs/security-advisory-correlation/spec.md#requirement-an-admin-updates-to-the-safe-version-straight-from-the-advisory
 -->
 <script setup lang="ts">
 import type { ChangelogRangeEntry } from '../utils/changelog.ts'

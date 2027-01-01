@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * the version match decides the state, a shared CVE counts once, and the
  * switch off sends nothing to NCSC-NL.
  *
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
  */
 final class AdvisoryServiceNcscTest extends TestCase {
 	use BuildsByParameterName;

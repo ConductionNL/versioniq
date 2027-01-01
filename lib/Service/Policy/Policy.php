@@ -118,7 +118,7 @@ final class Policy {
 	 * Whether Versioniq's own installs are held to this policy's level: the
 	 * switch is on and the level is `patch` or `minor`.
 	 *
-	 * @spec openspec/changes/pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
+	 * @spec openspec/changes/archive/2026-11-20-pinning-ranges-and-skips/specs/auto-update-policies/spec.md#requirement-a-policy-can-hold-manual-installs-to-its-level
 	 */
 	public function holdsManualInstalls(): bool {
 		return $this->holdManual && in_array($this->level, [self::LEVEL_PATCH, self::LEVEL_MINOR], true);
@@ -129,7 +129,7 @@ final class Policy {
 	 * A payload without `requireApproval` (stored before it existed) reads as false.
 	 *
 	 * @spec openspec/specs/auto-update-policies/spec.md
-	 * @spec openspec/changes/autoupdate-proposed-updates/specs/auto-update-policies/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-proposed-updates/specs/auto-update-policies/spec.md
 	 * @param array<array-key, mixed> $payload
 	 */
 	public static function fromArray(array $payload): self {

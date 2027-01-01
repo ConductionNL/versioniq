@@ -27,7 +27,7 @@ use OCA\Versioniq\Service\Installer\AppIdFormat;
  * out; `policies` may not. Validation reports every problem at once, each
  * with its JSON path, so one run of the import shows all there is to fix.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  * @psalm-api
  */
 final class PolicyFile {
@@ -40,7 +40,7 @@ final class PolicyFile {
 	/**
 	 * Reads and validates a policy file.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 * @throws PolicyFileException When the file cannot be read or is not a valid policy file.
 	 */
 	public static function read(string $path): PolicyFileContents {
@@ -55,7 +55,7 @@ final class PolicyFile {
 	/**
 	 * Parses and validates the text of a policy file.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 * @throws PolicyFileException When it is not a valid policy file.
 	 */
 	public static function parse(string $json): PolicyFileContents {
@@ -88,7 +88,7 @@ final class PolicyFile {
 	 * Every problem in decoded policy-file data, each as `<json path>: <reason>`;
 	 * an empty list for a valid file.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 * @return list<string>
 	 */
 	public static function validate(mixed $data): array {
@@ -116,7 +116,7 @@ final class PolicyFile {
 	 * The text of a policy file holding these contents; settings it does not
 	 * name are left out.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public static function encode(PolicyFileContents $contents): string {
 		$autoUpdate = array_filter([

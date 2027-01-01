@@ -17,7 +17,7 @@ import { errorMessage } from '../utils/errorMessage.ts'
  * The token of a stored verdict check never comes back from the server; the
  * form only says whether there is one, and an empty token field keeps it.
  *
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 export type VerdictCheck = {
 	id: string
@@ -137,7 +137,7 @@ function requestEntry (row: VerdictRow): Record<string, unknown> {
 }
 
 /**
- * @spec openspec/changes/safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
+ * @spec openspec/changes/archive/2026-11-24-safety-update-checks/specs/update-checks/spec.md#requirement-admins-and-operators-attach-checks-that-every-dry-run-runs
  */
 async function save (): Promise<void> {
 	error.value = formError()

@@ -48,7 +48,7 @@ class PatchPolicyController extends OCSController {
 	 * 200: The patch policy
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/patch-policy')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/patch-policy', postfix: 'v1')]
@@ -74,7 +74,7 @@ class PatchPolicyController extends OCSController {
 	 * 400: A field is not valid
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
+	 * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md#requirement-an-admin-records-a-patch-policy-and-security-fixes-go-first
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/patch-policy')]

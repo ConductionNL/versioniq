@@ -65,6 +65,7 @@ class AdvisoryDigestNotifier implements AdvisoryDigestNotifierInterface {
 			return 0;
 		}
 
+		/** @psalm-suppress ArgumentTypeCoercion The correlation rows carry more keys than the triage reads. */
 		$informational = self::informational($this->applyTriage($correlations, $now));
 		if ($informational === []) {
 			// Nothing to say. The clock is NOT advanced, so the first week
@@ -91,7 +92,7 @@ class AdvisoryDigestNotifier implements AdvisoryDigestNotifierInterface {
 	 * state is left as stored: a row whose advisories are all dismissed has
 	 * none left to count, whatever its state.
 	 *
-	 * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+	 * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
 	 * @param array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string}>, recommendedVersion: ?string, error: ?string}> $correlations
 	 * @return array<string, array{appId: string, installedVersion: ?string, state: string, advisories: list<array{id: string, severity: string, summary: string}>, recommendedVersion: ?string, error: ?string}>
 	 */

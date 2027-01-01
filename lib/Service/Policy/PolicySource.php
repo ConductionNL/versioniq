@@ -20,7 +20,7 @@ use OCP\IConfig;
  * read afresh every time and never mixed with the stores. An invalid or
  * unreadable file is an error, not a fall-back to the database.
  *
- * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+ * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
  * @psalm-api
  */
 class PolicySource {
@@ -37,7 +37,7 @@ class PolicySource {
 	/**
 	 * The policy file `config.php` names, or null when the stores are the source.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 */
 	public function filePath(): ?string {
 		$path = $this->systemConfig->getSystemValueString(self::SYSTEM_KEY, '');
@@ -47,7 +47,7 @@ class PolicySource {
 	/**
 	 * The settings and policies in force: the file's in file mode, else the stores'.
 	 *
-	 * @spec openspec/changes/autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
+	 * @spec openspec/changes/archive/2026-11-20-autoupdate-default-and-config-file/specs/auto-update-policies/spec.md#requirement-policies-can-be-kept-in-a-file
 	 * @throws PolicyFileException In file mode, when the file cannot be read or is invalid.
 	 */
 	public function current(): PolicyFileContents {

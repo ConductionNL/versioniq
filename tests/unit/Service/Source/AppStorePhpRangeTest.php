@@ -8,7 +8,7 @@
  * release's PHP range next to its server range, and say whether they run on
  * the PHP this server runs.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/version-management/spec.md#requirement-versions-say-whether-they-run-on-this-servers-php
  */
 
 declare(strict_types=1);

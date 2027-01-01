@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./confirmed.ts";
 import {
 	chooseApp,
 	execInInstance,
@@ -59,17 +60,65 @@ test.describe("version listing and release notes", () => {
 		);
 	});
 
+	// @e2e version-management::unbound-app-falls-through-to-app-store
 	test("versions load for an App Store app and name their source", async ({
 		page,
 	}) => {
+		// The scenario's GIVEN: the app carries no source binding.
+		const unbound = await page.request.get(
+			`/ocs/v2.php/apps/versioniq/api/app/${APP}/versions?format=json`,
+			{ headers: { "OCS-APIRequest": "true" } },
+		);
+		const data = (await unbound.json())?.ocs?.data;
+		expect(data?.sourceId).toBe("appstore");
+
 		await openSettings(page);
 		await chooseApp(page, APP);
 		await versionsLoaded(page);
 
 		// The picker always states which source answered and what is installed,
 		// even when the safe-mode filter hides every candidate.
-		await expect(page.getByText(/Versions source:/)).toBeVisible();
+		await expect(page.getByText(/Versions source:.*app ?store/i)).toBeVisible();
 		await expect(page.getByText("Current installed")).toBeVisible();
+	});
+
+	// @e2e version-management::view-versions-for-an-app
+	test("every listed version shows its number, release date and whether it runs on this server", async ({
+		page,
+	}) => {
+		await openSettings(page);
+		await chooseApp(page, APP);
+		await versionsLoaded(page);
+
+		// The installed version is stated; safe mode hides older releases, so
+		// switch it off to list the whole source.
+		await expect(page.getByText("Current installed")).toBeVisible();
+		await page.getByRole("checkbox", { name: /Safe mode/ }).uncheck();
+		const toggles = page.getByTestId("changelog-toggle");
+		await expect
+			.poll(async () => toggles.count(), { timeout: 45_000 })
+			.toBeGreaterThan(0);
+
+		const rows = page
+			.locator("li")
+			.filter({ has: page.getByTestId("release-date") });
+		const count = await rows.count();
+		expect(count, "the source lists versions").toBeGreaterThan(0);
+		for (let i = 0; i < Math.min(count, 5); i++) {
+			const row = rows.nth(i);
+			await expect(row.getByTestId("release-date")).toHaveAttribute(
+				"datetime",
+				/^\d{4}-\d{2}-\d{2}/,
+			);
+			await expect(row.getByTestId("server-compat-badge")).toHaveAttribute(
+				"data-compatible",
+				/^(yes|no)$/,
+			);
+			await expect(row).toContainText(/\d+\.\d+\.\d+/);
+		}
+
+		// Restore the safer default for subsequent specs.
+		await page.getByRole("checkbox", { name: /Safe mode/ }).check();
 	});
 
 	test("safe mode hides older releases until it is switched off", async ({
@@ -173,6 +222,7 @@ test.describe("version listing and release notes", () => {
 	test("the API refuses an unacknowledged downgrade with a 409", async ({
 		page,
 	}) => {
+		// @e2e migration-safety::api-downgrade-without-acknowledgement
 		// The downgrade guard is server-enforced, so assert it at the API boundary
 		// where every consumer (UI, occ, scripts) hits it. The target must be a
 		// version the source actually lists and that is older than what is
@@ -211,6 +261,7 @@ test.describe("version listing and release notes", () => {
 				data: {},
 			},
 		);
+		expect(res.status()).toBe(409);
 		const body = await res.text();
 		// Must be refused as a downgrade, and must explain itself rather than 500
 		// or a bare "not found".
@@ -245,8 +296,8 @@ async function setChannel(channel: string): Promise<void> {
  * channel, and the release date, breaking heading and known-issues section of
  * its notes.
  *
- * @spec openspec/changes/releases-channel-and-prereleases/specs/release-channels/spec.md
- * @spec openspec/changes/releases-version-facts/specs/version-management/spec.md
+ * @spec openspec/changes/archive/2026-11-17-releases-channel-and-prereleases/specs/release-channels/spec.md
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/version-management/spec.md
  */
 test.describe("forge release facts in the picker", () => {
 	test.beforeEach(async ({ page }) => {
@@ -298,6 +349,7 @@ test.describe("forge release facts in the picker", () => {
 		await expect(listed.getByTestId("version-channel-tag")).toHaveCount(0);
 	});
 
+	// @e2e changelog-visibility::a-publisher-adds-a-known-issue-after-release
 	test("a release shows its date, the breaking badge and its known issues", async ({
 		page,
 	}) => {

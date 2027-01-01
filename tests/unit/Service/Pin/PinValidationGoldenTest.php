@@ -13,15 +13,15 @@ namespace OCA\Versioniq\Tests\Unit\Service\Pin;
 
 use InvalidArgumentException;
 use OCA\Versioniq\Service\Pin\Pin;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden over the Pin constructor's checks: for each argument list, the
  * pin's fields or the message it is refused with, compared with
  * fixtures/pin-validation.golden.json. Set RECORD_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\Versioniq\Service\Pin\Pin
  */
+#[CoversClass(\OCA\Versioniq\Service\Pin\Pin::class)]
 final class PinValidationGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/pin-validation.golden.json';
 
@@ -50,6 +50,11 @@ final class PinValidationGoldenTest extends TestCase {
 		return $cases;
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-pin-an-installed-app-to-its-current-version-mvp
+	 *
+	 * @return void
+	 */
 	public function testPinChecksMatchTheGoldenFixture(): void {
 		$actual = [];
 		foreach (self::cases() as $name => $args) {

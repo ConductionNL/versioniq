@@ -44,6 +44,7 @@ final class SweepOutcome {
 	 */
 	private static function unchecked(array $map): array {
 		$errors = [];
+		/** @var mixed $entry */
 		foreach ($map as $appId => $entry) {
 			if (is_array($entry) && ($entry['error'] ?? null) !== null) {
 				$errors[] = (string)$appId;

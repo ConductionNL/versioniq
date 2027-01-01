@@ -31,8 +31,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
- * @spec openspec/changes/inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-an-admin-replaces-an-app-with-its-successor-in-one-action
+ * @spec openspec/changes/archive/2026-11-20-inventory-lifecycle-signals/specs/lifecycle-signals/spec.md#requirement-admins-are-warned-before-the-server-leaves-support
  */
 #[CoversClass(LifecycleController::class)]
 #[UsesClass(LifecycleServices::class)]
@@ -57,7 +57,7 @@ final class LifecycleControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn ? $user : null);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$groups->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['alice'], $args) ?? $admin);
 
 		return new LifecycleController(
 			'versioniq',
@@ -97,7 +97,10 @@ final class LifecycleControllerTest extends TestCase {
 	}
 
 	public function testAMalformedEntryIsABadRequest(): void {
-		$this->successors->method('add')->with('a', 'a', 'appstore')->willThrowException(new InvalidArgumentException('An app cannot be its own successor.'));
+		$this->successors->method('add')->willReturnCallback(function (mixed ...$args) {
+			$this->assertEquals(['a', 'a', 'appstore'], $args);
+			throw new InvalidArgumentException('An app cannot be its own successor.');
+		});
 
 		$response = $this->controller()->addSuccessor('a', 'a', 'appstore');
 
@@ -108,9 +111,9 @@ final class LifecycleControllerTest extends TestCase {
 	public function testTheListAddRemoveAndOfferReachTheSuccessorList(): void {
 		$entry = ['from' => 'oldmaps', 'to' => 'maps', 'source' => 'appstore', 'custom' => true];
 		$this->successors->method('entries')->willReturn([$entry]);
-		$this->successors->method('add')->with('oldmaps', 'maps', 'appstore')->willReturn($entry);
-		$this->successors->method('remove')->with('oldmaps', 'maps')->willReturn(true);
-		$this->successors->method('offerFor')->with('oldmaps')->willReturn($entry + ['version' => '1.0.0']);
+		$this->successors->method('add')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['oldmaps', 'maps', 'appstore'], $args) ?? $entry);
+		$this->successors->method('remove')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['oldmaps', 'maps'], $args) ?? true);
+		$this->successors->method('offerFor')->willReturnCallback(fn (mixed ...$args) => $this->assertEquals(['oldmaps'], $args) ?? $entry + ['version' => '1.0.0']);
 		$controller = $this->controller();
 
 		$this->assertSame(['successors' => [$entry]], $controller->successors()->getData());
@@ -128,6 +131,22 @@ final class LifecycleControllerTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['statusCode' => 409, 'replaced' => false, 'message' => 'The successor could not be installed; the old app stays enabled.'], $response->getData());
+	}
+
+	public function testAddingASuccessorAsksForThePasswordAndAnswersOnBothPaths(): void {
+		$method = new \ReflectionMethod(LifecycleController::class, 'addSuccessor');
+
+		$this->assertCount(1, $method->getAttributes(PasswordConfirmationRequired::class));
+		$urls = array_map(static fn (\ReflectionAttribute $route): mixed => $route->getArguments()['url'] ?? null, $method->getAttributes(ApiRoute::class));
+		$this->assertSame(['/api/successors', '/api/v1/successors'], $urls);
+	}
+
+	public function testRemovingASuccessorAsksForThePasswordAndAnswersOnBothPaths(): void {
+		$method = new \ReflectionMethod(LifecycleController::class, 'removeSuccessor');
+
+		$this->assertCount(1, $method->getAttributes(PasswordConfirmationRequired::class));
+		$urls = array_map(static fn (\ReflectionAttribute $route): mixed => $route->getArguments()['url'] ?? null, $method->getAttributes(ApiRoute::class));
+		$this->assertSame(['/api/successors/{from}/{to}', '/api/v1/successors/{from}/{to}'], $urls);
 	}
 
 	public function testReplaceAsksForThePasswordAndAnswersOnBothPaths(): void {

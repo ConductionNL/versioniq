@@ -42,7 +42,7 @@ final class Forge {
 	public readonly string $dialect;
 
 	/**
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function __construct(string $id, ForgeUrls $urls, string $authScheme, bool $exposesScopeHeader) {
 		$this->id = $id;
@@ -66,7 +66,7 @@ final class Forge {
 	 * Releases-listing endpoint for an `owner/repo` on this forge; on GitLab
 	 * the project's full path, url-encoded as one segment.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function releasesEndpoint(string $ownerRepo): string {
 		if ($this->dialect === self::DIALECT_GITLAB) {
@@ -80,7 +80,7 @@ final class Forge {
 	 * The endpoint that serves the repository's `appinfo/info.xml` at a tag or
 	 * branch (GitHub and Forgejo both answer `contents/{path}?ref={ref}`).
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
 	 */
 	public function infoXmlEndpoint(string $ownerRepo, string $ref): string {
 		return sprintf('%s/repos/%s/contents/appinfo/info.xml?ref=%s', $this->apiBaseUrl, $ownerRepo, rawurlencode($ref));
@@ -90,7 +90,7 @@ final class Forge {
 	 * The endpoint that describes the token itself (its scopes and expiry),
 	 * or null when the forge has none: GitLab's `personal_access_tokens/self`.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function tokenInfoEndpoint(): ?string {
 		return $this->dialect === self::DIALECT_GITLAB ? $this->apiBaseUrl . '/personal_access_tokens/self' : null;
@@ -116,7 +116,7 @@ final class Forge {
 	 * shape (ghsa_id / severity / summary / vulnerabilities[]) is compatible.
 	 * GitLab has no repository advisories: null.
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-1.1
 	 */
 	public function advisoriesEndpoint(string $ownerRepo): ?string {
 		if ($this->dialect === self::DIALECT_GITLAB) {

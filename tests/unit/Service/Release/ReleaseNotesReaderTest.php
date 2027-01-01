@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Versioniq\Tests\Unit\Service\Release;
 
 use OCA\Versioniq\Service\Release\ReleaseNotesReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -19,10 +20,9 @@ use PHPUnit\Framework\TestCase;
  * The breaking marker and the known-issues section of release notes
  * (releases-version-facts 3.1).
  *
- * @covers \OCA\Versioniq\Service\Release\ReleaseNotesReader
- *
- * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
+ * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-a-version-its-publisher-marks-as-breaking-is-flagged
  */
+#[CoversClass(\OCA\Versioniq\Service\Release\ReleaseNotesReader::class)]
 final class ReleaseNotesReaderTest extends TestCase {
 	/**
 	 * @return array<string, array{string, bool}>
@@ -51,7 +51,7 @@ final class ReleaseNotesReaderTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	public function testTheKnownIssuesSectionEndsAtTheNextHeadingOfItsLevel(): void {
 		$notes = "## Fixed\n- a bug\n\n## Known issues\n- Exports over 2 GB fail.\n  Workaround: split the export.\n### Details\nOnly on S3 storage.\n\n```\nocc versioniq:install --keep\n## not a heading\n```\n## Upgrading\nRun the migrations.";
@@ -63,7 +63,7 @@ final class ReleaseNotesReaderTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
+	 * @spec openspec/changes/archive/2026-11-20-releases-version-facts/specs/changelog-visibility/spec.md#requirement-known-issues-of-a-version-are-shown-before-and-after-installing-it
 	 */
 	public function testKnownProblemsToTheEndAndAbsentOrEmptySections(): void {
 		$reader = new ReleaseNotesReader();

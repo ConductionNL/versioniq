@@ -21,7 +21,7 @@ use OCP\IAppConfig;
  * it through `GET /api/apps` (`certificateRevoked`); the serial makes the
  * notification go out once per app and certificate.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  *
  * @psalm-api
  */
@@ -39,7 +39,7 @@ class RevokedCertificateStore {
 	/**
 	 * The revoked serial recorded for an app, or null when its certificate is not revoked.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function serialFor(string $appId): ?string {
 		$serial = $this->config->getValueString(Application::APP_ID, self::KEY_PREFIX . $appId, '');
@@ -50,7 +50,7 @@ class RevokedCertificateStore {
 	/**
 	 * Whether the app carries a revoked certificate.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function isRevoked(string $appId): bool {
 		return $this->serialFor($appId) !== null;
@@ -60,7 +60,7 @@ class RevokedCertificateStore {
 	 * Records that the app's certificate with this serial is revoked.
 	 *
 	 * @return bool Whether this is new: the app was not recorded with this serial yet.
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function mark(string $appId, string $serial): bool {
 		if ($this->serialFor($appId) === $serial) {
@@ -75,7 +75,7 @@ class RevokedCertificateStore {
 	/**
 	 * Forgets the record: the app's certificate is no longer on the list.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function clear(string $appId): void {
 		if ($this->serialFor($appId) !== null) {
@@ -86,7 +86,7 @@ class RevokedCertificateStore {
 	/**
 	 * Whether an admin switched on disabling apps with a revoked certificate.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function disablesRevoked(): bool {
 		return $this->config->getValueBool(Application::APP_ID, self::KEY_DISABLE, false);

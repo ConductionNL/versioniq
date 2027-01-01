@@ -183,7 +183,7 @@ final class InstallerServiceCacheTest extends TestCase {
 	 * inventory-upgrade-readiness 1.2: an uncached forge release takes the
 	 * range its info.xml declares at the tag; a cached one keeps its archive's.
 	 *
-	 * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
+	 * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-a-forge-releases-ranges-are-read-without-downloading-the-release
 	 */
 	public function testUncachedForgeVersionsGetTheRangeOfTheirInfoXmlAtTheTag(): void {
 		$this->stubSourceReturning([

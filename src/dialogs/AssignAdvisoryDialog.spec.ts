@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // The assign dialog sends user:{uid} or group:{gid}, or an empty assignee to
 // unassign; it says only a group's admins are notified.
-// @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+// @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AssignAdvisoryDialog from './AssignAdvisoryDialog.vue'

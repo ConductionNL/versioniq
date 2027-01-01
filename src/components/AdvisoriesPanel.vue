@@ -48,8 +48,8 @@ const emit = defineEmits<{
  * assigned to the current admin, directly or through a group.
  *
  * @spec openspec/specs/security-advisory-correlation/spec.md
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
- * @spec openspec/changes/advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-dismisses-an-advisory-with-a-recorded-reason
+ * @spec openspec/changes/archive/2026-11-24-advisories-triage/specs/security-advisory-correlation/spec.md#requirement-an-admin-assigns-an-advisory-to-an-owner
  */
 // Loaded when first opened: most visits to the tab never open either dialog.
 const DismissAdvisoryDialog = defineAsyncComponent(() => import('../dialogs/DismissAdvisoryDialog.vue'))
@@ -157,7 +157,7 @@ type HistoryItem = { entry: AdvisoryHistoryEntry, triaged: TriagedAdvisory | nul
  * by carries none.
  *
  * @param row The target's triaged correlation.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
  */
 function historyItems (row: TriagedCorrelation): HistoryItem[] {
 	const dismissed = new Set(row.dismissedAdvisories.map((advisory) => advisory.id))
@@ -175,7 +175,7 @@ function historyItems (row: TriagedCorrelation): HistoryItem[] {
  *
  * @param key The target key.
  * @param row The target's triaged correlation.
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-each-product-lists-its-recent-advisories-with-cve-ids-and-dates
  */
 function shownHistory (key: string, row: TriagedCorrelation): HistoryItem[] {
 	const items = historyItems(row)
@@ -186,7 +186,7 @@ function shownHistory (key: string, row: TriagedCorrelation): HistoryItem[] {
  * Shows every advisory of a target.
  *
  * @param key The target key.
- * @spec openspec/changes/advisories-per-app-detail/tasks.md#4.1
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/tasks.md#4.1
  */
 function showAll (key: string): void {
 	expanded.value = { ...expanded.value, [key]: true }

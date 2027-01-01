@@ -6,7 +6,7 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/releases-minimum-age/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-releases-minimum-age/specs/auto-update-policies/spec.md
  */
 
 namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
@@ -14,12 +14,11 @@ namespace OCA\Versioniq\Tests\Unit\Service\AutoUpdate;
 use OCA\Versioniq\Service\AutoUpdate\FirstSeenStore;
 use OCA\Versioniq\Service\AutoUpdate\MinimumAgeRule;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Versioniq\Service\AutoUpdate\MinimumAgeRule
- * @covers \OCA\Versioniq\Service\AutoUpdate\FirstSeenStore
- */
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\MinimumAgeRule::class)]
+#[CoversClass(\OCA\Versioniq\Service\AutoUpdate\FirstSeenStore::class)]
 class MinimumAgeRuleTest extends TestCase {
 	/** @var array<string, string> In-memory app config. */
 	private array $stored = [];

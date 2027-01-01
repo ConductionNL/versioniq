@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * An NCSC-NL record's version match and per-target records (advisories-ncsc-feed D4, D6).
  *
- * @spec openspec/changes/advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
+ * @spec openspec/changes/archive/2026-11-24-advisories-ncsc-feed/specs/security-advisory-correlation/spec.md#requirement-ncsc-nl-advisories-are-matched-to-the-installed-server-and-apps
  */
 final class NcscDocumentTest extends TestCase {
 	public function testARangeThatIncludesTheVersionIsAffected(): void {
@@ -65,5 +65,36 @@ final class NcscDocumentTest extends TestCase {
 
 		self::assertSame('https://advisories.ncsc.nl/advisory?id=NCSC-1', $entry['url']);
 		self::assertSame(['likelihood' => null, 'damage' => null], $entry['ratings']);
+	}
+
+	private static function csaf(): array {
+		return [
+			'document' => ['title' => 'Kwetsbaarheid', 'tracking' => ['id' => 'NCSC-2', 'initial_release_date' => '2026-12-01T00:00:00Z']],
+			'vulnerabilities' => [
+				['cve' => 'CVE-2026-1', 'product_status' => ['known_affected' => ['CSAFPID-1']], 'scores' => [['cvss_v3' => ['baseSeverity' => 'MEDIUM']], ['cvss_v3' => ['baseSeverity' => 'HIGH']]]],
+				['cve' => 'CVE-2026-2', 'product_status' => ['known_affected' => ['CSAFPID-1', 'CSAFPID-2']], 'scores' => [['cvss_v3' => ['baseSeverity' => 'low']]]],
+				['cve' => 'CVE-2026-1', 'product_status' => ['known_affected' => ['CSAFPID-3']], 'scores' => [['cvss_v3' => ['baseSeverity' => 'CRITICAL']]]],
+				['cve' => '', 'product_status' => ['known_affected' => ['CSAFPID-9']]],
+			],
+		];
+	}
+
+	public function testSeverityIsTheHighestScoreOfTheVulnerabilitiesThatListTheProduct(): void {
+		self::assertSame('high', NcscDocument::severity(self::csaf(), ['CSAFPID-1']));
+		self::assertSame('critical', NcscDocument::severity(self::csaf(), ['CSAFPID-1', 'CSAFPID-3']));
+		self::assertSame('low', NcscDocument::severity(self::csaf(), ['CSAFPID-2']));
+	}
+
+	public function testSeverityIsUnknownWhenNoVulnerabilityListsTheProductOrScoresIt(): void {
+		self::assertSame('unknown', NcscDocument::severity(self::csaf(), ['CSAFPID-404']));
+		self::assertSame('unknown', NcscDocument::severity(self::csaf(), ['CSAFPID-9']));
+		self::assertSame('unknown', NcscDocument::severity([], ['CSAFPID-1']));
+	}
+
+	public function testAnEntryListsEachCveOnceAndSkipsEmptyOnes(): void {
+		$entry = NcscDocument::entry(self::csaf(), ['targets' => [['target' => 'server', 'range' => null, 'productIds' => ['CSAFPID-1']]], 'url' => 'https://example.test/doc.json']);
+
+		self::assertSame(['CVE-2026-1', 'CVE-2026-2'], $entry['cveIds']);
+		self::assertSame('high', $entry['targets'][0]['severity']);
 	}
 }

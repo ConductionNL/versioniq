@@ -107,7 +107,7 @@ class ForgeController extends OCSController {
 	 * 200: The host: gitlab.com, or the self-managed host when one is set
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-4.1
 	 */
 	#[ApiRoute(verb: 'GET', url: '/api/forges/gitlab')]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/forges/gitlab', postfix: 'v1')]
@@ -130,7 +130,7 @@ class ForgeController extends OCSController {
 	 * 400: The host is not an acceptable https address
 	 * 403: Caller is not an administrator
 	 *
-	 * @spec openspec/changes/sources-gitlab-forge/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-17-sources-gitlab-forge/tasks.md#task-4.1
 	 */
 	#[PasswordConfirmationRequired(strict: false)]
 	#[ApiRoute(verb: 'PUT', url: '/api/forges/gitlab')]

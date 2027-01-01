@@ -20,6 +20,8 @@ version.
 
 #### Scenario: A pinned older version with an open advisory is flagged
 
+@e2e tests/e2e/advisories-app-history.spec.ts
+
 - **GIVEN** an app the admin has pinned to an older version that has a published security advisory
 - **WHEN** the version list is shown
 - **THEN** that app MUST be marked `pinned-to-vulnerable`, with the advisory id, severity, and summary
@@ -27,6 +29,8 @@ version.
 - **AND** the system MUST NOT change the pin automatically
 
 #### Scenario: An app with no advisory shows a clean state
+
+@e2e tests/e2e/advisories-app-history.spec.ts
 
 - **GIVEN** an installed app whose current version has no known advisory from its bound source
 - **THEN** its advisory state MUST be `none`
@@ -70,20 +74,26 @@ administrator decides.
 - **THEN** an admin notification MUST be raised naming the app, version, and advisory
 - **AND** no version change MUST occur automatically
 
-@e2e exclude notify-on-new-advisory covered by the refresh-job unit test; no auto-change asserted (job performs no install/pin mutation).
+@e2e exclude the nightly advisory refresh has no screen of its own; asserted by phpunit:Service\Advisory\AdvisoryNotifierTest::testFiresNotificationForNewlyVulnerableApp and testTheNotificationNamesTheRecommendedVersionWhenKnown (one notification naming the app, its version and the advisory), and by testNotifierHasNoVersionMutationDependency and BackgroundJob\AdvisoryRefreshJobTest::testTheAdvisoryCheckTakesNoInstallerOrPolicyDependency (no version change)
 
 #### Scenario: An app without a policy is never changed by an advisory
 
 @e2e tests/e2e/jobs.spec.ts
+
+<!-- unit: tests/unit/BackgroundJob/AutoUpdateJobTest.php::testWithTheDefaultAtNoneOnlyStoredPoliciesAreVisited (an app with no stored policy and the default at none is never looked up, mutation-checked) and tests/e2e/jobs.spec.ts "the advisory check alone changes no version, nor does the job without a policy" (an app with no policy keeps its installed version); the admin notification is tests/unit/Service/Advisory/AdvisoryNotifierTest.php::testFiresNotificationForNewlyVulnerableApp (phpunit, playwright) -->
 
 - **GIVEN** `calendar` has no auto-update policy and the advisory refresh finds its installed version affected
 - **WHEN** the refresh runs and the nightly window passes
 - **THEN** `calendar` MUST keep its installed version
 - **AND** admins MUST be notified with the recommended version
 
+<!-- Notification unit tests: tests/unit/Service/Advisory/AdvisoryNotifierTest.php::testTheNotificationNamesTheRecommendedVersionWhenKnown (the notifier passes the version), tests/unit/Notification/NotifierTest.php::testPinnedToVulnerableNamesTheRecommendedVersion (the bell text names it) -->
+
 #### Scenario: A policy set in advance lets the fix install in the window
 
 @e2e tests/e2e/jobs.spec.ts
+
+<!-- unit: tests/unit/BackgroundJob/AutoUpdateJobTest.php::testOutsideTheWindowIsANoOpWithNoSourceQueries (nothing changes outside the window), ::testSuccessfulInstallRecordsTheAttemptAndNotifies (the install through the standard installer, and the notification) and tests/e2e/jobs.spec.ts "on level security the job installs the fix" (phpunit, playwright) -->
 
 - **GIVEN** `openregister` is on level `security` and the refresh finds 2.3.0 affected with recommended version 2.3.5
 - **WHEN** the refresh runs at 14:00
@@ -147,6 +157,8 @@ An advisory without a patched-version list MUST keep the range evaluation. Code:
 
 #### Scenario: Several lower bounds do not hide an affected version
 
+@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryServiceTest.php::testMultipleLowerBoundsDoNotClearAVulnerableInstance (phpunit)
+
 - **GIVEN** an advisory whose range reads ">= 3.5.0, >= 3.7.0, >= 4.1.0, >= 4.3.0" and whose patched versions are 3.7.25, 5.5.16, 5.6.20 and 5.7.13
 - **WHEN** the installed version is 3.6.0
 - **THEN** the app MUST be reported as affected
@@ -196,6 +208,8 @@ render the subject as "Weekly security advisory digest". Code:
 
 #### Scenario: A switched-off digest stays silent
 
+@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryDigestNotifierTest.php::testSendsNothingWhenTheDigestIsDisabled (phpunit)
+
 - **GIVEN** the admin switched the digest off
 - **WHEN** the advisory refresh job runs
 - **THEN** no `advisory_digest` notification MUST be sent
@@ -206,12 +220,16 @@ The advisory sweep and the update availability sweep MUST each store their outco
 
 #### Scenario: A failed advisory feed
 
+@e2e tests/e2e/advisory-feed-failure.spec.ts
+
 - **GIVEN** the advisory feed answered with an error at 06:00
 - **WHEN** an admin opens the Apps tab
 - **THEN** the check line MUST say the advisories could not be checked at 06:00
 - **AND** it MUST NOT read as checked
 
 #### Scenario: Some apps could not be checked for updates
+
+@e2e tests/e2e/pending-updates.spec.ts
 
 - **GIVEN** the 06:02 availability sweep could not reach the source of Pipelinq
 - **WHEN** an admin opens the Apps tab
@@ -223,6 +241,8 @@ The advisory feed setting MUST offer to import a local copy: an admin uploads a 
 
 #### Scenario: An offline instance checks advisories from an imported copy
 
+@e2e tests/e2e/advisory-feed-copy.spec.ts
+
 - **GIVEN** an instance with no internet access and a feed file downloaded elsewhere on 20 October
 - **WHEN** an admin imports the file and sets the feed source to the local copy
 - **THEN** the next advisory sweep MUST correlate installed versions against that copy
@@ -230,6 +250,8 @@ The advisory feed setting MUST offer to import a local copy: an admin uploads a 
 - **AND** the setting MUST show "Local copy of 20 Oct"
 
 #### Scenario: A broken file
+
+@e2e tests/e2e/advisory-feed-copy.spec.ts
 
 - **WHEN** an admin imports a file that is not a valid feed
 - **THEN** the import MUST be refused with a message saying why
@@ -240,6 +262,8 @@ The advisory feed setting MUST offer to import a local copy: an admin uploads a 
 When an app's advisory state names a recommended version, the card MUST offer "Update to safe version {version}". It MUST show which advisory that version resolves, and after one confirmation it MUST install that version through the normal install endpoint, with every guard of that endpoint in place. The system MUST still never install it without the admin's action.
 
 #### Scenario: An admin fixes an advisory in one action
+
+@e2e tests/e2e/advisories.spec.ts
 
 - **GIVEN** `openregister` 2.3.0 is affected by advisory GHSA-xxxx and the recommended version is 2.3.4
 - **WHEN** an admin clicks "Update to safe version 2.3.4" on the card and confirms
@@ -271,12 +295,16 @@ When an admin switched on the library check (off by default, with the setting st
 
 #### Scenario: An app without a manifest is named, not skipped silently
 
+@e2e tests/e2e/bundled-libraries-no-manifest.spec.ts
+
 
 - **GIVEN** the library check is on and `calendar` ships no `vendor/composer/installed.json`
 - **WHEN** the admin opens the Advisories tab after the job ran
 - **THEN** the `calendar` block MUST say that no library manifest was found, so its libraries were not checked
 
 #### Scenario: Nothing is sent while the check is off
+
+@e2e exclude covered by tests/unit/BackgroundJob/LibraryAdvisoryJobTest.php::testSendsNothingWhileTheSwitchIsOff (phpunit)
 
 - **GIVEN** an admin never switched on the library check
 - **WHEN** the daily library job runs
@@ -306,11 +334,15 @@ When an admin switched on NCSC-NL checks (off by default), the advisory sweep MU
 
 #### Scenario: The same CVE is counted once
 
+@e2e exclude covered by tests/unit/Service/Advisory/AdvisoryServiceNcscTest.php::testASharedCveCountsOnceAndCarriesBothIds (phpunit)
+
 - **GIVEN** a Nextcloud advisory and an NCSC-NL advisory for the server that both name the same CVE id
 - **WHEN** the advisory sweep runs
 - **THEN** the server block MUST show one advisory carrying both ids
 
 #### Scenario: Off by default
+
+@e2e tests/e2e/advisories.spec.ts
 
 - **GIVEN** an admin never switched on NCSC-NL checks
 - **WHEN** the advisory sweep runs
@@ -331,6 +363,8 @@ The advisory sweep MUST keep, for every stored advisory, its CVE ids, its public
 
 #### Scenario: An advisory without a CVE id says so
 
+@e2e tests/e2e/advisories.spec.ts
+
 
 - **GIVEN** a stored advisory with a GHSA id and no CVE id
 - **WHEN** the Advisories tab renders it
@@ -349,6 +383,8 @@ For every target whose installed version is affected, the sweep MUST record a fi
 - **THEN** the `fixtureapp` block MUST say that no fixed version is published yet
 
 #### Scenario: The fix needs a newer Nextcloud
+
+@e2e exclude covered by tests/unit/Service/Advisory/FixStatusTest.php::testNeedsANewerServerWhenTheFixAndEveryLaterVersionAreIncompatible (phpunit)
 
 
 - **GIVEN** `calendar` is affected, the fix is 4.8.0, and the App Store marks 4.8.0 and every later release incompatible with this server
@@ -369,6 +405,8 @@ For every target whose installed version is affected, the sweep MUST record a fi
 - **AND** after `fixtureapp` is updated to 1.0.1 and the check runs again, it MUST read "Compliant"
 
 #### Scenario: An old check is not reported as compliant
+
+@e2e tests/e2e/advisories.spec.ts
 
 
 - **GIVEN** the advisory interval is 6 hours and the last check completed 13 hours ago with nothing affected
@@ -399,6 +437,8 @@ An admin MUST be able to dismiss one stored advisory for one app, or for the ser
 
 #### Scenario: A planned fix needs an end date
 
+@e2e tests/e2e/advisory-triage-guards.spec.ts
+
 - **GIVEN** an admin dismisses an advisory with reason `fix_planned` and no end date
 - **WHEN** the request reaches `POST /api/advisory-triage/dismiss`
 - **THEN** the response MUST be 400 and nothing MUST be stored
@@ -418,6 +458,8 @@ An admin MUST be able to assign a stored advisory to a user in the admin group o
 
 #### Scenario: A non-admin cannot be the owner
 
+@e2e tests/e2e/advisory-triage-guards.spec.ts
+
 - **GIVEN** `carol` is not an admin
 - **WHEN** an admin assigns an advisory to `user:carol`
 - **THEN** the response MUST be 400 and the advisory MUST stay unassigned
@@ -436,7 +478,7 @@ An admin MUST be able to assign a stored advisory to a user in the admin group o
 
 #### Scenario: No deadline set
 
-@e2e tests/e2e/audit.spec.ts
+@e2e exclude covered by src/components/SecurityReportPanel.spec.ts::"asks for last month and renders the null share with the patch policy hint" (vitest)
 
 - **GIVEN** no patch policy deadline is recorded
 - **WHEN** an admin opens the security report for this month

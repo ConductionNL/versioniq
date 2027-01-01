@@ -26,7 +26,7 @@ use Throwable;
  *
  * Read-only: it never changes an app.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  *
  * @psalm-api
  */
@@ -42,7 +42,7 @@ class InstalledCertificateCheck {
 	 * when its certificate is not on the list.
 	 *
 	 * @return array<string, ?string> By app id.
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function check(CrlDocument $list): array {
 		$results = [];
@@ -60,20 +60,20 @@ class InstalledCertificateCheck {
 	 * The installed apps that are neither shipped nor bound to a forge.
 	 *
 	 * @return list<string>
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function checkedAppIds(): array {
 		$appIds = array_map('strval', array_keys($this->appManager->getAppInstalledVersions(false)));
 
 		return array_values(array_filter($appIds, fn (string $appId): bool => !$this->appManager->isShipped($appId)
-			&& ($this->bindings->get($appId)?->kind ?? SourceBinding::KIND_APPSTORE) === SourceBinding::KIND_APPSTORE));
+			&& ($this->bindings->get($appId)->kind ?? SourceBinding::KIND_APPSTORE) === SourceBinding::KIND_APPSTORE));
 	}
 
 	/**
 	 * The serial number (hex) of the certificate in the app's
 	 * `appinfo/signature.json`, or null when there is none to read.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function certificateSerial(string $appId): ?string {
 		try {

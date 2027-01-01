@@ -15,7 +15,7 @@ namespace OCA\Versioniq\Service\Release;
  * into one language, read from the given source or the app's default one
  * (releases-notes-reach D3).
  *
- * @spec openspec/changes/releases-notes-reach/tasks.md
+ * @spec openspec/changes/archive/2026-11-24-releases-notes-reach/tasks.md
  */
 final class NotesTranslationRequest {
 	/**

@@ -18,7 +18,7 @@ use UnexpectedValueException;
  * enough to walk a certificate revocation list: no decoding of the content
  * beyond what {@see CrlDocument} asks for.
  *
- * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+ * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
  */
 final class DerElement {
 	public const TAG_INTEGER = 0x02;
@@ -71,7 +71,7 @@ final class DerElement {
 	 * The element that starts at $offset of $der.
 	 *
 	 * @throws UnexpectedValueException when the bytes are not a whole DER element
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public static function at(string $der, int $offset = 0): self {
 		return new self($der, $offset);
@@ -80,7 +80,7 @@ final class DerElement {
 	/**
 	 * The content bytes.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function content(): string {
 		return substr($this->der, $this->contentOffset, $this->end - $this->contentOffset);
@@ -89,7 +89,7 @@ final class DerElement {
 	/**
 	 * The whole element, tag and length included.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function encoded(): string {
 		return substr($this->der, $this->offset, $this->end - $this->offset);
@@ -100,7 +100,7 @@ final class DerElement {
 	 *
 	 * @return list<self>
 	 * @throws UnexpectedValueException when the content is not a run of whole elements
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function children(): array {
 		$children = [];
@@ -121,7 +121,7 @@ final class DerElement {
 	 * The child at $index, required to carry $tag.
 	 *
 	 * @throws UnexpectedValueException when there is no such child
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function child(int $index, int $tag): self {
 		$child = $this->children()[$index] ?? null;
@@ -136,7 +136,7 @@ final class DerElement {
 	 * An INTEGER's value as upper-case hex without leading zeros, the form
 	 * serial numbers and CRL numbers are compared in.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public function integerHex(): string {
 		return self::normalHex(bin2hex($this->content()));
@@ -145,7 +145,7 @@ final class DerElement {
 	/**
 	 * Hex as upper case without leading zeros; '0' for zero.
 	 *
-	 * @spec openspec/changes/safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
+	 * @spec openspec/changes/archive/2026-11-20-safety-withdrawn-and-revoked/specs/withdrawn-and-revoked/spec.md#requirement-installed-apps-are-rechecked-against-a-current-revocation-list
 	 */
 	public static function normalHex(string $hex): string {
 		$trimmed = ltrim(strtoupper($hex), '0');

@@ -4,7 +4,7 @@
 // connection registry (adopt-connection-registry, hydra connection-registry
 // D8 and D9). Integriq works out every status; this panel only shows it.
 //
-// @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+// @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
 import type { ConnectionRow } from '../utils/connectionRegistry.ts'
 
 import { t } from '@nextcloud/l10n'
@@ -31,7 +31,7 @@ const translate = (source: string): string => t('versioniq', source)
 /**
  * Loads this app's connection rows from integriq's registry.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
  */
 async function loadConnections (): Promise<void> {
 	isLoading.value = true
@@ -90,7 +90,7 @@ function formatChecked (value: unknown): string {
  * Opens integriq's Connections overview on the link-a-source dialog. A plain
  * navigation, because the overview is another app's page.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-003-an-admin-reads-the-connections-on-an-integrations-tab
  */
 function addIntegration (): void {
 	window.location.assign(apiUrl(INTEGRIQ_CONNECTIONS_PATH))

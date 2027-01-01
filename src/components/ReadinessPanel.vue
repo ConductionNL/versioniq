@@ -12,7 +12,7 @@ import { ocsGet, ocsWrite } from '../ocs.ts'
  * page queues it and shows the last stored report with its time and targets,
  * grouped by verdict (inventory-upgrade-readiness D5).
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  */
 type Verdict = 'blocked' | 'updateFirst' | 'unknown' | 'ready' | 'shipped'
 
@@ -104,7 +104,7 @@ const checkedLabel = computed(() => {
 /**
  * Reads the last stored report and fills the targets with their defaults.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  */
 async function load (): Promise<void> {
 	loading.value = true
@@ -129,7 +129,7 @@ async function load (): Promise<void> {
 /**
  * Queues a check against the two targets; the job stores the report.
  *
- * @spec openspec/changes/inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
+ * @spec openspec/changes/archive/2026-11-20-inventory-upgrade-readiness/specs/upgrade-readiness/spec.md#requirement-an-admin-checks-every-installed-app-against-a-target-server-major-and-php-version
  */
 async function check (): Promise<void> {
 	checking.value = true

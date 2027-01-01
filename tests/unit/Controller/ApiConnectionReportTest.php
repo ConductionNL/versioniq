@@ -55,7 +55,7 @@ use RuntimeException;
  * again, in the order hydra#674 needs, and never changes the response. The
  * report service is the real one behind a recording dispatcher.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
+ * @spec openspec/changes/archive/2026-11-17-adopt-connection-registry/specs/admin-integrations/spec.md#requirement-req-versioniq-conn-002-versioniq-reports-what-a-real-request-met
  */
 final class ApiConnectionReportTest extends TestCase {
 	use BuildsByParameterName;

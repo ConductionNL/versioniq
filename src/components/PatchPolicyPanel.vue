@@ -12,7 +12,7 @@ import { ocsGet, ocsWrite } from '../ocs.ts'
  * kind of update automatic or by hand, a free text statement, and the policy
  * as the sentences the server renders, with a text download of those lines.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 type SecurityRow = { deadlineDays: number | null, handling: string }
 type Policy = {
@@ -49,7 +49,7 @@ const notice = ref('')
 
 /**
  * @param data The patch policy from the server.
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function fill (data: PatchPolicyView): void {
 	view.value = data
@@ -64,7 +64,7 @@ function fill (data: PatchPolicyView): void {
 /**
  * The body PUT /api/patch-policy receives: an empty deadline is none.
  *
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function payload (): Record<string, unknown> {
 	return {
@@ -79,7 +79,7 @@ function payload (): Record<string, unknown> {
 
 /**
  * @param severity The advisory severity.
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function severityLabel (severity: string): string {
 	return {
@@ -93,7 +93,7 @@ function severityLabel (severity: string): string {
 
 /**
  * @param handling How a security fix is handled.
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function securityHandlingLabel (handling: string): string {
 	return {
@@ -105,7 +105,7 @@ function securityHandlingLabel (handling: string): string {
 
 /**
  * @param kind The regular kind of update.
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function kindLabel (kind: string): string {
 	return {
@@ -117,7 +117,7 @@ function kindLabel (kind: string): string {
 
 /**
  * @param handling How a regular update is handled.
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function regularHandlingLabel (handling: string): string {
 	return {
@@ -131,14 +131,14 @@ function regularHandlingLabel (handling: string): string {
  * the page shows, one per line.
  *
  * @param lines The statement lines.
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function statementText (lines: string[]): string {
 	return lines.join('\n') + '\n'
 }
 
 /**
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 function download (): void {
 	if (!view.value) {
@@ -153,7 +153,7 @@ function download (): void {
 }
 
 /**
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 async function load (): Promise<void> {
 	error.value = ''
@@ -170,7 +170,7 @@ async function load (): Promise<void> {
 }
 
 /**
- * @spec openspec/changes/autoupdate-security-first/specs/auto-update-policies/spec.md
+ * @spec openspec/changes/archive/2026-11-24-autoupdate-security-first/specs/auto-update-policies/spec.md
  */
 async function save (): Promise<void> {
 	saving.value = true

@@ -11,15 +11,16 @@ namespace OCA\Versioniq\Tests\Unit\Service\Advisory;
 
 use OCA\Versioniq\Service\Advisory\AdvisoryService;
 use OCA\Versioniq\Service\Advisory\ComplianceStatus;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * advisories-per-app-detail D4: one patch compliance status for the instance.
  *
- * @spec openspec/changes/advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
- * @covers \OCA\Versioniq\Service\Advisory\ComplianceStatus
- * @covers \OCA\Versioniq\Service\Advisory\AdvisorySeverity
+ * @spec openspec/changes/archive/2026-11-24-advisories-per-app-detail/specs/security-advisory-correlation/spec.md#requirement-the-instance-has-one-patch-compliance-status
  */
+#[CoversClass(\OCA\Versioniq\Service\Advisory\ComplianceStatus::class)]
+#[CoversClass(\OCA\Versioniq\Service\Advisory\AdvisorySeverity::class)]
 final class ComplianceStatusTest extends TestCase {
 	private const CHECKED = 1_790_000_000;
 	private const INTERVAL = 6;
