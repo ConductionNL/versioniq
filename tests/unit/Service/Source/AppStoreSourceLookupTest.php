@@ -79,6 +79,41 @@ final class AppStoreSourceLookupTest extends TestCase {
 		]);
 	}
 
+	/**
+	 * A source whose catalogue answers the given raw body on every page and
+	 * whose app manager cannot list the enabled apps.
+	 */
+	private function sourceAnsweringRaw(string $body): AppStoreSource {
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getBody')->willReturn($body);
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturn($response);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => $key === 'version' ? '30.0.4.1' : $default,
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default,
+		);
+		$l10nFactory = $this->createMock(IFactory::class);
+		$l10nFactory->method('findLanguage')->willReturn('en');
+		$appManager = $this->createMock(\OCP\App\IAppManager::class);
+		$appManager->method('getEnabledApps')->willThrowException(new \RuntimeException('apps unavailable'));
+
+		return $this->buildByName(AppStoreSource::class, [
+			'clientService' => $clientService,
+			'config' => $config,
+			'appConfig' => $appConfig,
+			'l10nFactory' => $l10nFactory,
+			'appManager' => $appManager,
+		]);
+	}
+
 	public function testKindsNameTheAppStoreAndTheSignedInstaller(): void {
 		$source = $this->source([]);
 
@@ -182,6 +217,22 @@ final class AppStoreSourceLookupTest extends TestCase {
 			$source->listVersions('mail', SourceBinding::appStore()),
 		);
 		$this->assertSame(['advisories' => [], 'error' => null], $source->listAdvisories('mail', SourceBinding::appStore()));
+		$this->assertNull($source->resolveRelease('mail', '4.0.0', SourceBinding::appStore()));
+	}
+
+	/**
+	 * A catalogue that arrives as a list cut off halfway is not readable: the
+	 * lookup reports no listing instead of throwing, and a failing list of
+	 * enabled apps only narrows what is cached to the asked-for app.
+	 */
+	public function testAnUnreadableCatalogueListReadsAsAnUnlistedApp(): void {
+		$source = $this->sourceAnsweringRaw('[{"id": "mail", "releases": [');
+
+		$versions = $source->listVersions('mail', SourceBinding::appStore());
+
+		$this->assertSame([], $versions['versions']);
+		$this->assertIsString($versions['error']);
+		$this->assertNotSame('', $versions['error']);
 		$this->assertNull($source->resolveRelease('mail', '4.0.0', SourceBinding::appStore()));
 	}
 }
