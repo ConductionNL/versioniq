@@ -558,6 +558,9 @@ An admin MUST be able to upload a `.tar.gz` app archive and see its app id, vers
 
 #### Scenario: An unsigned upload is refused by default
 
+@e2e exclude covered by tests/unit/Service/InstallerServiceUploadTest.php::testAnUnsignedUploadIsRefusedWhileTheSettingIsOff (phpunit): the refusal is 403 and names the Allow unsigned uploads setting, and neither installer is called
+
+
 - **GIVEN** unsigned uploads are off, and the uploaded archive is not a version the App Store signs
 - **WHEN** the admin clicks Install
 - **THEN** the install MUST be refused with a message that names the setting

@@ -755,6 +755,9 @@ Every forge version entry MUST carry `downloads`: the download count of the rele
 
 #### Scenario: A non-admin cannot read outcomes
 
+@e2e exclude covered by tests/unit/Controller/ApiTest.php::testAppOutcomesForbiddenForNonAdmin (phpunit)
+
+
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/app/openregister/outcomes`
 - **THEN** the response MUST be 403 and carry no counts
@@ -779,6 +782,9 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 - **THEN** 3.0.0 MUST read "Needs a newer Nextcloud; cannot be forced" and MUST NOT offer "Install anyway"
 
 #### Scenario: A failed forced install leaves no override behind
+
+@e2e exclude covered by tests/unit/Service/InstallerForceIncompatibleTest.php::testAFailedForcedInstallRemovesTheEntryItAdded (phpunit): the override added for the install is removed again when the installer fails; the checksum failure itself is simulated by a failing installer
+
 
 - **GIVEN** `hermiq` is not in `app_install_overwrite`
 - **WHEN** a forced install of 1.4.0 fails its checksum
