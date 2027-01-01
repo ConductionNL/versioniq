@@ -33,6 +33,8 @@ An admin MUST be able to add, edit and remove up to 10 verdict checks on the Set
 
 #### Scenario: A CI verdict blocks an untested version
 
+@e2e tests/e2e/version-management.spec.ts
+
 - **GIVEN** a verdict check "Staging tests" with address `https://ci.example.org/verdict/{appId}/{version}`, and the CI server answers 404 for `openregister` 2.4.0
 - **WHEN** admin `alice` runs a dry run of 2.4.0
 - **THEN** the result MUST list "Staging tests" as failed with status 404
@@ -47,6 +49,8 @@ An admin MUST be able to add, edit and remove up to 10 verdict checks on the Set
 - **AND** a non-zero exit of the script MUST make the command exit 12
 
 #### Scenario: A command check cannot be added from the page
+
+@e2e tests/e2e/free-instance.spec.ts
 
 - **GIVEN** an admin on the Settings tab
 - **WHEN** they look at the checks section
