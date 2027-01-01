@@ -15,6 +15,7 @@ use OCA\Versioniq\Service\Source\CatalogueCache;
 use OCA\Versioniq\Tests\Unit\Support\FakesAppData;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
+use OCP\Files\SimpleFS\ISimpleFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -104,5 +105,25 @@ final class CatalogueCacheTest extends TestCase {
 		$this->assertSame(['id' => 'notes'], $cache->read('notes')['payload'] ?? null);
 		$this->assertSame(['notes' => true], $cache->readIndex()['ids'] ?? null);
 		$this->assertSame(0, $cache->clear());
+	}
+
+	public function testAWriteReplacesTheFileOfAnAppThatIsAlreadyCached(): void {
+		$files = [];
+		$this->memoryCatalogueCache($files)->write('notes', ['id' => 'notes', 'version' => '1.0.0']);
+		$this->memoryCatalogueCache($files)->write('notes', ['id' => 'notes', 'version' => '2.0.0']);
+
+		$this->assertSame(['app-notes.json'], array_keys($files));
+		$read = $this->memoryCatalogueCache($files)->read('notes');
+		$this->assertSame(['id' => 'notes', 'version' => '2.0.0'], $read['payload'] ?? null);
+	}
+
+	public function testAFolderThatCannotBeListedClearsNothing(): void {
+		$folder = $this->createMock(ISimpleFolder::class);
+		$folder->method('getDirectoryListing')->willThrowException(new RuntimeException('storage offline'));
+		$appData = $this->createMock(IAppData::class);
+		$appData->method('getFolder')->willReturn($folder);
+
+		$this->assertSame(0, (new CatalogueCache($appData))->clear());
+		$this->assertSame(0, (new CatalogueCache($appData))->clear('notes'));
 	}
 }
