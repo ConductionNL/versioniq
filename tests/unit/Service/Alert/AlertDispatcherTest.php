@@ -57,7 +57,7 @@ final class AlertDispatcherTest extends TestCase {
 
 	public function testEachTargetOfTheKindGetsOneDeliveryJobWithTheSameAlert(): void {
 		$this->targets->expects($this->once())->method('idsFor')->with('security')->willReturn([3, 9]);
-		$this->text->method('english')->with('pinned_to_vulnerable', ['app' => 'mail'])->willReturn('Mail is pinned to a vulnerable version');
+		$this->text->expects($this->atLeastOnce())->method('english')->with('pinned_to_vulnerable', ['app' => 'mail'])->willReturn('Mail is pinned to a vulnerable version');
 		$alert  = [
 			'kind' => 'security',
 			'subject' => 'pinned_to_vulnerable',

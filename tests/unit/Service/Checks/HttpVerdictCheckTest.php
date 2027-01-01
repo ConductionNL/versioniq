@@ -51,7 +51,7 @@ final class HttpVerdictCheckTest extends TestCase {
 	}
 
 	private function allowLocal(bool $allow): void {
-		$this->config->method('getSystemValueBool')->with('allow_local_remote_servers', false)->willReturn($allow);
+		$this->config->expects($this->atLeastOnce())->method('getSystemValueBool')->with('allow_local_remote_servers', false)->willReturn($allow);
 	}
 
 	private function clientAnswering(int $status, ?callable $inspect = null): void {
@@ -133,7 +133,7 @@ final class HttpVerdictCheckTest extends TestCase {
 
 	public function testTheDecryptedTokenGoesOutAsABearerHeaderOverHttpsOnly(): void {
 		$this->allowLocal(false);
-		$this->crypto->method('decrypt')->with('encrypted')->willReturn('s3cret');
+		$this->crypto->expects($this->atLeastOnce())->method('decrypt')->with('encrypted')->willReturn('s3cret');
 		$seen = null;
 		$this->clientAnswering(200, function (string $url, array $options) use (&$seen): void {
 			$seen = $options;
