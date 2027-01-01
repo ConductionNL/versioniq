@@ -300,7 +300,11 @@ final class InstallVersionTest extends TestCase {
 
 	/**
 	 * The force flag reaches the installer as `forceIncompatible` and a
-	 * success exits 0 (install-force-incompatible, CLI).
+	 * success exits 0 (install-force-incompatible, CLI). The command side of
+	 * the scenario only: that `app_install_overwrite` gains the app is the
+	 * installer's job and is not asserted here.
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md#scenario-a-provisioning-script-forces-a-known-good-app
 	 */
 	public function testForceIncompatibleReachesTheInstallerAndExitsZero(): void {
 		$installer = $this->createMock(InstallerService::class);
@@ -319,7 +323,11 @@ final class InstallVersionTest extends TestCase {
 
 	/**
 	 * Without the flag the request does not force, and an incompatible
-	 * version keeps exiting 7.
+	 * version keeps exiting 7. The command side of the scenario only: that
+	 * `app_install_overwrite` stays unchanged is the installer's job and is
+	 * not asserted here.
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md#scenario-without-the-flag-nothing-changes
 	 */
 	public function testWithoutTheFlagNothingIsForcedAndIncompatibleExitsSeven(): void {
 		$installer = $this->createMock(InstallerService::class);
