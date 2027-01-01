@@ -67,7 +67,7 @@ final class AppConfigJsonRecordsTest extends TestCase {
 	}
 
 	public function testAMissingRecordReadsAsNullWithoutALogLine(): void {
-		$this->config->method('getValueString')->with('versioniq', 'rec.mail', '')->willReturn('');
+		$this->config->expects($this->atLeastOnce())->method('getValueString')->with('versioniq', 'rec.mail', '')->willReturn('');
 		$this->logger->expects($this->never())->method('warning');
 
 		$this->assertNull($this->records()->read('mail'));
@@ -110,7 +110,7 @@ final class AppConfigJsonRecordsTest extends TestCase {
 	}
 
 	public function testEveryValidRecordIsListedByAppIdAndTheRestLeftOut(): void {
-		$this->config->method('getAllValues')->with('versioniq', 'rec.')->willReturn([
+		$this->config->expects($this->atLeastOnce())->method('getAllValues')->with('versioniq', 'rec.')->willReturn([
 			'rec.mail' => '{"name":"Mail"}',
 			'rec.deck' => '{"name":"Deck"}',
 			'rec.' => '{"name":"No app"}',
