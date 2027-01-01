@@ -528,8 +528,12 @@ class ChildProcessFinalizer {
 
 	/**
 	 * The PHP CLI binary for the child, or null when none can be started.
+	 *
+	 * Protected so a test can stand in for a host without a PHP CLI binary.
+	 *
+	 * @spec openspec/specs/version-management/spec.md
 	 */
-	private function phpBinary(): ?string {
+	protected function phpBinary(): ?string {
 		if (!function_exists('proc_open')) {
 			return null;
 		}

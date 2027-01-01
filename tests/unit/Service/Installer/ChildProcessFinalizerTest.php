@@ -341,6 +341,42 @@ final class ChildProcessFinalizerTest extends TestCase {
 			->run('/apps/openregister', ['id' => 'openregister'], 'yes', 'appstore'));
 	}
 
+	/**
+	 * A finalizer on a host where no PHP CLI binary can be found.
+	 */
+	private function finalizerWithoutPhpBinary(string $installedVersion): ChildProcessFinalizer {
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'installed_version' ? $installedVersion : $default
+		);
+
+		return new class($this->createMock(IBinaryFinder::class), $this->serverAccess(), $this->logger, $this->tempManager()) extends ChildProcessFinalizer {
+			protected function phpBinary(): ?string {
+				return null;
+			}
+		};
+	}
+
+	public function testAnUpdateStaysInProcessWithAWarningWhenNoPhpBinaryIsFound(): void {
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('no PHP CLI binary or proc_open available'),
+			$this->equalTo(['app' => 'openregister'])
+		);
+
+		$this->assertFalse($this->finalizerWithoutPhpBinary('2.1.41')->applies(['id' => 'openregister']));
+	}
+
+	public function testRunReturnsNullWithAWarningAndStartsNoChildWhenNoPhpBinaryIsFound(): void {
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('no PHP CLI binary for the finalize child'),
+			$this->equalTo(['app' => 'openregister'])
+		);
+		$this->appConfig->expects($this->never())->method('clearCache');
+		$this->appManager->expects($this->never())->method('clearAppsCache');
+		$this->config->expects($this->never())->method('setSystemValues');
+
+		$this->assertNull($this->finalizerWithoutPhpBinary('2.1.41')->run('/apps/openregister', ['id' => 'openregister'], 'yes', 'appstore'));
+	}
+
 	public function testRunReturnsNullWhenNoChildCanBeStarted(): void {
 		self::writeConfigFile($this->configDir . 'config.php', self::baseConfig());
 		$finalizer = new class($this->createMock(IBinaryFinder::class), $this->serverAccess(), $this->logger, $this->tempManager()) extends ChildProcessFinalizer {
