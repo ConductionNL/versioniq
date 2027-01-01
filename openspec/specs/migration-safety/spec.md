@@ -166,11 +166,15 @@ The last-known-good record MUST keep the version that ran before the last succes
 
 #### Scenario: An admin undoes an update made through Versioniq
 
+@e2e tests/e2e/rollback-card.spec.ts
+
 - **GIVEN** Dossiq ran 0.4.44 and an admin updated it to 0.4.48 through Versioniq
 - **WHEN** the admin opens the Apps tab
 - **THEN** the Dossiq card MUST offer "Roll back to 0.4.44"
 
 #### Scenario: Two rollback targets
+
+@e2e tests/e2e/rollback-card.spec.ts
 
 - **GIVEN** the last good version of Dossiq is 0.4.46, `previous` is 0.4.44 and 0.4.48 was put in place outside Versioniq
 - **WHEN** the admin opens the Apps tab
@@ -181,6 +185,9 @@ The last-known-good record MUST keep the version that ran before the last succes
 Before a real install replaces an app, Versioniq MUST keep a backup of the old app folder and of the database tables the app's own migrations created. The backup MUST be kept for the number of days set in `backup.keep_days` (default 14) and then removed. The install result MUST say that a backup was made, its size and until when it is kept. With `backup.keep_days` set to 0 no backup is made and the result MUST say so.
 
 #### Scenario: The install result names the backup
+
+@e2e exclude covered by tests/unit/Service/Installer/InstallBackupTest.php::testABackupDumpsTheAppsTablesAndNamesSizeAndKeepDate (phpunit): with keep_days 14 the result carries made, the size and the keep date; the wording on the install result panel is not run
+
 
 - **GIVEN** `backup.keep_days` is 14
 - **WHEN** an admin updates Dossiq on 1 October
@@ -270,6 +277,8 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An admin sees a large table change before the upgrade
 
+@e2e tests/e2e/version-management.spec.ts
+
 - **GIVEN** `openregister` 2.3.0 is installed, 2.4.0 ships a step declaring an added index on `openregister_objects`, and that table holds 4,200,000 rows
 - **WHEN** admin `alice` selects 2.4.0 and picks "Preview database changes"
 - **THEN** the panel MUST list that step with "adds an index" on `openregister_objects`, 4,200,000 rows, and "may take long; plan a maintenance window"
@@ -285,11 +294,16 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An upgrade without schema steps
 
+@e2e tests/e2e/version-management.spec.ts
+
 - **GIVEN** 2.3.1 ships the same migration steps as 2.3.0
 - **WHEN** alice previews the upgrade to 2.3.1
 - **THEN** the panel MUST say there are no database changes, and list any repair steps
 
 #### Scenario: A script reads the preview
+
+@e2e exclude covered by tests/unit/Command/InstallVersionTest.php::testTheJsonOutputCarriesTheMigrationPreview (phpunit)
+
 
 - **WHEN** an admin runs `occ versioniq:install openregister 2.4.0 --dry-run --json`
 - **THEN** stdout MUST carry `migrationPreview` with the steps, their tables and size classes

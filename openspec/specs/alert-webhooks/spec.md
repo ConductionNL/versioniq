@@ -29,6 +29,8 @@ An admin MUST be able to add, edit, remove and test webhook targets, each with a
 
 #### Scenario: An http address is refused
 
+@e2e exclude covered by tests/unit/Controller/AlertWebhookRoutesTest.php::testAnHttpAddressAndOtherBadFieldsAre400AndNothingIsStored (phpunit: an http:// address answers 400 when a target is created and when one is edited, and nothing is stored or audited)
+
 - **WHEN** alice adds a target with an `http://` address
 - **THEN** the response MUST be 400 and no target MUST be stored
 
@@ -55,6 +57,8 @@ Every alert Versioniq raises as a notification, for security advisories, automat
 - **AND** after three failed attempts per alert the target MUST show the last error
 
 #### Scenario: A webhook target receives a new release alert
+
+@e2e tests/e2e/alerts.spec.ts
 
 - GIVEN a webhook target subscribed to new releases
 - WHEN Versioniq sees a new release of an installed app

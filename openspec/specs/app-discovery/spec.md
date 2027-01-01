@@ -264,6 +264,8 @@ Every Discover hit and every app card MUST name the app's publisher: the App Sto
 
 #### Scenario: An admin tells two whiteboard apps apart
 
+@e2e tests/e2e/discovery-publisher.spec.ts
+
 - **GIVEN** the App Store lists `whiteboard` by Nextcloud GmbH, marked featured, and `white-board` by another author
 - **WHEN** an admin searches Discover for "whiteboard"
 - **THEN** the `whiteboard` hit MUST show "Nextcloud GmbH" and "Featured in the App Store"
