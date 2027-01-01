@@ -50,8 +50,6 @@ An admin MUST be able to add, edit and remove up to 10 verdict checks on the Set
 
 #### Scenario: A command check cannot be added from the page
 
-@e2e exclude covered in part by tests/unit/Service/Checks/CheckStoreTest.php::testCommandChecksAreReadFromConfigPhp (phpunit): command checks are read from config.php only. Not asserted: the read-only listing and its note on the Settings page
-
 - **GIVEN** an admin on the Settings tab
 - **WHEN** they look at the checks section
 - **THEN** command checks MUST be listed read-only with a note that they are set in `config.php`
