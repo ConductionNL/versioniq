@@ -567,6 +567,8 @@ An admin MUST be able to record on the Settings tab, through `PUT /api/patch-pol
 
 #### Scenario: A critical fix does not wait for its kind's day
 
+@e2e exclude covered by tests/unit/BackgroundJob/AutoUpdateJobPatchPolicyTest.php::testACriticalFixDoesNotWaitForItsKindsDay (phpunit: with minor updates not due today, the job installs openregister 2.4.0 and nothing else)
+
 - **GIVEN** critical fixes are set to `next_window`, minor updates do not run today, and `openregister` on level `minor` is affected by a critical advisory fixed in 2.4.0
 - **WHEN** the job runs inside the window today
 - **THEN** it MUST install 2.4.0 before any other update in that run
