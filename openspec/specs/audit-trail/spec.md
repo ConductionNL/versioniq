@@ -292,6 +292,8 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: Versioniq's own install is not counted twice
 
+@e2e tests/e2e/audit-origin.spec.ts
+
 - **WHEN** an admin installs `openregister` 2.4.0 through Versioniq
 - **THEN** the History tab MUST show the `install` entry only, and no `external_update` entry for it
 

@@ -550,6 +550,8 @@ An admin MUST be able to upload a `.tar.gz` app archive and see its app id, vers
 
 #### Scenario: An admin installs a supplier build
 
+@e2e tests/e2e/upload.spec.ts
+
 - **GIVEN** unsigned uploads are on, and the admin has `hermiq-1.4.1.tar.gz` from the supplier with a known SHA-256
 - **WHEN** the admin opens `hermiq`, picks "Install from a file", uploads the archive, pastes the SHA-256 and clicks Install
 - **THEN** `hermiq` 1.4.1 MUST be installed

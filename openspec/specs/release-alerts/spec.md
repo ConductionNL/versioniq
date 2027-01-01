@@ -77,6 +77,8 @@ An admin MUST be able to follow an app that is not installed, with its source, f
 
 #### Scenario: A feed reader signs in with an app password
 
+@e2e tests/e2e/alerts.spec.ts
+
 - **GIVEN** alice created an app password and the log holds `hermiq` 1.5.0
 - **WHEN** her feed reader requests the feed with Basic authentication
 - **THEN** the response MUST be `application/rss+xml` with an item titled "hermiq 1.5.0"

@@ -45,6 +45,8 @@ The system MUST display all currently installed Nextcloud apps with their name, 
 
 #### Scenario: One-click enable through Nextcloud's own endpoint
 
+@e2e tests/e2e/version-management-ui.spec.ts
+
 - GIVEN `calendar` is installed and disabled, or was just installed and Nextcloud has not enabled it
 - WHEN the admin clicks Enable on its card or in the install result, and enters their password
 - THEN the page MUST call Nextcloud's own `POST /ocs/v2.php/cloud/apps/calendar` (provisioning API, admin-only) with the password as the Basic credentials its strict password confirmation requires
@@ -651,6 +653,8 @@ A card whose app has a newer version this server can run MUST offer "Update to {
 
 #### Scenario: An admin updates one app from its card
 
+@e2e tests/e2e/version-management-ui.spec.ts
+
 - **GIVEN** `openregister` 2.3.0 is installed and the last sweep recorded 2.4.1 as the newest version this server can run
 - **WHEN** an admin clicks "Update to 2.4.1" on the card and confirms
 - **THEN** `openregister` 2.4.1 MUST be installed through the install endpoint
@@ -708,6 +712,8 @@ When an app that was enabled is found disabled while its own version or the serv
 Each listed version MUST carry, next to `serverCompatible`, whether it runs on the PHP version this server runs (`phpCompatible`: true, false, or null when the source gives no range). The App Store release's `phpVersionSpec` and a forge release's `info.xml` PHP range MUST both feed it. The version picker MUST show a version that does not run on this PHP as such, before the admin installs it.
 
 #### Scenario: An admin sees a PHP mismatch before installing
+
+@e2e tests/e2e/version-management-ui.spec.ts
 
 - **GIVEN** the server runs PHP 8.1 and `openregister` 3.0.0 declares PHP 8.2 or higher
 - **WHEN** an admin opens the `openregister` version list
@@ -776,6 +782,8 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 - **AND** the card MUST read "Forced to run on Nextcloud 33. Lifted at the next major upgrade."
 
 #### Scenario: A version that needs a newer server cannot be forced
+
+@e2e tests/e2e/version-management-ui.spec.ts
 
 - **GIVEN** the server runs Nextcloud 32.0.5 and `openregister` 3.0.0 declares `min-version="33"`
 - **WHEN** alice opens its version list
