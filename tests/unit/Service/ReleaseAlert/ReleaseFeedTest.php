@@ -30,7 +30,7 @@ final class ReleaseFeedTest extends TestCase {
 		$log = $this->createMock(ReleaseEventLog::class);
 		$log->method('all')->willReturn($events);
 		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('linkToRouteAbsolute')
+		$urls->expects($this->atLeastOnce())->method('linkToRouteAbsolute')
 			->with('settings.AdminSettings.index', ['section' => 'versioniq'])
 			->willReturn('https://cloud.example/settings/admin/versioniq');
 

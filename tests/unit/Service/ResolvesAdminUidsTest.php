@@ -51,7 +51,7 @@ final class ResolvesAdminUidsTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn([$this->user('root'), $this->user('alice')]);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('get')->with('admin')->willReturn($group);
+		$groupManager->expects($this->atLeastOnce())->method('get')->with('admin')->willReturn($group);
 
 		self::assertSame(['root', 'alice'], $this->resolver($groupManager)->uids());
 	}
@@ -67,7 +67,7 @@ final class ResolvesAdminUidsTest extends TestCase {
 
 	public function testAMissingAdminGroupGivesNoUids(): void {
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('get')->with('admin')->willReturn(null);
+		$groupManager->expects($this->atLeastOnce())->method('get')->with('admin')->willReturn(null);
 
 		self::assertSame([], $this->resolver($groupManager)->uids());
 	}

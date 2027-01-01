@@ -131,7 +131,7 @@ final class InstallFinalizerTest extends TestCase {
 	}
 
 	public function testAppTypesAreStoredCommaJoinedAndNonScalarsDropped(): void {
-		$this->appManager->method('getAppInfo')->with('myapp')->willReturn(['types' => ['filesystem', 'prelogin', ['nested']]]);
+		$this->appManager->expects($this->atLeastOnce())->method('getAppInfo')->with('myapp')->willReturn(['types' => ['filesystem', 'prelogin', ['nested']]]);
 		$this->config->expects($this->once())->method('setAppValue')->with('myapp', 'types', 'filesystem,prelogin');
 
 		$this->call('persistAppTypes', 'myapp');
@@ -151,7 +151,7 @@ final class InstallFinalizerTest extends TestCase {
 		});
 		$this->appManager->method('getAppInfo')->willReturn(null);
 		$this->appManager->expects($this->once())->method('clearAppsCache');
-		$this->lkgStore->method('get')->with('myapp')->willReturn(null);
+		$this->lkgStore->expects($this->atLeastOnce())->method('get')->with('myapp')->willReturn(null);
 		$this->timeFactory->method('getDateTime')->willReturn(new \DateTime('2026-12-01T10:00:00+00:00'));
 
 		$stored = null;
