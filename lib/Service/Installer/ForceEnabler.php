@@ -70,17 +70,36 @@ class ForceEnabler {
 	 * installed, disabled, not shipped with the server, and kept out by its
 	 * maximum only.
 	 *
+	 * @return array{statusCode: int, payload: array<string, mixed>}|null
+	 */
+	private function refusal(string $appId): ?array {
+		return $this->manageabilityRefusal($appId) ?? $this->stateRefusal($appId);
+	}
+
+	/**
+	 * Why the app is not one Versioniq may manage at all: unknown or shipped with the server.
+	 *
 	 * @psalm-suppress DeprecatedMethod isInstalled() is the check the refusal tests pin; its replacement isEnabledForAnyone() is already the next check.
 	 *
 	 * @return array{statusCode: int, payload: array<string, mixed>}|null
 	 */
-	private function refusal(string $appId): ?array {
+	private function manageabilityRefusal(string $appId): ?array {
 		if (!AppIdFormat::isValid($appId) || !$this->appManager->isInstalled($appId)) {
 			return self::answer(Http::STATUS_NOT_FOUND, ['appId' => $appId, 'message' => 'This app is not installed.']);
 		}
 		if ($this->appManager->isShipped($appId)) {
 			return self::answer(Http::STATUS_FORBIDDEN, ['appId' => $appId, 'message' => 'This core app cannot be managed from Versioniq.']);
 		}
+
+		return null;
+	}
+
+	/**
+	 * Why the app's state rules out forcing it on: already enabled, or kept out by more than its maximum.
+	 *
+	 * @return array{statusCode: int, payload: array<string, mixed>}|null
+	 */
+	private function stateRefusal(string $appId): ?array {
 		if ($this->appManager->isEnabledForAnyone($appId)) {
 			return self::answer(Http::STATUS_CONFLICT, ['appId' => $appId, 'message' => 'This app is already enabled.']);
 		}
