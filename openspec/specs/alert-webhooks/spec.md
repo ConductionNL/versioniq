@@ -29,6 +29,7 @@ An admin MUST be able to add, edit, remove and test webhook targets, each with a
 
 #### Scenario: An http address is refused
 
+
 - **WHEN** alice adds a target with an `http://` address
 - **THEN** the response MUST be 400 and no target MUST be stored
 
