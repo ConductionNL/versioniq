@@ -166,11 +166,15 @@ The last-known-good record MUST keep the version that ran before the last succes
 
 #### Scenario: An admin undoes an update made through Versioniq
 
+@e2e tests/e2e/rollback-card.spec.ts
+
 - **GIVEN** Dossiq ran 0.4.44 and an admin updated it to 0.4.48 through Versioniq
 - **WHEN** the admin opens the Apps tab
 - **THEN** the Dossiq card MUST offer "Roll back to 0.4.44"
 
 #### Scenario: Two rollback targets
+
+@e2e tests/e2e/rollback-card.spec.ts
 
 - **GIVEN** the last good version of Dossiq is 0.4.46, `previous` is 0.4.44 and 0.4.48 was put in place outside Versioniq
 - **WHEN** the admin opens the Apps tab
@@ -273,6 +277,7 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An admin sees a large table change before the upgrade
 
+@e2e tests/e2e/version-management.spec.ts
 
 - **GIVEN** `openregister` 2.3.0 is installed, 2.4.0 ships a step declaring an added index on `openregister_objects`, and that table holds 4,200,000 rows
 - **WHEN** admin `alice` selects 2.4.0 and picks "Preview database changes"
@@ -289,6 +294,7 @@ For an upgrade, a dry run MUST list the target's migration steps that Nextcloud 
 
 #### Scenario: An upgrade without schema steps
 
+@e2e tests/e2e/version-management.spec.ts
 
 - **GIVEN** 2.3.1 ships the same migration steps as 2.3.0
 - **WHEN** alice previews the upgrade to 2.3.1

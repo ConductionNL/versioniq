@@ -58,6 +58,8 @@ Every alert Versioniq raises as a notification, for security advisories, automat
 
 #### Scenario: A webhook target receives a new release alert
 
+@e2e tests/e2e/alerts.spec.ts
+
 - GIVEN a webhook target subscribed to new releases
 - WHEN Versioniq sees a new release of an installed app
 - THEN the target receives a `new_release` delivery for that app
