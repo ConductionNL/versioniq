@@ -18,6 +18,11 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Versioniq\Service\Pin\PinDrift
  */
 final class PinDriftTest extends TestCase {
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-detection-mvp
+	 *
+	 * @return void
+	 */
 	public function testItKeepsTheVersionItDriftedToAndWhenItWasSeen(): void {
 		$drift = new PinDrift('31.0.2', '2026-12-28T21:00:00+00:00');
 
@@ -25,6 +30,11 @@ final class PinDriftTest extends TestCase {
 		$this->assertSame('2026-12-28T21:00:00+00:00', $drift->observedAt);
 	}
 
+	/**
+	 * @spec openspec/specs/version-pinning/spec.md#requirement-drift-detection-mvp
+	 *
+	 * @return void
+	 */
 	public function testTwoDriftsOfTheSameAppKeepTheirOwnObservations(): void {
 		$first = new PinDrift('1.2.0', '2026-12-01T08:00:00+00:00');
 		$second = new PinDrift('1.3.0', '2026-12-02T08:00:00+00:00');

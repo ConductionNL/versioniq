@@ -45,8 +45,6 @@ The system MUST display all currently installed Nextcloud apps with their name, 
 
 #### Scenario: One-click enable through Nextcloud's own endpoint
 
-@e2e exclude covered by src/App.appList.spec.ts::"enables with the password as Basic credentials of the current user, then reloads the app list" and "keeps the dialog open with the refusal when enabling fails", and src/utils/enableApp.spec.ts::"enables through Nextcloud's own OCS apps endpoint with the password it requires" (vitest); tests/e2e/version-management-ui.spec.ts drives the click and asserts the POST request
-
 - GIVEN `calendar` is installed and disabled, or was just installed and Nextcloud has not enabled it
 - WHEN the admin clicks Enable on its card or in the install result, and enters their password
 - THEN the page MUST call Nextcloud's own `POST /ocs/v2.php/cloud/apps/calendar` (provisioning API, admin-only) with the password as the Basic credentials its strict password confirmation requires
@@ -653,8 +651,6 @@ A card whose app has a newer version this server can run MUST offer "Update to {
 
 #### Scenario: An admin updates one app from its card
 
-@e2e exclude covered by src/App.oneClickUpdates.spec.ts "offers \"Update to {version}\" from the snapshot and installs it after one confirmation" (vitest: the card button, one confirmation, the install endpoint)
-
 - **GIVEN** `openregister` 2.3.0 is installed and the last sweep recorded 2.4.1 as the newest version this server can run
 - **WHEN** an admin clicks "Update to 2.4.1" on the card and confirms
 - **THEN** `openregister` 2.4.1 MUST be installed through the install endpoint
@@ -713,8 +709,6 @@ Each listed version MUST carry, next to `serverCompatible`, whether it runs on t
 
 #### Scenario: An admin sees a PHP mismatch before installing
 
-@e2e exclude covered by src/components/ServerCompatBadge.spec.ts: shows a version that does not run on this PHP as such (vitest) and tests/unit/Service/Source/AppStorePhpRangeTest.php for the range the flag comes from (phpunit)
-
 - **GIVEN** the server runs PHP 8.1 and `openregister` 3.0.0 declares PHP 8.2 or higher
 - **WHEN** an admin opens the `openregister` version list
 - **THEN** 3.0.0 MUST show that it does not run on this PHP version
@@ -761,8 +755,6 @@ Every forge version entry MUST carry `downloads`: the download count of the rele
 
 #### Scenario: A non-admin cannot read outcomes
 
-@e2e exclude covered by tests/unit/Controller/ApiNonAdminRefusalTest.php::testASignedInNonAdminIsRefused with the `appOutcomes` case (phpunit): the response is 403 with only the Forbidden message, and the audit mapper that counts outcomes is never touched
-
 - **GIVEN** a user who is not an admin
 - **WHEN** they call `GET /ocs/v2.php/apps/versioniq/api/app/openregister/outcomes`
 - **THEN** the response MUST be 403 and carry no counts
@@ -782,15 +774,11 @@ Every version entry whose `serverCompatible` is false MUST carry `serverTooNew`,
 
 #### Scenario: A version that needs a newer server cannot be forced
 
-@e2e exclude covered by src/components/ServerCompatBadge.spec.ts: says a version that needs a newer Nextcloud cannot be forced (vitest), and tests/unit/Command/InstallVersionTest.php::testAForcedVersionThatNeedsANewerServerExitsSevenAndSaysWhy (phpunit) for the same refusal on the command line
-
 - **GIVEN** the server runs Nextcloud 32.0.5 and `openregister` 3.0.0 declares `min-version="33"`
 - **WHEN** alice opens its version list
 - **THEN** 3.0.0 MUST read "Needs a newer Nextcloud; cannot be forced" and MUST NOT offer "Install anyway"
 
 #### Scenario: A failed forced install leaves no override behind
-
-@e2e exclude covered by tests/unit/Service/InstallerForceIncompatibleTest.php::testAFailedForcedInstallRemovesTheEntryItAdded (the installer fails after the entry was applied; the entry is removed, and testAFailedForcedInstallKeepsAnEntrySomeoneElseSet shows one Versioniq did not add stays) (phpunit)
 
 - **GIVEN** `hermiq` is not in `app_install_overwrite`
 - **WHEN** a forced install of 1.4.0 fails its checksum

@@ -75,14 +75,37 @@ final class SourceLicenseHeadersTest extends TestCase {
 		$this->assertNotEmpty($this->libFiles());
 	}
 
+	/**
+	 * Every lib file declares the EUPL-1.2 licence tag.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/source-license-headers/spec.md#scenario-a-lib-source-file-declares-its-eupl-12-licence
+	 * @spec openspec/specs/source-license-headers/spec.md#scenario-the-spdx-headers-gate-passes
+	 */
 	public function testEveryLibFileDeclaresTheEuplLicenceTag(): void {
 		$this->assertSame([], $this->filesWithout('/@license\s+EUPL-1\.2/'));
 	}
 
+	/**
+	 * Every lib file declares a copyright tag.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/source-license-headers/spec.md#scenario-a-lib-source-file-declares-its-eupl-12-licence
+	 * @spec openspec/specs/source-license-headers/spec.md#scenario-the-spdx-headers-gate-passes
+	 */
 	public function testEveryLibFileDeclaresACopyrightTag(): void {
 		$this->assertSame([], $this->filesWithout('/@copyright\s+\S/'));
 	}
 
+	/**
+	 * Every lib file carries the EUPL-1.2 SPDX identifier.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/source-license-headers/spec.md#scenario-a-lib-source-file-declares-its-eupl-12-licence
+	 */
 	public function testEveryLibFileCarriesTheSpdxIdentifier(): void {
 		$this->assertSame([], $this->filesWithout('/SPDX-License-Identifier:\s*EUPL-1\.2/'));
 	}
@@ -91,12 +114,26 @@ final class SourceLicenseHeadersTest extends TestCase {
 		$this->assertSame([], $this->filesWithout('/SPDX-FileCopyrightText:\s*\S/'));
 	}
 
+	/**
+	 * As many lib files carry the SPDX identifier as there are lib files.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/source-license-headers/spec.md#scenario-the-spdx-headers-gate-passes
+	 */
 	public function testSpdxIdentifierCountEqualsTheTotalFileCount(): void {
 		$total = count($this->libFiles());
 		$withIdentifier = $total - count($this->filesWithout('/SPDX-License-Identifier:\s*EUPL-1\.2/'));
 		$this->assertSame($total, $withIdentifier);
 	}
 
+	/**
+	 * composer.json and LICENSE declare the same EUPL-1.2 licence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/source-license-headers/spec.md#scenario-a-lib-source-file-declares-its-eupl-12-licence
+	 */
 	public function testDeclaredLicenceMatchesComposerJsonAndLicenceFile(): void {
 		$root = dirname(__DIR__, 3);
 		$composer = json_decode((string) file_get_contents($root . '/composer.json'), true);
