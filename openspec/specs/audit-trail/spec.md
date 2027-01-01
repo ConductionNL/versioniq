@@ -292,6 +292,8 @@ The system MUST keep the last version and enabled state it saw for every app, an
 
 #### Scenario: Versioniq's own install is not counted twice
 
+@e2e tests/e2e/audit-origin.spec.ts
+
 - **WHEN** an admin installs `openregister` 2.4.0 through Versioniq
 - **THEN** the History tab MUST show the `install` entry only, and no `external_update` entry for it
 
@@ -408,6 +410,8 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 - This app deliberately stores audit state locally (no OpenRegister) — it wraps NC installer internals and keeps its DB surface minimal (`pats` + `audit`).
 
 #### Scenario: A non-admin cannot read the security report
+
+@e2e exclude covered by tests/unit/Controller/ReportControllerTest.php::testANonAdminIsRefusedAndNothingIsRead and testWithoutASessionUserTheReportIsForbidden (phpunit: a non-admin and a request without a session user both get 403 and nothing is read)
 
 - WHEN a user who is not an admin requests the security report
 - THEN the answer is 403
