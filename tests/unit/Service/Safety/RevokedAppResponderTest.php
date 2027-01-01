@@ -62,7 +62,10 @@ final class RevokedAppResponderTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($members);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnCallback(function (string $gid) use ($group) {
+			$this->assertSame('admin', $gid);
+			return $group;
+		});
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/admin/versioniq');
 		$time = $this->createMock(ITimeFactory::class);
@@ -118,7 +121,7 @@ final class RevokedAppResponderTest extends TestCase {
 	}
 
 	public function testAnAppAlreadyKnownAsRevokedIsNotAnnouncedAgain(): void {
-		$this->store->method('mark')->with('mail', 'AB12')->willReturn(false);
+		$this->store->expects($this->atLeastOnce())->method('mark')->with('mail', 'AB12')->willReturn(false);
 		$this->disabler->expects($this->never())->method('disable');
 
 		$this->assertSame([], $this->responder()->respond(['mail' => 'AB12']));

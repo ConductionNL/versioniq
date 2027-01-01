@@ -63,7 +63,10 @@ final class ServerEolWarnerTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnCallback(function (string $gid) use ($group) {
+			$this->assertSame('admin', $gid);
+			return $group;
+		});
 
 		$this->notified = [];
 		$this->manager = $this->createMock(IManager::class);
