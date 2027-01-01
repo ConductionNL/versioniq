@@ -29,6 +29,7 @@ An admin MUST be able to add, edit, remove and test webhook targets, each with a
 
 #### Scenario: An http address is refused
 
+@e2e exclude covered by tests/unit/Controller/AlertWebhookRoutesTest.php::testAnHttpAddressAndOtherBadFieldsAre400AndNothingIsStored (phpunit: an http:// address answers 400 when a target is created and when one is edited, and nothing is stored or audited)
 
 - **WHEN** alice adds a target with an `http://` address
 - **THEN** the response MUST be 400 and no target MUST be stored
