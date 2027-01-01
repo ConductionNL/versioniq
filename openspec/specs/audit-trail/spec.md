@@ -409,5 +409,7 @@ After every advisory check the system MUST write an `advisory_open` audit entry 
 
 #### Scenario: A non-admin cannot read the security report
 
+@e2e exclude covered by tests/unit/Controller/ReportControllerTest.php::testANonAdminIsRefusedAndNothingIsRead and testWithoutASessionUserTheReportIsForbidden (phpunit: a non-admin and a request without a session user both get 403 and nothing is read)
+
 - WHEN a user who is not an admin requests the security report
 - THEN the answer is 403
