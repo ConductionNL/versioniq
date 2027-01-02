@@ -78,6 +78,7 @@ jobs:
       additional-apps: '[{"repo":"nextcloud/notifications","app":"notifications","ref":"stable34"},{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"main"}]'
       enable-sbom: true
       enable-playwright: true
+      e2e-shards: 2
       playwright-seed-command: bash apps/versioniq/tests/e2e/fixtures/forge/bootstrap-ci.sh
       enable-hydra-gates: true
       hydra-gates-sig-blocking: true
