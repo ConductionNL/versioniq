@@ -54,6 +54,8 @@ class VersionedRoutesTest extends TestCase {
 	 * @param string $path The path.
 	 * @param string|null $successor The expected successor.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
+	 *
 	 * @return void
 	 */
 	#[DataProvider('successors')]
@@ -63,6 +65,8 @@ class VersionedRoutesTest extends TestCase {
 
 	/**
 	 * Every method with an unversioned API route also carries its `/api/v1/` twin, postfixed `v1`.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 *
 	 * @return void
 	 */
@@ -89,6 +93,8 @@ class VersionedRoutesTest extends TestCase {
 
 	/**
 	 * openapi.json names the versioned server and describes every versioned route, and no other.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 *
 	 * @return void
 	 */

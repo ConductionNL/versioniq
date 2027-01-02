@@ -55,6 +55,8 @@ class OpenApiControllerTest extends TestCase {
 	/**
 	 * The shipped document is served with the installed version, readable from any origin.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-the-api-publishes-its-own-openapi-document
+	 *
 	 * @return void
 	 */
 	public function testServesTheShippedDocument(): void {
@@ -86,6 +88,8 @@ class OpenApiControllerTest extends TestCase {
 
 	/**
 	 * Without a document the endpoint answers 404 rather than an empty document.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-the-api-publishes-its-own-openapi-document
 	 *
 	 * @return void
 	 */
